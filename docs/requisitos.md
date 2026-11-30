@@ -37,7 +37,7 @@
 | RF-17 | Cálculo do Resultado Final (%) e decisão Aprovado/Reprovado (ver RN-08, RN-09) | D1 s2 | Alta | Confirmado | L-05 |
 | RF-18 | Emissão de certificado conforme regra de cada tipo de curso (ver RN-10) | D1 s2 | Alta | Confirmado | L-04 |
 | RF-19 | **Validação pública de certificado** | Briefing | Média | **Proposto** (não está no texto dos PPTX) | L-07 |
-| RF-20 | Perfis administrativos: **Administrador** (tudo), **Revisor** (relatórios, analisa uploads, edita notas de prova presencial), **Regional** (relatórios e cursos da sua Regional) | D1 s7 | Alta | Ambíguo (D2 só mostra "admin master" e "admin da Regional") | L-02 |
+| RF-20 | Perfis administrativos: **Administrador** (tudo), **Revisor** (relatórios, analisa uploads, edita notas de prova presencial), **Regional** (relatórios e cursos da sua Regional) | D1 s7 | Alta | **Confirmado (gestor, 1ª reunião):** não há Revisor; PTAM e notas ficam com o Administrador Master; o Regional só tem relatórios e cursos da sua Regional | L-02, L-23 |
 | RF-21 | Admin: lista de todos os cursos com botão **Criar Curso** | D2 s15 | Alta | Confirmado | — |
 | RF-22 | Admin: criação de curso em 3 abas — **Estrutura**, **Inscrição e Participação**, **Certificado** | D2 s16–s18 | Alta | Confirmado | — |
 | RF-23 | Admin: texto do certificado editável com coringas `[nome_curso]`, `[dt_inicio_curso]`, `[dt_fim_curso]` | D2 s18 | Média | Confirmado | — |
@@ -58,14 +58,14 @@
 | RN-01 | Disponibilidade | Indefinida | Por turmas com data de início e fim | D1 s2 | Confirmado |
 | RN-02 | Abrangência | Todo o Brasil ou Regional | Apenas Regional | D1 s2 | Confirmado (L-14) |
 | RN-03 | Período de inscrição | A qualquer tempo | Datas de início e fim por turma | D1 s2 | Confirmado |
-| RN-04 | Liberação das aulas | Aula 1 no dia seguinte à inscrição; demais após concluir a atividade da anterior | Conforme cronograma, condicionadas à conclusão da atividade anterior | D1 s2 | **Ambíguo**: D2 s5 diz "24 horas após o exercício anterior" (L-01) |
+| RN-04 | Liberação das aulas | Aula 1 no dia seguinte à inscrição; demais após concluir a atividade da anterior | Conforme cronograma, condicionadas à conclusão da atividade anterior | D1 s2 | **Confirmado (gestor, 1ª reunião):** a próxima aula abre logo após o exercício da anterior, sem 24 h (L-01) |
 | RN-05 | Tipo de atividade | Múltipla escolha | Múltipla escolha + eventualmente trabalho dissertativo em PDF | D1 s2 | Confirmado |
-| RN-06 | Prazo de cada atividade | 48 h após disponibilização | 48 h após disponibilização | D1 s2 | Confirmado (L-03: sem regra para perda do prazo) |
+| RN-06 | Prazo de cada atividade | 48 h após disponibilização | 48 h após disponibilização | D1 s2 | Confirmado. **Gestor:** após 48 h, lembrete. **Proposta do Nicolas (a validar):** sem exercício 24 h após o lembrete, reassistir a aula (L-03) |
 | RN-07 | Prazo do curso | Total de dias a partir da inscrição | Conforme cronograma | D1 s2; D2 s5 | Confirmado |
 | RN-08 | Prova final presencial | Inexistente | Agendada pela Regional (pode estar no cronograma) | D1 s2 | Confirmado (L-06) |
-| RN-09 | Resultado Final (%) | Σ acertos de todos os exercícios ÷ Σ questões de todos os exercícios | Σ acertos da prova presencial ÷ Σ questões da prova presencial | D1 s2 | Confirmado (L-05: escala da nota) |
+| RN-09 | Resultado Final (%) | Σ acertos de todos os exercícios ÷ Σ questões de todos os exercícios | Σ acertos da prova presencial ÷ Σ questões da prova presencial | D1 s2 | Confirmado. **Gestor:** nota em porcentagem, inclusive na prova presencial (L-05). Cada exercício tem 3 tentativas e vale a maior nota (L-21) |
 | RN-10 | Aprovação | ≥ 60 % no Resultado Final | ≥ 60 % no Resultado Final | D1 s2 | Confirmado |
-| RN-11 | Certificado disponível | Após término do exercício da última aula | Após inclusão da nota da prova presencial | D1 s2 | **Ambíguo** vs D2 s5 ("quando o prazo encerrar o sistema analisa") (L-04) |
+| RN-11 | Certificado disponível | Após término do exercício da última aula | Após inclusão da nota da prova presencial | D1 s2 | **Confirmado (gestor, 1ª reunião):** certificado ao concluir a última aula com 60 % ou mais. O prazo encerrado continua decidindo quem não terminou (L-04) |
 | RN-12 | Pós-aprovação | Mantém acesso ao conteúdo; **não** pode nova inscrição no mesmo curso | Mantém acesso; **não** pode inscrever-se em outra turma do mesmo curso | D1 s2 | Confirmado |
 | RN-13 | Pós-reprovação | Registra o resultado, **elimina a inscrição** e permite nova inscrição no mesmo curso | **Perde o acesso** ao conteúdo na turma reprovada | D1 s2; D2 s5, s7 | **Ambíguo** para Exclusivo: pode refazer em outra turma? (L-09) |
 | RN-14 | Histórico | O relatório por aluno lista cursos reprovados com período, mesmo após "eliminar a inscrição" | idem | D2 s26 | Confirmado: implica **guardar o histórico** separado da inscrição ativa |
