@@ -16,8 +16,12 @@
 
     const APROVACAO_MINIMA_PCT = 60;     // RN-10: pelo menos 60% no Resultado Final
     const QUESTOES_POR_EXERCICIO = 3;    // premissa do protótipo (múltipla escolha)
-    const PRAZO_ATIVIDADE_HORAS = 48;    // RN-06 (consequência do atraso: pergunta L-03)
-    const ATRASO_LIBERACAO_DIAS = 1;     // RN-04: 24 h (L-01)
+    const TENTATIVAS_POR_EXERCICIO = 3;  // L-21: 3 tentativas; vale a maior nota
+    const ATRASO_PRIMEIRA_AULA_DIAS = 1; // RN-04: a Aula 1 abre no dia seguinte à inscrição
+    const PRAZO_ATIVIDADE_HORAS = 48;    // RN-06: depois disso o aluno recebe um lembrete (L-03)
+    const PRAZO_APOS_LEMBRETE_HORAS = 24; // L-03 (proposta): sem exercício 24 h após o lembrete, reassiste a aula
+    const LEMBRETE_APOS_DIAS = PRAZO_ATIVIDADE_HORAS / 24;
+    const REASSISTIR_APOS_DIAS = (PRAZO_ATIVIDADE_HORAS + PRAZO_APOS_LEMBRETE_HORAS) / 24;
 
     /* Percentual com arredondamento só para exibição. */
     function percentual(acertos, total) {
@@ -31,24 +35,43 @@
         return acertos * 100 >= APROVACAO_MINIMA_PCT * total;
     }
 
-    /* RN-09 (Exclusivo): resultado = prova presencial. Nota 0 a 10 (L-05):
-       6,0 equivale a 60%. Arredonda para 1 casa para não perder 5,99. */
+    /* RN-09 (Exclusivo): resultado = nota da prova presencial, em porcentagem (L-05). */
     function aprovadoExclusivo(nota) {
-        if (nota === null || nota === undefined || Number.isNaN(Number(nota))) return false;
-        return Math.round(Number(nota) * 10) >= APROVACAO_MINIMA_PCT;
+        if (nota === null || nota === undefined || nota === '' || Number.isNaN(Number(nota))) return false;
+        return Number(nota) >= APROVACAO_MINIMA_PCT;
     }
 
     /* RN-04: dia em que a aula `idx` é liberada.
        - Aula 1: dia seguinte à inscrição.
-       - Demais: só depois de concluir a atividade da anterior, mais 24 h.
+       - Demais: assim que o aluno conclui o exercício da anterior (L-01).
        `aulas` = [{ concluidaDia: number|null }, ...]  (dia simulado em que concluiu)
        Retorna Infinity enquanto a anterior não foi concluída. */
     function diaLiberacaoAula(idx, inscricaoDia, aulas) {
-        const primeira = inscricaoDia + ATRASO_LIBERACAO_DIAS;
+        const primeira = inscricaoDia + ATRASO_PRIMEIRA_AULA_DIAS;
         if (idx === 0) return primeira;
         const anterior = aulas[idx - 1];
         if (!anterior || anterior.concluidaDia === null || anterior.concluidaDia === undefined) return Infinity;
-        return Math.max(primeira, anterior.concluidaDia + ATRASO_LIBERACAO_DIAS);
+        return Math.max(primeira, anterior.concluidaDia);
+    }
+
+    /* L-21: melhor tentativa de um exercício. `tentativas` = [{ acertos }, ...] */
+    function melhorTentativa(tentativas) {
+        return (tentativas || []).reduce((melhor, t) => (!melhor || t.acertos > melhor.acertos ? t : melhor), null);
+    }
+
+    function tentativasRestantes(tentativas) {
+        return Math.max(0, TENTATIVAS_POR_EXERCICIO - (tentativas || []).length);
+    }
+
+    /* RN-06 / L-03: situação do prazo de um exercício ainda não feito.
+       `inicioDia` = dia em que o prazo começou a contar (liberação da aula, ou o dia
+       em que o aluno reassistiu a aula). Dias simulados inteiros: 48 h = 2 dias.
+       Devolve 'no-prazo' | 'lembrete' | 'reassistir'. */
+    function situacaoPrazoAtividade(inicioDia, diaAtual) {
+        const dias = diaAtual - inicioDia;
+        if (dias >= REASSISTIR_APOS_DIAS) return 'reassistir';
+        if (dias >= LEMBRETE_APOS_DIAS) return 'lembrete';
+        return 'no-prazo';
     }
 
     /* RN-07: último dia de participação em curso Padrão. */
@@ -58,24 +81,25 @@
 
     /* RN-09 a RN-13 para curso PADRÃO.
        Entrada: { acertos, totalQuestoes, aulasConcluidas, totalAulas,
-                  diaAtual, inscricaoDia, prazoDias }
+                  diaAtual, inscricaoDia, prazoDias, podeMelhorar }
+       `acertos` soma a MELHOR tentativa de cada exercício (L-21).
        `totalQuestoes` conta TODAS as questões do curso: o que não foi
        respondido conta como erro (RN-09: "total de questões de todos os exercícios").
+       `podeMelhorar` = ainda resta tentativa em algum exercício que não está com 100%.
+       - Concluiu a última aula com 60% ou mais: aprovado na hora (L-04).
+       - Concluiu abaixo de 60% mas ainda pode refazer: continua em andamento.
+       - Prazo encerrado, ou abaixo de 60% sem tentativas: decide pelo aproveitamento.
        Saída: { status: 'andamento'|'aprovado'|'reprovado', pct, motivo } */
     function avaliarPadrao(e) {
         const pct = percentual(e.acertos, e.totalQuestoes);
         const concluiuTudo = e.aulasConcluidas >= e.totalAulas;
         const prazoEncerrado = e.diaAtual > diaLimiteCurso(e.inscricaoDia, e.prazoDias);
+        const ok = aprovadoPadrao(e.acertos, e.totalQuestoes);
 
-        if (concluiuTudo || prazoEncerrado) {
-            const ok = aprovadoPadrao(e.acertos, e.totalQuestoes);
-            return {
-                status: ok ? 'aprovado' : 'reprovado',
-                pct,
-                motivo: concluiuTudo ? 'ultima-aula' : 'prazo-encerrado',
-            };
-        }
-        return { status: 'andamento', pct, motivo: null };
+        if (prazoEncerrado) return { status: ok ? 'aprovado' : 'reprovado', pct, motivo: 'prazo-encerrado' };
+        if (concluiuTudo && ok) return { status: 'aprovado', pct, motivo: 'ultima-aula' };
+        if (concluiuTudo && !e.podeMelhorar) return { status: 'reprovado', pct, motivo: 'ultima-aula' };
+        return { status: 'andamento', pct, motivo: concluiuTudo ? 'pode-refazer' : null };
     }
 
     /* RN-09 a RN-13 para curso EXCLUSIVO: decide pela nota da prova presencial. */
@@ -83,7 +107,7 @@
         if (nota === null || nota === undefined) return { status: 'andamento', pct: null, motivo: null };
         return {
             status: aprovadoExclusivo(nota) ? 'aprovado' : 'reprovado',
-            pct: Math.round(Number(nota) * 10),
+            pct: Math.round(Number(nota)),
             motivo: 'prova-presencial',
         };
     }
@@ -130,9 +154,11 @@
 
     return {
         TEXTO_CERTIFICADO_PADRAO, preencherCoringas, validarCurso,
-        APROVACAO_MINIMA_PCT, QUESTOES_POR_EXERCICIO, PRAZO_ATIVIDADE_HORAS, ATRASO_LIBERACAO_DIAS,
+        APROVACAO_MINIMA_PCT, QUESTOES_POR_EXERCICIO, TENTATIVAS_POR_EXERCICIO,
+        PRAZO_ATIVIDADE_HORAS, PRAZO_APOS_LEMBRETE_HORAS, ATRASO_PRIMEIRA_AULA_DIAS,
         percentual, aprovadoPadrao, aprovadoExclusivo,
         diaLiberacaoAula, diaLimiteCurso,
+        melhorTentativa, tentativasRestantes, situacaoPrazoAtividade,
         avaliarPadrao, avaliarExclusivo, podeInscrever,
     };
 });

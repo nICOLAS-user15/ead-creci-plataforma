@@ -10,6 +10,14 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - Ícone próprio da plataforma (`prototipo/icone.svg`), usado como favicon e marca.
 - Meu Perfil, Notificações, Ajuda e Validar certificado assumidos como funcionalidades do protótipo, mesmo não constando nos requisitos originais.
 
+- Regras ajustadas às respostas do gestor na primeira reunião:
+  - a próxima aula abre logo após o exercício da anterior (antes: 24 h depois);
+  - 3 tentativas por exercício, valendo a maior nota (antes: 1 tentativa);
+  - lembrete após 48 h sem fazer o exercício; sem exercício 24 h depois do lembrete, o aluno reassiste a aula (proposta do Nicolas, a validar com o gestor);
+  - nota da prova presencial em porcentagem, mínimo 60% (antes: 0 a 10, mínimo 6,0);
+  - só o Administrador Master analisa PTAM; o Administrador Regional fica com relatórios e cursos da sua Regional.
+- Manual do Aluno atualizado com as regras novas.
+
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.
 - `regras.js` movido para `prototipo/js/regras.js`.
