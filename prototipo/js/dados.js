@@ -24,9 +24,9 @@ const PROFILES = {
     },
     admin_regional: {
         label: 'Administrador Regional', short: 'administrador regional', icon: 'shield',
-        desc: 'Alunos, turmas e pareceres apenas da sua Regional',
-        perms: ['ptam_queue', 'catalog', 'validate', 'reports'],
-        home: 'admin',
+        desc: 'Relatórios e cursos apenas da sua Regional',
+        perms: ['catalog', 'validate', 'reports'],
+        home: 'relatorios',
     },
     admin_master: {
         label: 'Administrador Master', short: 'administrador master', icon: 'shield-check',
@@ -124,8 +124,8 @@ const QUESTION_BANK = [
 const PROGRESS = {
     simDay: SIM_DAY_START,
     enrollments: {
-        // Inscrito há 3 dias: aulas 1–3 liberadas, aula 4 libera amanhã
-        c1: { enrolledDay: 7, lessons: { l1: { done: true, score: null, doneDay: 8 } } },
+        // Inscrito há 3 dias; concluiu hoje a aula 1 (sem exercício), então a aula 2 está liberada
+        c1: { enrolledDay: 7, lessons: { l1: { done: true, score: null, doneDay: 10 } } },
     },
     completed: { c3: { date: '15/05/2026' } },
     history: [],     // resultados encerrados (reprovações). RN-14: o histórico sobrevive à eliminação da inscrição
@@ -166,7 +166,7 @@ const NOTIFS = {
         { id: 'n2', icon: 'award', title: 'Certificado disponível', msg: 'Fotografia de Imóveis com Smartphone, 15h.', time: '15/05/2026', read: true },
     ],
     admin_regional: [
-        { id: 'n3', icon: 'inbox', title: 'Novos PTAM na fila', msg: '2 pareceres aguardando análise.', time: 'Hoje, 08:12', read: false },
+        { id: 'n3', icon: 'bar-chart-3', title: 'Novas inscrições', msg: '3 corretores da sua Regional se inscreveram esta semana.', time: 'Hoje, 08:12', read: false },
     ],
     admin_master: [
         { id: 'n4', icon: 'file-spreadsheet', title: 'Notas pendentes', msg: 'Provas presenciais da Turma SP 2026.2 aguardam importação.', time: 'Ontem, 17:40', read: false },

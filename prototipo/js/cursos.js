@@ -25,7 +25,8 @@ function visibleCourses() {
 function courseDeadlineDays(course) { return course.deadlineDays ?? 30; }
 function courseDeadlineDay(course, enr) { return Regras.diaLimiteCurso(enr.enrolledDay, courseDeadlineDays(course)); }
 
-// Acertos e total de questões de TODOS os exercícios do curso (RN-09). Só o Padrão usa isso no resultado.
+// Acertos (melhor tentativa de cada exercício) e total de questões de TODOS os exercícios do curso (RN-09).
+// Só o Padrão usa isso no resultado.
 function courseTotals(course, enr) {
     let acertos = 0, totalQuestoes = 0;
     course.lessons.forEach(l => {
@@ -34,6 +35,40 @@ function courseTotals(course, enr) {
         acertos += ((enr.lessons[l.id] || {}).correct) || 0;
     });
     return { acertos, totalQuestoes };
+}
+
+function quizAttempts(lp) { return (lp && lp.attempts) || []; }
+
+// L-21: ainda dá para melhorar a nota em algum exercício já feito?
+function canImproveScore(course, enr) {
+    return course.lessons.some(l => {
+        const lp = enr.lessons[l.id];
+        return l.quiz && l.type !== 'presencial' && lp && lp.done
+            && lp.correct < Regras.QUESTOES_POR_EXERCICIO && Regras.tentativasRestantes(quizAttempts(lp)) > 0;
+    });
+}
+
+/* RN-06 / L-03: ao virar o dia, verifica os exercícios liberados e ainda não feitos.
+   48 h sem fazer: lembrete. 24 h depois do lembrete: o aluno precisa reassistir a aula. */
+function checkActivityDeadlines(courseId) {
+    const course = courseById(courseId);
+    const enr = PROGRESS.enrollments[courseId];
+    if (!course || !enr) return;
+    course.lessons.forEach((l, idx) => {
+        if (!l.quiz || l.type === 'presencial') return;
+        const lp = enr.lessons[l.id] || {};
+        if (lp.done || lp.mustRewatch) return;
+        const release = lessonRelease(courseId, idx);
+        if (release === Infinity || PROGRESS.simDay < release) return;
+        const situacao = Regras.situacaoPrazoAtividade(lp.deadlineFrom ?? release, PROGRESS.simDay);
+        if (situacao === 'lembrete' && !lp.reminded) {
+            enr.lessons[l.id] = { ...lp, reminded: true };
+            pushNotif('corretor', { icon: 'alarm-clock', title: 'Lembrete: exercício pendente', msg: `${course.title}, ${l.title}: faça o exercício em até 24 horas para não precisar reassistir a aula.` });
+        } else if (situacao === 'reassistir') {
+            enr.lessons[l.id] = { ...lp, watched: false, mustRewatch: true, reminded: false };
+            pushNotif('corretor', { icon: 'rotate-ccw', title: 'Reassista a aula', msg: `${course.title}, ${l.title}: o exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.` });
+        }
+    });
 }
 
 // RN-04: dia da liberação de cada aula, calculado em regras.js
@@ -54,7 +89,7 @@ function lessonState(course, idx) {
     const enr = PROGRESS.enrollments[course.id];
     if (!enr) return { key: 'locked', reason: 'Inscrição necessária' };
     const lp = enr.lessons[lesson.id] || {};
-    if (lp.done) return { key: 'done', score: lp.score };
+    if (lp.done) return { key: 'done', score: lp.score, attemptsLeft: lesson.quiz ? Regras.tentativasRestantes(quizAttempts(lp)) : 0 };
 
     const release = lessonRelease(course.id, idx);
     if (release === Infinity) return { key: 'locked', reason: 'Conclua a aula anterior' };
@@ -64,10 +99,12 @@ function lessonState(course, idx) {
     }
     if (lesson.type === 'presencial') {
         const exam = PROGRESS.exams[course.id];
-        if (exam && exam.score != null) return Regras.aprovadoExclusivo(exam.score) ? { key: 'done', score: exam.score } : { key: 'failed', reason: `Nota ${exam.score.toFixed(1)}: abaixo de 6,0` };
+        if (exam && exam.score != null) return Regras.aprovadoExclusivo(exam.score) ? { key: 'done', score: exam.score } : { key: 'failed', reason: `Nota ${exam.score}%: abaixo de 60%` };
         if (exam) return { key: 'scheduled', reason: `Prova agendada: ${exam.date}` };
         return { key: 'available', reason: 'Agende a prova presencial' };
     }
+    if (lp.mustRewatch) return { key: 'available', reason: 'Reassista a aula para liberar o exercício', mustRewatch: true };
+    if (lp.reminded) return { key: 'available', reason: 'Exercício pendente: faça hoje para não reassistir a aula', reminded: true };
     return { key: 'available', score: lp.score };
 }
 
@@ -116,12 +153,13 @@ function openTermsModal(courseId) {
     const n = course.lessons.filter(l => l.type !== 'presencial').length;
     const desc = excl
         ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte.`
-        : `O curso é composto por ${n} aulas. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte. A aula seguinte será disponibilizada após 24 horas da realização do exercício da aula anterior. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição.`;
+        : `O curso é composto por ${n} aulas. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte, que é liberada assim que o exercício é concluído. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição.`;
     const terms = excl
         ? [`A PROVA FINAL será realizada na sede da CRECI-${esc(course.regional)}, em data e local a serem definidos pela Regional.`,
            'Se reprovado, o aluno perde o acesso ao conteúdo do curso nesta turma.',
            'Se aprovado, o certificado é disponibilizado após o lançamento da nota e o aluno continua com acesso ao conteúdo.']
-        : ['Quando o prazo do curso encerrar, o sistema analisará o aproveitamento do aluno e determinará sua aprovação ou reprovação (mínimo de 60%).',
+        : ['O exercício de cada aula deve ser feito em até 48 horas. Depois disso o aluno recebe um lembrete e, se não fizer o exercício em mais 24 horas, precisa assistir à aula de novo.',
+           'Ao concluir a última aula com 60% ou mais de aproveitamento, o aluno é aprovado. Se o prazo do curso encerrar antes, o sistema analisa o aproveitamento e determina a aprovação ou reprovação (mínimo de 60%).',
            'Se reprovado, o aluno perde o acesso ao conteúdo do curso e poderá realizar nova inscrição.',
            'Se aprovado, o certificado é disponibilizado e o aluno continua tendo acesso ao conteúdo do curso.'];
     openModal({
@@ -162,7 +200,8 @@ function advanceDay() {
         const course = courseById(id);
         course.lessons.forEach((l, idx) => { if (lessonRelease(id, idx) === PROGRESS.simDay) released.push(`${course.title}: ${l.title}`); });
     });
-    // RN-07: ao vencer o prazo, o sistema avalia o aproveitamento
+    // RN-06 / L-03: lembrete e reassistir; RN-07: ao vencer o prazo, o sistema avalia o aproveitamento
+    Object.keys(PROGRESS.enrollments).forEach(checkActivityDeadlines);
     Object.keys(PROGRESS.enrollments).forEach(checkCompletion);
 
     if (released.length) {
@@ -202,7 +241,7 @@ function failCourse(courseId, motivo, pct) {
     PROGRESS.history.unshift({ courseId, from: fmtDay(enr.enrolledDay), to: todayStr(), result: 'reprovado', pct, motivo });
     delete PROGRESS.enrollments[courseId];
     delete PROGRESS.exams[courseId];
-    const why = motivo === 'prazo-encerrado' ? 'o prazo do curso terminou' : motivo === 'prova-presencial' ? 'a nota da prova ficou abaixo de 6,0' : 'o aproveitamento ficou abaixo de 60%';
+    const why = motivo === 'prazo-encerrado' ? 'o prazo do curso terminou' : motivo === 'prova-presencial' ? 'a nota da prova ficou abaixo de 60%' : 'o aproveitamento ficou abaixo de 60%';
     const next = course.type === 'padrao' ? 'Você pode se inscrever de novo.' : 'O acesso a esta turma foi encerrado.';
     pushNotif('corretor', { icon: 'circle-x', title: 'Resultado do curso: reprovado', msg: `${course.title}: ${why}${pct != null ? ` (${pct}%)` : ''}. ${next}` });
     if (STATE.profile === 'corretor') showToast(`Reprovado em "${course.title}": ${why}. ${next}`, 'error');
@@ -221,7 +260,14 @@ function checkCompletion(courseId) {
             aulasConcluidas: course.lessons.filter(l => (enr.lessons[l.id] || {}).done).length,
             totalAulas: course.lessons.length,
             diaAtual: PROGRESS.simDay, inscricaoDia: enr.enrolledDay, prazoDias: courseDeadlineDays(course),
+            podeMelhorar: canImproveScore(course, enr),
         });
+        if (r.motivo === 'pode-refazer' && !enr.retryNoticeShown) {
+            enr.retryNoticeShown = true;
+            const msg = `${course.title}: todas as aulas concluídas, mas o aproveitamento está em ${r.pct}% (mínimo 60%). Refaça exercícios para melhorar a nota até ${fmtDay(courseDeadlineDay(course, enr))}.`;
+            pushNotif('corretor', { icon: 'rotate-ccw', title: 'Aproveitamento abaixo de 60%', msg });
+            if (STATE.profile === 'corretor') showToast(msg, 'warning');
+        }
         if (r.status === 'aprovado') completeCourse(courseId, r.pct);
         else if (r.status === 'reprovado') failCourse(courseId, r.motivo, r.pct);
         return;

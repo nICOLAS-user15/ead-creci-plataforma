@@ -81,8 +81,9 @@ function viewCriarCurso() {
         </div>
         <div class="label-mono mt-5 mb-2">Regras fixas da plataforma</div>
         <ul class="text-sm text-muted space-y-1" style="padding-left:1.1rem;list-style:disc">
-            <li>Aula 1 no dia seguinte à inscrição; demais 24 horas após o exercício da anterior.</li>
-            <li>Prazo de 48 horas para cada atividade.</li>
+            <li>Aula 1 no dia seguinte à inscrição; demais assim que o aluno conclui o exercício da anterior.</li>
+            <li>Prazo de 48 horas para cada exercício; depois, lembrete; sem exercício 24 horas após o lembrete, o aluno reassiste a aula.</li>
+            <li>Até 3 tentativas por exercício; vale a maior nota.</li>
             <li>Aprovação com pelo menos 60% no resultado final.</li>
             <li>${excl ? 'Resultado final = nota da prova presencial.' : 'Resultado final = acertos em todos os exercícios ÷ total de questões.'}</li>
         </ul>

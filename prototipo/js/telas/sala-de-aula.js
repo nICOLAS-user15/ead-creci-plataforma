@@ -38,12 +38,14 @@ function renderClassroomList(course) {
             lesson.duration,
             lesson.quiz ? 'Exercício (conta para a nota final)' : '',
             st.score != null && lesson.type !== 'presencial' ? `Nota ${st.score}%` : '',
-            st.score != null && lesson.type === 'presencial' ? `Nota ${st.score.toFixed(1)}` : '',
+            st.score != null && lesson.type === 'presencial' ? `Nota ${st.score}%` : '',
         ].filter(Boolean).join(' · ');
         const right = st.key === 'locked' ? `<span class="text-[11px] text-muted text-right">${esc(st.reason)}</span>`
             : st.key === 'scheduled' ? `<span class="badge badge-gold">${esc(st.reason.replace('Prova agendada: ', ''))}</span>`
             : st.key === 'failed' ? `<span class="badge badge-danger">Reprovado</span>`
             : st.key === 'done' ? `<span class="badge badge-success">Concluída</span>`
+            : st.key === 'available' && st.mustRewatch ? `<span class="badge badge-danger">Reassistir</span>`
+            : st.key === 'available' && st.reminded ? `<span class="badge badge-warning">Pendente</span>`
             : st.key === 'available' ? `<i data-lucide="chevron-right" class="text-muted" style="width:16px;height:16px"></i>` : '';
         const tag = clickable ? 'button' : 'div';
         return `
@@ -70,7 +72,7 @@ function renderClassroomList(course) {
             <div class="progress flex-1 ${excl ? 'gold' : ''}" style="min-width:160px"><span style="width:${prog.pct}%"></span></div>
             <span class="font-mono text-xs font-bold">${prog.done}/${prog.total} aulas</span>
         </div>
-        <div class="alert alert-info mb-4"><i data-lucide="calendar-days"></i><div class="flex-1">A Aula 1 abre no dia seguinte à inscrição. As demais abrem 24 horas depois de você fazer o exercício da anterior. Hoje (simulado): <b class="font-mono">${todayStr()}</b>.</div><button class="btn btn-secondary btn-sm" onclick="advanceDay()"><i data-lucide="calendar-plus"></i> +1 dia</button></div>`}
+        <div class="alert alert-info mb-4"><i data-lucide="calendar-days"></i><div class="flex-1">A Aula 1 abre no dia seguinte à inscrição. As demais abrem assim que você conclui o exercício da anterior. Faça cada exercício em até 48 horas. Hoje (simulado): <b class="font-mono">${todayStr()}</b>.</div><button class="btn btn-secondary btn-sm" onclick="advanceDay()"><i data-lucide="calendar-plus"></i> +1 dia</button></div>`}
 
         <div class="label-mono mb-2">Aulas</div>
         <div class="space-y-2">${lessonsHTML}</div>
@@ -94,7 +96,7 @@ function openLesson(idx) {
         if (st.key === 'locked') return showToast(st.reason, 'warning');
     }
     const lp = (PROGRESS.enrollments[cr.courseId]?.lessons || {})[course.lessons[idx].id] || {};
-    Object.assign(cr, { lessonIdx: idx, watched: !!lp.done || !!lp.watched, answers: {}, result: null, slot: null });
+    Object.assign(cr, { lessonIdx: idx, watched: !!lp.done || !!lp.watched, answers: {}, result: null, retrying: false, slot: null });
     renderClassroom();
     $('#modal-body').scrollTop = 0;
 }
@@ -130,14 +132,19 @@ function renderLesson(course, idx) {
             content += `<div class="alert alert-success"><i data-lucide="eye"></i><div>Conteúdo aberto para consulta.</div></div>`;
         } else if (cr.result && lesson.quiz) {
             content += quizSection(course, idx); // mostra o gabarito logo após o envio
-        } else if (st.key === 'done') {
-            content += `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Aula concluída${st.score != null ? ` com nota <b>${st.score}%</b>` : ''}.</div></div>`;
+        } else if (st.key === 'done' && !cr.retrying) {
+            content += `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Aula concluída${st.score != null ? ` com nota <b>${st.score}%</b>${lesson.quiz ? ' (vale a maior nota entre as tentativas)' : ''}` : ''}.</div></div>`;
+            if (lesson.quiz && st.attemptsLeft > 0 && st.score < 100 && isEnrolled(course.id)) {
+                content += `<button class="btn btn-secondary mt-3" onclick="retryQuiz()"><i data-lucide="rotate-ccw"></i> Refazer exercício (${st.attemptsLeft} ${st.attemptsLeft === 1 ? 'tentativa restante' : 'tentativas restantes'})</button>`;
+            }
         } else if (!cr.watched) {
+            if (st.mustRewatch) content += `<div class="alert alert-danger mb-3"><i data-lucide="rotate-ccw"></i><div>O exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.</div></div>`;
             content += `<button class="btn btn-primary" onclick="markWatched()"><i data-lucide="circle-play"></i> Marcar vídeo como assistido</button>
                         <p class="text-xs text-muted mt-2">No protótipo, o vídeo é simulado.</p>`;
         } else if (!lesson.quiz) {
             content += `<button class="btn btn-success" onclick="completeLesson()"><i data-lucide="check"></i> Concluir aula</button>`;
         } else {
+            if (st.reminded) content += `<div class="alert alert-warning mb-3"><i data-lucide="alarm-clock"></i><div>Prazo de 48 horas vencido. Faça o exercício hoje; senão, será preciso assistir à aula de novo.</div></div>`;
             content += quizSection(course, idx);
         }
     }
@@ -159,6 +166,8 @@ function quizSection(course, idx) {
     const cr = STATE.classroom;
     const questions = quizFor(course.id, idx);
     const res = cr.result;
+    // O gabarito só aparece quando não há mais o que melhorar; antes disso, refazer seria só copiar a resposta.
+    const showKey = res && (res.attemptsLeft === 0 || res.correct === res.total);
     return `
     <div class="section-title" style="margin-top:.5rem">Exercício do dia</div>
     <form id="quiz-form" class="space-y-3" onsubmit="submitQuiz(event)">
@@ -167,17 +176,18 @@ function quizSection(course, idx) {
             <legend class="text-sm font-semibold mb-2">${qi + 1}. ${esc(q.q)}</legend>
             ${q.options.map((opt, oi) => {
                 let cls = '';
-                if (res) { if (oi === q.answer) cls = 'correct'; else if (cr.answers[qi] === oi) cls = 'wrong'; }
+                if (showKey) { if (oi === q.answer) cls = 'correct'; else if (cr.answers[qi] === oi) cls = 'wrong'; }
                 return `<label class="quiz-opt ${cls}"><input type="radio" name="q${qi}" value="${oi}" ${cr.answers[qi] === oi ? 'checked' : ''} ${res ? 'disabled' : ''} onchange="setAnswer(${qi}, ${oi})"> ${esc(opt)}</label>`;
             }).join('')}
         </fieldset>`).join('')}
         ${res ? `
             <div class="alert alert-info">
                 <i data-lucide="clipboard-check"></i>
-                <div class="flex-1">Você acertou <b>${res.correct} de ${res.total}</b> (${res.score}%). Esse resultado entra na nota final do curso (mínimo de 60% no total). A próxima aula abre 24 horas depois.</div>
+                <div class="flex-1">Tentativa ${res.attempt} de ${Regras.TENTATIVAS_POR_EXERCICIO}: você acertou <b>${res.correct} de ${res.total}</b> (${res.score}%). Sua melhor nota neste exercício é <b>${res.best}%</b> e é ela que entra na nota final do curso (mínimo de 60% no total). A próxima aula já está liberada.</div>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
                 <button type="button" class="btn btn-primary" onclick="backToLessons()"><i data-lucide="list"></i> Voltar às aulas</button>
+                ${res.attemptsLeft > 0 && res.best < 100 && isEnrolled(course.id) ? `<button type="button" class="btn btn-secondary" onclick="retryQuiz()"><i data-lucide="rotate-ccw"></i> Refazer (${res.attemptsLeft} ${res.attemptsLeft === 1 ? 'restante' : 'restantes'})</button>` : ''}
             </div>` : `
             <button type="submit" class="btn btn-primary"><i data-lucide="send"></i> Enviar respostas</button>`}
     </form>`;
@@ -191,7 +201,10 @@ function markWatched() {
     const enr = PROGRESS.enrollments[cr.courseId];
     if (enr) {
         const id = course.lessons[cr.lessonIdx].id;
-        enr.lessons[id] = { ...(enr.lessons[id] || {}), watched: true };
+        const lp = enr.lessons[id] || {};
+        enr.lessons[id] = lp.mustRewatch
+            ? { ...lp, watched: true, mustRewatch: false, deadlineFrom: PROGRESS.simDay }
+            : { ...lp, watched: true };
     }
     renderClassroom();
 }
@@ -209,23 +222,36 @@ function submitQuiz(event) {
     const questions = quizFor(course.id, cr.lessonIdx);
     if (questions.some((_, qi) => cr.answers[qi] === undefined)) return showToast('Responda todas as perguntas antes de enviar.', 'warning');
 
-    const lp0 = (PROGRESS.enrollments[course.id]?.lessons || {})[lesson.id] || {};
-    if (lp0.done) return showToast('Este exercício já foi enviado e não pode ser refeito.', 'info');
+    const enr = PROGRESS.enrollments[course.id];
+    const lp0 = (enr?.lessons || {})[lesson.id] || {};
+    const prev = quizAttempts(lp0);
+    if (Regras.tentativasRestantes(prev) === 0) return showToast(`Você já usou as ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas deste exercício.`, 'info');
     const correct = questions.filter((q, qi) => cr.answers[qi] === q.answer).length;
     const score = Regras.percentual(correct, questions.length);
-    cr.result = { score, correct, total: questions.length };
+    const attempts = [...prev, { acertos: correct, dia: PROGRESS.simDay }];
+    const best = Regras.melhorTentativa(attempts).acertos;
+    const bestScore = Regras.percentual(best, questions.length);
+    cr.result = { score, correct, total: questions.length, attempt: attempts.length, attemptsLeft: Regras.tentativasRestantes(attempts), best: bestScore };
+    cr.retrying = false;
 
-    const enr = PROGRESS.enrollments[course.id];
     if (enr) {
-        enr.lessons[lesson.id] = { ...(enr.lessons[lesson.id] || {}), score, correct, total: questions.length, done: true, doneDay: PROGRESS.simDay };
+        // correct/score guardam a MELHOR tentativa; doneDay é o dia da primeira (libera a aula seguinte)
+        enr.lessons[lesson.id] = { ...lp0, attempts, correct: best, score: bestScore, total: questions.length, done: true, doneDay: lp0.doneDay ?? PROGRESS.simDay };
     }
-    showToast(`Exercício enviado: ${correct} de ${questions.length} (${score}%).`, 'info');
+    showToast(`Tentativa ${attempts.length} de ${Regras.TENTATIVAS_POR_EXERCICIO}: ${correct} de ${questions.length} (${score}%). Melhor nota: ${bestScore}%.`, 'info');
     checkCompletion(course.id);
 
     // Aprovado ou reprovado encerra a inscrição: fecha a sala de aula
     if (!isEnrolled(course.id)) { closeModal(); refresh(); return; }
     renderClassroom();
     refresh();
+}
+
+function retryQuiz() {
+    const cr = STATE.classroom;
+    if (!cr) return;
+    Object.assign(cr, { answers: {}, result: null, retrying: true });
+    renderClassroom();
 }
 
 function completeLesson() {
@@ -254,13 +280,13 @@ function examSection(course, st) {
     const cr = STATE.classroom;
     const exam = PROGRESS.exams[course.id];
     const header = `
-        <div class="alert alert-info mb-4"><i data-lucide="map-pin"></i><div>A prova presencial é agendada pela Regional. A nota é lançada pela administração (importação de planilha) e precisa ser <b>6,0 ou mais</b>. Abaixo disso, você perde o acesso a esta turma.</div></div>`;
+        <div class="alert alert-info mb-4"><i data-lucide="map-pin"></i><div>A prova presencial é agendada pela Regional. A nota é lançada pela administração (importação de planilha) e precisa ser <b>60% ou mais</b>. Abaixo disso, você perde o acesso a esta turma.</div></div>`;
 
     if (cr.review) return header;
     if (exam && exam.score != null) {
-        return header + (exam.score >= 6
-            ? `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Prova realizada em ${esc(exam.date)}. Nota <b>${exam.score.toFixed(1)}</b>, aprovado.</div></div>`
-            : `<div class="alert alert-danger"><i data-lucide="circle-x"></i><div>Nota <b>${exam.score.toFixed(1)}</b>, abaixo do mínimo. Procure a Regional para fazer a prova de novo.</div></div>`);
+        return header + (Regras.aprovadoExclusivo(exam.score)
+            ? `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Prova realizada em ${esc(exam.date)}. Nota <b>${exam.score}%</b>, aprovado.</div></div>`
+            : `<div class="alert alert-danger"><i data-lucide="circle-x"></i><div>Nota <b>${exam.score}%</b>, abaixo do mínimo. Procure a Regional para fazer a prova de novo.</div></div>`);
     }
     const slots = examSlots(course);
     const selected = cr.slot ?? (exam ? slots.findIndex(s => s.date === exam.date) : null);
@@ -345,7 +371,7 @@ function handlePtamFile(input, courseId) {
         p = { id: `p${Date.now()}`, courseId, corretor: STUDENT_NAME(), creci: `CRECI-${course.regional} ${USERS.corretor.creci}`, regional: course.regional, document: file.name, submittedAt: todayStr(), status: 'analyzing', note: '' };
         PTAM_QUEUE.unshift(p);
     }
-    ['admin_regional', 'admin_master'].forEach(prof => pushNotif(prof, { icon: 'inbox', title: 'Novo PTAM na fila', msg: `${STUDENT_NAME()} enviou ${file.name}.` }));
+    pushNotif('admin_master', { icon: 'inbox', title: 'Novo PTAM na fila', msg: `${STUDENT_NAME()} enviou ${file.name}.` });
     showToast(`"${file.name}" enviado. Status: Em análise.`, 'success');
     renderClassroom();
     refresh();

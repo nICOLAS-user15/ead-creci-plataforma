@@ -13,27 +13,39 @@ test('RN-10: 60% exato aprova; 59,x% reprova (sem arredondar para cima)', () => 
     assert.equal(R.aprovadoPadrao(1, 2), false);   // 50%
 });
 
-test('RN-09 Exclusivo: nota 6,0 aprova; 5,9 reprova; nota ausente não aprova', () => {
-    assert.equal(R.aprovadoExclusivo(6), true);
-    assert.equal(R.aprovadoExclusivo(5.9), false);
-    assert.equal(R.aprovadoExclusivo(5.33), false); // exemplo da tela de edição de nota (D2 s22)
+test('RN-09 / L-05 Exclusivo: prova em porcentagem; 60% aprova, 59,9% reprova; nota ausente não aprova', () => {
+    assert.equal(R.aprovadoExclusivo(60), true);
+    assert.equal(R.aprovadoExclusivo(59.9), false);
+    assert.equal(R.aprovadoExclusivo(53.3), false);
     assert.equal(R.aprovadoExclusivo(null), false);
+    assert.equal(R.aprovadoExclusivo(''), false);
     assert.equal(R.aprovadoExclusivo('abc'), false);
 });
 
-test('RN-04: aula 1 libera no dia seguinte; demais 24 h após concluir a anterior', () => {
+test('RN-04 / L-01: aula 1 libera no dia seguinte; demais logo após concluir o exercício da anterior', () => {
     const aulas = [{ concluidaDia: null }, { concluidaDia: null }, { concluidaDia: null }];
     assert.equal(R.diaLiberacaoAula(0, 7, aulas), 8);
     assert.equal(R.diaLiberacaoAula(1, 7, aulas), Infinity); // anterior não concluída
     aulas[0].concluidaDia = 8;
-    assert.equal(R.diaLiberacaoAula(1, 7, aulas), 9);
+    assert.equal(R.diaLiberacaoAula(1, 7, aulas), 8);        // no mesmo dia, sem espera
     aulas[1].concluidaDia = 12;                               // concluiu atrasado
-    assert.equal(R.diaLiberacaoAula(2, 7, aulas), 13);        // 24 h depois, não "um por dia" fixo
+    assert.equal(R.diaLiberacaoAula(2, 7, aulas), 12);
 });
 
-test('RN-04: concluir a aula 1 no mesmo dia em que ela abre não adianta a aula 2', () => {
-    const aulas = [{ concluidaDia: 8 }, { concluidaDia: null }];
-    assert.equal(R.diaLiberacaoAula(1, 7, aulas), 9);
+test('L-21: 3 tentativas por exercício; vale a maior nota', () => {
+    assert.equal(R.TENTATIVAS_POR_EXERCICIO, 3);
+    assert.equal(R.tentativasRestantes([]), 3);
+    assert.equal(R.tentativasRestantes([{ acertos: 1 }, { acertos: 2 }]), 1);
+    assert.equal(R.tentativasRestantes([{ acertos: 1 }, { acertos: 2 }, { acertos: 0 }]), 0);
+    assert.equal(R.melhorTentativa([{ acertos: 1 }, { acertos: 3 }, { acertos: 2 }]).acertos, 3);
+    assert.equal(R.melhorTentativa([]), null);
+});
+
+test('RN-06 / L-03: lembrete após 48 h sem exercício; reassistir 24 h depois do lembrete', () => {
+    assert.equal(R.situacaoPrazoAtividade(10, 10), 'no-prazo');
+    assert.equal(R.situacaoPrazoAtividade(10, 11), 'no-prazo');   // 24 h
+    assert.equal(R.situacaoPrazoAtividade(10, 12), 'lembrete');   // 48 h
+    assert.equal(R.situacaoPrazoAtividade(10, 13), 'reassistir'); // 48 h + 24 h
 });
 
 test('RN-07/RN-13: prazo encerrado avalia o aproveitamento; questão não respondida conta como erro', () => {
@@ -53,11 +65,19 @@ test('RN-07: no último dia do prazo o aluno ainda participa', () => {
     assert.equal(R.avaliarPadrao({ ...e, diaAtual: 41 }).status, 'reprovado');
 });
 
-test('RN-11: concluir a última aula decide na hora', () => {
+test('RN-11 / L-04: concluir a última aula com 60% ou mais aprova na hora', () => {
     const e = { totalQuestoes: 12, totalAulas: 4, aulasConcluidas: 4, diaAtual: 15, inscricaoDia: 10, prazoDias: 30 };
-    assert.equal(R.avaliarPadrao({ ...e, acertos: 8 }).status, 'aprovado');   // 66%
-    assert.equal(R.avaliarPadrao({ ...e, acertos: 7 }).status, 'reprovado');  // 58%
-    assert.equal(R.avaliarPadrao({ ...e, acertos: 7 }).motivo, 'ultima-aula');
+    assert.equal(R.avaliarPadrao({ ...e, acertos: 8, podeMelhorar: true }).status, 'aprovado'); // 66%
+    assert.equal(R.avaliarPadrao({ ...e, acertos: 7, podeMelhorar: false }).status, 'reprovado'); // 58%, sem tentativas
+    assert.equal(R.avaliarPadrao({ ...e, acertos: 7, podeMelhorar: false }).motivo, 'ultima-aula');
+});
+
+test('L-21: abaixo de 60% com tentativas sobrando continua em andamento até o prazo', () => {
+    const e = { totalQuestoes: 12, totalAulas: 4, aulasConcluidas: 4, inscricaoDia: 10, prazoDias: 30, acertos: 7, podeMelhorar: true };
+    const r = R.avaliarPadrao({ ...e, diaAtual: 15 });
+    assert.equal(r.status, 'andamento');
+    assert.equal(r.motivo, 'pode-refazer');
+    assert.equal(R.avaliarPadrao({ ...e, diaAtual: 41 }).status, 'reprovado'); // prazo encerrado
 });
 
 test('RN-12/RN-13: aprovado não repete; reprovado Padrão repete; reprovado Exclusivo só em outra turma', () => {
@@ -67,10 +87,11 @@ test('RN-12/RN-13: aprovado não repete; reprovado Padrão repete; reprovado Exc
     assert.equal(R.podeInscrever({ tipo: 'padrao', inscritoAgora: true }).motivo, 'ja-inscrito');
 });
 
-test('Exclusivo: sem nota fica em andamento; abaixo de 6 reprova', () => {
+test('Exclusivo: sem nota fica em andamento; abaixo de 60% reprova', () => {
     assert.equal(R.avaliarExclusivo(null).status, 'andamento');
-    assert.equal(R.avaliarExclusivo(8.5).status, 'aprovado');
-    assert.equal(R.avaliarExclusivo(5).status, 'reprovado');
+    assert.equal(R.avaliarExclusivo(85).status, 'aprovado');
+    assert.equal(R.avaliarExclusivo(85).pct, 85);
+    assert.equal(R.avaliarExclusivo(50).status, 'reprovado');
 });
 
 test('RF-23: coringas do certificado são substituídos; desconhecidos ficam visíveis', () => {

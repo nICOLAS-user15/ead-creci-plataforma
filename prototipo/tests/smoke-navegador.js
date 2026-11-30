@@ -19,6 +19,14 @@
         submitQuiz();
         closeModal();
     };
+    // nova tentativa no exercício de uma aula já feita (L-21)
+    const retry = (courseId, idx, certo) => {
+        openClassroom(courseId); openLesson(idx); retryQuiz();
+        const cr = STATE.classroom;
+        quizFor(courseId, idx).forEach((q, qi) => { cr.answers[qi] = certo ? q.answer : (q.answer + 1) % q.options.length; });
+        submitQuiz();
+        closeModal();
+    };
     const termsOpen = () => $('#modal').classList.contains('active') && !!$('#terms-check');
     const enroll = id => { enrollCourse(id); $('#terms-check').checked = true; confirmEnroll(id); };
 
@@ -29,24 +37,29 @@
         check('abas na ordem do PPTX', navs.join('|') === 'Todos os Cursos|Meus Cursos|Meus Certificados', navs.join('|'));
 
         // RN-04
-        check('aula 2 do c1 liberada (aula 1 feita no dia 8)', lessonState(courseById('c1'), 1).key === 'available');
+        check('aula 2 do c1 liberada (aula 1 concluída)', lessonState(courseById('c1'), 1).key === 'available');
         check('aula 3 travada até concluir a 2', lessonState(courseById('c1'), 2).reason === 'Conclua a aula anterior', lessonState(courseById('c1'), 2).reason);
-        doLesson('c1', 1, true);
-        let enr = PROGRESS.enrollments.c1;
-        check('exercício guarda 3/3 e o dia', enr.lessons.l2.correct === 3 && enr.lessons.l2.doneDay === PROGRESS.simDay, JSON.stringify(enr.lessons.l2));
-        check('aula 3 abre 24h depois', /Libera amanhã/.test(lessonState(courseById('c1'), 2).reason), lessonState(courseById('c1'), 2).reason);
-        // sem retentativa
-        openClassroom('c1'); openLesson(1);
-        STATE.classroom.answers = { 0: 0, 1: 0, 2: 0 };
-        const before = JSON.stringify(PROGRESS.enrollments.c1.lessons.l2);
-        submitQuiz();
-        check('exercício não pode ser refeito', JSON.stringify(PROGRESS.enrollments.c1.lessons.l2) === before);
-        closeModal();
 
-        // RN-11 / RN-13: reprova ao fim com <60%
-        advanceDay(); doLesson('c1', 2, false);
-        advanceDay(); doLesson('c1', 3, false);
-        check('c1 reprovado (3/9 = 33%)', !isEnrolled('c1') && !isCompleted('c1') && PROGRESS.history[0]?.result === 'reprovado' && PROGRESS.history[0].pct === 33, JSON.stringify(PROGRESS.history[0]));
+        // L-01: a próxima aula abre logo após o exercício
+        doLesson('c1', 1, false);
+        let enr = PROGRESS.enrollments.c1;
+        check('exercício guarda a tentativa e o dia', enr.lessons.l2.attempts.length === 1 && enr.lessons.l2.correct === 0 && enr.lessons.l2.doneDay === PROGRESS.simDay, JSON.stringify(enr.lessons.l2));
+        check('aula 3 abre logo após o exercício', lessonState(courseById('c1'), 2).key === 'available', JSON.stringify(lessonState(courseById('c1'), 2)));
+
+        // L-21: 3 tentativas, vale a maior nota
+        retry('c1', 1, true);
+        check('2ª tentativa melhora a nota (3/3)', enr.lessons.l2.correct === 3 && enr.lessons.l2.attempts.length === 2, JSON.stringify(enr.lessons.l2));
+        retry('c1', 1, false);
+        check('3ª tentativa pior não derruba a maior nota', enr.lessons.l2.correct === 3 && enr.lessons.l2.attempts.length === 3, JSON.stringify(enr.lessons.l2));
+        retry('c1', 1, true);
+        check('não há 4ª tentativa', enr.lessons.l2.attempts.length === 3);
+
+        // RN-11 / RN-13: abaixo de 60% com tentativas sobrando continua; sem tentativas, reprova
+        doLesson('c1', 2, false); retry('c1', 2, false); retry('c1', 2, false);
+        doLesson('c1', 3, false);
+        check('abaixo de 60% com tentativas sobrando continua inscrito', isEnrolled('c1'));
+        retry('c1', 3, false); retry('c1', 3, false);
+        check('c1 reprovado sem tentativas (3/9 = 33%)', !isEnrolled('c1') && !isCompleted('c1') && PROGRESS.history[0]?.result === 'reprovado' && PROGRESS.history[0].pct === 33, JSON.stringify(PROGRESS.history[0]));
         check('reprovado Padrão pode se inscrever de novo', (enrollCourse('c1'), termsOpen()));
         closeModal();
 
@@ -64,17 +77,25 @@
 
         // RN-07: prazo encerrado
         enroll('c2');
-        for (let i = 0; i < 31; i++) advanceDay();
+        // RN-06 / L-03: aula 1 abre amanhã; 48 h depois vem o lembrete; 24 h após o lembrete, reassistir
+        for (let i = 0; i < 3; i++) advanceDay();
+        const c2l1 = () => PROGRESS.enrollments.c2.lessons[courseById('c2').lessons[0].id] || {};
+        check('lembrete após 48 h sem exercício', c2l1().reminded === true && lessonState(courseById('c2'), 0).reminded === true, JSON.stringify(c2l1()));
+        advanceDay();
+        check('sem exercício 24 h após o lembrete: reassistir a aula', c2l1().mustRewatch === true && c2l1().watched === false, JSON.stringify(c2l1()));
+        openClassroom('c2'); openLesson(0); markWatched(); closeModal();
+        check('reassistir libera o exercício e reinicia o prazo', !c2l1().mustRewatch && c2l1().deadlineFrom === PROGRESS.simDay, JSON.stringify(c2l1()));
+        for (let i = 0; i < 27; i++) advanceDay();
         check('c2 reprovado por prazo (31 dias)', !isEnrolled('c2') && PROGRESS.history.some(h => h.courseId === 'c2' && h.motivo === 'prazo-encerrado'), JSON.stringify(PROGRESS.history[0]));
 
         // Exclusivo: prova < 6 reprova
         enroll('x1');
         check('vaga contada', courseById('x1').seatsTaken === 32);
-        PROGRESS.exams.x1 = { date: 'x', place: 'y', score: 5 };
+        PROGRESS.exams.x1 = { date: 'x', place: 'y', score: 50 };
         const l = courseById('x1').lessons;
         l.forEach(le => { if (le.type !== 'presencial') PROGRESS.enrollments.x1.lessons[le.id] = { done: true, score: 100, correct: 3, doneDay: PROGRESS.simDay }; });
         checkCompletion('x1');
-        check('x1 reprovado com nota 5,0 e perdeu acesso', !isEnrolled('x1') && wasFailed('x1'));
+        check('x1 reprovado com nota 50% e perdeu acesso', !isEnrolled('x1') && wasFailed('x1'));
         enrollCourse('x1');
         check('reprovado em Exclusivo não reinscreve na mesma turma', !termsOpen());
 
@@ -112,6 +133,10 @@
 
         // Admin regional
         await loginAs('admin_regional', 'MG');
+        check('home do Admin Regional é Relatórios', STATE.view === 'relatorios', STATE.view);
+        check('Admin Regional não vê Pareceres PTAM no menu', $('.nav-link[data-view="admin"]').hidden);
+        switchView('admin');
+        check('Admin Regional não acessa PTAM por URL/estado', STATE.view !== 'admin', STATE.view);
         switchView('relatorios');
         const regs = $$('#report-tbody td:nth-child(3)').map(td => td.textContent.trim());
         check('Admin Regional vê só a própria Regional', regs.length >= 2 && regs.every(r => r === 'CRECI-MG'), regs.join(','));
