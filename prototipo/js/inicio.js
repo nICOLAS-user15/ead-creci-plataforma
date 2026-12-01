@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     applyTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light', false);
     applyFontScale(Number(storageGet('ead-font')) || 100, false);
 
-    STATE.courseDraft = COURSE_DRAFT_EMPTY();
+    STATE.courseDraft = null; // criado ao entrar (login.js), já com a Regional do usuário
     renderLoginOptions();
     showLoginStep(1);
     Scene.init();

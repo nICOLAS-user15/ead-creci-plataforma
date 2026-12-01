@@ -4,7 +4,8 @@
 'use strict';
 
 /*
- * Master vê todas as Regionais; o Admin Regional só vê a sua (RN-15).
+ * D-04: o Admin Regional vê os alunos da sua Regional (RN-15); o Master vê só os cursos nacionais.
+ * Os dados das Regionais chegam ao Master pelos relatórios enviados.
  * Filtros do slide 27: Curso (1 ou mais), Período, Resultado e Regional (1 ou mais).
  * Os dados abaixo são fictícios; as linhas do corretor de demonstração vêm do estado vivo.
  */
@@ -49,7 +50,15 @@ function reportRows() {
     });
     PROGRESS.history.forEach(h => live.push({ courseId: h.courseId, name: me, regional: regionalOf(h.courseId), from: brToIso(h.from), to: brToIso(h.to), result: h.result }));
     const rows = [...live, ...REPORT_SEED];
-    return can('all_regions') ? rows : rows.filter(r => r.regional === STATE.regional);
+    return rows.filter(reportRowAllowed);
+}
+
+function reportRowAllowed(r) {
+    if (scopeOf('relatorio.gerar') === 'nacional') {
+        const c = courseById(r.courseId);
+        return !!c && Permissoes.donoDoCurso(c) === Permissoes.NACIONAL;
+    }
+    return canOn('relatorio.gerar', r.regional);
 }
 
 function reportFiltered() {
@@ -58,7 +67,7 @@ function reportFiltered() {
     return reportRows().filter(r =>
         (!f.courses.length || f.courses.includes(r.courseId)) &&
         (!f.results.length || f.results.includes(r.result)) &&
-        (!can('all_regions') || !f.regionals.length || f.regionals.includes(r.regional)) &&
+        (!f.regionals.length || f.regionals.includes(r.regional)) &&
         (!f.from || r.from >= f.from) && (!f.to || r.from <= f.to) &&
         (!q || normalize(r.name).includes(q)));
 }
@@ -70,15 +79,16 @@ function checkGroup(name, items, selected) {
 
 function viewRelatorios() {
     const f = STATE.report;
-    const master = can('all_regions');
-    const courseOptions = (master ? COURSES : visibleCourses()).map(c => [c.id, `${c.title}${c.type === 'exclusivo' ? ` · ${c.edition}` : ''}`]);
-    const regionalOptions = [...new Set(reportRows().map(r => r.regional))].sort().map(r => [r, `CRECI-${r}`]);
+    const master = scopeOf('relatorio.gerar') === 'nacional';
+    const rows = reportRows();
+    const courseOptions = COURSES.filter(c => rows.some(r => r.courseId === c.id)).map(c => [c.id, `${c.title}${c.type === 'exclusivo' ? ` · ${c.edition}` : ''}`]);
+    const regionalOptions = [...new Set(rows.map(r => r.regional))].sort().map(r => [r, `CRECI-${r}`]);
     return `
     ${pageHeader({
         icon: 'bar-chart-3',
         crumb: 'Gestão / Relatórios',
         title: 'Relatórios',
-        subtitle: master ? 'Participação de todos os alunos, em todas as Regionais.' : `Participação dos alunos da CRECI-${esc(STATE.regional)}. Você vê apenas a sua Regional.`,
+        subtitle: master ? 'Participação nos cursos nacionais, com alunos de todas as Regionais. Os cursos de cada Regional são relatados pelo Administrador Regional.' : `Participação dos alunos da CRECI-${esc(STATE.regional)}. Você vê apenas a sua Regional.`,
         actions: `<button class="btn btn-secondary" onclick="exportReportCsv()"><i data-lucide="download"></i> Exportar CSV</button>`,
     })}
 

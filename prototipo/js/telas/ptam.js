@@ -1,11 +1,11 @@
 /*
- * Fila de pareceres PTAM (administradores).
+ * Fila de pareceres PTAM (só o Administrador Master analisa).
  */
 'use strict';
 
 function visiblePtam() {
     if (!STATE.profile) return [];
-    return can('all_regions') ? PTAM_QUEUE : PTAM_QUEUE.filter(p => p.regional === STATE.regional);
+    return PTAM_QUEUE.filter(p => canOn('ptam.analisar', p.regional));
 }
 
 function viewAdmin() {
@@ -18,7 +18,7 @@ function viewAdmin() {
         icon: 'inbox',
         crumb: 'Gestão / Pareceres',
         title: 'Pareceres PTAM',
-        subtitle: can('all_regions') ? 'Fila de análise de todas as Regionais.' : `Fila de análise da CRECI-${esc(STATE.regional)}. Você vê apenas pareceres da sua Regional.`,
+        subtitle: 'Fila de análise de todas as Regionais. Só o Administrador Master analisa PTAM.',
     })}
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -37,7 +37,7 @@ function viewAdmin() {
                     ${Object.entries(PTAM_STATUS).map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
                 </select>
             </div>
-            ${can('all_regions') ? `
+            ${scopeOf('ptam.analisar') === 'todas' ? `
             <div>
                 <label class="field-label" for="adm-reg">Regional</label>
                 <select id="adm-reg" class="select" onchange="setAdminFilter('regional', this.value)">
@@ -71,7 +71,7 @@ function updateAdminTable() {
     const q = normalize(f.q.trim());
     const rows = visiblePtam().filter(p =>
         (f.status === 'todos' || p.status === f.status) &&
-        (f.regional === 'todas' || !can('all_regions') || p.regional === f.regional) &&
+        (f.regional === 'todas' || p.regional === f.regional) &&
         (!q || normalize(`${p.corretor} ${p.creci} ${p.document}`).includes(q)));
 
     tbody.innerHTML = rows.length ? rows.map(p => {
@@ -93,7 +93,7 @@ function updateAdminTable() {
 function openPtamReview(id) {
     const p = PTAM_QUEUE.find(x => x.id === id);
     if (!p) return showToast('Parecer não encontrado.', 'error');
-    if (!can('all_regions') && p.regional !== STATE.regional) return showToast('Este parecer pertence a outra Regional.', 'error');
+    if (!canOn('ptam.analisar', p.regional)) return showToast('Você não tem permissão para analisar este parecer.', 'error');
     const course = courseById(p.courseId);
     const st = PTAM_STATUS[p.status];
     const final = p.status === 'completed' || p.status === 'rejected';

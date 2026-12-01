@@ -1,5 +1,5 @@
 /*
- * Importação de notas da prova presencial por planilha (Administrador Master).
+ * Importação de notas da prova presencial por planilha (D-03: Administrador Regional, só da sua Regional).
  */
 'use strict';
 
@@ -10,7 +10,7 @@ function viewNotas() {
         icon: 'file-spreadsheet',
         crumb: 'Gestão / Notas presenciais',
         title: 'Importar notas das provas',
-        subtitle: 'Lance em lote as notas das provas presenciais a partir de uma planilha .xlsx.',
+        subtitle: `Lance em lote as notas das provas presenciais das turmas da CRECI-${esc(STATE.regional)}.`,
         actions: `<button class="btn btn-secondary" onclick="downloadTemplate()"><i data-lucide="download"></i> Baixar modelo</button>`,
     })}
 
@@ -94,14 +94,19 @@ function buildImportPreview(fileName) {
     Object.entries(PROGRESS.exams).forEach(([courseId, exam]) => {
         if (exam.score != null) return;
         const c = courseById(courseId);
-        rows.push({ courseId, student: true, name: STUDENT_NAME(), creci: `CRECI-${c.regional} ${USERS.corretor.creci}`, turma: c.edition, score: 85 });
+        rows.push({ courseId, student: true, regional: c.regional, name: STUDENT_NAME(), creci: `CRECI-${c.regional} ${USERS.corretor.creci}`, turma: c.edition, score: 85 });
     });
     rows.push(
-        { name: 'João da Silva', creci: 'CRECI-SP 123987-F', turma: 'Turma SP 2026.2', score: 75 },
-        { name: 'Maria Fernandes', creci: 'CRECI-SP 789012-F', turma: 'Turma SP 2026.2', score: 50 },
-        { name: 'Ana Beatriz Costa', creci: 'CRECI-RJ 112233-F', turma: 'Turma RJ 2026.2', score: 90 },
-        { name: 'Roberto Mendes', creci: 'CRECI-MG 556677-F', turma: 'Turma MG 2026.2', score: 65 },
+        { name: 'João da Silva', regional: 'SP', creci: 'CRECI-SP 123987-F', turma: 'Turma SP 2026.2', score: 75 },
+        { name: 'Maria Fernandes', regional: 'SP', creci: 'CRECI-SP 789012-F', turma: 'Turma SP 2026.2', score: 50 },
+        { name: 'Ana Beatriz Costa', regional: 'RJ', creci: 'CRECI-RJ 112233-F', turma: 'Turma RJ 2026.2', score: 90 },
+        { name: 'Roberto Mendes', regional: 'MG', creci: 'CRECI-MG 556677-F', turma: 'Turma MG 2026.2', score: 65 },
+        { name: 'Patrícia Gomes', regional: 'MG', creci: 'CRECI-MG 667788-F', turma: 'Turma MG 2026.2', score: 55 },
     );
+    // A planilha de exemplo tem alunos de várias Regionais; ficam só os da Regional de quem importa
+    const own = rows.filter(r => canOn('prova.notas', r.regional));
+    if (own.length < rows.length) showToast(`${rows.length - own.length} linha(s) de outras Regionais ignorada(s).`, 'warning');
+    rows.length = 0; rows.push(...own);
     STATE.importPreview = { file: fileName, rows };
     const hasStudent = rows.some(r => r.student);
     showToast(hasStudent ? `Planilha lida: ${rows.length} linhas, incluindo a prova de ${STUDENT_NAME()}.` : `Planilha lida: ${rows.length} linhas.`, 'info');
@@ -111,6 +116,7 @@ function buildImportPreview(fileName) {
 function confirmImport() {
     const prev = STATE.importPreview;
     if (!prev) return;
+    if (!prev.rows.every(r => canOn('prova.notas', r.regional))) return showToast('Há notas de outra Regional na planilha.', 'error');
     prev.rows.filter(r => r.student).forEach(r => {
         const exam = PROGRESS.exams[r.courseId];
         if (!exam) return;

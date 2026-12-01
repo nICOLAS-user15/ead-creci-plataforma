@@ -19,19 +19,16 @@ const PROFILES = {
     corretor: {
         label: 'Corretor de Imóveis', short: 'corretor', icon: 'user-round',
         desc: 'Cursos, aulas diárias, envio de PTAM e certificados',
-        perms: ['learn', 'catalog', 'validate'],
         home: 'catalogo',
     },
     admin_regional: {
         label: 'Administrador Regional', short: 'administrador regional', icon: 'shield',
-        desc: 'Relatórios e cursos apenas da sua Regional',
-        perms: ['catalog', 'validate', 'reports'],
+        desc: 'Cursos, prova presencial e relatórios da sua Regional',
         home: 'relatorios',
     },
     admin_master: {
         label: 'Administrador Master', short: 'administrador master', icon: 'shield-check',
-        desc: 'Gestão global, todas as Regionais e importação de notas',
-        perms: ['ptam_queue', 'import_grades', 'catalog', 'validate', 'all_regions', 'reports', 'create_course'],
+        desc: 'Cursos nacionais, PTAM e relatórios das Regionais',
         home: 'admin',
     },
 };

@@ -31,6 +31,12 @@
     const enroll = id => { enrollCourse(id); $('#terms-check').checked = true; confirmEnroll(id); };
 
     try {
+        // D-05: validação pública, antes de entrar
+        openPublicValidation();
+        fillCode('8812-C04A');
+        check('certificado é validado sem login', !STATE.loggedIn && /Certificado válido/.test($('#val-result').textContent), $('#val-result').textContent.slice(0, 80));
+        closeModal();
+
         await loginAs('corretor');
         check('home do corretor é Todos os Cursos', STATE.view === 'catalogo', STATE.view);
         const navs = $$('.nav-section[data-perm="learn"] .nav-link').map(b => b.textContent.trim());
@@ -105,7 +111,13 @@
         check('menu tem Relatórios e Criar curso', !!$('[data-view="relatorios"]:not([hidden])') && !!$('[data-view="criar-curso"]:not([hidden])'));
         switchView('relatorios');
         let rows = $$('#report-tbody tr').length;
-        check('relatório lista inscrições (todas as Regionais)', rows >= 12, String(rows));
+        check('relatório do Master só tem cursos nacionais (D-04)', rows >= 6 && reportRows().every(r => Permissoes.donoDoCurso(courseById(r.courseId)) === Permissoes.NACIONAL), String(rows));
+        check('Master não vê Notas presenciais (D-03)', $('.nav-link[data-view="notas"]').hidden);
+        switchView('certificados');
+        check('Validar certificado saiu do menu dos administradores (D-05)', STATE.view !== 'certificados', STATE.view);
+        switchView('catalogo');
+        check('Master lista cursos de todas as Regionais', ['SP', 'RJ', 'MG', 'PR', Permissoes.NACIONAL].every(d => visibleCourses().some(c => Permissoes.donoDoCurso(c) === d)));
+        switchView('relatorios');
         check('relatório inclui reprovações da sessão', /Reprovado/.test($('#report-tbody').textContent));
         toggleReportFilter('results', 'reprovado', true);
         const onlyFail = $$('#report-tbody .badge').every(b => b.textContent.trim() === 'Reprovado');
@@ -125,11 +137,11 @@
         Object.assign(STATE.courseDraft, { title: 'Inteligência Artificial', lessons: [{ title: 'Introdução', quiz: true }, { title: 'Prompts', quiz: true }], deadlineDays: 20, certText: 'Concluiu [nome_curso] em [dt_fim_curso]' });
         saveCourse();
         const novo = COURSES[COURSES.length - 1];
-        check('curso criado entra no catálogo', COURSES.length === n0 + 1 && novo.title === 'Inteligência Artificial' && novo.deadlineDays === 20 && STATE.view === 'catalogo');
+        check('curso criado pelo Master é nacional e entra no catálogo', COURSES.length === n0 + 1 && novo.title === 'Inteligência Artificial' && novo.deadlineDays === 20 && Permissoes.donoDoCurso(novo) === Permissoes.NACIONAL && STATE.view === 'catalogo');
         switchView('criar-curso');
-        Object.assign(STATE.courseDraft, { type: 'exclusivo', title: 'Turma X', lessons: [{ title: 'A', quiz: true }] });
+        Object.assign(STATE.courseDraft, { type: 'exclusivo', regional: 'MG', title: 'Turma X', lessons: [{ title: 'A', quiz: true }], enrollFrom: '2027-01-01', enrollTo: '2027-01-31', classFrom: '2027-02-01', classTo: '2027-03-31' });
         saveCourse();
-        check('exclusivo sem datas é recusado na aba Inscrição', COURSES.length === n0 + 1 && STATE.courseDraft.tab === 'inscricao');
+        check('Master não cria curso de Regional direto (D-02)', COURSES.length === n0 + 1);
 
         // Admin regional
         await loginAs('admin_regional', 'MG');
@@ -140,12 +152,36 @@
         switchView('relatorios');
         const regs = $$('#report-tbody td:nth-child(3)').map(td => td.textContent.trim());
         check('Admin Regional vê só a própria Regional', regs.length >= 2 && regs.every(r => r === 'CRECI-MG'), regs.join(','));
-        check('Admin Regional não vê filtro de Regional nem Criar curso', !$('[onclick*="regionals"]') && $('[data-view="criar-curso"]').hidden);
+        check('Admin Regional não vê filtro de Regional', !$('[onclick*="regionals"]'));
+        switchView('catalogo');
+        check('Admin Regional lista só os cursos da sua Regional (D-01)', visibleCourses().length >= 2 && visibleCourses().every(c => Permissoes.donoDoCurso(c) === 'MG'), visibleCourses().map(c => c.id).join(','));
+
+        // D-01: o Regional cria cursos da sua Regional
         switchView('criar-curso');
-        check('Admin Regional não acessa Criar curso por URL/estado', STATE.view !== 'criar-curso', STATE.view);
+        check('Admin Regional acessa Criar curso', STATE.view === 'criar-curso' && !$('.nav-link[data-view="criar-curso"]').hidden, STATE.view);
+        const n1 = COURSES.length;
+        Object.assign(STATE.courseDraft, { type: 'exclusivo', title: 'Turma X', lessons: [{ title: 'A', quiz: true }] });
+        saveCourse();
+        check('exclusivo sem datas é recusado na aba Inscrição', COURSES.length === n1 && STATE.courseDraft.tab === 'inscricao');
+        Object.assign(STATE.courseDraft, { enrollFrom: '2027-01-01', enrollTo: '2027-01-31', classFrom: '2027-02-01', classTo: '2027-03-31', seats: 20 });
+        saveCourse();
+        const turmaX = COURSES[COURSES.length - 1];
+        check('curso criado pelo Regional fica na Regional dele', COURSES.length === n1 + 1 && turmaX.regional === 'MG' && turmaX.seats === 20, JSON.stringify({ r: turmaX.regional, s: turmaX.seats }));
+        switchView('criar-curso');
+        Object.assign(STATE.courseDraft, { type: 'padrao', scope: 'Nacional', title: 'Curso Y', lessons: [{ title: 'A', quiz: true }] });
+        saveCourse();
+        check('Admin Regional não cria curso nacional nem de outra Regional', COURSES.length === n1 + 1);
+
+        // D-03: notas presenciais com o Regional, só da sua Regional
+        switchView('notas');
+        check('Admin Regional acessa Notas presenciais', STATE.view === 'notas', STATE.view);
+        simulateXlsx();
+        check('planilha de notas fica só com alunos da Regional', STATE.importPreview.rows.length >= 1 && STATE.importPreview.rows.every(r => r.regional === 'MG'), JSON.stringify(STATE.importPreview.rows.map(r => r.regional)));
+        STATE.importPreview = null;
 
         // foco preso no modal
         await loginAs('corretor');
+        check('corretor de SP não vê o curso criado pela Regional MG', !visibleCourses().some(c => c.id === turmaX.id) && visibleCourses().some(c => c.title === 'Inteligência Artificial'));
         openProfile();
         const box = $('#modal-box');
         const fs = $$('button:not([disabled]), input:not([disabled]), select, textarea', box).filter(e => e.offsetParent);

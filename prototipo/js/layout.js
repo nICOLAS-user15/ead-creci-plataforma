@@ -14,11 +14,11 @@ function renderChrome() {
     if (!user) return;
     const r = regionalInfo(STATE.regional);
 
-    // Permissões: mostra/oculta seções e itens
-    $$('[data-perm]').forEach(el => { el.hidden = !can(el.dataset.perm); });
+    // Permissões: mostra/oculta seções e itens. data-perm="a|b" aparece se o perfil tiver qualquer uma.
+    $$('[data-perm]').forEach(el => { el.hidden = !el.dataset.perm.split('|').some(can); });
 
     $('#sidebar-regional').textContent = `CRECI-${r.sigla} · ${r.estado}`;
-    $('#topbar-title').textContent = can('all_regions') ? 'COFECI · Todas as Regionais' : `CRECI-${r.sigla} · ${r.regiao}`;
+    $('#topbar-title').textContent = scopeOf('curso.listar') === 'todas' ? 'COFECI · Todas as Regionais' : `CRECI-${r.sigla} · ${r.regiao}`;
     $('#topbar-sub').textContent = PROFILES[STATE.profile].label;
     $('#topbar-avatar').innerHTML = avatarHTML(user, 'sm');
     $('#dd-user-avatar').innerHTML = avatarHTML(user, 'md');
@@ -95,11 +95,10 @@ function markAllNotifsRead() {
 }
 
 // Navegação entre telas
-const VIEW_PERMS = { 'meus-cursos': 'learn', catalogo: 'catalog', certificados: 'validate', admin: 'ptam_queue', notas: 'import_grades', relatorios: 'reports', 'criar-curso': 'create_course' };
-
 function switchView(view) {
     if (!STATE.loggedIn) return;
-    if (!VIEW_PERMS[view] || !can(VIEW_PERMS[view])) view = PROFILES[STATE.profile].home;
+    // Tela sem permissão (inclusive digitada à mão) volta para a tela inicial do perfil
+    if (!Permissoes.podeVerTela(STATE.profile, view)) view = PROFILES[STATE.profile].home;
     STATE.view = view;
 
     $$('.nav-link[data-view], .bottom-nav-item[data-view]').forEach(el => {

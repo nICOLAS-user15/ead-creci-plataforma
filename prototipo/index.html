@@ -85,6 +85,9 @@
                 <button class="login-theme theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" title="Alternar tema">
                     <i data-lucide="moon" class="icon-moon"></i><i data-lucide="sun" class="icon-sun"></i>
                 </button>
+                <button class="login-help" onclick="openPublicValidation()" title="Conferir se um certificado é verdadeiro, sem entrar na plataforma">
+                    <i data-lucide="badge-check"></i> Validar<span class="help-long">&nbsp;certificado</span>
+                </button>
                 <a class="login-help" href="manual-do-aluno.html" target="_blank" rel="noopener" title="Abrir o Manual do Aluno em nova aba">
                     <i data-lucide="life-buoy"></i> Ajuda<span class="help-long">&nbsp;· Manual do Aluno</span>
                 </a>
@@ -215,7 +218,7 @@
             </div>
 
             <nav class="sidebar-nav custom-scroll">
-                <div class="nav-section" data-perm="learn">
+                <div class="nav-section" data-perm="aula.cursar">
                     <button class="nav-section-title" onclick="toggleNavSection(this)" aria-expanded="true">Aprendizagem <i data-lucide="chevron-down"></i></button>
                     <div class="nav-items">
                         <button class="nav-link" data-view="catalogo" onclick="switchView('catalogo')"><i data-lucide="library"></i> Todos os Cursos</button>
@@ -224,15 +227,14 @@
                     </div>
                 </div>
 
-                <div class="nav-section" data-perm="reports">
+                <div class="nav-section" data-perm="curso.listar">
                     <button class="nav-section-title" onclick="toggleNavSection(this)" aria-expanded="true">Gestão <i data-lucide="chevron-down"></i></button>
                     <div class="nav-items">
-                        <button class="nav-link" data-view="admin" data-perm="ptam_queue" onclick="switchView('admin')"><i data-lucide="inbox"></i> Pareceres PTAM <span class="nav-count" id="nav-count-ptam" hidden></span></button>
-                        <button class="nav-link" data-view="relatorios" data-perm="reports" onclick="switchView('relatorios')"><i data-lucide="bar-chart-3"></i> Relatórios</button>
-                        <button class="nav-link" data-view="notas" data-perm="import_grades" onclick="switchView('notas')"><i data-lucide="file-spreadsheet"></i> Notas presenciais</button>
-                        <button class="nav-link" data-view="criar-curso" data-perm="create_course" onclick="switchView('criar-curso')"><i data-lucide="plus-circle"></i> Criar curso</button>
+                        <button class="nav-link" data-view="admin" data-perm="ptam.analisar" onclick="switchView('admin')"><i data-lucide="inbox"></i> Pareceres PTAM <span class="nav-count" id="nav-count-ptam" hidden></span></button>
+                        <button class="nav-link" data-view="relatorios" data-perm="relatorio.gerar|relatorio.receber" onclick="switchView('relatorios')"><i data-lucide="bar-chart-3"></i> Relatórios</button>
+                        <button class="nav-link" data-view="notas" data-perm="prova.notas" onclick="switchView('notas')"><i data-lucide="file-spreadsheet"></i> Notas presenciais</button>
+                        <button class="nav-link" data-view="criar-curso" data-perm="curso.gerenciar" onclick="switchView('criar-curso')"><i data-lucide="plus-circle"></i> Criar curso</button>
                         <button class="nav-link" data-view="catalogo" onclick="switchView('catalogo')"><i data-lucide="library"></i> Catálogo de cursos</button>
-                        <button class="nav-link" data-view="certificados" onclick="switchView('certificados')"><i data-lucide="badge-check"></i> Validar certificado</button>
                     </div>
                 </div>
 
@@ -329,11 +331,12 @@
 
     <!-- Bottom nav (mobile) -->
     <nav id="bottom-nav" class="bottom-nav" aria-label="Navegação inferior" hidden>
-        <button class="bottom-nav-item" data-view="admin" data-perm="ptam_queue" onclick="switchView('admin')"><i data-lucide="inbox"></i>PTAM</button>
-        <button class="bottom-nav-item" data-view="relatorios" data-perm="reports" onclick="switchView('relatorios')"><i data-lucide="bar-chart-3"></i>Relatórios</button>
+        <button class="bottom-nav-item" data-view="admin" data-perm="ptam.analisar" onclick="switchView('admin')"><i data-lucide="inbox"></i>PTAM</button>
+        <button class="bottom-nav-item" data-view="relatorios" data-perm="relatorio.gerar|relatorio.receber" onclick="switchView('relatorios')"><i data-lucide="bar-chart-3"></i>Relatórios</button>
+        <button class="bottom-nav-item" data-view="notas" data-perm="prova.notas" onclick="switchView('notas')"><i data-lucide="file-spreadsheet"></i>Notas</button>
         <button class="bottom-nav-item" data-view="catalogo" onclick="switchView('catalogo')"><i data-lucide="library"></i>Cursos</button>
-        <button class="bottom-nav-item" data-view="meus-cursos" data-perm="learn" onclick="switchView('meus-cursos')"><i data-lucide="book-open-check"></i>Meus</button>
-        <button class="bottom-nav-item" data-view="certificados" onclick="switchView('certificados')"><i data-lucide="award"></i>Certificados</button>
+        <button class="bottom-nav-item" data-view="meus-cursos" data-perm="aula.cursar" onclick="switchView('meus-cursos')"><i data-lucide="book-open-check"></i>Meus</button>
+        <button class="bottom-nav-item" data-view="certificados" data-perm="certificado.meus" onclick="switchView('certificados')"><i data-lucide="award"></i>Certificados</button>
         <button class="bottom-nav-item" onclick="openProfile()"><i data-lucide="user-round"></i>Perfil</button>
     </nav>
 
@@ -356,6 +359,7 @@
     <!-- Scripts comuns (não módulos ES), para o protótipo abrir direto do disco (file://).
          Compartilham o escopo global, então a ordem importa: regras e dados primeiro, inicio.js por último. -->
     <script src="js/regras.js"></script>
+    <script src="js/permissoes.js"></script>
     <script src="js/utilitarios.js"></script>
     <script src="js/dados.js"></script>
     <script src="js/estado.js"></script>

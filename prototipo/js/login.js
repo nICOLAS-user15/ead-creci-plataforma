@@ -149,6 +149,7 @@ function openMagicLink() {
 
 function enterApp() {
     STATE.loggedIn = true;
+    STATE.courseDraft = COURSE_DRAFT_EMPTY(); // rascunho já com a Regional de quem entrou
     const login = $('#app-login');
     login.classList.add('leaving');
     setTimeout(() => {

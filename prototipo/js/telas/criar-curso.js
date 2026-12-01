@@ -1,5 +1,6 @@
 /*
- * Criação de curso (D2 s15 a s18).
+ * Criação de curso (D2 s15 a s18). D-01/D-02: o Regional cria cursos da sua Regional;
+ * o Master cria os cursos nacionais (curso de Regional só por pedido ao Regional).
  */
 'use strict';
 
@@ -10,17 +11,21 @@
 const COURSE_DRAFT_EMPTY = () => ({
     tab: 'estrutura', title: '', type: 'padrao', category: 'Mercado', hours: 10,
     lessons: [{ title: '', quiz: true }],
-    scope: 'Nacional', regional: 'SP', deadlineDays: 30, seats: 30,
+    scope: draftScope(), regional: STATE.regional, deadlineDays: 30, seats: 30,
     enrollFrom: '', enrollTo: '', classFrom: '', classTo: '',
     certText: Regras.TEXTO_CERTIFICADO_PADRAO,
 });
+
+// O Master só cria cursos nacionais; o Regional, só da sua Regional. A abrangência não é escolhida.
+function draftScope() { return canOn('curso.gerenciar', Permissoes.NACIONAL) ? 'Nacional' : STATE.regional; }
+function draftOwner(d) { return Permissoes.donoDoCurso({ type: d.type, scope: d.scope, regional: d.regional }); }
 
 function draftField(key, value) { STATE.courseDraft[key] = value; if (key === 'certText') updateCertPreview(); }
 function draftLesson(i, key, value) { STATE.courseDraft.lessons[i][key] = value; }
 function draftAddLesson() { STATE.courseDraft.lessons.push({ title: '', quiz: true }); renderView(); }
 function draftRemoveLesson(i) { if (STATE.courseDraft.lessons.length > 1) { STATE.courseDraft.lessons.splice(i, 1); renderView(); } }
 function draftTab(tab) { STATE.courseDraft.tab = tab; renderView(); }
-function draftType(type) { STATE.courseDraft.type = type; STATE.courseDraft.scope = type === 'exclusivo' ? 'Regional' : 'Nacional'; renderView(); }
+function draftType(type) { STATE.courseDraft.type = type; renderView(); }
 function draftInsertToken(token) {
     const ta = $('#cd-cert');
     if (!ta) return;
@@ -38,7 +43,9 @@ function viewCriarCurso() {
     const d = STATE.courseDraft;
     const excl = d.type === 'exclusivo';
     const tabs = [['estrutura', 'Estrutura'], ['inscricao', 'Inscrição e Participação'], ['certificado', 'Certificado']];
-    const regionalSelect = (id, value, onchange) => `<select id="${id}" class="select" onchange="${onchange}">${REGIONAIS.map(r => `<option value="${r.sigla}" ${value === r.sigla ? 'selected' : ''}>CRECI-${r.sigla} · ${r.estado}</option>`).join('')}</select>`;
+    // Exclusivo é sempre de uma Regional (RN-02), então só o Regional cria
+    const canExclusive = canOn('curso.gerenciar', STATE.regional);
+    const regionalName = `CRECI-${esc(STATE.regional)} · ${esc(regionalInfo(STATE.regional).estado)}`;
     let panel = '';
     if (d.tab === 'estrutura') {
         panel = `
@@ -46,7 +53,8 @@ function viewCriarCurso() {
             <div class="md:col-span-2"><label class="field-label" for="cd-title">Nome do curso <em>*</em></label>
                 <input id="cd-title" class="input" value="${esc(d.title)}" placeholder="Ex.: Inteligência Artificial para Corretores" oninput="draftField('title', this.value)"><p class="field-error" id="cd-title-error" hidden></p></div>
             <div><label class="field-label" for="cd-type">Tipo de curso</label>
-                <select id="cd-type" class="select" onchange="draftType(this.value)"><option value="padrao" ${!excl ? 'selected' : ''}>Padrão: disponível indefinidamente</option><option value="exclusivo" ${excl ? 'selected' : ''}>Exclusivo: turmas com datas e prova presencial</option></select></div>
+                ${canExclusive ? `<select id="cd-type" class="select" onchange="draftType(this.value)"><option value="padrao" ${!excl ? 'selected' : ''}>Padrão: disponível indefinidamente</option><option value="exclusivo" ${excl ? 'selected' : ''}>Exclusivo: turmas com datas e prova presencial</option></select>`
+                : `<p class="text-sm pt-2">Padrão, para todo o Brasil</p><p class="field-hint">Cursos de uma Regional são criados pelo Administrador Regional dela.</p>`}</div>
             <div><label class="field-label" for="cd-hours">Carga horária (h)</label>
                 <input id="cd-hours" class="input" type="number" min="1" value="${esc(d.hours)}" oninput="draftField('hours', Number(this.value))"></div>
         </div>
@@ -67,15 +75,14 @@ function viewCriarCurso() {
         panel = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${excl ? `
-            <div><label class="field-label" for="cd-regional">Regional da turma</label>${regionalSelect('cd-regional', d.regional, "draftField('regional', this.value)")}</div>
+            <div><label class="field-label">Regional da turma</label><p class="text-sm pt-2">${regionalName}</p></div>
             <div><label class="field-label" for="cd-seats">Vagas da turma</label><input id="cd-seats" class="input" type="number" min="1" value="${esc(d.seats)}" oninput="draftField('seats', Number(this.value))"></div>
             <div><label class="field-label" for="cd-ef">Inscrições de <em>*</em></label><input id="cd-ef" class="input" type="date" value="${esc(d.enrollFrom)}" onchange="draftField('enrollFrom', this.value)"></div>
             <div><label class="field-label" for="cd-et">Inscrições até <em>*</em></label><input id="cd-et" class="input" type="date" value="${esc(d.enrollTo)}" onchange="draftField('enrollTo', this.value)"></div>
             <div><label class="field-label" for="cd-cf">Início da turma <em>*</em></label><input id="cd-cf" class="input" type="date" value="${esc(d.classFrom)}" onchange="draftField('classFrom', this.value)"></div>
             <div><label class="field-label" for="cd-ct">Fim da turma <em>*</em></label><input id="cd-ct" class="input" type="date" value="${esc(d.classTo)}" onchange="draftField('classTo', this.value)"></div>` : `
-            <div><label class="field-label" for="cd-scope">Abrangência</label>
-                <select id="cd-scope" class="select" onchange="draftField('scope', this.value === 'Regional' ? 'SP' : 'Nacional'); renderView()"><option value="Nacional" ${d.scope === 'Nacional' ? 'selected' : ''}>Todo o Brasil</option><option value="Regional" ${d.scope !== 'Nacional' ? 'selected' : ''}>Apenas uma Regional</option></select></div>
-            ${d.scope !== 'Nacional' ? `<div><label class="field-label" for="cd-regional">Regional</label>${regionalSelect('cd-regional', d.scope, "draftField('scope', this.value)")}</div>` : '<div></div>'}
+            <div><label class="field-label">Abrangência</label><p class="text-sm pt-2">${d.scope === 'Nacional' ? 'Todo o Brasil (curso nacional)' : `Apenas a ${regionalName}`}</p></div>
+            <div></div>
             <div><label class="field-label" for="cd-deadline">Prazo de participação (dias) <em>*</em></label><input id="cd-deadline" class="input" type="number" min="1" value="${esc(d.deadlineDays)}" oninput="draftField('deadlineDays', Number(this.value))"><p class="field-hint">Contado a partir da inscrição.</p><p class="field-error" id="cd-deadline-error" hidden></p></div>
             <div><label class="field-label">Período de inscrição</label><p class="text-sm pt-2">A qualquer tempo</p></div>`}
         </div>
@@ -100,7 +107,7 @@ function viewCriarCurso() {
     }
 
     return `
-    ${pageHeader({ icon: 'plus-circle', crumb: 'Gestão / Criar Curso', title: 'Criar Curso', subtitle: 'Cadastre a estrutura, as regras de participação e o texto do certificado.' })}
+    ${pageHeader({ icon: 'plus-circle', crumb: 'Gestão / Criar Curso', title: 'Criar Curso', subtitle: canOn('curso.gerenciar', Permissoes.NACIONAL) ? 'Cursos nacionais, para corretores de todas as Regionais.' : `Cursos da CRECI-${esc(STATE.regional)}, só para os corretores da sua Regional.` })}
     <div class="panel">
         <div class="tabs" role="tablist" aria-label="Etapas da criação do curso">
             ${tabs.map(([k, label]) => `<button role="tab" class="tab ${d.tab === k ? 'active' : ''}" aria-selected="${d.tab === k}" onclick="draftTab('${k}')">${label}</button>`).join('')}
@@ -115,6 +122,7 @@ function viewCriarCurso() {
 
 function saveCourse() {
     const d = STATE.courseDraft;
+    if (!canOn('curso.gerenciar', draftOwner(d))) return showToast('Você não tem permissão para criar curso nesta Regional.', 'error');
     const errors = Regras.validarCurso({
         titulo: d.title, tipo: d.type, aulas: d.lessons.map(l => l.title), prazoDias: d.deadlineDays,
         inscricaoDe: d.enrollFrom, inscricaoAte: d.enrollTo, turmaDe: d.classFrom, turmaAte: d.classTo, vagas: d.seats,
