@@ -71,7 +71,7 @@ O que vê: todos os cursos, em pastas por Regional, mais a pasta "Nacional". Dos
 | Enviar relatório ao Master | `relatorio.enviar` | — | Sim | — |
 | Ler relatórios recebidos | `relatorio.receber` | — | — | Sim |
 | Gerenciar administradores | `usuarios.gerenciar` | — | — | Sim |
-| Validar certificado por código | página pública | Qualquer pessoa, sem login (D-05) | | |
+| Validar certificado por código | `certificado.meus` (mesma tela) | Sim, em Meus Certificados (D-05) | — | — |
 
 Regra geral: **o Regional sempre atua só na sua Regional**. Isso vale para tudo o que ele vê e faz, e o sistema confere em toda ação, não só escondendo botões.
 

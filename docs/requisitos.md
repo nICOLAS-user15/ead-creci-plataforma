@@ -36,7 +36,7 @@
 | RF-16 | Envio de arquivo **PDF** (trabalho dissertativo; exemplo: PTAM) em cursos exclusivos | D1 s2; D2 s13 | Alta | Confirmado. Reapresentação sem limite (L-12) | L-12 |
 | RF-17 | Cálculo do Resultado Final (%) e decisão Aprovado/Reprovado (ver RN-08, RN-09) | D1 s2 | Alta | Confirmado | L-05 |
 | RF-18 | Emissão de certificado conforme regra de cada tipo de curso (ver RN-10) | D1 s2 | Alta | Confirmado | L-04 |
-| RF-19 | **Validação pública de certificado** | Briefing | Média | **Confirmado (01/12/2026):** validação por código, em página pública sem login (D-05) | L-07 |
+| RF-19 | **Validação pública de certificado** | Briefing | Média | **Confirmado (01/12/2026), com ajuste:** validação por código, feita pelo corretor em Meus Certificados; não há página pública (D-05) | L-07 |
 | RF-20 | Perfis administrativos: **Administrador** (tudo), **Revisor** (relatórios, analisa uploads, edita notas de prova presencial), **Regional** (relatórios e cursos da sua Regional) | D1 s7 | Alta | **Confirmado (gestor, 1ª reunião):** não há Revisor. **Nicolas, 01/12/2026:** PTAM com o Master; cursos, prova presencial e notas da Regional com o Administrador Regional. Detalhes em [perfis-e-entidades.md](perfis-e-entidades.md) | L-02, L-23 |
 | RF-21 | Admin: lista de todos os cursos com botão **Criar Curso** | D2 s15 | Alta | Confirmado. **Nicolas, 01/12/2026:** o Regional cria cursos da sua Regional; o Master vê todos em pastas por Regional e só altera curso regional com aceite do Regional (D-01, D-02) | — |
 | RF-22 | Admin: criação de curso em 3 abas — **Estrutura**, **Inscrição e Participação**, **Certificado** | D2 s16–s18 | Alta | Confirmado | — |
