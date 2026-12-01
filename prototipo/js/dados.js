@@ -46,17 +46,41 @@ const STUDENT_NAME = () => USERS.corretor.name;
  * No sistema real, os corretores vêm do cadastro oficial do CRECI e os administradores da lista mantida pelo Master
  * (tela Usuários). Aqui o progresso de cursos é um só, de demonstração, para qualquer corretor que entrar.
  */
+// 'Sérgio Barros' → 'sergio.barros' (sem acentos, primeiro e último nome)
+function emailFromName(name) {
+    const parts = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(' ');
+    return `${parts[0]}.${parts[parts.length - 1]}`;
+}
+
 const CORRETORES_ATIVOS = [
     { email: 'monteiro.lobato', name: 'Monteiro Lobato',   creci: '123456-F', regional: 'SP' },
     { email: 'joao.silva',      name: 'João da Silva',     creci: '123987-F', regional: 'SP' },
     { email: 'roberto.mendes',  name: 'Roberto Mendes',    creci: '556677-F', regional: 'MG' },
     { email: 'ana.costa',       name: 'Ana Beatriz Costa', creci: '112233-F', regional: 'RJ' },
+    // um corretor de exemplo em cada uma das outras Regionais
+    ...[
+        ['RS', 'Gabriel Rocha'], ['GO', 'Larissa Borges'], ['PR', 'Fabiana Rocha'], ['PE', 'Thiago Cavalcanti'],
+        ['DF', 'Camila Queiroz'], ['BA', 'Rafael Sacramento'], ['SC', 'Bruna Schmitt'], ['PA', 'Diego Maia'],
+        ['ES', 'Letícia Coutinho'], ['MS', 'Vinícius Arruda'], ['CE', 'Aline Bezerra'], ['SE', 'Felipe Aragão'],
+        ['RN', 'Priscila Dantas'], ['AM', 'Rodrigo Tavares'], ['MT', 'Juliana Campos'], ['MA', 'Leonardo Ribeiro'],
+        ['PB', 'Tatiane Lucena'], ['AL', 'Marcelo Calheiros'], ['PI', 'Simone Nogueira'], ['RO', 'André Figueiredo'],
+        ['TO', 'Vanessa Aguiar'], ['AC', 'Bruno Sales'], ['RR', 'Débora Freitas'], ['AP', 'Caio Monteiro'],
+    ].map(([regional, name], i) => ({ email: emailFromName(name), name, creci: `${300100 + i * 137}-F`, regional })),
 ];
 const ADMINISTRADORES = [
     { email: 'carla.dias',    name: 'Carla Dias',    perfil: 'admin_regional', regional: 'SP', matricula: '0215' },
     { email: 'helena.prado',  name: 'Helena Prado',  perfil: 'admin_regional', regional: 'MG', matricula: '0392' },
     { email: 'paulo.souza',   name: 'Paulo Souza',   perfil: 'admin_regional', regional: 'MG', matricula: '0410' },
     { email: 'ricardo.alves', name: 'Ricardo Alves', perfil: 'admin_master',   regional: 'SP', matricula: '0007' },
+    // um Administrador Regional de exemplo em cada uma das outras Regionais
+    ...[
+        ['RJ', 'Sérgio Barros'], ['RS', 'Cláudia Becker'], ['GO', 'Renato Caiado'], ['PR', 'Eliane Kowalski'],
+        ['PE', 'Gustavo Arraes'], ['DF', 'Mônica Lacerda'], ['BA', 'Jorge Amaral'], ['SC', 'Sabrina Koch'],
+        ['PA', 'Fernando Barata'], ['ES', 'Renata Zanotti'], ['MS', 'Otávio Pedrossian'], ['CE', 'Lúcia Feitosa'],
+        ['SE', 'Rogério Franco'], ['RN', 'Sandra Maia'], ['AM', 'Alberto Lins'], ['MT', 'Cristina Maggi'],
+        ['MA', 'Edson Lobão'], ['PB', 'Marta Cunha'], ['AL', 'Flávio Palmeira'], ['PI', 'Regina Portela'],
+        ['RO', 'Wagner Cassol'], ['TO', 'Daniela Siqueira'], ['AC', 'Márcio Viana'], ['RR', 'Elisa Jucá'], ['AP', 'Nelson Góes'],
+    ].map(([regional, name], i) => ({ email: emailFromName(name), name, perfil: 'admin_regional', regional, matricula: String(500 + i).padStart(4, '0') })),
 ];
 
 const CATEGORIAS = ['Finanças', 'Jurídico', 'Marketing', 'Vendas', 'Gestão', 'Avaliação', 'Mercado'];
