@@ -36,3 +36,7 @@ function hashStr(str) {
 function initials(name) {
     return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
 }
+
+// Código único para registros criados na sessão. Um contador, e não o relógio: dois registros criados no mesmo instante teriam o mesmo código.
+let idCounter = 0;
+function newId(prefix) { idCounter += 1; return `${prefix}-${idCounter}`; }

@@ -280,7 +280,7 @@ function completeCourse(courseId, pct = null) {
     delete PROGRESS.enrollments[courseId];
     PROGRESS.completed[courseId] = { date: todayStr(), pct, from: enrDone ? fmtDay(enrDone.enrolledDay) : null, turmaId: enrDone ? enrDone.turmaId : undefined };
     const code = newCertCode(courseId);
-    CERTS.unshift({ id: `cert-${courseId}-${Date.now()}`, courseId, courseTitle: course.title, date: todayStr(), code, hours: course.hours, regional: course.regional || STATE.regional || 'SP', owner: 'corretor' });
+    CERTS.unshift({ id: newId(`cert-${courseId}`), courseId, courseTitle: course.title, date: todayStr(), code, hours: course.hours, regional: course.regional || STATE.regional || 'SP', owner: 'corretor' });
     pushNotif('corretor', { icon: 'award', title: 'Certificado disponível', msg: `${course.title}, ${course.hours}h. Código ${code}.` });
 
     if (STATE.profile === 'corretor') showToast(`Parabéns! Você foi aprovado em "${course.title}"${pct != null ? ` com ${pct}%` : ''}. O certificado já está em Meus Certificados.`, 'success');
