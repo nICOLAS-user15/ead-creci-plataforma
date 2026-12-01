@@ -1,6 +1,6 @@
 # Painel Executivo — Status do Projeto
 
-_Atualizado em 26/11/2026_
+_Atualizado em 01/12/2026_
 
 **Versão em andamento:** v2.0 · **última versão fechada:** v1.0 (ver [CHANGELOG.md](CHANGELOG.md))
 
@@ -30,19 +30,22 @@ _Atualizado em 26/11/2026_
 - [x] Marcação de versões (tag `v1.0`) e histórico em CHANGELOG.md, 26/11/2026
 - [x] Respostas da primeira reunião registradas em [docs/lacunas-e-perguntas.md](docs/lacunas-e-perguntas.md), 30/11/2026
 - [x] Regras do protótipo ajustadas às respostas: liberação imediata, 3 tentativas, lembrete/reassistir, prova em %, PTAM só com o Master, 30/11/2026
+- [x] Respostas sobre prova presencial, certificado, turmas, conteúdo da aula, PTAM, vagas, migração e vídeos registradas, 01/12/2026
+- [ ] Documento de perfis e entidades ([docs/perfis-e-entidades.md](docs/perfis-e-entidades.md)) aprovado
+- [ ] Protótipo reestruturado conforme o documento de perfis (login por e-mail, cursos por Regional, prova presencial, relatórios enviados)
 - [ ] Apresentação refeita para demonstrar a evolução da v1 para a v2 (`apresentacao/`)
 
 ## Situação Atual
 
 - **Fase:** 4 (Validação) com o gestor, em paralelo à evolução do protótipo (v2.0)
 - **Bloqueios:** nenhum nas regras centrais; as 7 perguntas P1 foram respondidas
-- **Riscos:** a regra de reassistir a aula (L-03) é proposta do Nicolas e precisa ser validada com o gestor; L-08 (b), consulta ao cadastro de corretor ativo, não foi discutida
+- **Riscos:** reassistir a aula (L-03), cadastro de corretores ativos (L-08 b) e a estrutura dos perfis (D-01 a D-07) são decisões do Nicolas e ainda precisam ser apresentadas ao gestor; os vídeos hospedados na plataforma (L-16) aumentam o custo de infraestrutura
 
 ## Próximos passos
 
-1. Validar com o gestor a regra de reassistir a aula (L-03) e perguntar sobre a consulta ao cadastro de corretor ativo (L-08 b)
-2. Definir o restante do escopo da v2.0
-3. Obter dados do Moodle atual para fechar o custo
+1. Aprovar o documento de perfis e entidades
+2. Reestruturar o protótipo conforme o documento (permissões, login, cursos, prova presencial, relatórios)
+3. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 
 ## Decisões em aberto
 
