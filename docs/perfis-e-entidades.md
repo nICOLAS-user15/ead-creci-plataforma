@@ -165,11 +165,13 @@ Em palavras:
 Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional continua podendo editar o curso, e o pedido mostra o aviso de que o curso mudou. Pedido de exclusão não pode ser aceito se o curso passou a ter alunos.
 
 ### Prova presencial (D-03)
-1. O Regional agenda data e local da prova da turma.
-2. Os alunos da turma veem a data e o local em Meus Cursos e recebem uma notificação.
-3. Depois da prova, o Regional lança as notas (uma a uma ou por planilha).
-4. O sistema decide sozinho: **60 % ou mais**, aprovado e certificado emitido; **abaixo**, reprovado e perde o acesso à turma.
-5. A nota pode ser corrigida pelo Regional; a correção fica registrada (quem, quando, nota antiga) (RNF-06).
+1. O Regional agenda data, horário e local da prova da turma, na tela **Prova presencial**. A data não pode ser antes do início da turma. O aluno não escolhe data.
+2. Os alunos da turma veem o agendamento na aula "Prova presencial" e em Meus Cursos, e recebem uma notificação (também se a prova for remarcada).
+3. Só recebe nota o aluno **habilitado para prova**: quem concluiu todas as aulas on-line (L-19).
+4. Depois da prova, o Regional lança as notas, uma a uma ou por planilha.
+5. O sistema decide sozinho: **60 % ou mais**, aprovado (com PTAM aprovado, quando o curso exigir) e certificado emitido; **abaixo**, reprovado e perde o acesso à turma, podendo se inscrever em outra.
+6. O Regional pode corrigir a nota, sempre com motivo. A correção fica registrada (quem, quando, nota antiga, nota nova e motivo) (RNF-06). Uma correção pode aprovar quem tinha reprovado; mas a nota de quem já foi aprovado (certificado emitido) não pode cair abaixo de 60 %.
+7. O Master não lança nem corrige notas; acompanha os resultados pelos relatórios enviados.
 
 ### PTAM
 1. O corretor envia o PDF; a entrega fica "Em análise".

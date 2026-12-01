@@ -10,7 +10,7 @@ function openClassroom(courseId, review = false) {
         if (isCompleted(courseId)) review = true;
         else return showToast('Inscreva-se no curso para acessar as aulas.', 'warning');
     }
-    STATE.classroom = { courseId, review, lessonIdx: null, watched: false, answers: {}, result: null, slot: null };
+    STATE.classroom = { courseId, review, lessonIdx: null, watched: false, answers: {}, result: null };
     renderClassroom();
 }
 
@@ -96,7 +96,7 @@ function openLesson(idx) {
         if (st.key === 'locked') return showToast(st.reason, 'warning');
     }
     const lp = (PROGRESS.enrollments[cr.courseId]?.lessons || {})[course.lessons[idx].id] || {};
-    Object.assign(cr, { lessonIdx: idx, watched: !!lp.done || !!lp.watched, answers: {}, result: null, retrying: false, slot: null });
+    Object.assign(cr, { lessonIdx: idx, watched: !!lp.done || !!lp.watched, answers: {}, result: null, retrying: false });
     renderClassroom();
     $('#modal-body').scrollTop = 0;
 }
@@ -270,53 +270,30 @@ function completeLesson() {
     refresh();
 }
 
-/* Prova presencial */
-function examSlots(course) {
-    const place = `Sede CRECI-${course.regional}`;
-    return [3, 5, 8].map(d => ({ date: `${fmtDay(PROGRESS.simDay + d)}, 09:00`, place }));
-}
-
-function examSection(course, st) {
+/* Prova presencial (D-03): data e local definidos pela Regional para a turma; a nota é lançada pela Regional */
+function examSection(course) {
     const cr = STATE.classroom;
     const exam = PROGRESS.exams[course.id];
+    const schedule = turmaExam(course);
     const header = `
-        <div class="alert alert-info mb-4"><i data-lucide="map-pin"></i><div>A prova presencial é agendada pela Regional. A nota é lançada pela administração (importação de planilha) e precisa ser <b>60% ou mais</b>. Abaixo disso, você perde o acesso a esta turma.</div></div>`;
+        <div class="alert alert-info mb-4"><i data-lucide="map-pin"></i><div>A prova presencial é agendada pela Regional para toda a turma, e a nota é lançada por ela. É preciso <b>60% ou mais</b>. Abaixo disso, você perde o acesso a esta turma e pode se inscrever em outra.</div></div>`;
 
     if (cr.review) return header;
     if (exam && exam.score != null) {
         return header + (Regras.aprovadoExclusivo(exam.score)
-            ? `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Prova realizada em ${esc(exam.date)}. Nota <b>${exam.score}%</b>, aprovado.</div></div>`
-            : `<div class="alert alert-danger"><i data-lucide="circle-x"></i><div>Nota <b>${exam.score}%</b>, abaixo do mínimo. Procure a Regional para fazer a prova de novo.</div></div>`);
+            ? `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Nota da prova: <b>${exam.score}%</b>, aprovado.${course.requiresPtam && studentPtam(course.id)?.status !== 'completed' ? ' O certificado sai quando o PTAM for aprovado.' : ''}</div></div>`
+            : `<div class="alert alert-danger"><i data-lucide="circle-x"></i><div>Nota da prova: <b>${exam.score}%</b>, abaixo do mínimo.</div></div>`);
     }
-    const slots = examSlots(course);
-    const selected = cr.slot ?? (exam ? slots.findIndex(s => s.date === exam.date) : null);
+    if (!schedule) {
+        return header + `<div class="alert alert-warning"><i data-lucide="hourglass"></i><div>A Regional ainda não agendou a prova desta turma. Você recebe uma notificação quando a data for definida.</div></div>`;
+    }
     return header + `
-        ${exam ? `<div class="alert alert-warning mb-3"><i data-lucide="calendar-check"></i><div>Agendada para <b>${esc(exam.date)}</b> na ${esc(exam.place)}. Você pode remarcar até a véspera.</div></div>` : ''}
-        <div class="label-mono mb-2">${exam ? 'Remarcar para' : 'Escolha uma data'}</div>
-        <div class="space-y-2 mb-4">
-            ${slots.map((s, i) => `
-            <label class="slot"><input type="radio" name="exam-slot" ${selected === i ? 'checked' : ''} onchange="STATE.classroom.slot = ${i}">
-                <span class="flex-1"><b>${esc(s.date)}</b><span class="block text-xs text-muted">${esc(s.place)}</span></span>
-                <i data-lucide="calendar" class="text-muted" style="width:16px;height:16px"></i>
-            </label>`).join('')}
-        </div>
-        <button class="btn btn-primary" onclick="confirmExamSlot()"><i data-lucide="calendar-check"></i> ${exam ? 'Remarcar prova' : 'Confirmar agendamento'}</button>`;
-}
-
-function confirmExamSlot() {
-    const cr = STATE.classroom;
-    if (!cr) return;
-    const course = courseById(cr.courseId);
-    if (cr.slot === null || cr.slot === undefined || cr.slot < 0) {
-        return showToast(PROGRESS.exams[course.id] ? 'Selecione uma nova data para remarcar.' : 'Escolha uma data para a prova.', 'warning');
-    }
-    const slot = examSlots(course)[cr.slot];
-    PROGRESS.exams[course.id] = { date: slot.date, place: slot.place, score: null };
-    showToast(`Prova presencial agendada para ${slot.date}.`, 'success');
-    pushNotif('admin_master', { icon: 'calendar-check', title: 'Prova agendada', msg: `${STUDENT_NAME()}: ${course.title} em ${slot.date}.` });
-    cr.slot = null;
-    renderClassroom();
-    refresh();
+        <div class="panel panel-body" style="box-shadow:none">
+            <div class="label-mono mb-1">Prova agendada</div>
+            <p class="text-lg font-bold">${esc(fmtExam(schedule))}</p>
+            <p class="text-sm text-muted">${esc(schedule.place)}</p>
+            <p class="text-xs text-muted mt-2">Leve documento com foto. Em caso de impedimento, procure a sua Regional.</p>
+        </div>`;
 }
 
 /* PTAM (corretor) */

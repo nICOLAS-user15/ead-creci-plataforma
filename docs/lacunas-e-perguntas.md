@@ -26,7 +26,7 @@ Prioridade: **P1** bloqueia regra central · **P2** afeta uma tela ou fluxo · *
 | L-16 | P2 | Vídeos | Onde ficam hospedados os vídeos (servidor próprio, YouTube não listado, Vimeo)? | — (não consta) | Vídeo simulado | **Nicolas, 01/12/2026:** os vídeos ficam dentro da própria plataforma, exibidos na tela da aula. Isso entra no comparativo de custos (armazenamento e transmissão) | Respondido |
 | L-17 | P3 | Estatísticas | Quais indicadores compõem "Estatísticas Gerais"? A tela é imagem | D2 s28 | Totais por curso e por resultado | — | Aberto |
 | L-18 | P3 | Edições | Cursos com "Edição 315/316" são as **turmas** dos Exclusivos? Como são numeradas? | D2 s31 | Edição = turma | — | Aberto |
-| L-19 | P3 | Status "Habilitado para Prova" | Qual regra torna o aluno habilitado (concluir todas as aulas? mínimo de nota?) | D2 s31 | Concluiu todas as aulas online | — | Aberto |
+| L-19 | P3 | Status "Habilitado para Prova" | Qual regra torna o aluno habilitado (concluir todas as aulas? mínimo de nota?) | D2 s31 | Concluiu todas as aulas online | **Nicolas, 01/12/2026 (decisão de projeto):** habilitado = concluiu todas as aulas on-line da turma; só habilitado recebe nota da prova | Respondido |
 | L-20 | P2 | Dados reais nos slides | O slide D2 s23 parece conter nomes e e-mails **reais** de corretores. Podem ser usados na apresentação? | D2 s23 | Protótipo usa só dados fictícios | — | Aberto |
 
 ### Perguntas surgidas ao corrigir o protótipo
