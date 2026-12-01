@@ -37,7 +37,7 @@ O que vê: tudo que é da sua Regional (cursos, turmas, alunos, notas). Não vê
 
 ### Administrador Master
 
-Quem é: a administração central do EAD.
+Quem é: a administração central do EAD. Também é ligado a uma Regional (a sua), que escolhe no login; isso não limita o que ele vê.
 
 Responsabilidades:
 - Criar, editar, encerrar e excluir os **cursos nacionais** (D-02).
@@ -79,16 +79,19 @@ Regra geral: **o Regional sempre atua só na sua Regional**. Isso vale para tudo
 
 ## 3. Login
 
-1. A pessoa digita o e-mail @creci.org.br. Não escolhe perfil nem Regional (D-06).
-2. O sistema procura o e-mail, nesta ordem:
-   - na **lista de administradores**: se achar, entra como Regional (com a sua Regional) ou como Master;
-   - no **cadastro de corretores ativos**: se achar, entra como Corretor, com a Regional do cadastro (D-07);
-   - se não achar em nenhum: acesso negado, com a orientação de procurar a sua Regional.
-3. O link de acesso continua simulado (validade de 20 min, RN-16).
+O login segue o EAD real: **Regional → perfil → e-mail → link de acesso** (D-06).
 
-Para a demonstração, a tela de login mostra atalhos com contas de exemplo (um corretor de SP, um de MG, um Regional de SP, um Regional de MG e o Master). O atalho só preenche o e-mail; o perfil continua sendo decidido pelo cadastro.
+1. A pessoa escolhe a Regional e o perfil (Corretor, Administrador Regional ou Administrador Master).
+2. Informa o e-mail @creci.org.br.
+3. O sistema confere se o e-mail combina com o que foi escolhido:
+   - **Corretor:** o e-mail precisa estar no cadastro de corretores ativos daquela Regional (D-07);
+   - **Administrador Regional ou Master:** o e-mail precisa estar na lista de administradores, com esse perfil e essa Regional.
+4. Se não combinar, o acesso é negado com o motivo (ex.: "Este e-mail está cadastrado na CRECI-SP. Volte e escolha essa Regional.").
+5. O link de acesso continua simulado (validade de 20 min, RN-16).
 
-Uma mesma pessoa não pode ser corretor e administrador com o mesmo e-mail. Se estiver na lista de administradores, entra como administrador.
+Para a demonstração, ao escolher o perfil, o campo de e-mail já vem com uma conta de exemplo daquela Regional, e a dica abaixo do campo lista as outras contas de exemplo.
+
+Um mesmo e-mail não pode ser de corretor e de administrador. A tela Usuários do Master recusa esse cadastro.
 
 ---
 
@@ -98,7 +101,7 @@ Uma mesma pessoa não pode ser corretor e administrador com o mesmo e-mail. Se e
 |----------|---------|------------------------|
 | **Regional** | Um CRECI regional | sigla, nome, estado |
 | **Corretor** | Registro do cadastro de corretores ativos | nome, CRECI, e-mail, Regional, situação (ativo ou inativo) |
-| **Administrador** | Quem pode entrar como Regional ou Master | nome, e-mail, perfil, Regional (vazio no Master) |
+| **Administrador** | Quem pode entrar como Regional ou Master | nome, e-mail, perfil, Regional, matrícula |
 | **Curso** | O conteúdo: aulas, regras e texto do certificado | título, tipo (Padrão ou Exclusivo), dono (Nacional ou uma Regional), categoria, carga horária, prazo em dias (Padrão), texto do certificado, situação (ativo ou encerrado) |
 | **Aula** | Uma aula do curso | ordem, título, vídeo, duração, tem exercício?, PDF ou texto de apoio (opcional, L-11) |
 | **Questão** | Pergunta de múltipla escolha de uma aula | enunciado, alternativas, resposta certa |
@@ -191,7 +194,7 @@ Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional co
 
 | Hoje | Depois |
 |------|--------|
-| Login: escolhe perfil e Regional na tela | Login só pelo e-mail; o perfil vem do cadastro |
+| Login: escolhe perfil e Regional, e qualquer e-mail entra | Continua escolhendo perfil e Regional, mas o e-mail é conferido no cadastro |
 | Só o Master cria curso | Regional cria os da sua Regional; Master cria os nacionais e pede alteração nos regionais |
 | Catálogo do Master numa lista só | Pastas: Nacional + uma por Regional |
 | Notas presenciais com o Master, sem ligação com a matrícula | Regional agenda a prova e lança notas; a nota aprova ou reprova o aluno |

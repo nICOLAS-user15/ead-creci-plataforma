@@ -29,7 +29,7 @@
 | RF-09 | Aba Meus Cursos separada em "Cursos em andamento" e "Cursos finalizados com aprovação" | D2 s8 | Alta | Confirmado | — |
 | RF-10 | Aba Meus Certificados: lista dos certificados do aluno | D1 s6; D2 s4 | Alta | Ambíguo | L-07 (tela é imagem) |
 | RF-11 | Inscrição em curso **padrão**: descrição (nº de aulas, prazo), Termos de Participação e checkbox/botão de aceite | D2 s5 | Alta | Confirmado | — |
-| RF-12 | Inscrição em curso **exclusivo**: 1º escolher a Regional (lista das Regionais com oferta), 2º ler termos e aceitar | D2 s6–s7 | Alta | Confirmado. **Nicolas, 01/12/2026:** a Regional vem do cadastro do corretor, sem escolha no login | L-06, L-22 |
+| RF-12 | Inscrição em curso **exclusivo**: 1º escolher a Regional (lista das Regionais com oferta), 2º ler termos e aceitar | D2 s6–s7 | Alta | Confirmado. **Nicolas, 01/12/2026:** a Regional é escolhida no login, como no EAD real, e conferida no cadastro do corretor | L-06, L-22 |
 | RF-13 | Tela de conteúdo do curso (lista de aulas) e tela de conteúdo da aula | D2 s9–s10 | Alta | **Confirmado (01/12/2026):** aula = vídeo; PDF ou texto de apoio opcionais, a critério de quem cria o curso | L-11 |
 | RF-14 | Tela de vídeo da aula | D2 s11–s12 | Alta | **Confirmado (01/12/2026):** vídeos hospedados na própria plataforma | L-11, L-16 |
 | RF-15 | Exercícios de múltipla escolha ao final de cada aula | D1 s2 | Alta | Confirmado | — |

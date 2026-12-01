@@ -50,7 +50,47 @@
         'notas':       ['prova.notas'],
         'relatorios':  ['relatorio.gerar', 'relatorio.receber'],
         'criar-curso': ['curso.gerenciar'],
+        'usuarios':    ['usuarios.gerenciar'],
     };
+
+    const NOME_PERFIL = { corretor: 'corretor', admin_regional: 'Administrador Regional', admin_master: 'Administrador Master' };
+
+    /*
+     * Login (D-06): a pessoa escolhe Regional e perfil, como no EAD real, e o e-mail é conferido:
+     * corretor no cadastro de corretores ativos (D-07); administradores na lista mantida pelo Master.
+     * escolha = { perfil, regional, email } (email sem o @creci.org.br)
+     * Devolve { ok: true, conta } ou { ok: false, motivo }.
+     */
+    function conferirAcesso(escolha, corretores, administradores) {
+        const email = String(escolha.email || '').toLowerCase();
+        const lista = escolha.perfil === 'corretor' ? corretores : administradores.filter(a => a.perfil === escolha.perfil);
+        const conta = lista.find(c => c.email === email);
+        if (!conta) {
+            return { ok: false, motivo: escolha.perfil === 'corretor'
+                ? 'Este e-mail não está no cadastro de corretores ativos. Procure a sua Regional.'
+                : `Este e-mail não está cadastrado como ${NOME_PERFIL[escolha.perfil]}.` };
+        }
+        if (conta.regional !== escolha.regional) {
+            return { ok: false, motivo: `Este e-mail está cadastrado na CRECI-${conta.regional}. Volte e escolha essa Regional.` };
+        }
+        return { ok: true, conta };
+    }
+
+    /*
+     * Cadastro de administrador pelo Master. Um e-mail não pode ser de corretor e de administrador (seção 3 do documento),
+     * nem aparecer duas vezes na lista. Devolve a lista de erros (vazia = pode salvar).
+     */
+    function validarAdministrador(novo, administradores, corretores) {
+        const erros = [];
+        const email = String(novo.email || '').toLowerCase();
+        if (!String(novo.nome || '').trim()) erros.push('Informe o nome.');
+        if (!/^[a-z0-9]+([._][a-z0-9]+)*$/.test(email)) erros.push('E-mail inválido. Use só a parte antes de @creci.org.br, com letras, números, ponto ou sublinhado.');
+        else if (administradores.some(a => a.email === email)) erros.push('Este e-mail já está na lista de administradores.');
+        else if (corretores.some(c => c.email === email)) erros.push('Este e-mail é de um corretor. O mesmo e-mail não pode ser de corretor e de administrador.');
+        if (!['admin_regional', 'admin_master'].includes(novo.perfil)) erros.push('Escolha o perfil.');
+        if (!novo.regional) erros.push('Escolha a Regional.');
+        return erros;
+    }
 
     function alcance(perfil, acao) {
         if (!TABELA[acao]) throw new Error(`Permissão desconhecida: ${acao}`);
@@ -80,5 +120,5 @@
         return curso.scope === 'Nacional' ? NACIONAL : curso.scope;
     }
 
-    return { NACIONAL, TABELA, TELAS, alcance, pode, podeEm, podeVerTela, donoDoCurso };
+    return { NACIONAL, TABELA, TELAS, alcance, pode, podeEm, podeVerTela, donoDoCurso, conferirAcesso, validarAdministrador };
 });
