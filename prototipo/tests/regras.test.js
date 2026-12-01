@@ -189,3 +189,25 @@ test('D-04: resumo do relatório e envio só com linhas da própria Regional', (
     assert.match(R.validarEnvioRelatorio([], 'MG'), /vazio/);
     assert.match(R.validarEnvioRelatorio([...linhas, { result: 'aprovado', regional: 'SP' }], 'MG'), /outra Regional/);
 });
+
+test('L-11 / L-16: vídeo em MP4 ou WebM e PDF de apoio, com limite de tamanho', () => {
+    const MB = 1024 * 1024;
+    assert.equal(R.validarArquivoAula('video', { nome: 'aula1.mp4', tipo: 'video/mp4', tamanho: 300 * MB }), null);
+    assert.equal(R.validarArquivoAula('video', { nome: 'AULA.WEBM', tipo: '', tamanho: MB }), null, 'extensão em maiúsculas');
+    assert.match(R.validarArquivoAula('video', { nome: 'aula.avi', tipo: 'video/x-msvideo', tamanho: MB }), /MP4 ou WebM/);
+    assert.match(R.validarArquivoAula('video', { nome: 'aula.mp4', tipo: 'video/mp4', tamanho: 2049 * MB }), /2 GB/);
+    assert.equal(R.validarArquivoAula('pdf', { nome: 'apostila.pdf', tipo: 'application/pdf', tamanho: 20 * MB }), null);
+    assert.match(R.validarArquivoAula('pdf', { nome: 'apostila.pdf', tipo: 'application/pdf', tamanho: 21 * MB }), /20 MB/);
+    assert.match(R.validarArquivoAula('pdf', { nome: 'apostila.docx', tipo: '', tamanho: MB }), /PDF/);
+    assert.match(R.validarArquivoAula('pdf', { nome: 'vazio.pdf', tipo: 'application/pdf', tamanho: 0 }), /vazio/);
+});
+
+test('duração do vídeo e tamanho do arquivo para exibir', () => {
+    assert.equal(R.formatarDuracao(45), '45s');
+    assert.equal(R.formatarDuracao(12 * 60 + 20), '12min');
+    assert.equal(R.formatarDuracao(65 * 60), '1h05min');
+    assert.equal(R.formatarDuracao(120 * 60), '2h');
+    assert.equal(R.formatarDuracao(NaN), null);
+    assert.equal(R.formatarTamanho(500 * 1024), '500 KB');
+    assert.equal(R.formatarTamanho(12.4 * 1024 * 1024), '12,4 MB');
+});

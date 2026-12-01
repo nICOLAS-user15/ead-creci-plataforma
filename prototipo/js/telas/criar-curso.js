@@ -12,10 +12,13 @@
  */
 const TURMA_DRAFT_EMPTY = () => ({ name: '', seats: 30, seatsTaken: 0, enrollFrom: '', enrollTo: '', classFrom: '', classTo: '', closed: false, exam: null, roster: [] });
 
+// Aula no formulário: video e pdf = { name, size, url, duration? }; text = null (sem texto de apoio) ou o texto
+const LESSON_DRAFT_EMPTY = () => ({ title: '', quiz: true, video: null, pdf: null, text: null });
+
 const COURSE_DRAFT_EMPTY = () => ({
     editingId: null, hasStudents: false,
     tab: 'estrutura', title: '', type: 'padrao', category: 'Mercado', hours: 10,
-    lessons: [{ title: '', quiz: true }],
+    lessons: [LESSON_DRAFT_EMPTY()],
     scope: draftScope(), regional: STATE.regional, deadlineDays: 30,
     turmas: [TURMA_DRAFT_EMPTY()],
     certText: Regras.TEXTO_CERTIFICADO_PADRAO,
@@ -35,7 +38,76 @@ function draftSetOwner(value) {
 
 function draftField(key, value) { STATE.courseDraft[key] = value; if (key === 'certText') updateCertPreview(); }
 function draftLesson(i, key, value) { STATE.courseDraft.lessons[i][key] = value; }
-function draftAddLesson() { STATE.courseDraft.lessons.push({ title: '', quiz: true }); renderView(); }
+function draftAddLesson() { STATE.courseDraft.lessons.push(LESSON_DRAFT_EMPTY()); renderView(); }
+
+/*
+ * Conteúdo da aula (L-11 / L-16): vídeo na própria plataforma e, se quiser, PDF e texto de apoio.
+ * No protótipo o arquivo fica só no navegador, enquanto a página estiver aberta (não há servidor).
+ */
+function draftLessonFile(i, kind, input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const erro = Regras.validarArquivoAula(kind, { nome: file.name, tipo: file.type, tamanho: file.size });
+    if (erro) return showToast(erro, 'error');
+    const lesson = STATE.courseDraft.lessons[i];
+    const media = { name: file.name, size: file.size, url: URL.createObjectURL(file) };
+    lesson[kind] = media;
+    if (kind === 'video') {
+        readVideoDuration(media.url).then(sec => {
+            if (lesson.video !== media) return;
+            if (sec == null) return showToast(`O navegador não conseguiu abrir "${file.name}". Prefira vídeo MP4 (H.264).`, 'warning');
+            media.duration = Regras.formatarDuracao(sec);
+            if (STATE.view === 'criar-curso') renderView();
+        });
+    }
+    showToast(`"${file.name}" adicionado à aula ${i + 1}.`, 'success');
+    renderView();
+}
+function draftLessonClear(i, kind) { STATE.courseDraft.lessons[i][kind] = null; renderView(); }
+function draftLessonText(i, on) {
+    STATE.courseDraft.lessons[i].text = on ? '' : null;
+    renderView();
+    if (on) { const ta = $(`#cd-l${i}-text`); if (ta) ta.focus(); }
+}
+
+// Lê só o cabeçalho do vídeo para saber a duração. null se o navegador não conseguir abrir.
+function readVideoDuration(url) {
+    return new Promise(resolve => {
+        const v = document.createElement('video');
+        const done = value => { clearTimeout(timer); v.removeAttribute('src'); resolve(value); };
+        const timer = setTimeout(() => done(null), 15000);
+        v.preload = 'metadata';
+        v.onloadedmetadata = () => done(Number.isFinite(v.duration) ? v.duration : null);
+        v.onerror = () => done(null);
+        v.src = url;
+    });
+}
+
+function mediaPill(media, icon, label, clearCall) {
+    const info = [Regras.formatarTamanho(media.size), media.duration].filter(Boolean).join(' · ');
+    return `<span class="file-pill" title="${esc(media.name)}"><i data-lucide="${icon}"></i><span class="file-pill-name">${esc(media.name)}</span><span class="text-muted">${esc(info)}</span><button type="button" class="icon-btn icon-btn-sm" aria-label="Remover ${label}" onclick="${clearCall}"><i data-lucide="x"></i></button></span>`;
+}
+function fileButton(i, kind, icon, label) {
+    const regra = Regras.ARQUIVOS_AULA[kind];
+    const accept = [...regra.mimes, ...regra.extensoes.map(e => `.${e}`)].join(',');
+    return `<label class="btn btn-secondary btn-sm file-btn"><input type="file" class="sr-only" accept="${accept}" aria-label="${label} da aula ${i + 1}" onchange="draftLessonFile(${i}, '${kind}', this)"><i data-lucide="${icon}"></i> ${label}</label>`;
+}
+function lessonContentFields(l, i) {
+    return `
+                <div class="lesson-content">
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${l.video ? mediaPill(l.video, 'film', 'vídeo', `draftLessonClear(${i}, 'video')`) : fileButton(i, 'video', 'upload', 'Enviar vídeo')}
+                        ${l.pdf ? mediaPill(l.pdf, 'file-text', 'PDF', `draftLessonClear(${i}, 'pdf')`) : fileButton(i, 'pdf', 'paperclip', 'PDF de apoio')}
+                        ${l.text == null ? `<button type="button" class="btn btn-secondary btn-sm" onclick="draftLessonText(${i}, true)"><i data-lucide="align-left"></i> Texto de apoio</button>` : ''}
+                    </div>
+                    ${l.text != null ? `
+                    <div class="mt-2">
+                        <div class="flex items-center justify-between gap-2"><label class="field-label" for="cd-l${i}-text">Texto de apoio da aula ${i + 1}</label><button type="button" class="btn btn-ghost btn-sm" onclick="draftLessonText(${i}, false)"><i data-lucide="x"></i> Remover texto</button></div>
+                        <textarea id="cd-l${i}-text" class="textarea" rows="4" placeholder="Resumo, links ou orientações que o corretor lê junto com o vídeo" oninput="draftLesson(${i}, 'text', this.value)">${esc(l.text)}</textarea>
+                    </div>` : ''}
+                </div>`;
+}
 // Aula que já existia em curso com alunos não pode ser apagada (seção 7 do documento de perfis)
 function draftLessonLocked(lesson) { return STATE.courseDraft.hasStudents && !!lesson.id; }
 function draftRemoveLesson(i) {
@@ -119,13 +191,17 @@ function viewCriarCurso() {
         </div>
         <div class="label-mono mt-4 mb-2">Aulas <em class="text-danger">*</em></div>
         ${d.hasStudents ? `<div class="alert alert-info mb-3"><i data-lucide="info"></i><div>Este curso já tem alunos. As aulas existentes podem ser renomeadas, mas não apagadas; você pode adicionar aulas novas.</div></div>` : ''}
-        <div class="space-y-2">
+        <p class="field-hint mb-3">Cada aula tem um vídeo (${Regras.ARQUIVOS_AULA.video.formatos}, até 2 GB). PDF (até ${Regras.ARQUIVOS_AULA.pdf.maxMB} MB) e texto de apoio são opcionais. Aula sem vídeo mostra um vídeo simulado.</p>
+        <div class="space-y-3">
             ${d.lessons.map((l, i) => `
-            <div class="flex items-center gap-2">
-                <span class="lesson-num">${i + 1}</span>
-                <input class="input flex-1" aria-label="Título da aula ${i + 1}" value="${esc(l.title)}" placeholder="Título da aula" oninput="draftLesson(${i}, 'title', this.value)">
-                <label class="check-chip" title="Exercício de múltipla escolha ao final da aula"><input type="checkbox" ${l.quiz ? 'checked' : ''} ${draftLessonLocked(l) ? 'disabled' : ''} onchange="draftLesson(${i}, 'quiz', this.checked)"> <span>Exercício</span></label>
-                <button class="icon-btn" aria-label="Remover aula ${i + 1}" onclick="draftRemoveLesson(${i})" ${d.lessons.length === 1 || draftLessonLocked(l) ? 'disabled' : ''}><i data-lucide="trash-2"></i></button>
+            <div class="lesson-edit">
+                <div class="flex items-center gap-2">
+                    <span class="lesson-num">${i + 1}</span>
+                    <input class="input flex-1" aria-label="Título da aula ${i + 1}" value="${esc(l.title)}" placeholder="Título da aula" oninput="draftLesson(${i}, 'title', this.value)">
+                    <label class="check-chip" title="Exercício de múltipla escolha ao final da aula"><input type="checkbox" ${l.quiz ? 'checked' : ''} ${draftLessonLocked(l) ? 'disabled' : ''} onchange="draftLesson(${i}, 'quiz', this.checked)"> <span>Exercício</span></label>
+                    <button class="icon-btn" aria-label="Remover aula ${i + 1}" onclick="draftRemoveLesson(${i})" ${d.lessons.length === 1 || draftLessonLocked(l) ? 'disabled' : ''}><i data-lucide="trash-2"></i></button>
+                </div>
+                ${lessonContentFields(l, i)}
             </div>`).join('')}
         </div>
         <p class="field-error" id="cd-lessons-error" hidden></p>
@@ -216,7 +292,10 @@ function saveCourse() {
     let nextLesson = 1 + Math.max(0, ...(editing ? editing.lessons : []).map(l => Number(String(l.id).replace(/\D/g, '')) || 0));
     const lessons = d.lessons.map(l => {
         const old = editing && l.id ? editing.lessons.find(x => x.id === l.id) : null;
-        return old ? { ...old, title: l.title.trim(), quiz: l.quiz } : L(`l${nextLesson++}`, l.title.trim(), '30min', l.quiz);
+        const base = old ? { ...old, title: l.title.trim(), quiz: l.quiz } : L(`l${nextLesson++}`, l.title.trim(), '30min', l.quiz);
+        const content = { video: l.video || null, pdf: l.pdf || null, text: String(l.text ?? '').trim() || null };
+        // Com vídeo de verdade, a duração da aula passa a ser a do vídeo
+        return { ...base, ...content, duration: (l.video && l.video.duration) || base.duration };
     });
     if (excl) lessons.push((editing && editing.lessons.find(l => l.type === 'presencial')) || L(`l${nextLesson++}`, 'Prova presencial', '2h', false, 'presencial'));
 
@@ -277,7 +356,7 @@ function editCourse(courseId) {
         ...COURSE_DRAFT_EMPTY(),
         editingId: c.id, hasStudents: courseEnrollmentCount(c) > 0,
         title: c.title, type: c.type, category: c.category, hours: c.hours,
-        lessons: c.lessons.filter(l => l.type !== 'presencial').map(l => ({ id: l.id, title: l.title, quiz: l.quiz })),
+        lessons: c.lessons.filter(l => l.type !== 'presencial').map(l => ({ id: l.id, title: l.title, quiz: l.quiz, video: l.video || null, pdf: l.pdf || null, text: l.text || null })),
         scope: excl ? c.regional : c.scope, regional: excl ? c.regional : STATE.regional,
         deadlineDays: courseDeadlineDays(c),
         turmas: excl ? c.turmas.map(t => ({ ...t })) : [TURMA_DRAFT_EMPTY()],

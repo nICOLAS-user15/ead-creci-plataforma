@@ -236,7 +236,48 @@
         return null;
     }
 
+    /* L-11 / L-16: conteúdo da aula. O vídeo fica na própria plataforma; PDF e texto de apoio são opcionais.
+       Formatos que os navegadores tocam sem instalar nada. Os limites de tamanho são proposta do protótipo (a validar). */
+    const ARQUIVOS_AULA = {
+        video: { rotulo: 'vídeo', extensoes: ['mp4', 'webm'], mimes: ['video/mp4', 'video/webm'], maxMB: 2048, formatos: 'MP4 ou WebM' },
+        pdf:   { rotulo: 'PDF',   extensoes: ['pdf'],         mimes: ['application/pdf'],         maxMB: 20,   formatos: 'PDF' },
+    };
+
+    /* arquivo = { nome, tipo (MIME), tamanho (bytes) }. Devolve null (ok) ou a mensagem de erro. */
+    function validarArquivoAula(tipo, arquivo) {
+        const regra = ARQUIVOS_AULA[tipo];
+        if (!regra) return 'Tipo de arquivo desconhecido.';
+        const ext = String(arquivo && arquivo.nome || '').toLowerCase().split('.').pop();
+        const mime = String(arquivo && arquivo.tipo || '').toLowerCase();
+        if (!regra.extensoes.includes(ext) && !regra.mimes.includes(mime)) return `Envie o ${regra.rotulo} em formato ${regra.formatos}.`;
+        if (!(Number(arquivo.tamanho) > 0)) return 'O arquivo está vazio.';
+        if (Number(arquivo.tamanho) > regra.maxMB * 1024 * 1024) {
+            return `O ${regra.rotulo} passa do limite de ${regra.maxMB >= 1024 ? `${regra.maxMB / 1024} GB` : `${regra.maxMB} MB`}.`;
+        }
+        return null;
+    }
+
+    /* Duração do vídeo (segundos) no formato usado nas aulas: '45s', '12min', '1h05min'. */
+    function formatarDuracao(segundos) {
+        const s = Math.round(Number(segundos));
+        if (!(s > 0)) return null;
+        if (s < 60) return `${s}s`;
+        const min = Math.round(s / 60);
+        if (min < 60) return `${min}min`;
+        const h = Math.floor(min / 60), resto = min % 60;
+        return resto ? `${h}h${String(resto).padStart(2, '0')}min` : `${h}h`;
+    }
+
+    /* Tamanho de arquivo para exibir: '850 KB', '12,4 MB', '1,2 GB'. */
+    function formatarTamanho(bytes) {
+        const b = Number(bytes) || 0;
+        if (b < 1024 * 1024) return `${Math.max(1, Math.round(b / 1024))} KB`;
+        if (b < 1024 * 1024 * 1024) return `${(b / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+        return `${(b / 1024 / 1024 / 1024).toFixed(1).replace('.', ',')} GB`;
+    }
+
     return {
+        ARQUIVOS_AULA, validarArquivoAula, formatarDuracao, formatarTamanho,
         TEXTO_CERTIFICADO_PADRAO, preencherCoringas, validarCurso,
         APROVACAO_MINIMA_PCT, QUESTOES_POR_EXERCICIO, TENTATIVAS_POR_EXERCICIO,
         PRAZO_ATIVIDADE_HORAS, PRAZO_APOS_LEMBRETE_HORAS, ATRASO_PRIMEIRA_AULA_DIAS,
