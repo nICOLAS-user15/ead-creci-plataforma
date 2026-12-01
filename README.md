@@ -41,6 +41,7 @@ Todo o acesso é **exclusivo a corretores de imóveis**. Aprovação: no mínimo
 |---------|----------|
 | [requisitos.md](docs/requisitos.md) | Matriz de rastreabilidade (RF, RN, RNF) ligada aos slides |
 | [lacunas-e-perguntas.md](docs/lacunas-e-perguntas.md) | Agenda de alinhamento com o gestor |
+| [perfis-e-entidades.md](docs/perfis-e-entidades.md) | O que cada perfil pode fazer e como os dados se ligam (regra do protótipo) |
 | [prompts.md](docs/prompts.md) | Log de engenharia de prompts: falhas da IA e correções |
 | [comparativo-moodle.md](docs/comparativo-moodle.md) | Comparativo Moodle × sob medida |
 | [plano-etapas-e-tecnologias.md](docs/plano-etapas-e-tecnologias.md) | Fases, stack do protótipo e stack recomendada |
