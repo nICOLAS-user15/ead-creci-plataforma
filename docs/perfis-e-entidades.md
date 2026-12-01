@@ -111,7 +111,7 @@ Um mesmo e-mail não pode ser de corretor e de administrador. A tela Usuários d
 | **Nota presencial** | Nota da prova de um aluno do Exclusivo | matrícula, nota em %, quem lançou, quando |
 | **Entrega de PTAM** | Cada envio de PDF | matrícula, arquivo, data, situação (Em análise, Concluído, Reapresentar, Rejeitado), parecer, quem analisou |
 | **Certificado** | Comprovante de aprovação | matrícula, código de validação, data de emissão |
-| **Pedido de alteração** | Pedido do Master para mexer em curso de uma Regional | curso, tipo (criar, editar, excluir), mudanças pedidas, situação (pendente, aceito, recusado), motivo da recusa, datas |
+| **Pedido de alteração** | Pedido do Master para mexer em curso de uma Regional | curso, Regional, tipo (criar, editar, encerrar, reabrir, excluir), mudanças pedidas, situação (pendente, aceito, recusado), motivo da recusa, quem pediu e quem respondeu, datas |
 | **Relatório enviado** | Fotografia dos dados que o Regional enviou | Regional, quem enviou, data do envio, período, filtros usados, linhas do relatório |
 | **Notificação** | Aviso para um usuário | destinatário, texto, data, lida? |
 
@@ -156,12 +156,13 @@ Em palavras:
 ## 6. Fluxos entre perfis
 
 ### Master altera curso de uma Regional (D-02)
-1. O Master abre o curso na pasta da Regional e faz a mudança (criar, editar ou excluir).
-2. A mudança **não vale ainda**: vira um pedido pendente, e o Regional recebe uma notificação.
-3. O Regional vê o que muda (antes e depois) e **aceita** ou **recusa**, com motivo.
-4. Se aceitar, a mudança é aplicada. Nos dois casos, o Master é notificado.
+1. O Master abre o curso na pasta da Regional e faz a mudança: editar, encerrar, reabrir ou excluir. Para criar, escolhe a Regional no campo "Onde o curso fica" da tela Criar curso.
+2. A mudança **não vale ainda**: vira um pedido pendente, e só o(s) Administrador(es) Regional(is) daquela Regional recebe(m) a notificação.
+3. Na tela **Pedidos**, o Regional vê o que muda (hoje × depois) e **aceita** ou **recusa**. A recusa exige motivo.
+4. Se aceitar, a mudança é aplicada. Nos dois casos, o Master é notificado (com o motivo, se recusado).
+5. O Master acompanha, na mesma tela Pedidos, a situação de tudo o que pediu.
 
-Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional continua podendo editar o curso, e o pedido mostra o aviso de que o curso mudou.
+Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional continua podendo editar o curso, e o pedido mostra o aviso de que o curso mudou. Pedido de exclusão não pode ser aceito se o curso passou a ter alunos.
 
 ### Prova presencial (D-03)
 1. O Regional agenda data e local da prova da turma.

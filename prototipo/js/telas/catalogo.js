@@ -96,7 +96,7 @@ function courseFolders(list) {
         const courses = list.filter(c => Permissoes.donoDoCurso(c) === owner);
         const national = owner === Permissoes.NACIONAL;
         const name = national ? 'Nacional' : `CRECI-${owner} · ${regionalInfo(owner).estado}`;
-        const hint = national ? 'você gerencia' : 'gerenciados pelo Administrador Regional';
+        const hint = national ? 'você gerencia' : 'gerenciados pelo Administrador Regional; suas mudanças viram pedidos';
         return `
         <details class="panel course-folder" data-owner="${esc(owner)}" ${STATE.catalog.closedFolders.includes(owner) ? '' : 'open'} ontoggle="toggleCourseFolder('${esc(owner)}', this.open)">
             <summary class="panel-head" style="cursor:pointer">
@@ -116,10 +116,15 @@ function toggleCourseFolder(owner, open) {
     if (!open && i < 0) closed.push(owner);
 }
 
-// Ações de quem gerencia o curso (D-01, D-02): editar, encerrar ou reabrir, excluir
+// Ações de quem gerencia o curso (D-01): editar, encerrar ou reabrir, excluir.
+// O Master também as vê nos cursos das Regionais, mas lá cada ação vira um pedido (D-02).
 function courseAdminActions(c) {
-    if (!canOn('curso.gerenciar', Permissoes.donoDoCurso(c))) return '';
-    return `
+    const owner = Permissoes.donoDoCurso(c);
+    if (!canOn('curso.gerenciar', owner) && !canOn('curso.pedir', owner)) return '';
+    // Com pedido pendente, o Master espera a resposta; o Regional continua podendo alterar o curso
+    const pending = pendingRequest(c.id) ? `<button class="btn btn-ghost btn-sm" onclick="switchView('pedidos')" title="Pedido do Master aguardando resposta"><i data-lucide="hourglass"></i> Pedido pendente</button>` : '';
+    if (pending && !canOn('curso.gerenciar', owner)) return pending;
+    return `${pending}
         <button class="icon-btn" title="Editar" aria-label="Editar ${esc(c.title)}" onclick="editCourse('${c.id}')"><i data-lucide="pencil"></i></button>
         <button class="icon-btn" title="${c.closed ? 'Reabrir' : 'Encerrar'}" aria-label="${c.closed ? 'Reabrir' : 'Encerrar'} ${esc(c.title)}" onclick="toggleCourseClosed('${c.id}')"><i data-lucide="${c.closed ? 'lock-open' : 'lock'}"></i></button>
         <button class="icon-btn" title="Excluir" aria-label="Excluir ${esc(c.title)}" onclick="deleteCourse('${c.id}')"><i data-lucide="trash-2"></i></button>`;

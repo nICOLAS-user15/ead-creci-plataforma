@@ -182,6 +182,10 @@ const PTAM_STATUS = {
     rejected:  { label: 'Rejeitado',    badge: 'badge-danger',  icon: 'circle-x' },
 };
 
+// Pedidos do Master para cursos das Regionais (D-02). Preenchido durante a sessão (telas/pedidos.js).
+const PEDIDOS = [];
+
+// Notificações por perfil. Com "regional", só o usuário daquela Regional vê.
 const NOTIFS = {
     corretor: [
         { id: 'n1', icon: 'calendar-clock', title: 'Nova aula liberada', msg: 'Matemática Financeira e HP12C: a Aula 3 já está disponível.', time: 'Hoje, 07:00', read: false },
@@ -191,6 +195,6 @@ const NOTIFS = {
         { id: 'n3', icon: 'bar-chart-3', title: 'Novas inscrições', msg: '3 corretores da sua Regional se inscreveram esta semana.', time: 'Hoje, 08:12', read: false },
     ],
     admin_master: [
-        { id: 'n4', icon: 'file-spreadsheet', title: 'Notas pendentes', msg: 'Provas presenciais da Turma SP 2026.2 aguardam importação.', time: 'Ontem, 17:40', read: false },
+        { id: 'n4', icon: 'inbox', title: 'Pareceres aguardando análise', msg: 'Há PTAMs de SP e MG esperando parecer.', time: 'Ontem, 17:40', read: false },
     ],
 };

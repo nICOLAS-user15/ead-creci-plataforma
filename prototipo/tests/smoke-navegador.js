@@ -160,7 +160,7 @@
         check('Master lista cursos de todas as Regionais', ['SP', 'RJ', 'MG', 'PR', Permissoes.NACIONAL].every(d => visibleCourses().some(c => Permissoes.donoDoCurso(c) === d)));
         const folders = $$('#catalog-grid details.course-folder').map(d => d.dataset.owner);
         check('catálogo do Master em pastas, Nacional primeiro (D-02)', folders[0] === Permissoes.NACIONAL && ['SP', 'RJ', 'MG', 'PR'].every(r => folders.includes(r)), folders.join());
-        check('pasta de Regional não tem botões de edição para o Master', !$('details[data-owner="SP"] [onclick^="editCourse"]') && !!$('details[data-owner="NACIONAL"] [onclick^="editCourse"]'));
+        check('Master tem botões nos cursos nacionais e das Regionais (D-02)', !!$('details[data-owner="SP"] [onclick^="editCourse"]') && !!$('details[data-owner="NACIONAL"] [onclick^="editCourse"]'));
         switchView('relatorios');
         check('relatório inclui reprovações da sessão', /Reprovado/.test($('#report-tbody').textContent));
         toggleReportFilter('results', 'reprovado', true);
@@ -185,7 +185,9 @@
         switchView('criar-curso');
         Object.assign(STATE.courseDraft, { type: 'exclusivo', regional: 'MG', title: 'Turma X', lessons: [{ title: 'A', quiz: true }], turmas: [{ ...turmaOk }] });
         saveCourse();
-        check('Master não cria curso de Regional direto (D-02)', COURSES.length === n0 + 1);
+        const pedidoCriar = PEDIDOS[0];
+        check('curso de Regional criado pelo Master vira pedido, não curso (D-02)', COURSES.length === n0 + 1 && pedidoCriar?.tipo === 'criar' && pedidoCriar.regional === 'MG' && pedidoCriar.status === 'pendente', JSON.stringify(pedidoCriar));
+        check('Regional de MG é avisado do pedido', NOTIFS.admin_regional.some(n => n.regional === 'MG' && /Turma X/.test(n.msg)));
 
         // Master edita e encerra curso nacional; não mexe em curso de Regional
         editCourse('c9');
@@ -198,14 +200,23 @@
         const c9After = courseById('c9').lessons.map(le => le.id);
         check('edição muda o nome, mantém as aulas com alunos e acrescenta aula', courseById('c9').title.endsWith('(2027)') && c9After.slice(0, -1).join() === c9Lessons && new Set(c9After).size === c9After.length, c9After.join());
         switchView('catalogo');
+        // Master pede mudanças em cursos de SP; nada muda até o Regional responder
         editCourse('x1');
-        check('Master não edita curso de Regional', STATE.view === 'catalogo' && !STATE.courseDraft.editingId, STATE.view);
+        check('Master abre a edição de curso de Regional como pedido', STATE.view === 'criar-curso' && STATE.courseDraft.editingId === 'x1' && /vira um <b>pedido<\/b>/.test($('#view-root').innerHTML), STATE.view);
+        STATE.courseDraft.title = 'Avaliação Imobiliária e PTAM (nova versão)';
+        saveCourse();
+        check('edição pedida não muda o curso antes do aceite', courseById('x1').title === 'Avaliação Imobiliária e PTAM' && pendingRequest('x1')?.tipo === 'editar');
+        toggleCourseClosed('x1');
+        check('só um pedido pendente por curso', PEDIDOS.filter(p => p.courseId === 'x1').length === 1 && !courseById('x1').closed);
+        toggleCourseClosed('x2');
+        check('pedido de encerramento não encerra antes do aceite', pendingRequest('x2')?.tipo === 'encerrar' && !courseById('x2').closed);
+        switchView('pedidos');
+        check('Master acompanha os pedidos enviados', STATE.view === 'pedidos' && $$('#view-root [data-request]').length === 3 && !$('#view-root [onclick^="answerRequest"]'), String($$('#view-root [data-request]').length));
         deleteCourse('c9');
         check('curso com alunos não é excluído: a tela oferece encerrar', !!courseById('c9') && /não pode ser excluído/.test($('#modal-title').textContent), $('#modal-title').textContent);
         toggleCourseClosed('c9');
         check('Master encerra curso nacional', courseById('c9').closed === true);
-        toggleCourseClosed('x1');
-        check('Master não encerra curso de Regional', !courseById('x1').closed);
+        check('Master não responde os próprios pedidos', (answerRequest(PEDIDOS[0].id, true), PEDIDOS[0].status === 'pendente'));
 
         // Admin regional
         await loginAs('admin_regional', 'PR', 'marcos.lima');
@@ -214,6 +225,18 @@
 
         await loginAs('admin_regional', 'MG');
         check('home do Admin Regional é Relatórios', STATE.view === 'relatorios', STATE.view);
+
+        // D-02: o Regional de MG só vê e só responde pedidos da sua Regional
+        check('Regional de MG não recebe aviso de pedido de SP', !visibleNotifs().some(n => /nova versão|Vendas de Alto Padrão/.test(n.msg)) && visibleNotifs().some(n => /Turma X/.test(n.msg)));
+        switchView('pedidos');
+        check('Regional de MG vê só o pedido da sua Regional', visibleRequests().length === 1 && visibleRequests()[0].regional === 'MG' && $$('#view-root [data-request]').length === 1, String(visibleRequests().length));
+        answerRequest(pendingRequest('x1').id, true);
+        check('Regional de MG não aceita pedido de SP', courseById('x1').title === 'Avaliação Imobiliária e PTAM' && !!pendingRequest('x1'));
+        const nCursos = COURSES.length;
+        answerRequest(pedidoCriar.id, true);
+        const criadoPorPedido = COURSES[COURSES.length - 1];
+        check('Regional aceita o pedido de criação e o curso passa a existir', COURSES.length === nCursos + 1 && criadoPorPedido.title === 'Turma X' && criadoPorPedido.regional === 'MG' && pedidoCriar.status === 'aceito', JSON.stringify(pedidoCriar.status));
+        check('Master é avisado do aceite', NOTIFS.admin_master.some(n => /aceito pela CRECI-MG/.test(n.title)));
         check('Admin Regional não vê Pareceres PTAM no menu', $('.nav-link[data-view="admin"]').hidden);
         switchView('admin');
         check('Admin Regional não acessa PTAM por URL/estado', STATE.view !== 'admin', STATE.view);
@@ -274,6 +297,21 @@
         simulateXlsx();
         check('planilha de notas fica só com alunos da Regional', STATE.importPreview.rows.length >= 1 && STATE.importPreview.rows.every(r => r.regional === 'MG'), JSON.stringify(STATE.importPreview.rows.map(r => r.regional)));
         STATE.importPreview = null;
+
+        // Regional de SP responde os pedidos de SP: recusa um (com motivo) e aceita outro
+        await loginAs('admin_regional', 'SP', 'carla.dias');
+        check('Regional de SP vê os pedidos pendentes no menu', $('#nav-count-pedidos').textContent === '2' && !$('#nav-count-pedidos').hidden, $('#nav-count-pedidos').textContent);
+        const pedidoEditar = pendingRequest('x1');
+        answerRequest(pedidoEditar.id, false, '   ');
+        check('recusa sem motivo não é aceita', pedidoEditar.status === 'pendente');
+        openRejectRequest(pedidoEditar.id);
+        $('#reject-reason').value = 'O nome do curso é definido pela Regional.';
+        answerRequest(pedidoEditar.id, false, $('#reject-reason').value);
+        check('Regional recusa com motivo e o curso não muda', pedidoEditar.status === 'recusado' && courseById('x1').title === 'Avaliação Imobiliária e PTAM' && pedidoEditar.reason.startsWith('O nome'));
+        check('Master recebe o motivo da recusa', NOTIFS.admin_master.some(n => /recusado/.test(n.title) && /definido pela Regional/.test(n.msg)));
+        answerRequest(pendingRequest('x2').id, true);
+        check('Regional aceita o encerramento e o curso é encerrado', courseById('x2').closed === true && !pendingRequest('x2'));
+        check('curso com pedido respondido aceita novo pedido', Regras.podeCriarPedido(PEDIDOS, 'x1').ok);
 
         // foco preso no modal
         await loginAs('corretor');

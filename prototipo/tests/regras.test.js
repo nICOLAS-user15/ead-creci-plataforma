@@ -138,3 +138,14 @@ test('curso com alunos não é excluído, só encerrado', () => {
     assert.equal(R.podeExcluirCurso(0).ok, true);
     assert.deepEqual(R.podeExcluirCurso(3), { ok: false, motivo: 'tem-alunos' });
 });
+
+test('D-02: um pedido pendente por curso; recusa exige motivo', () => {
+    const pedidos = [{ courseId: 'x1', status: 'pendente' }, { courseId: 'x2', status: 'recusado' }];
+    assert.equal(R.podeCriarPedido(pedidos, 'x1').motivo, 'pedido-pendente');
+    assert.equal(R.podeCriarPedido(pedidos, 'x2').ok, true, 'pedido já respondido não bloqueia');
+    assert.equal(R.podeCriarPedido(pedidos, null).ok, true, 'pedido de criação não tem curso');
+    assert.equal(R.validarRespostaPedido(pedidos[0], true), null);
+    assert.match(R.validarRespostaPedido(pedidos[0], false, '  '), /motivo/);
+    assert.equal(R.validarRespostaPedido(pedidos[0], false, 'Datas erradas'), null);
+    assert.match(R.validarRespostaPedido(pedidos[1], true), /já foi respondido/);
+});

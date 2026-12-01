@@ -51,6 +51,7 @@
         'relatorios':  ['relatorio.gerar', 'relatorio.receber'],
         'criar-curso': ['curso.gerenciar'],
         'usuarios':    ['usuarios.gerenciar'],
+        'pedidos':     ['pedido.responder', 'curso.pedir'],
     };
 
     const NOME_PERFIL = { corretor: 'corretor', admin_regional: 'Administrador Regional', admin_master: 'Administrador Master' };
