@@ -44,6 +44,14 @@ function requestCourseChange(tipo, course, dados, owner) {
     return true;
 }
 
+// Vídeo, PDF e texto de apoio de uma aula, em uma linha (do texto, o começo e o tamanho)
+function lessonContentSummary(l) {
+    const parts = [l.video ? `vídeo "${l.video.name}"` : 'vídeo simulado'];
+    if (l.pdf) parts.push(`PDF "${l.pdf.name}"`);
+    if (l.text) parts.push(l.text.length > 60 ? `texto "${l.text.slice(0, 60)}…" (${l.text.length} caracteres)` : `texto "${l.text}"`);
+    return `${l.title}: ${parts.join(', ')}`;
+}
+
 /* O que muda: resumo do curso em linhas comparáveis (antes × depois) */
 function courseSummary(c) {
     if (!c) return {};
@@ -55,6 +63,7 @@ function courseSummary(c) {
         'Tipo': c.type === 'exclusivo' ? 'Exclusivo' : 'Padrão',
         'Carga horária': `${c.hours}h`,
         'Aulas': (c.lessons || []).map(l => l.title).join('; '),
+        'Conteúdo das aulas': (c.lessons || []).filter(l => l.type !== 'presencial').map(lessonContentSummary).join('; '),
         ...(turmas !== null ? { 'Turmas': turmas } : { 'Prazo de participação': `${c.deadlineDays ?? 30} dias` }),
         'Texto do certificado': c.certText || Regras.TEXTO_CERTIFICADO_PADRAO,
         'Situação': c.closed ? 'Encerrado' : 'Aberto',

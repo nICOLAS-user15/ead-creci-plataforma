@@ -37,6 +37,7 @@ function renderClassroomList(course) {
             lesson.type === 'presencial' ? 'Presencial' : 'Vídeo',
             lesson.duration,
             lesson.quiz ? 'Exercício (conta para a nota final)' : '',
+            lesson.pdf || lesson.text ? 'Material de apoio' : '',
             st.score != null && lesson.type !== 'presencial' ? `Nota ${st.score}%` : '',
             st.score != null && lesson.type === 'presencial' ? `Nota ${st.score}%` : '',
         ].filter(Boolean).join(' · ');
@@ -122,11 +123,14 @@ function renderLesson(course, idx) {
     if (lesson.type === 'presencial') {
         content = examSection(course, st);
     } else {
-        content = `
+        // Vídeo enviado por quem criou o curso; sem vídeo, o protótipo mostra um vídeo simulado
+        content = lesson.video ? `
+        <video class="lesson-video mb-4" controls preload="metadata" playsinline src="${esc(lesson.video.url)}" onended="videoEnded()" aria-label="Vídeo da aula ${esc(lesson.title)}"></video>` : `
         <div class="video-mock mb-4">
             <div class="video-play"><i data-lucide="play"></i></div>
             <div class="video-bar"><span>${cr.watched || st.key === 'done' ? lesson.duration : '00:00'}</span><div class="progress"><span style="width:${cr.watched || st.key === 'done' ? 100 : 0}%;background:#fff"></span></div><span>${lesson.duration}</span></div>
         </div>`;
+        content += supportSection(lesson);
 
         if (cr.review) {
             content += `<div class="alert alert-success"><i data-lucide="eye"></i><div>Conteúdo aberto para consulta.</div></div>`;
@@ -140,7 +144,7 @@ function renderLesson(course, idx) {
         } else if (!cr.watched) {
             if (st.mustRewatch) content += `<div class="alert alert-danger mb-3"><i data-lucide="rotate-ccw"></i><div>O exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.</div></div>`;
             content += `<button class="btn btn-primary" onclick="markWatched()"><i data-lucide="circle-play"></i> Marcar vídeo como assistido</button>
-                        <p class="text-xs text-muted mt-2">No protótipo, o vídeo é simulado.</p>`;
+                        <p class="text-xs text-muted mt-2">${lesson.video ? 'Ao terminar o vídeo, a aula é marcada como assistida. No protótipo, o botão permite pular essa espera.' : 'No protótipo, o vídeo é simulado.'}</p>`;
         } else if (!lesson.quiz) {
             content += `<button class="btn btn-success" onclick="completeLesson()"><i data-lucide="check"></i> Concluir aula</button>`;
         } else {
@@ -207,6 +211,23 @@ function markWatched() {
             : { ...lp, watched: true };
     }
     renderClassroom();
+}
+
+// Fim do vídeo de verdade: conta como assistido (uma vez só, e não no modo consulta)
+function videoEnded() {
+    const cr = STATE.classroom;
+    if (cr && !cr.review && !cr.watched) markWatched();
+}
+
+/* PDF e texto de apoio da aula (L-11), opcionais. Ficam abertos também no modo consulta. */
+function supportSection(lesson) {
+    if (!lesson.pdf && !lesson.text) return '';
+    return `
+        <div class="mb-4">
+            <div class="label-mono mb-2">Material de apoio</div>
+            ${lesson.text ? `<div class="panel panel-body text-sm support-text mb-2" style="box-shadow:none">${esc(lesson.text)}</div>` : ''}
+            ${lesson.pdf ? `<a class="file-pill" href="${esc(lesson.pdf.url)}" target="_blank" rel="noopener" title="Abrir ${esc(lesson.pdf.name)} em outra aba"><i data-lucide="file-text"></i><span class="file-pill-name">${esc(lesson.pdf.name)}</span><span class="text-muted">${esc(Regras.formatarTamanho(lesson.pdf.size))} · abrir</span></a>` : ''}
+        </div>`;
 }
 
 function setAnswer(qi, oi) {

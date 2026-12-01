@@ -297,6 +297,33 @@
         saveCourse();
         check('Admin Regional não cria curso nacional nem de outra Regional', COURSES.length === n1 + 1);
 
+        // L-11 / L-16: a aula tem vídeo de verdade e, se quiser, PDF e texto de apoio
+        switchView('criar-curso');
+        const fileInput = file => ({ files: [file], value: 'x' });
+        STATE.courseDraft.title = 'Curso com conteúdo';
+        STATE.courseDraft.lessons[0].title = 'Aula com vídeo';
+        draftLessonFile(0, 'video', fileInput(new File(['x'], 'aula.avi', { type: 'video/x-msvideo' })));
+        check('vídeo em formato não aceito é recusado', !STATE.courseDraft.lessons[0].video);
+        draftLessonFile(0, 'video', fileInput(new File(['x'], 'aula1.mp4', { type: 'video/mp4' })));
+        draftLessonFile(0, 'pdf', fileInput(new File(['%PDF-1.4'], 'apostila.pdf', { type: 'application/pdf' })));
+        draftLessonText(0, true);
+        draftLesson(0, 'text', '  Leia o capítulo 2.  ');
+        const formHtml = $('#view-root').innerHTML;
+        check('formulário mostra o vídeo, o PDF e o campo de texto', /aula1\.mp4/.test(formHtml) && /apostila\.pdf/.test(formHtml) && !!$('#cd-l0-text'));
+        saveCourse();
+        const comConteudo = COURSES[COURSES.length - 1];
+        const aulaC = comConteudo.lessons[0];
+        check('aula guarda vídeo, PDF e texto de apoio', aulaC.video?.name === 'aula1.mp4' && aulaC.pdf?.name === 'apostila.pdf' && aulaC.text === 'Leia o capítulo 2.', JSON.stringify(aulaC));
+        openClassroom(comConteudo.id, true); openLesson(0);
+        check('sala de aula mostra o vídeo e o material de apoio', !!$('#modal-body video.lesson-video') && /Leia o capítulo 2/.test($('#modal-body').textContent) && !!$('#modal-body a.file-pill'));
+        closeModal();
+        editCourse(comConteudo.id);
+        check('edição traz o conteúdo da aula', STATE.courseDraft.lessons[0].video?.name === 'aula1.mp4' && STATE.courseDraft.lessons[0].text === 'Leia o capítulo 2.');
+        draftLessonClear(0, 'pdf');
+        saveCourse();
+        check('PDF removido na edição; o vídeo continua', !comConteudo.lessons[0].pdf && comConteudo.lessons[0].video?.name === 'aula1.mp4');
+        deleteCourse(comConteudo.id); confirmDeleteCourse(comConteudo.id);
+
         // D-03 / L-06: prova presencial com o Regional, só da sua Regional
         switchView('notas');
         check('Admin Regional acessa Prova presencial', STATE.view === 'notas', STATE.view);

@@ -486,6 +486,27 @@ button.lesson:hover { border-color: rgb(var(--c-primary) / .6); background: rgb(
 .video-play svg { width: 26px; height: 26px; margin-left: 3px; }
 .video-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: .6rem .8rem; display: flex; align-items: center; gap: .6rem; font: 500 .7rem 'JetBrains Mono', monospace; background: linear-gradient(transparent, rgb(0 0 0 / .55)); }
 .video-bar .progress { flex: 1; background: rgb(255 255 255 / .2); }
+.lesson-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #0b1424; }
+
+/* Conteúdo da aula: vídeo, PDF e texto de apoio (Criar/Editar curso e sala de aula) */
+.lesson-edit { border: 1px solid rgb(var(--c-line)); border-radius: 10px; padding: .6rem; }
+.lesson-content { margin: .5rem 0 0 calc(30px + .5rem); }
+.file-btn { cursor: pointer; }
+.file-btn:focus-within { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
+.file-pill {
+    display: inline-flex; align-items: center; gap: .4rem; max-width: 100%;
+    padding: .2rem .25rem .2rem .65rem; border: 1px solid rgb(var(--c-primary) / .4); border-radius: 999px;
+    background: rgb(var(--c-primary) / .06); font-size: .78rem; font-weight: 600;
+}
+.file-pill > svg { width: 15px; height: 15px; flex-shrink: 0; color: rgb(var(--c-primary)); }
+.file-pill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.file-pill .text-muted { white-space: nowrap; font-weight: 500; }
+a.file-pill { padding-right: .75rem; text-decoration: none; color: inherit; }
+a.file-pill:hover { background: rgb(var(--c-primary) / .12); }
+.icon-btn.icon-btn-sm { width: 26px; height: 26px; border-radius: 99px; }
+.icon-btn.icon-btn-sm svg { width: 14px; height: 14px; }
+.support-text { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.55; }
+@media (max-width: 640px) { .lesson-content { margin-left: 0; } }
 
 .quiz-q { border: 1px solid rgb(var(--c-line)); border-radius: 8px; padding: .9rem 1rem; }
 .quiz-opt { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: 6px; cursor: pointer; font-size: .84rem; }
@@ -978,7 +999,7 @@ html:not(.dark) .login {
 /* ── CELULAR / TOQUE: alvos de toque de pelo menos 44 px e texto legível ── */
 @media (pointer: coarse) {
     .btn, .btn-sm, .check-chip, .tab, .nav-link, .dropdown-item { min-height: 44px; }
-    .icon-btn { width: 44px; height: 44px; }
+    .icon-btn, .icon-btn.icon-btn-sm { width: 44px; height: 44px; }
     .bottom-nav-item { min-height: 52px; }
     .input, .select { min-height: 44px; font-size: 16px; } /* 16 px evita o zoom automático do iOS ao focar */
 }

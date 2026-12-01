@@ -32,6 +32,7 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - prova presencial de ponta a ponta: o Administrador Regional agenda data, horário e local por turma (o aluno não escolhe mais a data), lança as notas dos habilitados (uma a uma ou por planilha) e corrige com motivo registrado; a nota aprova ou reprova na hora; a tela "Notas presenciais" virou "Prova presencial";
   - relatórios enviados: o Administrador Regional envia ao Master uma fotografia do relatório da sua Regional (com observação); o Master lê os recebidos numa aba própria e gera ao vivo só os cursos nacionais; o relatório mostra a nota da prova presencial;
   - contas de exemplo de corretor e Administrador Regional nas 27 Regionais.
+- Conteúdo de verdade nas aulas (L-11 e L-16): quem cria ou edita o curso envia o vídeo de cada aula (MP4 ou WebM, até 2 GB) e, se quiser, um PDF de apoio (até 20 MB) e um texto de apoio. O corretor assiste ao vídeo na tela da aula, e a aula conta como assistida quando o vídeo termina. Aula sem vídeo continua com o vídeo simulado. No protótipo, os arquivos ficam só no navegador enquanto a página estiver aberta. Os limites de tamanho são proposta e ainda serão validados.
 
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.
