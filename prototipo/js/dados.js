@@ -41,6 +41,24 @@ const USERS = {
 };
 const STUDENT_NAME = () => USERS.corretor.name;
 
+/*
+ * Quem pode entrar (D-06, D-07). O e-mail é só a parte antes de @creci.org.br.
+ * No sistema real, os corretores vêm do cadastro oficial do CRECI e os administradores da lista mantida pelo Master
+ * (tela Usuários). Aqui o progresso de cursos é um só, de demonstração, para qualquer corretor que entrar.
+ */
+const CORRETORES_ATIVOS = [
+    { email: 'monteiro.lobato', name: 'Monteiro Lobato',   creci: '123456-F', regional: 'SP' },
+    { email: 'joao.silva',      name: 'João da Silva',     creci: '123987-F', regional: 'SP' },
+    { email: 'roberto.mendes',  name: 'Roberto Mendes',    creci: '556677-F', regional: 'MG' },
+    { email: 'ana.costa',       name: 'Ana Beatriz Costa', creci: '112233-F', regional: 'RJ' },
+];
+const ADMINISTRADORES = [
+    { email: 'carla.dias',    name: 'Carla Dias',    perfil: 'admin_regional', regional: 'SP', matricula: '0215' },
+    { email: 'helena.prado',  name: 'Helena Prado',  perfil: 'admin_regional', regional: 'MG', matricula: '0392' },
+    { email: 'paulo.souza',   name: 'Paulo Souza',   perfil: 'admin_regional', regional: 'MG', matricula: '0410' },
+    { email: 'ricardo.alves', name: 'Ricardo Alves', perfil: 'admin_master',   regional: 'DF', matricula: '0007' },
+];
+
 const CATEGORIAS = ['Finanças', 'Jurídico', 'Marketing', 'Vendas', 'Gestão', 'Avaliação', 'Mercado'];
 
 function L(id, title, duration, quiz = true, type = 'video') { return { id, title, duration, quiz, type }; }

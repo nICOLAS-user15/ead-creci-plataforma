@@ -4,10 +4,19 @@
     window.addEventListener('error', e => errors.push(String(e.message)));
     const check = (name, cond, extra = '') => out.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  -> ' + extra}`);
     const sleep = ms => new Promise(r => setTimeout(r, ms));
-    const loginAs = async (p, reg = 'SP') => {
+    // contas do cadastro simulado (dados.js)
+    const CONTA = { corretor: ['SP', 'monteiro.lobato'], admin_regional: ['MG', 'helena.prado'], admin_master: ['DF', 'ricardo.alves'] };
+    // tenta entrar; devolve a mensagem de erro do e-mail ('' se o e-mail foi aceito)
+    const tryLogin = (p, reg, email) => {
         if (STATE.loggedIn) logout();
         selectRegional(reg); selectProfile(p);
-        $('#login-email').value = USERS[p].emailLocal; submitEmail(); openMagicLink();
+        $('#login-email').value = email; submitEmail();
+        return $('#login-email-error').hidden ? '' : $('#login-email-error').textContent;
+    };
+    const loginAs = async (p, reg = CONTA[p][0], email = CONTA[p][1]) => {
+        const erro = tryLogin(p, reg, email);
+        if (erro) throw new Error(`login de ${email} recusado: ${erro}`);
+        openMagicLink();
         await sleep(700);
     };
     // faz o exercício da aula idx do curso; certo = true acerta tudo, false erra tudo
@@ -37,7 +46,17 @@
         check('certificado é validado sem login', !STATE.loggedIn && /Certificado válido/.test($('#val-result').textContent), $('#val-result').textContent.slice(0, 80));
         closeModal();
 
+        // D-06 / D-07: o e-mail é conferido com o perfil e a Regional escolhidos
+        check('e-mail fora do cadastro é recusado', /cadastro de corretores ativos/.test(tryLogin('corretor', 'SP', 'fulano.qualquer')));
+        check('corretor na Regional errada é recusado', /CRECI-SP/.test(tryLogin('corretor', 'MG', 'monteiro.lobato')));
+        check('corretor não entra como Administrador Master', /Administrador Master/.test(tryLogin('admin_master', 'SP', 'monteiro.lobato')));
+        check('Administrador Regional não entra como Master', /Administrador Master/.test(tryLogin('admin_master', 'MG', 'helena.prado')));
+        check('e-mail recusado não abre a plataforma', !STATE.loggedIn && STATE.loginStep === 3);
+        selectRegional('MG'); selectProfile('admin_regional');
+        check('e-mail de exemplo da Regional escolhida já vem preenchido', ['helena.prado', 'paulo.souza'].includes($('#login-email').value), $('#login-email').value);
+
         await loginAs('corretor');
+        check('nome do usuário vem do cadastro', currentUser().name === 'Monteiro Lobato' && userEmail() === 'monteiro.lobato@creci.org.br');
         check('home do corretor é Todos os Cursos', STATE.view === 'catalogo', STATE.view);
         const navs = $$('.nav-section[data-perm="aula.cursar"] .nav-link').map(b => b.textContent.trim());
         check('abas na ordem do PPTX', navs.join('|') === 'Todos os Cursos|Meus Cursos|Meus Certificados', navs.join('|'));
@@ -115,6 +134,19 @@
         check('Master não vê Notas presenciais (D-03)', $('.nav-link[data-view="notas"]').hidden);
         switchView('certificados');
         check('Validar certificado saiu do menu dos administradores (D-05)', STATE.view !== 'certificados', STATE.view);
+
+        // D-06: o Master mantém a lista de administradores
+        switchView('usuarios');
+        check('Master abre a tela Usuários', STATE.view === 'usuarios' && $$('#users-tbody tr').length === ADMINISTRADORES.length, STATE.view);
+        Object.assign(STATE.adminDraft, { nome: 'Teste', email: 'joao.silva', perfil: 'admin_regional', regional: 'SP' });
+        addAdmin();
+        check('e-mail de corretor não vira administrador', !ADMINISTRADORES.some(a => a.email === 'joao.silva'));
+        Object.assign(STATE.adminDraft, { nome: 'Marcos Lima', email: 'marcos.lima', perfil: 'admin_regional', regional: 'PR' });
+        addAdmin();
+        check('Master adiciona Administrador Regional', ADMINISTRADORES.some(a => a.email === 'marcos.lima' && a.regional === 'PR'));
+        removeAdmin('ricardo.alves');
+        check('Master não remove a si mesmo', ADMINISTRADORES.some(a => a.email === 'ricardo.alves'));
+        switchView('relatorios');
         switchView('catalogo');
         check('Master lista cursos de todas as Regionais', ['SP', 'RJ', 'MG', 'PR', Permissoes.NACIONAL].every(d => visibleCourses().some(c => Permissoes.donoDoCurso(c) === d)));
         switchView('relatorios');
@@ -144,6 +176,10 @@
         check('Master não cria curso de Regional direto (D-02)', COURSES.length === n0 + 1);
 
         // Admin regional
+        await loginAs('admin_regional', 'PR', 'marcos.lima');
+        check('administrador adicionado pelo Master consegue entrar', STATE.loggedIn && STATE.profile === 'admin_regional' && currentUser().name === 'Marcos Lima');
+        check('Admin Regional não abre a tela Usuários', (switchView('usuarios'), STATE.view !== 'usuarios') && $('.nav-link[data-view="usuarios"]').hidden, STATE.view);
+
         await loginAs('admin_regional', 'MG');
         check('home do Admin Regional é Relatórios', STATE.view === 'relatorios', STATE.view);
         check('Admin Regional não vê Pareceres PTAM no menu', $('.nav-link[data-view="admin"]').hidden);

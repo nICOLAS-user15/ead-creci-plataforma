@@ -65,12 +65,20 @@ function selectRegional(sigla) {
     showLoginStep(2);
 }
 
+// Contas do cadastro simulado para o perfil escolhido (as da Regional escolhida primeiro)
+function demoAccounts(profile) {
+    const list = profile === 'corretor' ? CORRETORES_ATIVOS : ADMINISTRADORES.filter(a => a.perfil === profile);
+    return [...list].sort((a, b) => (b.regional === STATE.regional) - (a.regional === STATE.regional));
+}
+
 function selectProfile(profile) {
     if (!PROFILES[profile]) return;
     STATE.profile = profile;
     $('#step3-profile').textContent = PROFILES[profile].short;
-    const input = $('#login-email');
-    input.value = USERS[profile].emailLocal;
+    const accounts = demoAccounts(profile);
+    const own = accounts.find(a => a.regional === STATE.regional);
+    $('#login-email').value = own ? own.email : '';
+    $('#login-email-hint').textContent = `Contas de exemplo deste perfil: ${accounts.map(a => `${a.email} (${a.regional})`).join(', ')}.`;
     setEmailError('');
     showLoginStep(3);
 }
@@ -95,6 +103,12 @@ function submitEmail(event) {
     }
     if (!value) return setEmailError('Informe o seu e-mail institucional.');
     if (!/^[a-z0-9]+([._][a-z0-9]+)*$/.test(value)) return setEmailError('Caracteres especiais não são aceitos (ex.: / ( % &).');
+
+    // D-06: o e-mail precisa estar cadastrado para o perfil e a Regional escolhidos
+    const access = Permissoes.conferirAcesso({ perfil: STATE.profile, regional: STATE.regional, email: value }, CORRETORES_ATIVOS, ADMINISTRADORES);
+    if (!access.ok) return setEmailError(access.motivo);
+    const c = access.conta;
+    Object.assign(USERS[STATE.profile], { name: c.name, emailLocal: c.email, creci: c.creci || `Matrícula ${c.matricula}` });
 
     setEmailError('');
     STATE.emailLocal = value;

@@ -23,6 +23,7 @@ const STATE = {
     fontScale: 100,
     report: { q: '', from: '', to: '', courses: [], results: [], regionals: [] },
     courseDraft: null,
+    adminDraft: null,
 };
 
 // Permissões: a tabela fica em permissoes.js (cópia de docs/perfis-e-entidades.md)
