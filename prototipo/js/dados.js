@@ -37,7 +37,7 @@ const PROFILES = {
 const USERS = {
     corretor:       { name: 'Monteiro Lobato', creci: '123456-F', emailLocal: 'monteiro.lobato', phone: '(11) 98765-4321', birth: '1985-04-18', photo: null },
     admin_regional: { name: 'Helena Prado',    creci: 'Matrícula 0392', emailLocal: 'helena.prado', phone: '(11) 3456-7890', birth: '1979-09-02', photo: null },
-    admin_master:   { name: 'Ricardo Alves',   creci: 'Matrícula 0007', emailLocal: 'ricardo.alves', phone: '(61) 99876-1234', birth: '1974-01-27', photo: null },
+    admin_master:   { name: 'Ricardo Alves',   creci: 'Matrícula 0007', emailLocal: 'ricardo.alves', phone: '(11) 99876-1234', birth: '1974-01-27', photo: null },
 };
 const STUDENT_NAME = () => USERS.corretor.name;
 
@@ -56,7 +56,7 @@ const ADMINISTRADORES = [
     { email: 'carla.dias',    name: 'Carla Dias',    perfil: 'admin_regional', regional: 'SP', matricula: '0215' },
     { email: 'helena.prado',  name: 'Helena Prado',  perfil: 'admin_regional', regional: 'MG', matricula: '0392' },
     { email: 'paulo.souza',   name: 'Paulo Souza',   perfil: 'admin_regional', regional: 'MG', matricula: '0410' },
-    { email: 'ricardo.alves', name: 'Ricardo Alves', perfil: 'admin_master',   regional: 'DF', matricula: '0007' },
+    { email: 'ricardo.alves', name: 'Ricardo Alves', perfil: 'admin_master',   regional: 'SP', matricula: '0007' },
 ];
 
 const CATEGORIAS = ['Finanças', 'Jurídico', 'Marketing', 'Vendas', 'Gestão', 'Avaliação', 'Mercado'];

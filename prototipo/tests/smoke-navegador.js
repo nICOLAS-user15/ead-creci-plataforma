@@ -5,7 +5,7 @@
     const check = (name, cond, extra = '') => out.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  -> ' + extra}`);
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     // contas do cadastro simulado (dados.js)
-    const CONTA = { corretor: ['SP', 'monteiro.lobato'], admin_regional: ['MG', 'helena.prado'], admin_master: ['DF', 'ricardo.alves'] };
+    const CONTA = { corretor: ['SP', 'monteiro.lobato'], admin_regional: ['MG', 'helena.prado'], admin_master: ['SP', 'ricardo.alves'] };
     // tenta entrar; devolve a mensagem de erro do e-mail ('' se o e-mail foi aceito)
     const tryLogin = (p, reg, email) => {
         if (STATE.loggedIn) logout();
