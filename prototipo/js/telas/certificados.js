@@ -1,5 +1,5 @@
 /*
- * Certificados: lista do corretor, validação por código (também pública, na tela de login) e visualização.
+ * Certificados: lista do corretor, validação por código (D-05: só em Meus Certificados) e visualização.
  */
 'use strict';
 
@@ -59,18 +59,6 @@ function validationForm() {
         <button type="submit" class="btn btn-primary btn-block mt-3"><i data-lucide="search-check"></i> Validar</button>
         <div id="val-result" class="mt-4" aria-live="polite"></div>
     </form>`;
-}
-
-// D-05: qualquer pessoa confere um certificado pela tela de login, sem entrar na plataforma
-function openPublicValidation() {
-    openModal({
-        title: 'Validar certificado',
-        icon: 'badge-check',
-        body: `<p class="text-sm text-muted px-1">Confira se um certificado emitido pela plataforma EAD CRECI é verdadeiro. Não é preciso entrar.</p>${validationForm()}`,
-        footer: `<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`,
-    });
-    const input = $('#val-code');
-    if (input) input.focus();
 }
 
 function fillCode(code) {

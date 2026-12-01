@@ -160,7 +160,7 @@ const CERTS = [
     { id: 'cert-h1', courseId: null, courseTitle: 'Lucro Imobiliário e Legislação', date: '17/10/2025', code: '4678-B17C', hours: 30, regional: 'SP', owner: 'corretor' },
     { id: 'cert-h2', courseId: null, courseTitle: 'Captação de Imóveis Urbanos', date: '02/08/2025', code: '3291-A09D', hours: 20, regional: 'SP', owner: 'corretor' },
 ];
-// Certificados de outros corretores (só para a validação pública)
+// Certificados de outros corretores (para testar a validação por código em Meus Certificados)
 const OTHER_CERTS = [
     { code: '8812-C04A', name: 'Ana Beatriz Costa', courseTitle: 'Avaliação Imobiliária e PTAM', date: '20/09/2026', hours: 60, regional: 'RJ' },
     { code: '5530-D71B', name: 'João da Silva', courseTitle: 'Direito Imobiliário Aplicado', date: '11/07/2026', hours: 40, regional: 'SP' },

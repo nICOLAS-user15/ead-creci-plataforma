@@ -41,11 +41,7 @@
     const enroll = id => { enrollCourse(id); $('#terms-check').checked = true; confirmEnroll(id); };
 
     try {
-        // D-05: validação pública, antes de entrar
-        openPublicValidation();
-        fillCode('8812-C04A');
-        check('certificado é validado sem login', !STATE.loggedIn && /Certificado válido/.test($('#val-result').textContent), $('#val-result').textContent.slice(0, 80));
-        closeModal();
+        check('tela de login não tem validação de certificado (D-05)', !$('#app-login [onclick*="alid"]'));
 
         // D-06 / D-07: o e-mail é conferido com o perfil e a Regional escolhidos
         check('e-mail fora do cadastro é recusado', /cadastro de corretores ativos/.test(tryLogin('corretor', 'SP', 'fulano.qualquer')));
@@ -57,6 +53,13 @@
         check('e-mail de exemplo da Regional escolhida já vem preenchido', ['helena.prado', 'paulo.souza'].includes($('#login-email').value), $('#login-email').value);
 
         await loginAs('corretor');
+        // D-05: o corretor valida certificados em Meus Certificados
+        switchView('certificados');
+        fillCode('8812-C04A');
+        check('corretor valida certificado por código em Meus Certificados', /Certificado válido/.test($('#val-result').textContent), $('#val-result').textContent.slice(0, 80));
+        fillCode('0000-AAAA');
+        check('código inexistente é recusado', /não encontrado/.test($('#val-result').textContent));
+        switchView('catalogo');
         check('nome do usuário vem do cadastro', currentUser().name === 'Monteiro Lobato' && userEmail() === 'monteiro.lobato@creci.org.br');
         check('home do corretor é Todos os Cursos', STATE.view === 'catalogo', STATE.view);
         const navs = $$('.nav-section[data-perm="aula.cursar"] .nav-link').map(b => b.textContent.trim());

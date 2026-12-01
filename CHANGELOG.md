@@ -21,7 +21,7 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - permissões reunidas em um arquivo só (`prototipo/js/permissoes.js`), em vez de espalhadas pelas telas;
   - o Administrador Regional cria cursos da sua Regional e importa as notas presenciais; no catálogo, vê só os cursos da sua Regional;
   - o Administrador Master cria só cursos nacionais, e o relatório dele mostra só os cursos nacionais;
-  - a validação de certificado virou pública, na tela de login, e saiu do menu dos administradores;
+  - a validação de certificado saiu do menu dos administradores e fica só em Meus Certificados, do corretor;
   - o login confere o e-mail: só entra quem está cadastrado para o perfil e a Regional escolhidos (antes, qualquer e-mail entrava);
   - tela Usuários do Master, para adicionar, alterar e remover administradores;
   - curso Exclusivo com turmas: cada turma tem datas e vagas; o aluno escolhe a turma na inscrição e, reprovado, pode entrar em outra turma;
