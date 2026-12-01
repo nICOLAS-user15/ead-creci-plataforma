@@ -1,6 +1,7 @@
 /*
  * Criar, editar, encerrar e excluir curso (D2 s15 a s18).
  * D-01/D-02: o Regional gerencia os cursos da sua Regional; o Master, os cursos nacionais.
+ * Quando o Master mexe em curso de Regional, a mudança vira um pedido (telas/pedidos.js) que o Regional aceita ou recusa.
  */
 'use strict';
 
@@ -23,6 +24,14 @@ const COURSE_DRAFT_EMPTY = () => ({
 // O Master só cria cursos nacionais; o Regional, só da sua Regional. A abrangência não é escolhida.
 function draftScope() { return canOn('curso.gerenciar', Permissoes.NACIONAL) ? 'Nacional' : STATE.regional; }
 function draftOwner(d) { return Permissoes.donoDoCurso({ type: d.type, scope: d.scope, regional: d.regional }); }
+// Gravar direto (dono do curso) ou por pedido (Master em curso de Regional)?
+function draftIsRequest(d) { const owner = draftOwner(d); return !canOn('curso.gerenciar', owner) && canOn('curso.pedir', owner); }
+// Master escolhe onde o curso fica: Nacional (direto) ou uma Regional (pedido). Exclusivo só existe em Regional.
+function draftSetOwner(value) {
+    const d = STATE.courseDraft;
+    if (value === Permissoes.NACIONAL) { d.scope = 'Nacional'; d.type = 'padrao'; } else { d.scope = value; d.regional = value; }
+    renderView();
+}
 
 function draftField(key, value) { STATE.courseDraft[key] = value; if (key === 'certText') updateCertPreview(); }
 function draftLesson(i, key, value) { STATE.courseDraft.lessons[i][key] = value; }
@@ -83,20 +92,28 @@ function viewCriarCurso() {
     const excl = d.type === 'exclusivo';
     const editing = !!d.editingId;
     const tabs = [['estrutura', 'Estrutura'], ['inscricao', 'Inscrição e Participação'], ['certificado', 'Certificado']];
-    // Exclusivo é sempre de uma Regional (RN-02), então só o Regional cria
-    const canExclusive = canOn('curso.gerenciar', STATE.regional);
+    // Exclusivo é sempre de uma Regional (RN-02)
+    const canExclusive = d.scope !== 'Nacional';
+    const request = draftIsRequest(d);
+    const ownerSelect = can('curso.pedir') && !editing ? `
+            <div class="md:col-span-2"><label class="field-label" for="cd-owner">Onde o curso fica</label>
+                <select id="cd-owner" class="select" onchange="draftSetOwner(this.value)">
+                    <option value="${Permissoes.NACIONAL}" ${d.scope === 'Nacional' ? 'selected' : ''}>Nacional: para corretores de todas as Regionais</option>
+                    ${REGIONAIS.map(r => `<option value="${r.sigla}" ${d.scope === r.sigla ? 'selected' : ''}>CRECI-${r.sigla} · ${esc(r.estado)} (pedido ao Administrador Regional)</option>`).join('')}
+                </select></div>` : '';
     const regionalName = `CRECI-${esc(d.regional)} · ${esc(regionalInfo(d.regional).estado)}`;
     const typeLabel = excl ? 'Exclusivo: turmas com datas e prova presencial' : 'Padrão: disponível indefinidamente';
     let panel = '';
     if (d.tab === 'estrutura') {
         panel = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${ownerSelect}
             <div class="md:col-span-2"><label class="field-label" for="cd-title">Nome do curso <em>*</em></label>
                 <input id="cd-title" class="input" value="${esc(d.title)}" placeholder="Ex.: Inteligência Artificial para Corretores" oninput="draftField('title', this.value)"><p class="field-error" id="cd-title-error" hidden></p></div>
             <div><label class="field-label" for="cd-type">Tipo de curso</label>
                 ${editing ? `<p class="text-sm pt-2">${typeLabel}</p><p class="field-hint">O tipo não muda depois que o curso é criado.</p>`
                 : canExclusive ? `<select id="cd-type" class="select" onchange="draftType(this.value)"><option value="padrao" ${!excl ? 'selected' : ''}>Padrão: disponível indefinidamente</option><option value="exclusivo" ${excl ? 'selected' : ''}>Exclusivo: turmas com datas e prova presencial</option></select>`
-                : `<p class="text-sm pt-2">Padrão, para todo o Brasil</p><p class="field-hint">Cursos de uma Regional são criados pelo Administrador Regional dela.</p>`}</div>
+                : `<p class="text-sm pt-2">Padrão, para todo o Brasil</p><p class="field-hint">Curso Exclusivo só existe em uma Regional.</p>`}</div>
             <div><label class="field-label" for="cd-hours">Carga horária (h)</label>
                 <input id="cd-hours" class="input" type="number" min="1" value="${esc(d.hours)}" oninput="draftField('hours', Number(this.value))"></div>
         </div>
@@ -154,6 +171,7 @@ function viewCriarCurso() {
         title: editing ? 'Editar Curso' : 'Criar Curso',
         subtitle: editing ? `Alterando "${esc(courseById(d.editingId)?.title || '')}". As mudanças valem quando você salvar.` : ownerText,
     })}
+    ${request ? `<div class="alert alert-warning mb-4"><i data-lucide="git-pull-request"></i><div>Este curso é da <b>CRECI-${esc(draftOwner(d))}</b>. Ao salvar, a mudança vira um <b>pedido</b> ao Administrador Regional e só vale depois que ele aceitar.</div></div>` : ''}
     <div class="panel">
         <div class="tabs" role="tablist" aria-label="Etapas do cadastro do curso">
             ${tabs.map(([k, label]) => `<button role="tab" class="tab ${d.tab === k ? 'active' : ''}" aria-selected="${d.tab === k}" onclick="draftTab('${k}')">${label}</button>`).join('')}
@@ -162,7 +180,7 @@ function viewCriarCurso() {
         <div class="flex justify-end gap-2 p-4 border-t border-line">
             ${editing ? `<button class="btn btn-ghost" onclick="cancelCourseEdit()">Cancelar</button>`
                       : `<button class="btn btn-ghost" onclick="STATE.courseDraft = COURSE_DRAFT_EMPTY(); renderView()">Limpar</button>`}
-            <button class="btn btn-primary" onclick="saveCourse()"><i data-lucide="check"></i> ${editing ? 'Salvar alterações' : 'Criar curso'}</button>
+            <button class="btn btn-primary" onclick="saveCourse()"><i data-lucide="${request ? 'send' : 'check'}"></i> ${request ? 'Enviar pedido' : editing ? 'Salvar alterações' : 'Criar curso'}</button>
         </div>
     </div>`;
 }
@@ -179,7 +197,9 @@ function turmaName(t, regional, used) {
 function saveCourse() {
     const d = STATE.courseDraft;
     const editing = d.editingId ? courseById(d.editingId) : null;
-    if (!canOn('curso.gerenciar', draftOwner(d))) return showToast('Você não tem permissão para criar ou alterar curso nesta Regional.', 'error');
+    const owner = draftOwner(d);
+    const request = draftIsRequest(d);
+    if (!request && !canOn('curso.gerenciar', owner)) return showToast('Você não tem permissão para criar ou alterar curso nesta Regional.', 'error');
     const excl = d.type === 'exclusivo';
     const errors = Regras.validarCurso({
         titulo: d.title, tipo: d.type, aulas: d.lessons.map(l => l.title), prazoDias: d.deadlineDays,
@@ -209,39 +229,69 @@ function saveCourse() {
     });
 
     const fields = { title: d.title.trim(), category: d.category, hours: d.hours || 1, lessons, certText: d.certText, ...(excl ? { turmas } : { deadlineDays: d.deadlineDays }) };
-    if (editing) {
-        Object.assign(editing, fields);
+    const created = editing ? null : {
+        type: d.type, icon: excl ? 'graduation-cap' : 'book-open', modality: excl ? 'EAD + Presencial' : 'Online',
+        description: 'Curso criado no protótipo.', closed: false,
+        ...(excl ? { regional: d.regional, requiresExam: true, requiresPtam: false } : { scope: d.scope }),
+        ...fields,
+    };
+    if (request) {
+        if (!requestCourseChange(editing ? 'editar' : 'criar', editing, editing ? fields : created, owner)) return;
+    } else if (editing) {
+        applyCourseEdit(editing, fields);
         showToast(`Curso "${editing.title}" atualizado.`, 'success');
     } else {
-        COURSES.push({
-            id: newId('n'), type: d.type, icon: excl ? 'graduation-cap' : 'book-open', modality: excl ? 'EAD + Presencial' : 'Online',
-            description: 'Curso criado no protótipo.', closed: false,
-            ...(excl ? { regional: d.regional, requiresExam: true, requiresPtam: false } : { scope: d.scope, edition: `Edição ${1 + COURSES.length}` }),
-            ...fields,
-        });
+        addCourse(created);
         showToast(`Curso "${fields.title}" criado e já aparece em Todos os Cursos.`, 'success');
     }
     STATE.courseDraft = COURSE_DRAFT_EMPTY();
     switchView('catalogo');
 }
 
+// Grava um curso novo (direto, ou quando o Regional aceita o pedido de criação)
+function addCourse(data) {
+    const course = { ...data, id: newId('n'), version: 1 };
+    if (course.type !== 'exclusivo') course.edition = `Edição ${1 + COURSES.length}`;
+    COURSES.push(course);
+    return course;
+}
+
+// Grava a edição. Vagas ocupadas vêm do curso atual (podem ter mudado desde que o pedido foi feito).
+function applyCourseEdit(course, fields) {
+    const turmas = fields.turmas && fields.turmas.map(t => {
+        const now = turmaById(course, t.id);
+        return { ...t, seatsTaken: now ? now.seatsTaken : t.seatsTaken };
+    });
+    Object.assign(course, fields, turmas ? { turmas } : {});
+    course.version = (course.version || 1) + 1;
+}
+
 /* Editar: carrega o curso no mesmo formulário da criação */
 function editCourse(courseId) {
     const c = courseById(courseId);
     if (!c) return;
-    if (!canOn('curso.gerenciar', Permissoes.donoDoCurso(c))) return showToast('Você não tem permissão para alterar este curso.', 'error');
+    if (!canChangeCourse(c)) return;
     const excl = c.type === 'exclusivo';
     STATE.courseDraft = {
         ...COURSE_DRAFT_EMPTY(),
         editingId: c.id, hasStudents: courseEnrollmentCount(c) > 0,
         title: c.title, type: c.type, category: c.category, hours: c.hours,
         lessons: c.lessons.filter(l => l.type !== 'presencial').map(l => ({ id: l.id, title: l.title, quiz: l.quiz })),
-        scope: excl ? STATE.regional : c.scope, regional: excl ? c.regional : STATE.regional,
+        scope: excl ? c.regional : c.scope, regional: excl ? c.regional : STATE.regional,
         deadlineDays: courseDeadlineDays(c),
         turmas: excl ? c.turmas.map(t => ({ ...t })) : [TURMA_DRAFT_EMPTY()],
         certText: c.certText || Regras.TEXTO_CERTIFICADO_PADRAO,
     };
     switchView('criar-curso');
+}
+
+/* Quem pode mexer no curso: o dono (direto) ou o Master (por pedido, se não houver outro pendente) */
+function canChangeCourse(c) {
+    const owner = Permissoes.donoDoCurso(c);
+    if (canOn('curso.gerenciar', owner)) return true;
+    if (!canOn('curso.pedir', owner)) { showToast('Você não tem permissão para alterar este curso.', 'error'); return false; }
+    if (!Regras.podeCriarPedido(PEDIDOS, c.id).ok) { showToast('Este curso já tem um pedido pendente. Aguarde a resposta do Administrador Regional.', 'warning'); return false; }
+    return true;
 }
 
 function cancelCourseEdit() {
@@ -252,9 +302,14 @@ function cancelCourseEdit() {
 /* Encerrar: o curso sai do catálogo dos corretores, mas histórico, notas e certificados continuam. Pode ser reaberto. */
 function toggleCourseClosed(courseId) {
     const c = courseById(courseId);
-    if (!c) return;
-    if (!canOn('curso.gerenciar', Permissoes.donoDoCurso(c))) return showToast('Você não tem permissão para alterar este curso.', 'error');
+    if (!c || !canChangeCourse(c)) return;
+    if (!canOn('curso.gerenciar', Permissoes.donoDoCurso(c))) {
+        closeModal();
+        requestCourseChange(c.closed ? 'reabrir' : 'encerrar', c, null, Permissoes.donoDoCurso(c));
+        return refresh();
+    }
     c.closed = !c.closed;
+    c.version = (c.version || 1) + 1;
     showToast(c.closed ? `Curso "${c.title}" encerrado. Não aceita novas inscrições; quem está inscrito continua.` : `Curso "${c.title}" reaberto para inscrições.`, c.closed ? 'info' : 'success');
     closeModal();
     refresh();
@@ -263,8 +318,8 @@ function toggleCourseClosed(courseId) {
 /* Excluir: só curso que nunca teve aluno. Com alunos, a saída é encerrar. */
 function deleteCourse(courseId) {
     const c = courseById(courseId);
-    if (!c) return;
-    if (!canOn('curso.gerenciar', Permissoes.donoDoCurso(c))) return showToast('Você não tem permissão para excluir este curso.', 'error');
+    if (!c || !canChangeCourse(c)) return;
+    const request = !canOn('curso.gerenciar', Permissoes.donoDoCurso(c));
     const n = courseEnrollmentCount(c);
     if (!Regras.podeExcluirCurso(n).ok) {
         return openModal({
@@ -273,15 +328,15 @@ function deleteCourse(courseId) {
             body: `<p class="text-sm">"${esc(c.title)}" já teve <b>${n} matrícula(s)</b>. Excluir apagaria o histórico, as notas e os certificados desses alunos.</p>
                    <p class="text-sm mt-2">${c.closed ? 'O curso já está encerrado: não aparece para novas inscrições.' : 'Você pode <b>encerrar</b> o curso: ele sai do catálogo dos corretores, e o histórico continua guardado.'}</p>`,
             footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal()">Voltar</button>
-                     ${c.closed ? '' : `<button class="btn btn-primary" onclick="toggleCourseClosed('${c.id}')"><i data-lucide="lock"></i> Encerrar curso</button>`}`,
+                     ${c.closed ? '' : `<button class="btn btn-primary" onclick="toggleCourseClosed('${c.id}')"><i data-lucide="lock"></i> ${request ? 'Pedir encerramento' : 'Encerrar curso'}</button>`}`,
         });
     }
     openModal({
         title: 'Excluir curso',
         icon: 'trash-2',
-        body: `<p class="text-sm">Excluir "${esc(c.title)}"? O curso nunca teve alunos. Esta ação não pode ser desfeita.</p>`,
+        body: `<p class="text-sm">Excluir "${esc(c.title)}"? O curso nunca teve alunos. Esta ação não pode ser desfeita.${request ? ` Como o curso é da CRECI-${esc(Permissoes.donoDoCurso(c))}, a exclusão vira um pedido ao Administrador Regional.` : ''}</p>`,
         footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal()">Voltar</button>
-                 <button class="btn btn-primary" id="confirm-delete-course" onclick="confirmDeleteCourse('${c.id}')"><i data-lucide="trash-2"></i> Excluir</button>`,
+                 <button class="btn btn-primary" id="confirm-delete-course" onclick="confirmDeleteCourse('${c.id}')"><i data-lucide="${request ? 'send' : 'trash-2'}"></i> ${request ? 'Pedir exclusão' : 'Excluir'}</button>`,
     });
 }
 
@@ -289,7 +344,13 @@ function confirmDeleteCourse(courseId) {
     const i = COURSES.findIndex(c => c.id === courseId);
     if (i < 0) return closeModal();
     const c = COURSES[i];
-    if (!canOn('curso.gerenciar', Permissoes.donoDoCurso(c)) || !Regras.podeExcluirCurso(courseEnrollmentCount(c)).ok) return closeModal();
+    const owner = Permissoes.donoDoCurso(c);
+    if (!Regras.podeExcluirCurso(courseEnrollmentCount(c)).ok) return closeModal();
+    if (!canOn('curso.gerenciar', owner)) {
+        closeModal();
+        if (canChangeCourse(c)) requestCourseChange('excluir', c, null, owner);
+        return refresh();
+    }
     COURSES.splice(i, 1);
     closeModal();
     showToast(`Curso "${c.title}" excluído.`, 'info');

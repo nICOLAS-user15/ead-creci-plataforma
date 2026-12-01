@@ -26,7 +26,9 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - tela Usuários do Master, para adicionar, alterar e remover administradores;
   - curso Exclusivo com turmas: cada turma tem datas e vagas; o aluno escolhe a turma na inscrição e, reprovado, pode entrar em outra turma;
   - catálogo do Master em pastas: Nacional e uma por Regional;
-  - cursos podem ser editados, encerrados, reabertos e excluídos por quem os gerencia. Curso com alunos não é excluído, só encerrado; as vagas não ficam abaixo dos inscritos; aula já feita por alunos não é apagada.
+  - cursos podem ser editados, encerrados, reabertos e excluídos por quem os gerencia. Curso com alunos não é excluído, só encerrado; as vagas não ficam abaixo dos inscritos; aula já feita por alunos não é apagada;
+  - pedido de alteração: quando o Master cria, edita, encerra, reabre ou exclui curso de uma Regional, a mudança vira um pedido; o Regional aceita ou recusa (com motivo) na tela Pedidos, e o Master é avisado. Um pedido pendente por curso;
+  - notificações com Regional: aviso de uma Regional não aparece para administradores de outra.
 
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.

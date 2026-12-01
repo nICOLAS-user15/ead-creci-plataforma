@@ -26,6 +26,7 @@ function renderChrome() {
     $('#dd-user-email').textContent = userEmail();
 
     updatePtamCount();
+    updateRequestCount();
     renderNotifs();
     icons();
 }
@@ -66,12 +67,15 @@ function closeDropdowns() { $$('.dropdown.open').forEach(d => d.classList.remove
 /* Notificações */
 function pushNotif(profile, notif) {
     NOTIFS[profile] = NOTIFS[profile] || [];
-    NOTIFS[profile].unshift({ id: `n${Date.now()}${Math.random().toString(16).slice(2, 6)}`, time: 'Agora', read: false, ...notif });
+    NOTIFS[profile].unshift({ id: newId('notif'), time: 'Agora', read: false, ...notif });
     if (profile === STATE.profile) renderNotifs();
 }
 
+// Notificação com Regional só aparece para o usuário daquela Regional
+function visibleNotifs() { return (NOTIFS[STATE.profile] || []).filter(n => !n.regional || n.regional === STATE.regional); }
+
 function renderNotifs() {
-    const list = NOTIFS[STATE.profile] || [];
+    const list = visibleNotifs();
     const unread = list.filter(n => !n.read).length;
     const badge = $('#notif-badge');
     badge.textContent = unread > 9 ? '9+' : unread;
@@ -90,7 +94,7 @@ function renderNotifs() {
 }
 
 function markAllNotifsRead() {
-    (NOTIFS[STATE.profile] || []).forEach(n => { n.read = true; });
+    visibleNotifs().forEach(n => { n.read = true; });
     renderNotifs();
 }
 
@@ -124,6 +128,7 @@ function renderView() {
         relatorios: viewRelatorios,
         'criar-curso': viewCriarCurso,
         usuarios: viewUsuarios,
+        pedidos: viewPedidos,
     };
     try {
         root.innerHTML = `<div class="animate-in">${(renderers[STATE.view] || viewMeusCursos)()}</div>`;
@@ -147,4 +152,5 @@ function refresh() {
     if (wrapper) wrapper.classList.remove('animate-in');
     if (main) main.scrollTop = top;
     updatePtamCount();
+    updateRequestCount();
 }

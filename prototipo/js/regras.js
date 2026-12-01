@@ -177,6 +177,22 @@
         return Number(matriculas) > 0 ? { ok: false, motivo: 'tem-alunos' } : { ok: true, motivo: null };
     }
 
+    /* D-02: o Master altera curso de Regional por pedido, que só vale com o aceite do Regional.
+       Um curso só pode ter um pedido pendente de cada vez (seção 6 do documento de perfis).
+       Pedido de criação (cursoId vazio) não tem curso ainda, então não esbarra nessa regra. */
+    function podeCriarPedido(pedidos, cursoId) {
+        if (!cursoId) return { ok: true, motivo: null };
+        const pendente = (pedidos || []).some(p => p.courseId === cursoId && p.status === 'pendente');
+        return pendente ? { ok: false, motivo: 'pedido-pendente' } : { ok: true, motivo: null };
+    }
+
+    /* Resposta do Regional: aceitar ou recusar. Recusa exige motivo, para o Master entender o porquê. */
+    function validarRespostaPedido(pedido, aceitar, motivoRecusa) {
+        if (!pedido || pedido.status !== 'pendente') return 'Este pedido já foi respondido.';
+        if (!aceitar && !String(motivoRecusa || '').trim()) return 'Informe o motivo da recusa.';
+        return null;
+    }
+
     return {
         TEXTO_CERTIFICADO_PADRAO, preencherCoringas, validarCurso,
         APROVACAO_MINIMA_PCT, QUESTOES_POR_EXERCICIO, TENTATIVAS_POR_EXERCICIO,
@@ -185,5 +201,6 @@
         diaLiberacaoAula, diaLimiteCurso,
         melhorTentativa, tentativasRestantes, situacaoPrazoAtividade,
         avaliarPadrao, avaliarExclusivo, podeInscrever, turmasParaInscricao, podeExcluirCurso,
+        podeCriarPedido, validarRespostaPedido,
     };
 });
