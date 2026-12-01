@@ -36,6 +36,7 @@
         submitQuiz();
         closeModal();
     };
+    const turmaOk = { name: '', seats: 20, seatsTaken: 0, enrollFrom: '2027-01-01', enrollTo: '2027-01-31', classFrom: '2027-02-01', classTo: '2027-03-31', closed: false };
     const termsOpen = () => $('#modal').classList.contains('active') && !!$('#terms-check');
     const enroll = id => { enrollCourse(id); $('#terms-check').checked = true; confirmEnroll(id); };
 
@@ -113,16 +114,24 @@
         for (let i = 0; i < 27; i++) advanceDay();
         check('c2 reprovado por prazo (31 dias)', !isEnrolled('c2') && PROGRESS.history.some(h => h.courseId === 'c2' && h.motivo === 'prazo-encerrado'), JSON.stringify(PROGRESS.history[0]));
 
-        // Exclusivo: prova < 6 reprova
-        enroll('x1');
-        check('vaga contada', courseById('x1').seatsTaken === 32);
+        // Exclusivo com turmas (L-09): prova abaixo de 60% reprova na turma; o aluno pode entrar em outra
+        const x1 = courseById('x1');
+        enrollCourse('x1');
+        check('inscrição em Exclusivo oferece as turmas abertas', termsOpen() && $$('input[name="enroll-turma"]').length === 2, String($$('input[name="enroll-turma"]').length));
+        $('#terms-check').checked = true; confirmEnroll('x1');
+        check('vaga contada na turma escolhida', PROGRESS.enrollments.x1.turmaId === 't1' && turmaById(x1, 't1').seatsTaken === 32, JSON.stringify(PROGRESS.enrollments.x1));
         PROGRESS.exams.x1 = { date: 'x', place: 'y', score: 50 };
         const l = courseById('x1').lessons;
         l.forEach(le => { if (le.type !== 'presencial') PROGRESS.enrollments.x1.lessons[le.id] = { done: true, score: 100, correct: 3, doneDay: PROGRESS.simDay }; });
         checkCompletion('x1');
-        check('x1 reprovado com nota 50% e perdeu acesso', !isEnrolled('x1') && wasFailed('x1'));
+        check('x1 reprovado com nota 50% e perdeu acesso', !isEnrolled('x1') && wasFailed('x1') && PROGRESS.history[0].turmaId === 't1');
         enrollCourse('x1');
-        check('reprovado em Exclusivo não reinscreve na mesma turma', !termsOpen());
+        const offered = $$('input[name="enroll-turma"]').map(i => i.value);
+        check('reprovado em Exclusivo só pode entrar em outra turma', termsOpen() && offered.join() === 't2', offered.join());
+        $('#terms-check').checked = true; confirmEnroll('x1');
+        check('reinscrição ficou na outra turma', PROGRESS.enrollments.x1?.turmaId === 't2' && turmaById(x1, 't2').seatsTaken === 6, JSON.stringify(PROGRESS.enrollments.x1));
+        enrollCourse('x2');
+        check('turma lotada não abre inscrição', !termsOpen());
 
         // Admin master
         await loginAs('admin_master');
@@ -149,6 +158,9 @@
         switchView('relatorios');
         switchView('catalogo');
         check('Master lista cursos de todas as Regionais', ['SP', 'RJ', 'MG', 'PR', Permissoes.NACIONAL].every(d => visibleCourses().some(c => Permissoes.donoDoCurso(c) === d)));
+        const folders = $$('#catalog-grid details.course-folder').map(d => d.dataset.owner);
+        check('catálogo do Master em pastas, Nacional primeiro (D-02)', folders[0] === Permissoes.NACIONAL && ['SP', 'RJ', 'MG', 'PR'].every(r => folders.includes(r)), folders.join());
+        check('pasta de Regional não tem botões de edição para o Master', !$('details[data-owner="SP"] [onclick^="editCourse"]') && !!$('details[data-owner="NACIONAL"] [onclick^="editCourse"]'));
         switchView('relatorios');
         check('relatório inclui reprovações da sessão', /Reprovado/.test($('#report-tbody').textContent));
         toggleReportFilter('results', 'reprovado', true);
@@ -171,9 +183,29 @@
         const novo = COURSES[COURSES.length - 1];
         check('curso criado pelo Master é nacional e entra no catálogo', COURSES.length === n0 + 1 && novo.title === 'Inteligência Artificial' && novo.deadlineDays === 20 && Permissoes.donoDoCurso(novo) === Permissoes.NACIONAL && STATE.view === 'catalogo');
         switchView('criar-curso');
-        Object.assign(STATE.courseDraft, { type: 'exclusivo', regional: 'MG', title: 'Turma X', lessons: [{ title: 'A', quiz: true }], enrollFrom: '2027-01-01', enrollTo: '2027-01-31', classFrom: '2027-02-01', classTo: '2027-03-31' });
+        Object.assign(STATE.courseDraft, { type: 'exclusivo', regional: 'MG', title: 'Turma X', lessons: [{ title: 'A', quiz: true }], turmas: [{ ...turmaOk }] });
         saveCourse();
         check('Master não cria curso de Regional direto (D-02)', COURSES.length === n0 + 1);
+
+        // Master edita e encerra curso nacional; não mexe em curso de Regional
+        editCourse('c9');
+        check('Master abre a edição de curso nacional', STATE.view === 'criar-curso' && STATE.courseDraft.editingId === 'c9' && STATE.courseDraft.hasStudents, STATE.view);
+        const c9Lessons = courseById('c9').lessons.map(le => le.id).join();
+        draftRemoveLesson(0);
+        STATE.courseDraft.title = 'Financiamento Imobiliário e Crédito (2027)';
+        draftAddLesson(); STATE.courseDraft.lessons[STATE.courseDraft.lessons.length - 1].title = 'Aula nova';
+        saveCourse();
+        const c9After = courseById('c9').lessons.map(le => le.id);
+        check('edição muda o nome, mantém as aulas com alunos e acrescenta aula', courseById('c9').title.endsWith('(2027)') && c9After.slice(0, -1).join() === c9Lessons && new Set(c9After).size === c9After.length, c9After.join());
+        switchView('catalogo');
+        editCourse('x1');
+        check('Master não edita curso de Regional', STATE.view === 'catalogo' && !STATE.courseDraft.editingId, STATE.view);
+        deleteCourse('c9');
+        check('curso com alunos não é excluído: a tela oferece encerrar', !!courseById('c9') && /não pode ser excluído/.test($('#modal-title').textContent), $('#modal-title').textContent);
+        toggleCourseClosed('c9');
+        check('Master encerra curso nacional', courseById('c9').closed === true);
+        toggleCourseClosed('x1');
+        check('Master não encerra curso de Regional', !courseById('x1').closed);
 
         // Admin regional
         await loginAs('admin_regional', 'PR', 'marcos.lima');
@@ -199,10 +231,38 @@
         Object.assign(STATE.courseDraft, { type: 'exclusivo', title: 'Turma X', lessons: [{ title: 'A', quiz: true }] });
         saveCourse();
         check('exclusivo sem datas é recusado na aba Inscrição', COURSES.length === n1 && STATE.courseDraft.tab === 'inscricao');
-        Object.assign(STATE.courseDraft, { enrollFrom: '2027-01-01', enrollTo: '2027-01-31', classFrom: '2027-02-01', classTo: '2027-03-31', seats: 20 });
+        STATE.courseDraft.turmas = [{ ...turmaOk }];
         saveCourse();
         const turmaX = COURSES[COURSES.length - 1];
-        check('curso criado pelo Regional fica na Regional dele', COURSES.length === n1 + 1 && turmaX.regional === 'MG' && turmaX.seats === 20, JSON.stringify({ r: turmaX.regional, s: turmaX.seats }));
+        check('curso criado pelo Regional fica na Regional dele', COURSES.length === n1 + 1 && turmaX.regional === 'MG' && turmaX.turmas[0].seats === 20 && turmaX.turmas[0].name === 'Turma MG 2027.1', JSON.stringify(turmaX.turmas));
+
+        // Editar: nova turma no curso; vagas nunca abaixo dos inscritos
+        editCourse(turmaX.id);
+        draftAddTurma();
+        Object.assign(STATE.courseDraft.turmas[1], { ...turmaOk, classFrom: '2027-08-01', classTo: '2027-10-31' });
+        saveCourse();
+        check('Regional acrescenta turma ao curso', turmaX.turmas.map(t => t.id).join() === 't1,t2' && turmaX.turmas[1].name === 'Turma MG 2027.2', JSON.stringify(turmaX.turmas.map(t => t.name)));
+        editCourse('x4');
+        STATE.courseDraft.turmas[0].seats = 5;
+        saveCourse();
+        check('vagas não ficam abaixo dos inscritos', courseById('x4').turmas[0].seats === 35 && STATE.view === 'criar-curso');
+        draftRemoveTurma(0);
+        check('turma com inscritos não é removida', STATE.courseDraft.turmas.length === 1);
+        cancelCourseEdit();
+        editCourse('x1');
+        check('Regional de MG não edita curso de SP', !STATE.courseDraft.editingId);
+
+        // Excluir: só curso sem alunos
+        switchView('criar-curso');
+        Object.assign(STATE.courseDraft, { title: 'Curso para excluir', lessons: [{ title: 'A', quiz: true }] });
+        saveCourse();
+        const descartavel = COURSES[COURSES.length - 1];
+        check('Regional cria curso Padrão da sua Regional', COURSES.length === n1 + 2 && descartavel.scope === 'MG', descartavel.scope);
+        deleteCourse(descartavel.id); confirmDeleteCourse(descartavel.id);
+        check('curso sem alunos é excluído', COURSES.length === n1 + 1 && !courseById(descartavel.id));
+        deleteCourse('x4'); confirmDeleteCourse('x4');
+        check('curso com alunos continua existindo', !!courseById('x4'));
+        closeModal();
         switchView('criar-curso');
         Object.assign(STATE.courseDraft, { type: 'padrao', scope: 'Nacional', title: 'Curso Y', lessons: [{ title: 'A', quiz: true }] });
         saveCourse();
@@ -218,6 +278,7 @@
         // foco preso no modal
         await loginAs('corretor');
         check('corretor de SP não vê o curso criado pela Regional MG', !visibleCourses().some(c => c.id === turmaX.id) && visibleCourses().some(c => c.title === 'Inteligência Artificial'));
+        check('curso encerrado some do catálogo do corretor', !visibleCourses().some(c => c.id === 'c9') && (enrollCourse('c9'), !termsOpen()));
         openProfile();
         const box = $('#modal-box');
         const fs = $$('button:not([disabled]), input:not([disabled]), select, textarea', box).filter(e => e.offsetParent);

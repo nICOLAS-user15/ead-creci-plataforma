@@ -34,7 +34,8 @@ _Atualizado em 01/12/2026_
 - [x] Documento de perfis e entidades ([docs/perfis-e-entidades.md](docs/perfis-e-entidades.md)) aprovado, 01/12/2026
 - [x] Permissões reunidas em `prototipo/js/permissoes.js`, com teste que confere o código contra o documento, 01/12/2026
 - [x] Login com e-mail conferido no cadastro e tela de Usuários do Master, 01/12/2026
-- [ ] Cursos com turmas, catálogo do Master em pastas e pedido de alteração com aceite do Regional
+- [x] Cursos com turmas, catálogo do Master em pastas, editar, encerrar e excluir curso, 01/12/2026
+- [ ] Pedido de alteração do Master em curso de Regional, com aceite do Regional
 - [ ] Prova presencial de ponta a ponta (agendar, lançar nota, aprovar ou reprovar)
 - [ ] Relatórios enviados pelo Regional e recebidos pelo Master
 - [ ] Apresentação refeita para demonstrar a evolução da v1 para a v2 (`apresentacao/`)
@@ -47,7 +48,7 @@ _Atualizado em 01/12/2026_
 
 ## Próximos passos
 
-1. Seguir a reestruturação do protótipo: cursos com turmas e pedido de alteração, depois prova presencial e relatórios
+1. Seguir a reestruturação do protótipo: pedido de alteração do Master, depois prova presencial e relatórios
 2. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 
 ## Decisões em aberto

@@ -62,6 +62,8 @@ const ADMINISTRADORES = [
 const CATEGORIAS = ['Finanças', 'Jurídico', 'Marketing', 'Vendas', 'Gestão', 'Avaliação', 'Mercado'];
 
 function L(id, title, duration, quiz = true, type = 'video') { return { id, title, duration, quiz, type }; }
+// Turma de curso Exclusivo: datas no formato AAAA-MM-DD (inscrições de/até, aulas de/até)
+function T(id, name, seats, seatsTaken, enrollFrom, enrollTo, classFrom, classTo) { return { id, name, seats, seatsTaken, enrollFrom, enrollTo, classFrom, classTo, closed: false }; }
 
 const COURSES = [
     { id: 'c1', title: 'Matemática Financeira e HP12C', type: 'padrao', scope: 'Nacional', category: 'Finanças', icon: 'calculator', hours: 20, modality: 'Online', edition: 'Edição 357',
@@ -101,24 +103,29 @@ const COURSES = [
       description: 'CAR, georreferenciamento, ITR e particularidades da venda de imóveis rurais.',
       lessons: [L('l1', 'Documentação rural', '35min'), L('l2', 'CAR e georreferenciamento', '35min'), L('l3', 'Avaliação de áreas rurais', '40min')] },
 
-    // ── Exclusivos: turmas fechadas por Regional, com prova presencial ──
-    { id: 'x1', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'SP', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial', edition: 'Turma SP 2026.2', seats: 40, seatsTaken: 31,
+    // Exclusivos: cada curso é de uma Regional e acontece em turmas, com prova presencial
+    { id: 'x1', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'SP', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
+      turmas: [T('t1', 'Turma SP 2026.2', 40, 31, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18'), T('t2', 'Turma SP 2027.1', 40, 5, '2026-11-01', '2027-01-31', '2027-02-01', '2027-04-30')],
       requiresExam: true, requiresPtam: true,
       description: 'Elaboração do Parecer Técnico de Avaliação Mercadológica, com envio do PTAM em PDF e prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
-    { id: 'x2', title: 'Vendas de Alto Padrão', type: 'exclusivo', regional: 'SP', category: 'Vendas', icon: 'gem', hours: 40, modality: 'EAD + Presencial', edition: 'Turma SP 2026.2', seats: 30, seatsTaken: 30,
+    { id: 'x2', title: 'Vendas de Alto Padrão', type: 'exclusivo', regional: 'SP', category: 'Vendas', icon: 'gem', hours: 40, modality: 'EAD + Presencial',
+      turmas: [T('t1', 'Turma SP 2026.2', 30, 30, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
       requiresExam: true, requiresPtam: false,
       description: 'Comportamento do cliente de luxo, network e negociação no mercado de alto padrão.',
       lessons: [L('l1', 'Perfil do Cliente de Luxo', '40min'), L('l2', 'Negociação Avançada', '45min'), L('l3', 'Prova presencial', '2h', false, 'presencial')] },
-    { id: 'x3', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'RJ', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial', edition: 'Turma RJ 2026.2', seats: 35, seatsTaken: 12,
+    { id: 'x3', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'RJ', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
+      turmas: [T('t1', 'Turma RJ 2026.2', 35, 12, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
       requiresExam: true, requiresPtam: true,
       description: 'Elaboração do Parecer Técnico de Avaliação Mercadológica, com envio do PTAM em PDF e prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
-    { id: 'x4', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'MG', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial', edition: 'Turma MG 2026.2', seats: 35, seatsTaken: 20,
+    { id: 'x4', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'MG', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
+      turmas: [T('t1', 'Turma MG 2026.2', 35, 20, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
       requiresExam: true, requiresPtam: true,
       description: 'Elaboração do Parecer Técnico de Avaliação Mercadológica, com envio do PTAM em PDF e prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
-    { id: 'x5', title: 'Perícia Judicial Imobiliária', type: 'exclusivo', regional: 'PR', category: 'Avaliação', icon: 'gavel', hours: 32, modality: 'EAD + Presencial', edition: 'Turma PR 2026.1', seats: 25, seatsTaken: 8,
+    { id: 'x5', title: 'Perícia Judicial Imobiliária', type: 'exclusivo', regional: 'PR', category: 'Avaliação', icon: 'gavel', hours: 32, modality: 'EAD + Presencial',
+      turmas: [T('t1', 'Turma PR 2026.1', 25, 8, '2026-03-01', '2026-11-30', '2026-04-01', '2026-12-18')],
       requiresExam: true, requiresPtam: false,
       description: 'Atuação do corretor como perito: laudos, quesitos e audiências.',
       lessons: [L('l1', 'O corretor como perito', '40min'), L('l2', 'Laudo pericial', '45min'), L('l3', 'Prova presencial', '2h', false, 'presencial')] },

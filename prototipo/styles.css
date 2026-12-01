@@ -983,3 +983,9 @@ html:not(.dark) .login {
     .input, .select { min-height: 44px; font-size: 16px; } /* 16 px evita o zoom automático do iOS ao focar */
 }
 .label-mono, .table th { font-size: max(.68rem, 11px); }
+
+/* Pastas de cursos no catálogo do Administrador Master */
+.course-folder > summary { list-style: none; }
+.course-folder > summary::-webkit-details-marker { display: none; }
+.course-folder > summary svg:last-child { transition: transform .15s; }
+.course-folder[open] > summary svg:last-child { transform: rotate(180deg); }
