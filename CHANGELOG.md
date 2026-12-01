@@ -23,7 +23,10 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - o Administrador Master cria só cursos nacionais, e o relatório dele mostra só os cursos nacionais;
   - a validação de certificado virou pública, na tela de login, e saiu do menu dos administradores;
   - o login confere o e-mail: só entra quem está cadastrado para o perfil e a Regional escolhidos (antes, qualquer e-mail entrava);
-  - tela Usuários do Master, para adicionar, alterar e remover administradores.
+  - tela Usuários do Master, para adicionar, alterar e remover administradores;
+  - curso Exclusivo com turmas: cada turma tem datas e vagas; o aluno escolhe a turma na inscrição e, reprovado, pode entrar em outra turma;
+  - catálogo do Master em pastas: Nacional e uma por Regional;
+  - cursos podem ser editados, encerrados, reabertos e excluídos por quem os gerencia. Curso com alunos não é excluído, só encerrado; as vagas não ficam abaixo dos inscritos; aula já feita por alunos não é apagada.
 
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.

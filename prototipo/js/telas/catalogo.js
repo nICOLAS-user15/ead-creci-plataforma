@@ -60,7 +60,7 @@ function setCatalogFilter(key, value) {
 }
 
 function clearCatalogFilters() {
-    STATE.catalog = { q: '', tipo: 'todos', categoria: 'todas', situacao: 'todas' };
+    STATE.catalog = { q: '', tipo: 'todos', categoria: 'todas', situacao: 'todas', closedFolders: [] };
     refresh();
 }
 
@@ -80,33 +80,79 @@ function updateCatalogGrid() {
     const count = $('#catalog-count');
     if (count) count.textContent = `${list.length} curso${list.length === 1 ? '' : 's'} encontrado${list.length === 1 ? '' : 's'}`;
 
-    grid.innerHTML = list.length
-        ? list.map(courseCard).join('')
-        : `<div class="panel sm:col-span-2 xl:col-span-3">${emptyState('search-x', 'Nenhum curso encontrado', 'Tente outro termo ou limpe os filtros.')}</div>`;
+    const empty = `<div class="panel sm:col-span-2 xl:col-span-3">${emptyState('search-x', 'Nenhum curso encontrado', 'Tente outro termo ou limpe os filtros.')}</div>`;
+    // D-02: o Master vê os cursos em pastas, uma para os nacionais e uma por Regional
+    const folders = scopeOf('curso.listar') === 'todas';
+    grid.className = folders ? 'space-y-3' : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4';
+    if (!list.length) grid.innerHTML = folders ? `<div class="grid">${empty}</div>` : empty;
+    else grid.innerHTML = folders ? courseFolders(list) : list.map(courseCard).join('');
     icons();
+}
+
+function courseFolders(list) {
+    const owners = [...new Set(list.map(Permissoes.donoDoCurso))]
+        .sort((a, b) => (b === Permissoes.NACIONAL) - (a === Permissoes.NACIONAL) || a.localeCompare(b));
+    return owners.map(owner => {
+        const courses = list.filter(c => Permissoes.donoDoCurso(c) === owner);
+        const national = owner === Permissoes.NACIONAL;
+        const name = national ? 'Nacional' : `CRECI-${owner} · ${regionalInfo(owner).estado}`;
+        const hint = national ? 'você gerencia' : 'gerenciados pelo Administrador Regional';
+        return `
+        <details class="panel course-folder" data-owner="${esc(owner)}" ${STATE.catalog.closedFolders.includes(owner) ? '' : 'open'} ontoggle="toggleCourseFolder('${esc(owner)}', this.open)">
+            <summary class="panel-head" style="cursor:pointer">
+                <span class="panel-head-icon"><i data-lucide="${national ? 'globe' : 'folder'}"></i></span>
+                <div class="flex-1"><div class="panel-title">${esc(name)}</div><div class="panel-sub">${courses.length} curso${courses.length === 1 ? '' : 's'} · ${hint}</div></div>
+                <i data-lucide="chevron-down" class="text-muted"></i>
+            </summary>
+            <div class="panel-body grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">${courses.map(courseCard).join('')}</div>
+        </details>`;
+    }).join('');
+}
+
+function toggleCourseFolder(owner, open) {
+    const closed = STATE.catalog.closedFolders;
+    const i = closed.indexOf(owner);
+    if (open && i >= 0) closed.splice(i, 1);
+    if (!open && i < 0) closed.push(owner);
+}
+
+// Ações de quem gerencia o curso (D-01, D-02): editar, encerrar ou reabrir, excluir
+function courseAdminActions(c) {
+    if (!canOn('curso.gerenciar', Permissoes.donoDoCurso(c))) return '';
+    return `
+        <button class="icon-btn" title="Editar" aria-label="Editar ${esc(c.title)}" onclick="editCourse('${c.id}')"><i data-lucide="pencil"></i></button>
+        <button class="icon-btn" title="${c.closed ? 'Reabrir' : 'Encerrar'}" aria-label="${c.closed ? 'Reabrir' : 'Encerrar'} ${esc(c.title)}" onclick="toggleCourseClosed('${c.id}')"><i data-lucide="${c.closed ? 'lock-open' : 'lock'}"></i></button>
+        <button class="icon-btn" title="Excluir" aria-label="Excluir ${esc(c.title)}" onclick="deleteCourse('${c.id}')"><i data-lucide="trash-2"></i></button>`;
 }
 
 function courseCard(c) {
     const excl = c.type === 'exclusivo';
     const status = courseStatus(c.id);
-    const full = excl && c.seatsTaken >= c.seats;
+    const student = can('curso.inscrever');
+    // Vagas: para o aluno, as da turma dele ou da turma que ele pode pegar; para o administrador, a soma das turmas
+    const turmas = c.turmas || [];
+    const offer = excl && student ? turmasForEnrollment(c) : null;
+    const shown = !excl ? [] : student ? [studentTurma(c) || (offer.turmas[0] || turmas[turmas.length - 1])].filter(Boolean) : turmas;
+    const seats = shown.reduce((n, t) => n + t.seats, 0);
+    const seatsTaken = shown.reduce((n, t) => n + t.seatsTaken, 0);
+    const blocked = offer && !offer.turmas.length ? { 'turma-lotada': 'Turma lotada', 'reprovado-nesta-turma': 'Aguarde nova turma', 'sem-turma-aberta': 'Sem turma aberta' }[offer.motivo] : null;
     let action;
-    if (!can('curso.inscrever')) {
-        action = `<button class="btn btn-secondary btn-sm" onclick="openClassroom('${c.id}', true)"><i data-lucide="eye"></i> Ver conteúdo</button>`;
+    if (!student) {
+        action = `${courseAdminActions(c)}<button class="btn btn-secondary btn-sm" onclick="openClassroom('${c.id}', true)"><i data-lucide="eye"></i> Ver conteúdo</button>`;
     } else if (status === 'completed') {
         action = `<button class="btn btn-ghost btn-sm" onclick="openClassroom('${c.id}', true)"><i data-lucide="eye"></i> Consultar</button>`;
     } else if (status === 'enrolled') {
         action = `<button class="btn btn-primary btn-sm" onclick="openClassroom('${c.id}')"><i data-lucide="play-circle"></i> Continuar</button>`;
     } else if (excl) {
-        action = full
-            ? `<button class="btn btn-secondary btn-sm" disabled>Turma lotada</button>`
+        action = blocked
+            ? `<button class="btn btn-secondary btn-sm" disabled>${blocked}</button>`
             : `<button class="btn btn-gold btn-sm" onclick="enrollCourse('${c.id}')"><i data-lucide="plus"></i> Inscrever-se</button>`;
     } else {
         action = `<button class="btn btn-primary btn-sm" onclick="enrollCourse('${c.id}')"><i data-lucide="plus"></i> Inscrever-se</button>`;
     }
 
     const statusBadge = { completed: '<span class="badge badge-success"><i data-lucide="check"></i> Concluído</span>', enrolled: '<span class="badge badge-primary">Em andamento</span>' }[status] || '';
-    const scopeLabel = excl ? `Turma CRECI-${c.regional}` : (c.scope === 'Nacional' ? 'Nacional' : `Regional · CRECI-${c.scope}`);
+    const scopeLabel = excl ? `CRECI-${c.regional}` : (c.scope === 'Nacional' ? 'Nacional' : `Regional · CRECI-${c.scope}`);
 
     return `
     <article class="panel course-card">
@@ -117,7 +163,7 @@ function courseCard(c) {
         <div class="p-4 flex flex-col flex-1">
             <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="label-mono" style="color:rgb(var(${excl ? '--c-gold' : '--c-primary'}))">${esc(c.category)} · ${esc(scopeLabel)}</span>
-                ${can('curso.inscrever') ? statusBadge : ''}
+                ${student ? statusBadge : (c.closed ? '<span class="badge badge-danger"><i data-lucide="lock"></i> Encerrado</span>' : '')}
             </div>
             <h3 class="font-bold leading-snug mb-1.5">${esc(c.title)}</h3>
             <p class="text-xs text-muted line-clamp-2 mb-3">${esc(c.description)}</p>
@@ -125,12 +171,12 @@ function courseCard(c) {
                 <span><i data-lucide="clock"></i> ${c.hours}h</span>
                 <span><i data-lucide="list-video"></i> ${c.lessons.length} aulas</span>
                 <span><i data-lucide="${excl ? 'map-pin' : 'monitor'}"></i> ${esc(c.modality)}</span>
-                ${excl ? `<span><i data-lucide="users"></i> ${c.seatsTaken}/${c.seats} vagas</span>` : ''}
+                ${excl ? `<span><i data-lucide="users"></i> ${seatsTaken}/${seats} vagas</span>` : ''}
             </div>
             ${excl ? `<div class="text-[11px] text-muted mb-3 flex items-center gap-1.5"><i data-lucide="info" style="width:13px;height:13px"></i> Prova presencial${c.requiresPtam ? ' + envio do PTAM em PDF' : ''}</div>` : ''}
             <div class="mt-auto pt-3 border-t border-line flex items-center justify-between gap-2">
-                <span class="text-[11px] text-muted font-mono">${esc(c.edition)}</span>
-                ${action}
+                <span class="text-[11px] text-muted font-mono">${esc(student && excl && shown[0] ? shown[0].name : courseEdition(c))}</span>
+                <span class="flex items-center gap-1">${action}</span>
             </div>
         </div>
     </article>`;

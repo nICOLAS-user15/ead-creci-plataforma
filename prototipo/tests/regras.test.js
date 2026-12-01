@@ -111,12 +111,30 @@ test('RF-22: validação do cadastro de curso', () => {
     assert.equal(R.validarCurso({ ...ok, aulas: ['A', ''] })[0].mensagem, 'Há aula sem título. Preencha ou remova.');
     assert.equal(R.validarCurso({ ...ok, prazoDias: 0 })[0].campo, 'prazoDias');
 
-    const ex = { titulo: 'X', tipo: 'exclusivo', aulas: ['A'], vagas: 20,
-        inscricaoDe: '2027-01-01', inscricaoAte: '2027-01-31', turmaDe: '2027-02-01', turmaAte: '2027-03-01' };
-    assert.deepEqual(R.validarCurso(ex), []);
-    assert.equal(R.validarCurso({ ...ex, turmaDe: '' })[0].campo, 'datas');
-    assert.match(R.validarCurso({ ...ex, inscricaoAte: '2026-12-01' })[0].mensagem, /fim das inscrições/);
-    assert.match(R.validarCurso({ ...ex, turmaDe: '2026-12-15' })[0].mensagem, /antes de abrir/);
-    assert.equal(R.validarCurso({ ...ex, vagas: 0 })[0].campo, 'vagas');
-    assert.equal(R.validarCurso({ ...ex, turmaDe: '' })[0].aba, 'inscricao');
+    const turma = { vagas: 20, inscricaoDe: '2027-01-01', inscricaoAte: '2027-01-31', turmaDe: '2027-02-01', turmaAte: '2027-03-01' };
+    const ex = (mudanca = {}) => ({ titulo: 'X', tipo: 'exclusivo', aulas: ['A'], turmas: [{ ...turma, ...mudanca }] });
+    assert.deepEqual(R.validarCurso(ex()), []);
+    assert.equal(R.validarCurso(ex({ turmaDe: '' }))[0].campo, 'datas');
+    assert.match(R.validarCurso(ex({ inscricaoAte: '2026-12-01' }))[0].mensagem, /fim das inscrições/);
+    assert.match(R.validarCurso(ex({ turmaDe: '2026-12-15' }))[0].mensagem, /antes de abrir/);
+    assert.equal(R.validarCurso(ex({ vagas: 0 }))[0].campo, 'vagas');
+    assert.equal(R.validarCurso(ex({ turmaDe: '' }))[0].aba, 'inscricao');
+    assert.equal(R.validarCurso({ ...ex(), turmas: [] })[0].campo, 'turmas');
+    assert.match(R.validarCurso(ex({ vagas: 10, inscritos: 12 }))[0].mensagem, /abaixo dos 12 inscritos/);
+    assert.match(R.validarCurso({ ...ex(), turmas: [turma, { ...turma, vagas: 0 }] })[0].mensagem, /^Turma 2: /);
+});
+
+test('L-09: reprovado em turma exclusiva pode se inscrever em outra turma do mesmo curso', () => {
+    const t1 = { id: 't1', vagas: 40, inscritos: 31 }, t2 = { id: 't2', vagas: 40, inscritos: 5 };
+    assert.deepEqual(R.turmasParaInscricao([t1, t2]).turmas.map(t => t.id), ['t1', 't2']);
+    assert.deepEqual(R.turmasParaInscricao([t1, t2], ['t1']).turmas.map(t => t.id), ['t2']);
+    assert.equal(R.turmasParaInscricao([t1], ['t1']).motivo, 'reprovado-nesta-turma');
+    assert.equal(R.turmasParaInscricao([{ id: 't1', vagas: 30, inscritos: 30 }]).motivo, 'turma-lotada');
+    assert.equal(R.turmasParaInscricao([{ ...t1, encerrada: true }]).motivo, 'sem-turma-aberta');
+    assert.equal(R.turmasParaInscricao([]).motivo, 'sem-turma-aberta');
+});
+
+test('curso com alunos não é excluído, só encerrado', () => {
+    assert.equal(R.podeExcluirCurso(0).ok, true);
+    assert.deepEqual(R.podeExcluirCurso(3), { ok: false, motivo: 'tem-alunos' });
 });

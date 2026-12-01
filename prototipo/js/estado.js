@@ -14,7 +14,7 @@ const STATE = {
     magicTimer: null,
     resendTimer: null,
     resendAvailableAt: 0,
-    catalog: { q: '', tipo: 'todos', categoria: 'todas', situacao: 'todas' },
+    catalog: { q: '', tipo: 'todos', categoria: 'todas', situacao: 'todas', closedFolders: [] },
     admin: { q: '', status: 'todos', regional: 'todas' },
     classroom: null,
     profileDraft: null,

@@ -105,7 +105,7 @@ Um mesmo e-mail não pode ser de corretor e de administrador. A tela Usuários d
 | **Curso** | O conteúdo: aulas, regras e texto do certificado | título, tipo (Padrão ou Exclusivo), dono (Nacional ou uma Regional), categoria, carga horária, prazo em dias (Padrão), texto do certificado, situação (ativo ou encerrado) |
 | **Aula** | Uma aula do curso | ordem, título, vídeo, duração, tem exercício?, PDF ou texto de apoio (opcional, L-11) |
 | **Questão** | Pergunta de múltipla escolha de uma aula | enunciado, alternativas, resposta certa |
-| **Turma** | Uma edição de curso Exclusivo | curso, Regional, período de inscrição, período do curso, vagas (L-24), data e local da prova |
+| **Turma** | Uma edição de curso Exclusivo. Pertence ao curso, que é de uma Regional | curso, nome, período de inscrição, período do curso, vagas (L-24), situação (aberta ou encerrada), data e local da prova |
 | **Matrícula** | A inscrição de um corretor em um curso (ou turma) | corretor, curso, turma (se Exclusivo), data da inscrição, situação (em andamento, aprovado, reprovado), resultado em % |
 | **Progresso da aula** | Como o corretor está em cada aula | assistiu?, tentativas do exercício (até 3), maior nota, lembrete enviado?, precisa reassistir? |
 | **Nota presencial** | Nota da prova de um aluno do Exclusivo | matrícula, nota em %, quem lançou, quando |
@@ -142,6 +142,7 @@ Em palavras:
 
 - Todo **curso** tem um dono: **Nacional** (do Master) ou **uma Regional**.
 - Curso **Exclusivo** é sempre de uma Regional e acontece em **turmas**. Curso **Padrão** pode ser Nacional ou de uma Regional e não tem turma.
+- Se duas Regionais oferecem um curso com o mesmo nome (ex.: "Avaliação Imobiliária e PTAM" em SP e no RJ), são **dois cursos**, um de cada Regional, cada um com as suas turmas. Assim cada Regional gerencia o seu (D-01).
 - O corretor só vê e só se inscreve em cursos **Nacionais** ou da **sua Regional** (L-14).
 - Uma **matrícula** liga um corretor a um curso (e à turma, no Exclusivo).
 - O corretor pode ter várias matrículas no mesmo curso ao longo do tempo (depois de reprovar), mas **só uma em andamento** e **nenhuma nova depois de aprovado** (RN-12, RN-13).
@@ -200,7 +201,8 @@ Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional co
 | Notas presenciais com o Master, sem ligação com a matrícula | Regional agenda a prova e lança notas; a nota aprova ou reprova o aluno |
 | Relatórios ao vivo para os dois administradores | Regional gera e envia; Master lê os recebidos |
 | "Validar certificado" no menu dos administradores | Página pública, a partir da tela de login |
-| Cada turma Exclusiva é um curso separado | Curso Exclusivo com turmas |
+| Cada turma Exclusiva é um curso separado | Curso Exclusivo com turmas, dentro da Regional dona do curso |
+| Curso só podia ser criado | Curso pode ser editado, encerrado, reaberto e excluído (excluir só sem alunos) |
 | Aula só com vídeo | Vídeo + PDF ou texto de apoio opcional |
 | Permissões espalhadas pelas telas | Uma tabela só (seção 2), conferida pelos testes |
 
@@ -208,7 +210,7 @@ Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional co
 
 ## 9. Decisões aprovadas em 01/12/2026
 
-1. **Turmas:** o curso Exclusivo tem turmas (um curso, várias turmas).
+1. **Turmas:** o curso Exclusivo tem turmas (um curso, várias turmas), sempre dentro da Regional dona do curso.
 2. **Relatórios dos cursos nacionais:** o Master gera relatório só dos cursos nacionais, que são dele.
 3. **Administradores por Regional:** uma Regional pode ter mais de um Administrador Regional.
 4. **Pedido pendente:** um curso só pode ter um pedido do Master pendente de cada vez.

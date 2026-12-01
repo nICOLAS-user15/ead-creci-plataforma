@@ -94,7 +94,7 @@ function buildImportPreview(fileName) {
     Object.entries(PROGRESS.exams).forEach(([courseId, exam]) => {
         if (exam.score != null) return;
         const c = courseById(courseId);
-        rows.push({ courseId, student: true, regional: c.regional, name: STUDENT_NAME(), creci: `CRECI-${c.regional} ${USERS.corretor.creci}`, turma: c.edition, score: 85 });
+        rows.push({ courseId, student: true, regional: c.regional, name: STUDENT_NAME(), creci: `CRECI-${c.regional} ${USERS.corretor.creci}`, turma: courseEdition(c), score: 85 });
     });
     rows.push(
         { name: 'João da Silva', regional: 'SP', creci: 'CRECI-SP 123987-F', turma: 'Turma SP 2026.2', score: 75 },

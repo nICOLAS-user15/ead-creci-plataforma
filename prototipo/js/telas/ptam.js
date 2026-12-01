@@ -81,7 +81,7 @@ function updateAdminTable() {
         <tr>
             <td><span class="badge ${st.badge}">${st.label}</span></td>
             <td><div class="font-semibold">${esc(p.corretor)}</div><div class="text-[11px] text-muted font-mono">${esc(p.creci)}</div></td>
-            <td class="hidden md:table-cell"><div class="text-sm">${esc(course ? course.title : '—')}</div><div class="text-[11px] text-muted">${esc(course ? course.edition : '')}</div></td>
+            <td class="hidden md:table-cell"><div class="text-sm">${esc(course ? course.title : '—')}</div><div class="text-[11px] text-muted">${esc(courseEdition(course))}</div></td>
             <td><span class="inline-flex items-center gap-1.5 text-sm"><i data-lucide="file-text" class="text-danger" style="width:15px;height:15px"></i><span class="truncate" style="max-width:190px">${esc(p.document)}</span></span></td>
             <td class="hidden sm:table-cell font-mono text-xs">${esc(p.submittedAt)}</td>
             <td class="text-right"><button class="btn ${p.status === 'analyzing' ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="openPtamReview('${p.id}')"><i data-lucide="${p.status === 'analyzing' ? 'clipboard-check' : 'eye'}"></i> ${p.status === 'analyzing' ? 'Avaliar' : 'Ver'}</button></td>
@@ -105,7 +105,7 @@ function openPtamReview(id) {
         <dl class="info-grid mb-4">
             <div class="info-item"><dt class="label-mono">Corretor</dt><dd>${esc(p.corretor)}</dd></div>
             <div class="info-item"><dt class="label-mono">Inscrição</dt><dd class="font-mono text-sm">${esc(p.creci)}</dd></div>
-            <div class="info-item"><dt class="label-mono">Curso</dt><dd>${esc(course ? `${course.title} · ${course.edition}` : '—')}</dd></div>
+            <div class="info-item"><dt class="label-mono">Curso</dt><dd>${esc(course ? `${course.title} · ${courseEdition(course)}` : '—')}</dd></div>
             <div class="info-item"><dt class="label-mono">Status atual</dt><dd><span class="badge ${st.badge}">${st.label}</span></dd></div>
         </dl>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4">

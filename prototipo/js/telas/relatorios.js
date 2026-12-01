@@ -81,7 +81,7 @@ function viewRelatorios() {
     const f = STATE.report;
     const master = scopeOf('relatorio.gerar') === 'nacional';
     const rows = reportRows();
-    const courseOptions = COURSES.filter(c => rows.some(r => r.courseId === c.id)).map(c => [c.id, `${c.title}${c.type === 'exclusivo' ? ` · ${c.edition}` : ''}`]);
+    const courseOptions = COURSES.filter(c => rows.some(r => r.courseId === c.id)).map(c => [c.id, `${c.title}${c.type === 'exclusivo' ? ` · CRECI-${c.regional}` : ''}`]);
     const regionalOptions = [...new Set(rows.map(r => r.regional))].sort().map(r => [r, `CRECI-${r}`]);
     return `
     ${pageHeader({
@@ -153,7 +153,7 @@ function updateReportTable() {
         const st = REPORT_RESULT[r.result];
         return `
         <tr>
-            <td><div class="font-semibold">${esc(c ? c.title : '—')}</div><div class="text-[11px] text-muted">${esc(c ? c.edition : '')}</div></td>
+            <td><div class="font-semibold">${esc(c ? c.title : '—')}</div><div class="text-[11px] text-muted">${esc(courseEdition(c, r.turmaId))}</div></td>
             <td class="font-semibold">${esc(r.name)}</td>
             <td class="hidden sm:table-cell font-mono text-xs">CRECI-${esc(r.regional)}</td>
             <td class="hidden md:table-cell font-mono text-xs">${isoToBr(r.from)}</td>
@@ -168,7 +168,7 @@ function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
 function exportReportCsv() {
     const rows = reportFiltered();
     const lines = [['Curso', 'Edição', 'Inscrito', 'Regional', 'Data inscrição', 'Data término', 'Resultado'].map(csvCell).join(';')]
-        .concat(rows.map(r => { const c = courseById(r.courseId); return [c?.title, c?.edition, r.name, `CRECI-${r.regional}`, isoToBr(r.from), isoToBr(r.to), REPORT_RESULT[r.result].label].map(csvCell).join(';'); }));
+        .concat(rows.map(r => { const c = courseById(r.courseId); return [c?.title, courseEdition(c, r.turmaId), r.name, `CRECI-${r.regional}`, isoToBr(r.from), isoToBr(r.to), REPORT_RESULT[r.result].label].map(csvCell).join(';'); }));
     try {
         const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
         const a = document.createElement('a');

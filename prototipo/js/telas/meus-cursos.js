@@ -67,7 +67,7 @@ function viewMeusCursos() {
                     const c = courseById(cert.courseId);
                     return `
                     <tr>
-                        <td><div class="font-semibold">${esc(cert.courseTitle)}</div><div class="text-xs text-muted">${c ? esc(c.edition) : 'Curso de edições anteriores'}</div></td>
+                        <td><div class="font-semibold">${esc(cert.courseTitle)}</div><div class="text-xs text-muted">${c ? esc(courseEdition(c)) : 'Curso de edições anteriores'}</div></td>
                         <td class="font-mono text-xs">${esc(cert.date)}</td>
                         <td>${cert.hours}h</td>
                         <td class="text-right whitespace-nowrap">
@@ -101,7 +101,7 @@ function enrolledRow(c) {
         <div class="flex-1 min-w-[220px]">
             <div class="flex flex-wrap items-center gap-2 mb-1">
                 <span class="badge ${excl ? 'badge-gold' : 'badge-primary'}">${excl ? 'Exclusivo' : 'Padrão'}</span>
-                <span class="text-xs text-muted">${esc(c.edition)}</span>
+                <span class="text-xs text-muted">${esc(courseEdition(c))}</span>
                 ${ptam ? `<span class="badge ${PTAM_STATUS[ptam.status].badge}">PTAM: ${PTAM_STATUS[ptam.status].label}</span>` : ''}
             </div>
             <div class="font-bold">${esc(c.title)}</div>

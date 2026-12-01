@@ -62,7 +62,7 @@ function renderClassroomList(course) {
     const body = `
         <div class="flex flex-wrap items-center gap-2 mb-2">
             <span class="badge ${excl ? 'badge-gold' : 'badge-primary'}">${excl ? 'Exclusivo' : 'Padrão'}</span>
-            <span class="text-xs text-muted">${esc(course.edition)} · ${course.hours}h · ${esc(course.modality)}</span>
+            <span class="text-xs text-muted">${esc(courseEdition(course))} · ${course.hours}h · ${esc(course.modality)}</span>
         </div>
         <p class="text-sm text-muted mb-4">${esc(course.description)}</p>
 

@@ -8,16 +8,47 @@ function isCompleted(courseId) { return !!PROGRESS.completed[courseId]; }
 function isEnrolled(courseId) { return !!PROGRESS.enrollments[courseId]; }
 function wasFailed(courseId) { return PROGRESS.history.some(h => h.courseId === courseId && h.result === 'reprovado'); }
 
+/* Turmas (só curso Exclusivo). O aluno se inscreve em uma turma; reprovado, pode tentar outra (L-09). */
+function turmaById(course, turmaId) { return (course.turmas || []).find(t => t.id === turmaId) || null; }
+function failedTurmaIds(courseId) { return PROGRESS.history.filter(h => h.courseId === courseId && h.result === 'reprovado' && h.turmaId).map(h => h.turmaId); }
+function turmasForEnrollment(course) {
+    const turmas = (course.turmas || []).map(t => ({ id: t.id, vagas: t.seats, inscritos: t.seatsTaken, encerrada: t.closed }));
+    const r = Regras.turmasParaInscricao(turmas, failedTurmaIds(course.id));
+    return { turmas: r.turmas.map(t => turmaById(course, t.id)), motivo: r.motivo };
+}
+// Turma em que o aluno está (ou em que foi aprovado)
+function studentTurma(course) {
+    const ref = PROGRESS.enrollments[course.id] || PROGRESS.completed[course.id];
+    return ref && ref.turmaId ? turmaById(course, ref.turmaId) : null;
+}
+// Texto curto que identifica a edição: no Padrão, a edição; no Exclusivo, a turma
+function courseEdition(course, turmaId) {
+    if (!course) return '';
+    if (course.type !== 'exclusivo') return course.edition || '';
+    const turmas = course.turmas || [];
+    const turma = (turmaId && turmaById(course, turmaId)) || studentTurma(course) || (turmas.length === 1 ? turmas[0] : null);
+    return turma ? turma.name : `${turmas.length} turmas`;
+}
+// Quantas matrículas o curso já teve (em andamento, aprovadas ou reprovadas), de qualquer aluno
+function courseEnrollmentCount(course) {
+    const demo = [PROGRESS.enrollments[course.id], PROGRESS.completed[course.id]].filter(Boolean).length + PROGRESS.history.filter(h => h.courseId === course.id).length;
+    const seats = (course.turmas || []).reduce((n, t) => n + t.seatsTaken, 0);
+    const others = REPORT_SEED.filter(r => r.courseId === course.id).length + PTAM_QUEUE.filter(p => p.courseId === course.id).length;
+    return demo + Math.max(seats, others);
+}
+
 function courseStatus(courseId) {
     if (isCompleted(courseId)) return 'completed';
     if (isEnrolled(courseId)) return 'enrolled';
     return 'available';
 }
 
-// Cursos que o perfil enxerga no catálogo: o corretor, os que pode cursar; os administradores, os que pode listar
+// Cursos que o perfil enxerga no catálogo: o corretor, os que pode cursar; os administradores, os que pode listar.
+// Curso encerrado some para o corretor, a não ser que ele esteja inscrito ou já tenha sido aprovado.
 function visibleCourses() {
-    const acao = can('curso.inscrever') ? 'curso.inscrever' : 'curso.listar';
-    return COURSES.filter(c => canOn(acao, Permissoes.donoDoCurso(c)));
+    const student = can('curso.inscrever');
+    const acao = student ? 'curso.inscrever' : 'curso.listar';
+    return COURSES.filter(c => canOn(acao, Permissoes.donoDoCurso(c)) && (!student || !c.closed || courseStatus(c.id) !== 'available'));
 }
 
 // RN-07: prazo de participação do curso Padrão (dias a partir da inscrição). Padrão do protótipo: 30.
@@ -128,20 +159,23 @@ function enrollCourse(courseId) {
     const course = courseById(courseId);
     if (!course) return;
     if (isEnrolled(courseId)) return openClassroom(courseId);
+    if (course.closed) return showToast('Este curso foi encerrado e não aceita novas inscrições.', 'warning');
+    if (!canOn('curso.inscrever', Permissoes.donoDoCurso(course))) return showToast('Este curso não está disponível para a sua Regional.', 'error');
+    const excl = course.type === 'exclusivo';
+    const offer = excl ? turmasForEnrollment(course) : null;
     const check = Regras.podeInscrever({
         tipo: course.type, aprovado: isCompleted(courseId),
-        inscritoAgora: isEnrolled(courseId), reprovadoNestaTurma: wasFailed(courseId),
+        inscritoAgora: isEnrolled(courseId), reprovadoNestaTurma: excl && offer.motivo === 'reprovado-nesta-turma',
     });
-    if (!check.ok) {
+    const motivo = check.ok ? (excl ? offer.motivo : null) : check.motivo;
+    if (motivo) {
         const msg = {
             'ja-aprovado': 'Você já foi aprovado neste curso. Não é possível se inscrever de novo, mas o conteúdo continua disponível para consulta.',
-            'reprovado-nesta-turma': 'Você foi reprovado nesta turma e perdeu o acesso. Aguarde uma nova turma.',
-        }[check.motivo] || 'Inscrição indisponível.';
+            'reprovado-nesta-turma': 'Você foi reprovado nesta turma e perdeu o acesso. Aguarde a abertura de uma nova turma.',
+            'turma-lotada': 'A turma está lotada. Aguarde a abertura de uma nova turma.',
+            'sem-turma-aberta': 'Não há turma aberta para este curso no momento.',
+        }[motivo] || 'Inscrição indisponível.';
         return showToast(msg, 'warning');
-    }
-    if (course.type === 'exclusivo') {
-        if (course.regional !== STATE.regional) return showToast(`Turma exclusiva da CRECI-${course.regional}. Ela não está disponível para a sua Regional.`, 'error');
-        if (course.seatsTaken >= course.seats) return showToast('A turma está lotada. Aguarde a abertura de uma nova turma.', 'warning');
     }
     openTermsModal(courseId);
 }
@@ -155,7 +189,7 @@ function openTermsModal(courseId) {
         : `O curso é composto por ${n} aulas. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte, que é liberada assim que o exercício é concluído. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição.`;
     const terms = excl
         ? [`A PROVA FINAL será realizada na sede da CRECI-${esc(course.regional)}, em data e local a serem definidos pela Regional.`,
-           'Se reprovado, o aluno perde o acesso ao conteúdo do curso nesta turma.',
+           'Se reprovado, o aluno perde o acesso ao conteúdo do curso nesta turma e pode se inscrever em outra turma.',
            'Se aprovado, o certificado é disponibilizado após o lançamento da nota e o aluno continua com acesso ao conteúdo.']
         : ['O exercício de cada aula deve ser feito em até 48 horas. Depois disso o aluno recebe um lembrete e, se não fizer o exercício em mais 24 horas, precisa assistir à aula de novo.',
            'Ao concluir a última aula com 60% ou mais de aproveitamento, o aluno é aprovado. Se o prazo do curso encerrar antes, o sistema analisa o aproveitamento e determina a aprovação ou reprovação (mínimo de 60%).',
@@ -171,6 +205,7 @@ function openTermsModal(courseId) {
         <div class="label-mono mb-1">Termos de participação</div>
         <p class="text-sm text-muted mb-2">Sua inscrição neste curso declara seu aceite aos seguintes termos.</p>
         <ul class="text-sm space-y-1 mb-4" style="padding-left:1.1rem;list-style:disc">${terms.map(t => `<li>${t}</li>`).join('')}</ul>
+        ${excl ? turmaChoice(course) : ''}
         <label class="flex items-start gap-2 text-sm font-semibold cursor-pointer">
             <input type="checkbox" id="terms-check" style="margin-top:.2rem" onchange="$('#terms-confirm').disabled = !this.checked">
             <span>Aceito os termos e quero me inscrever neste curso</span>
@@ -180,11 +215,31 @@ function openTermsModal(courseId) {
     });
 }
 
+// Turmas em que o aluno pode entrar; com mais de uma, ele escolhe
+function turmaChoice(course) {
+    const { turmas } = turmasForEnrollment(course);
+    const period = t => (t.classFrom ? `Aulas de ${isoToBr(t.classFrom)} a ${isoToBr(t.classTo)} · ` : '');
+    return `
+        <div class="label-mono mb-2">${turmas.length > 1 ? 'Escolha a turma' : 'Turma'}</div>
+        <div class="space-y-2 mb-4">${turmas.map((t, i) => `
+            <label class="slot"><input type="radio" name="enroll-turma" value="${esc(t.id)}" ${i === 0 ? 'checked' : ''}>
+                <span class="flex-1"><b>${esc(t.name)}</b><span class="block text-xs text-muted">${period(t)}${t.seats - t.seatsTaken} vaga(s) de ${t.seats}</span></span>
+            </label>`).join('')}
+        </div>`;
+}
+
 function confirmEnroll(courseId) {
     const course = courseById(courseId);
     if (!course || !$('#terms-check')?.checked) return;
-    if (course.type === 'exclusivo') course.seatsTaken += 1;
-    PROGRESS.enrollments[courseId] = { enrolledDay: PROGRESS.simDay, lessons: {} };
+    const enrollment = { enrolledDay: PROGRESS.simDay, lessons: {} };
+    if (course.type === 'exclusivo') {
+        const { turmas } = turmasForEnrollment(course);
+        const turma = turmas.find(t => t.id === $('input[name="enroll-turma"]:checked')?.value) || turmas[0];
+        if (!turma) return showToast('Não há turma disponível para inscrição.', 'warning');
+        turma.seatsTaken += 1;
+        enrollment.turmaId = turma.id;
+    }
+    PROGRESS.enrollments[courseId] = enrollment;
     closeModal();
     const tail = course.type === 'padrao' ? ` Prazo de participação: até ${fmtDay(courseDeadlineDay(course, PROGRESS.enrollments[courseId]))}.` : '';
     showToast(`Inscrição confirmada em "${course.title}". A Aula 1 será liberada amanhã (${fmtDay(PROGRESS.simDay + 1)}).${tail}`, 'success');
@@ -223,7 +278,7 @@ function completeCourse(courseId, pct = null) {
     if (!course || isCompleted(courseId)) return;
     const enrDone = PROGRESS.enrollments[courseId];
     delete PROGRESS.enrollments[courseId];
-    PROGRESS.completed[courseId] = { date: todayStr(), pct, from: enrDone ? fmtDay(enrDone.enrolledDay) : null };
+    PROGRESS.completed[courseId] = { date: todayStr(), pct, from: enrDone ? fmtDay(enrDone.enrolledDay) : null, turmaId: enrDone ? enrDone.turmaId : undefined };
     const code = newCertCode(courseId);
     CERTS.unshift({ id: `cert-${courseId}-${Date.now()}`, courseId, courseTitle: course.title, date: todayStr(), code, hours: course.hours, regional: course.regional || STATE.regional || 'SP', owner: 'corretor' });
     pushNotif('corretor', { icon: 'award', title: 'Certificado disponível', msg: `${course.title}, ${course.hours}h. Código ${code}.` });
@@ -237,11 +292,15 @@ function failCourse(courseId, motivo, pct) {
     const course = courseById(courseId);
     const enr = PROGRESS.enrollments[courseId];
     if (!course || !enr) return;
-    PROGRESS.history.unshift({ courseId, from: fmtDay(enr.enrolledDay), to: todayStr(), result: 'reprovado', pct, motivo });
+    PROGRESS.history.unshift({ courseId, turmaId: enr.turmaId, from: fmtDay(enr.enrolledDay), to: todayStr(), result: 'reprovado', pct, motivo });
     delete PROGRESS.enrollments[courseId];
     delete PROGRESS.exams[courseId];
+    delete PROGRESS.noticeShown[`exam-${courseId}`];
+    // o PTAM enviado valia para a turma em que reprovou; em outra turma, o aluno envia de novo
+    const oldPtam = PTAM_QUEUE.findIndex(p => p.courseId === courseId && p.corretor === STUDENT_NAME());
+    if (oldPtam >= 0) PTAM_QUEUE.splice(oldPtam, 1);
     const why = motivo === 'prazo-encerrado' ? 'o prazo do curso terminou' : motivo === 'prova-presencial' ? 'a nota da prova ficou abaixo de 60%' : 'o aproveitamento ficou abaixo de 60%';
-    const next = course.type === 'padrao' ? 'Você pode se inscrever de novo.' : 'O acesso a esta turma foi encerrado.';
+    const next = course.type === 'padrao' ? 'Você pode se inscrever de novo.' : 'O acesso a esta turma foi encerrado. Você pode se inscrever em outra turma do curso.';
     pushNotif('corretor', { icon: 'circle-x', title: 'Resultado do curso: reprovado', msg: `${course.title}: ${why}${pct != null ? ` (${pct}%)` : ''}. ${next}` });
     if (STATE.profile === 'corretor') showToast(`Reprovado em "${course.title}": ${why}. ${next}`, 'error');
 }

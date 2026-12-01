@@ -142,14 +142,39 @@
         if (c.tipo === 'padrao') {
             if (!(Number(c.prazoDias) >= 1)) erros.push({ aba: 'inscricao', campo: 'prazoDias', mensagem: 'O prazo de participação deve ter ao menos 1 dia.' });
         } else {
-            const datas = [c.inscricaoDe, c.inscricaoAte, c.turmaDe, c.turmaAte];
-            if (datas.some(d => !d)) erros.push({ aba: 'inscricao', campo: 'datas', mensagem: 'Informe as datas de inscrição e da turma.' });
-            else if (c.inscricaoAte < c.inscricaoDe) erros.push({ aba: 'inscricao', campo: 'datas', mensagem: 'O fim das inscrições não pode ser antes do início.' });
-            else if (c.turmaAte < c.turmaDe) erros.push({ aba: 'inscricao', campo: 'datas', mensagem: 'O fim da turma não pode ser antes do início.' });
-            else if (c.turmaDe < c.inscricaoDe) erros.push({ aba: 'inscricao', campo: 'datas', mensagem: 'A turma não pode começar antes de abrir as inscrições.' });
-            if (!(Number(c.vagas) >= 1)) erros.push({ aba: 'inscricao', campo: 'vagas', mensagem: 'Informe ao menos 1 vaga.' });
+            // Exclusivo acontece em turmas; cada uma tem suas datas e vagas (L-24)
+            const turmas = c.turmas || [];
+            if (!turmas.length) erros.push({ aba: 'inscricao', campo: 'turmas', mensagem: 'Inclua ao menos uma turma.' });
+            turmas.forEach((t, i) => {
+                const erro = (campo, mensagem) => erros.push({ aba: 'inscricao', campo, mensagem: turmas.length > 1 ? `Turma ${i + 1}: ${mensagem}` : mensagem });
+                const datas = [t.inscricaoDe, t.inscricaoAte, t.turmaDe, t.turmaAte];
+                if (datas.some(d => !d)) erro('datas', 'Informe as datas de inscrição e da turma.');
+                else if (t.inscricaoAte < t.inscricaoDe) erro('datas', 'O fim das inscrições não pode ser antes do início.');
+                else if (t.turmaAte < t.turmaDe) erro('datas', 'O fim da turma não pode ser antes do início.');
+                else if (t.turmaDe < t.inscricaoDe) erro('datas', 'A turma não pode começar antes de abrir as inscrições.');
+                if (!(Number(t.vagas) >= 1)) erro('vagas', 'Informe ao menos 1 vaga.');
+                else if (Number(t.vagas) < Number(t.inscritos || 0)) erro('vagas', `As vagas não podem ficar abaixo dos ${t.inscritos} inscritos.`);
+            });
         }
         return erros;
+    }
+
+    /* Turmas em que o aluno pode se inscrever (L-09): abertas, com vaga e em que ele não foi reprovado.
+       turmas = [{ id, vagas, inscritos, encerrada }]; reprovadas = ids das turmas em que foi reprovado. */
+    function turmasParaInscricao(turmas, reprovadas = []) {
+        const abertas = (turmas || []).filter(t => !t.encerrada);
+        const novas = abertas.filter(t => !reprovadas.includes(t.id));
+        const comVaga = novas.filter(t => Number(t.inscritos || 0) < Number(t.vagas));
+        if (comVaga.length) return { turmas: comVaga, motivo: null };
+        if (!abertas.length) return { turmas: [], motivo: 'sem-turma-aberta' };
+        if (!novas.length) return { turmas: [], motivo: 'reprovado-nesta-turma' };
+        return { turmas: [], motivo: 'turma-lotada' };
+    }
+
+    /* Proteção dos dados (seção 7 do documento de perfis): curso que já teve aluno não é excluído, só encerrado,
+       para o histórico, as notas e os certificados continuarem valendo. */
+    function podeExcluirCurso(matriculas) {
+        return Number(matriculas) > 0 ? { ok: false, motivo: 'tem-alunos' } : { ok: true, motivo: null };
     }
 
     return {
@@ -159,6 +184,6 @@
         percentual, aprovadoPadrao, aprovadoExclusivo,
         diaLiberacaoAula, diaLimiteCurso,
         melhorTentativa, tentativasRestantes, situacaoPrazoAtividade,
-        avaliarPadrao, avaliarExclusivo, podeInscrever,
+        avaliarPadrao, avaliarExclusivo, podeInscrever, turmasParaInscricao, podeExcluirCurso,
     };
 });
