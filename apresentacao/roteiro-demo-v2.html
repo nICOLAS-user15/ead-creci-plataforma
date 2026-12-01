@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EAD CRECI · Roteiro da demonstração</title>
+<link rel="icon" href="../prototipo/icone.svg" type="image/svg+xml">
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#14213d;--muted:#5b6578;--brand:#0b5cad;--say:#1a7f4b;--warn:#b26a00;--line:#dde2ea}
+  @media (prefers-color-scheme:dark){:root{--bg:#10151f;--card:#1a2230;--ink:#eaf0fa;--muted:#9aa7bd;--brand:#6ab0ff;--say:#5fd69a;--warn:#f0b04a;--line:#2c3649}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:32px 16px 48px}
+  h1{font-size:clamp(24px,3.6vw,32px);line-height:1.2;margin:4px 0 8px}
+  h2{font-size:20px;margin:30px 0 4px}
+  .time{font-size:13px;color:var(--muted);font-weight:600}
+  .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+  .sub{color:var(--muted);margin:0 0 10px}
+  .login{display:inline-block;font:600 14px ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;margin:6px 0}
+  ol.steps{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+  ol.steps>li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px 10px 48px;margin:8px 0;position:relative}
+  ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+  .say{display:block;margin-top:6px;color:var(--say);font-style:italic}
+  .say::before{content:"Diga: ";font-style:normal;font-weight:700}
+  b.ui{background:rgba(11,92,173,.1);border-radius:4px;padding:0 4px;font-weight:600}
+  .box{border:2px solid var(--warn);border-radius:10px;padding:12px 16px;margin:16px 0}
+  .box h3{margin:0 0 6px;color:var(--warn);font-size:16px}
+  .box ul{margin:0;padding-left:1.2em}
+  @media print{body{background:#fff;color:#000;font-size:12.5px}main{padding:0;max-width:none}ol.steps>li{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Para uso do Nicolas durante a reunião</span>
+  <h1>Roteiro da demonstração da v2</h1>
+  <p class="sub">Cerca de 15 minutos. Mostra as respostas da primeira reunião funcionando e o que cada perfil faz agora. Entregue o <a href="resumo-v2.html">resumo da v2</a> ao chefe antes ou depois.</p>
+
+  <div class="box">
+    <h3>Antes de começar</h3>
+    <ul>
+      <li>Abra <b>nicolas-user15.github.io/ead-creci-plataforma/prototipo/</b> e aperte <b>Ctrl + F5</b>.</li>
+      <li><b>Não recarregue a página</b> durante a demonstração: o protótipo guarda tudo só na memória e volta ao início.</li>
+      <li>Para trocar de perfil, use o menu <b>Sair</b>. As ações de um perfil aparecem para o outro.</li>
+      <li>Ensaie uma vez antes. Se algo sair do roteiro, recarregue a página e recomece do passo 1.</li>
+    </ul>
+  </div>
+
+  <h2>1. Login conferido</h2>
+  <span class="time">1 minuto</span>
+  <ol class="steps">
+    <li>Escolha <b class="ui">CRECI-SP</b> e depois <b class="ui">Corretor de Imóveis</b>.</li>
+    <li>Apague o e-mail, digite <span class="login">fulano.teste</span> e clique em <b class="ui">Receber link de acesso</b>. Aparece o erro.
+      <span class="say">Agora o sistema confere o e-mail no cadastro. Na v1, qualquer e-mail entrava com qualquer perfil.</span></li>
+    <li>Digite <span class="login">monteiro.lobato</span>, clique em <b class="ui">Receber link de acesso</b> e depois em <b class="ui">Abrir link de acesso</b>.
+      <span class="say">O link vale 20 minutos. Aqui o clique no e-mail é simulado.</span></li>
+  </ol>
+
+  <h2>2. Corretor: as respostas da primeira reunião</h2>
+  <span class="time">5 minutos</span>
+  <ol class="steps">
+    <li>Abra <b class="ui">Meus Cursos</b> e clique em <b class="ui">Continuar</b> em "Matemática Financeira e HP12C".</li>
+    <li>Abra a <b class="ui">Aula 2</b>, clique em <b class="ui">Marcar vídeo como assistido</b>, responda o exercício errando e clique em <b class="ui">Enviar respostas</b>.
+      <span class="say">Como o senhor pediu: são 3 tentativas e vale a maior nota. E a próxima aula já abriu, sem esperar 24 horas.</span></li>
+    <li>Mostre o botão <b class="ui">Refazer</b>. Clique em <b class="ui">Voltar às aulas</b> e mostre a <b class="ui">Aula 3</b> liberada.</li>
+    <li>Na lista de aulas, clique <b>duas vezes</b> em <b class="ui">+1 dia</b>, sem fazer o exercício da Aula 3. Aparece o lembrete e a aula fica "Pendente".
+      <span class="say">Depois de 48 horas sem fazer o exercício, o aluno recebe um lembrete.</span></li>
+    <li>Clique mais <b>uma vez</b> em <b class="ui">+1 dia</b>. A Aula 3 fica marcada como "Reassistir".
+      <span class="say">Esta parte é proposta minha: se em 24 horas depois do lembrete ele não fizer, precisa assistir à aula de novo. Preciso da sua validação.</span></li>
+    <li>Feche o curso no <b class="ui">X</b>. Em <b class="ui">Todos os Cursos</b>, clique em <b class="ui">Inscrever-se</b> em "Avaliação Imobiliária e PTAM". Mostre as duas turmas, com as vagas, e confirme a <b>Turma SP 2026.2</b>.
+      <span class="say">Curso exclusivo agora tem turmas, cada uma com datas e limite de vagas. Quem reprova numa turma pode entrar em outra.</span></li>
+    <li>Abra <b class="ui">Meus Certificados</b>, clique no código de exemplo <span class="login">8812-C04A</span> e mostre "Certificado válido".</li>
+    <li>Clique em <b class="ui">Sair</b>.</li>
+  </ol>
+
+  <h2>3. Administrador Regional: cursos, prova e relatório</h2>
+  <span class="time">5 minutos</span>
+  <ol class="steps">
+    <li>Entre com <b class="ui">CRECI-SP</b> → <b class="ui">Administrador Regional</b> → <span class="login">carla.dias</span>.
+      <span class="say">Cada Regional tem o seu administrador, que só vê os dados da própria Regional.</span></li>
+    <li>Abra <b class="ui">Prova presencial</b>. Na "Turma SP 2026.2", mostre a prova já agendada e a lista de alunos com a situação de cada um.
+      <span class="say">A Regional agenda a prova para a turma inteira; o aluno não escolhe data. O Monteiro aparece "Em andamento" porque ainda não terminou as aulas.</span></li>
+    <li>Na linha da <b>Júlia Andrade</b>, digite <b>85</b> e clique em <b class="ui">Lançar</b>. Ela fica aprovada.</li>
+    <li>Na linha do <b>Igor Fontana</b> (45%), clique em <b class="ui">Corrigir</b>, digite <b>65</b>, escreva um motivo e salve. Clique em <b class="ui">ver registro</b>.
+      <span class="say">Toda correção fica registrada: quem corrigiu, quando, a nota antiga e o motivo.</span></li>
+    <li>Abra <b class="ui">Catálogo de cursos</b> e mostre os botões de editar, encerrar e excluir no cartão de um curso.
+      <span class="say">A Regional cuida dos próprios cursos. Curso com alunos não pode ser excluído, só encerrado, para não perder histórico e certificados.</span></li>
+    <li>Abra <b class="ui">Relatórios</b>, clique em <b class="ui">Enviar ao Master</b>, escreva uma observação e clique em <b class="ui">Enviar</b>.
+      <span class="say">A Regional envia uma fotografia do relatório. Se alguma coisa mudar depois, o que o Master recebeu continua igual.</span></li>
+    <li>Clique em <b class="ui">Sair</b>.</li>
+  </ol>
+
+  <h2>4. Administrador Master: visão geral e pedidos</h2>
+  <span class="time">4 minutos</span>
+  <ol class="steps">
+    <li>Entre com <b class="ui">CRECI-SP</b> → <b class="ui">Administrador Master</b> → <span class="login">ricardo.alves</span>.</li>
+    <li>Abra <b class="ui">Relatórios</b>. Na aba <b class="ui">Recebidos das Regionais</b>, clique em <b class="ui">Abrir</b> no relatório que a Carla enviou.</li>
+    <li>Abra <b class="ui">Catálogo de cursos</b> e mostre as pastas: Nacional e uma por Regional.</li>
+    <li>Na pasta <b>CRECI-SP</b>, clique no cadeado (<b class="ui">Encerrar</b>) de "Vendas de Alto Padrão". Aparece "Pedido pendente".
+      <span class="say">O Master pode mexer nos cursos das Regionais, mas a mudança só vale quando a Regional aceita.</span></li>
+    <li>Abra <b class="ui">Usuários</b> e mostre a lista de administradores.
+      <span class="say">O Master cadastra quem pode entrar como administrador.</span></li>
+    <li>(Opcional, 1 minuto) Saia, entre de novo como <span class="login">carla.dias</span>, abra <b class="ui">Pedidos</b> e clique em <b class="ui">Aceitar</b>. O curso fica encerrado.</li>
+  </ol>
+
+  <h2>5. Fechamento</h2>
+  <span class="time">o tempo que for preciso</span>
+  <ol class="steps">
+    <li>Entregue ou abra o <a href="resumo-v2.html">resumo da v2</a> e passe pelo item <b>3, "Pontos que preciso que você valide"</b>.</li>
+    <li>Termine com o item <b>4</b>: a decisão de construir o sistema real e o que isso exige.</li>
+    <li>Anote tudo o que ele pedir. Os ajustes entram na v2 antes de marcá-la como fechada.</li>
+  </ol>
+</main>
+</body>
+</html>

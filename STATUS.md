@@ -38,7 +38,7 @@ _Atualizado em 01/12/2026_
 - [x] Pedido de alteração do Master em curso de Regional, com aceite do Regional, 01/12/2026
 - [x] Prova presencial de ponta a ponta (agendar, lançar nota, aprovar ou reprovar, corrigir com registro), 01/12/2026
 - [x] Relatórios enviados pelo Regional e recebidos pelo Master, 01/12/2026 (fim da reestruturação pelo documento de perfis)
-- [ ] Apresentação refeita para demonstrar a evolução da v1 para a v2 (`apresentacao/`)
+- [x] Material da reunião da v2 em `apresentacao/`: resumo para o gestor e roteiro da demonstração (a apresentação da v1 foi para `apresentacao/v1/`), 01/12/2026
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
@@ -49,7 +49,7 @@ _Atualizado em 01/12/2026_
 
 ## Próximos passos
 
-1. Refazer a apresentação (`apresentacao/`) mostrando a evolução da v1 para a v2
+1. Ensaiar a demonstração com o roteiro (`apresentacao/roteiro-demo-v2.html`)
 2. Levar a v2 ao gestor, com as decisões de projeto do Nicolas (L-03, L-08 b, D-01 a D-07) e a decisão sobre construir o sistema real (etapa 6 do plano)
 3. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 
