@@ -32,6 +32,9 @@ fs.writeFileSync(pagina, html);
 // a chamada é entregue à janela existente e termina sem devolver a página.
 const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'ead-smoke-'));
 
+// No GitHub, cada falha vira um aviso na página do teste (aba Actions), visível sem abrir o registro completo
+const avisar = msg => { if (process.env.GITHUB_ACTIONS) console.log(`::error title=Teste de navegador::${msg.replace(/\r?\n/g, ' ').slice(0, 500)}`); };
+
 let codigo = 2;
 try {
     const r = spawnSync(navegador, [
@@ -47,13 +50,16 @@ try {
         const fail = (texto.match(/^FAIL/gm) || []).length;
         console.log(`\n${pass} passaram, ${fail} falharam`);
         codigo = fail || /ERRO NO CEN|ERROS JS/.test(texto) ? 1 : 0;
+        texto.split('\n').filter(l => /^(FAIL|ERRO NO CEN|ERROS JS)/.test(l)).forEach(avisar);
     } else if (!r.stdout) {
         console.error(`O navegador não devolveu a página (${path.basename(navegador)}, código ${r.status}${r.error ? ', ' + r.error.message : ''}).`);
         console.error('O modo sem janela pode estar bloqueado nesta máquina. Tente outro navegador com a variável NAVEGADOR.');
+        avisar('O navegador não devolveu a página.');
         if (r.stderr) console.error(r.stderr.split('\n').slice(-10).join('\n'));
     } else {
         console.error('A página abriu, mas o cenário não terminou. Últimas linhas da página:');
         console.error(r.stdout.slice(-1500));
+        avisar('A página abriu, mas o cenário não terminou.');
     }
 } finally {
     fs.rmSync(pagina, { force: true });
