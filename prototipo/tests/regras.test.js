@@ -149,3 +149,31 @@ test('D-02: um pedido pendente por curso; recusa exige motivo', () => {
     assert.equal(R.validarRespostaPedido(pedidos[0], false, 'Datas erradas'), null);
     assert.match(R.validarRespostaPedido(pedidos[1], true), /já foi respondido/);
 });
+
+test('D-03 / L-06: agendamento da prova presencial pelo Regional', () => {
+    const ok = { data: '2026-12-12', hora: '09:00', local: 'Sede CRECI-SP' };
+    assert.deepEqual(R.validarAgendamentoProva(ok, '2026-10-01'), []);
+    assert.match(R.validarAgendamentoProva({ ...ok, data: '' })[0], /data/);
+    assert.match(R.validarAgendamentoProva({ ...ok, data: '2026-09-01' }, '2026-10-01')[0], /antes do início/);
+    assert.match(R.validarAgendamentoProva({ ...ok, hora: '25:00' })[0], /horário/);
+    assert.match(R.validarAgendamentoProva({ ...ok, local: ' ' })[0], /local/);
+});
+
+test('L-19: habilitado para prova ao concluir todas as aulas on-line', () => {
+    assert.equal(R.habilitadoParaProva(3, 3), true);
+    assert.equal(R.habilitadoParaProva(2, 3), false);
+    assert.equal(R.habilitadoParaProva(0, 0), false);
+});
+
+test('nota presencial: 0 a 100; correção não derruba aprovado (certificado emitido)', () => {
+    assert.equal(R.notaValida(0), true);
+    assert.equal(R.notaValida('85'), true);
+    assert.equal(R.notaValida(''), false);
+    assert.equal(R.notaValida(101), false);
+    assert.equal(R.notaValida('abc'), false);
+    assert.equal(R.podeCorrigirNota(50, 70).ok, true, 'reprovado pode ser corrigido para aprovado');
+    assert.equal(R.podeCorrigirNota(70, 85).ok, true);
+    assert.equal(R.podeCorrigirNota(70, 40).motivo, 'certificado-emitido');
+    assert.equal(R.podeCorrigirNota(null, 40).ok, true, 'primeiro lançamento');
+    assert.equal(R.podeCorrigirNota(70, -1).motivo, 'nota-invalida');
+});

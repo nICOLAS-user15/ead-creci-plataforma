@@ -186,6 +186,36 @@
         return pendente ? { ok: false, motivo: 'pedido-pendente' } : { ok: true, motivo: null };
     }
 
+    /* D-03 / L-06: o Administrador Regional agenda a prova presencial da turma.
+       prova = { data, hora, local } com data AAAA-MM-DD; turmaDe = início das aulas da turma. */
+    function validarAgendamentoProva(prova, turmaDe) {
+        const erros = [];
+        if (!prova.data) erros.push('Informe a data da prova.');
+        else if (turmaDe && prova.data < turmaDe) erros.push('A prova não pode ser antes do início da turma.');
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(prova.hora || ''))) erros.push('Informe o horário da prova (ex.: 09:00).');
+        if (!String(prova.local || '').trim()) erros.push('Informe o local da prova.');
+        return erros;
+    }
+
+    /* L-19: o aluno fica "habilitado para prova" quando conclui todas as aulas on-line da turma. */
+    function habilitadoParaProva(aulasOnlineConcluidas, totalAulasOnline) {
+        return totalAulasOnline > 0 && aulasOnlineConcluidas >= totalAulasOnline;
+    }
+
+    /* Nota da prova presencial (L-05): porcentagem de 0 a 100. */
+    function notaValida(nota) {
+        const n = Number(nota);
+        return String(nota ?? '').trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 100;
+    }
+
+    /* Correção de nota (D-03, RNF-06): o Regional pode corrigir, e a correção fica registrada.
+       Se o aluno já foi aprovado, o certificado já foi emitido; a correção não pode derrubar a nota abaixo de 60%. */
+    function podeCorrigirNota(notaAtual, notaNova) {
+        if (!notaValida(notaNova)) return { ok: false, motivo: 'nota-invalida' };
+        if (notaAtual != null && aprovadoExclusivo(notaAtual) && !aprovadoExclusivo(notaNova)) return { ok: false, motivo: 'certificado-emitido' };
+        return { ok: true, motivo: null };
+    }
+
     /* Resposta do Regional: aceitar ou recusar. Recusa exige motivo, para o Master entender o porquê. */
     function validarRespostaPedido(pedido, aceitar, motivoRecusa) {
         if (!pedido || pedido.status !== 'pendente') return 'Este pedido já foi respondido.';
@@ -202,5 +232,6 @@
         melhorTentativa, tentativasRestantes, situacaoPrazoAtividade,
         avaliarPadrao, avaliarExclusivo, podeInscrever, turmasParaInscricao, podeExcluirCurso,
         podeCriarPedido, validarRespostaPedido,
+        validarAgendamentoProva, habilitadoParaProva, notaValida, podeCorrigirNota,
     };
 });

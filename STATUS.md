@@ -36,7 +36,7 @@ _Atualizado em 01/12/2026_
 - [x] Login com e-mail conferido no cadastro e tela de Usuários do Master, 01/12/2026
 - [x] Cursos com turmas, catálogo do Master em pastas, editar, encerrar e excluir curso, 01/12/2026
 - [x] Pedido de alteração do Master em curso de Regional, com aceite do Regional, 01/12/2026
-- [ ] Prova presencial de ponta a ponta (agendar, lançar nota, aprovar ou reprovar)
+- [x] Prova presencial de ponta a ponta (agendar, lançar nota, aprovar ou reprovar, corrigir com registro), 01/12/2026
 - [ ] Relatórios enviados pelo Regional e recebidos pelo Master
 - [ ] Apresentação refeita para demonstrar a evolução da v1 para a v2 (`apresentacao/`)
 
@@ -48,7 +48,7 @@ _Atualizado em 01/12/2026_
 
 ## Próximos passos
 
-1. Seguir a reestruturação do protótipo: prova presencial de ponta a ponta, depois relatórios enviados ao Master
+1. Seguir a reestruturação do protótipo: relatórios enviados pelo Regional ao Master
 2. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 
 ## Decisões em aberto

@@ -62,8 +62,11 @@ const ADMINISTRADORES = [
 const CATEGORIAS = ['Finanças', 'Jurídico', 'Marketing', 'Vendas', 'Gestão', 'Avaliação', 'Mercado'];
 
 function L(id, title, duration, quiz = true, type = 'video') { return { id, title, duration, quiz, type }; }
-// Turma de curso Exclusivo: datas no formato AAAA-MM-DD (inscrições de/até, aulas de/até)
-function T(id, name, seats, seatsTaken, enrollFrom, enrollTo, classFrom, classTo) { return { id, name, seats, seatsTaken, enrollFrom, enrollTo, classFrom, classTo, closed: false }; }
+// Turma de curso Exclusivo: datas no formato AAAA-MM-DD (inscrições de/até, aulas de/até).
+// exam = prova presencial agendada pela Regional ({ date, time, place }); roster = outros alunos da turma (fictícios).
+function T(id, name, seats, seatsTaken, enrollFrom, enrollTo, classFrom, classTo) { return { id, name, seats, seatsTaken, enrollFrom, enrollTo, classFrom, classTo, closed: false, exam: null, roster: [] }; }
+// Aluno fictício de turma: status 'andamento' (aulas on-line em curso) ou 'habilitado' (L-19); grade = nota da prova em %
+function A(id, name, creci, status, grade = null) { return { id, name, creci, status, grade, log: grade == null ? [] : [{ grade, by: 'Importação inicial', at: '20/09/2026', reason: '' }] }; }
 
 const COURSES = [
     { id: 'c1', title: 'Matemática Financeira e HP12C', type: 'padrao', scope: 'Nacional', category: 'Finanças', icon: 'calculator', hours: 20, modality: 'Online', edition: 'Edição 357',
@@ -132,6 +135,19 @@ const COURSES = [
 ];
 const courseById = id => COURSES.find(c => c.id === id);
 
+// Prova presencial e alunos de exemplo (o corretor de demonstração entra na turma pela inscrição)
+Object.assign(courseById('x1').turmas[0], {
+    exam: { date: '2026-12-12', time: '09:00', place: 'Sede CRECI-SP, Rua Pamplona, 1200' },
+    roster: [A('a1', 'Helena Barbosa', 'CRECI-SP 201311-F', 'habilitado', 82), A('a2', 'Igor Fontana', 'CRECI-SP 201544-F', 'habilitado', 45),
+             A('a3', 'Júlia Andrade', 'CRECI-SP 202087-F', 'habilitado'), A('a4', 'Marcos Pereira', 'CRECI-SP 202310-F', 'andamento')],
+});
+courseById('x3').turmas[0].roster = [A('a5', 'Karina Lopes', 'CRECI-RJ 118020-F', 'andamento')];
+courseById('x4').turmas[0].roster = [A('a6', 'Leandro Veiga', 'CRECI-MG 557102-F', 'habilitado'), A('a7', 'Patrícia Gomes', 'CRECI-MG 667788-F', 'habilitado')];
+Object.assign(courseById('x5').turmas[0], {
+    exam: { date: '2026-09-26', time: '14:00', place: 'Sede CRECI-PR, Curitiba' },
+    roster: [A('a8', 'Mariana Teixeira', 'CRECI-PR 330415-F', 'habilitado', 90)],
+});
+
 // Banco de perguntas dos exercícios diários (3 sorteadas por aula)
 const QUESTION_BANK = [
     { q: 'Qual lei regulamenta a profissão de corretor de imóveis?', options: ['Lei 8.245/91', 'Lei 6.530/78', 'Lei 10.406/02'], answer: 1 },
@@ -151,7 +167,7 @@ const PROGRESS = {
     },
     completed: { c3: { date: '15/05/2026' } },
     history: [],     // resultados encerrados (reprovações). RN-14: o histórico sobrevive à eliminação da inscrição
-    exams: {},       // courseId → { date, place, score }
+    exams: {},       // courseId → { score, log }: nota da prova presencial lançada pela Regional (a data e o local ficam na turma)
     noticeShown: {}, // avisos já exibidos
 };
 

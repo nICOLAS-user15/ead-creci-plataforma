@@ -16,8 +16,9 @@ function viewMeusCursos() {
         const p = studentPtam(c.id);
         if (p && p.status === 'resubmit') alerts.push({ tone: 'warning', icon: 'rotate-ccw', html: `<b>${esc(c.title)}:</b> seu PTAM precisa ser reapresentado. ${p.note ? `Motivo: “${esc(p.note)}”` : ''}`, action: `openClassroom('${c.id}')`, label: 'Corrigir PTAM' });
         if (p && p.status === 'rejected') alerts.push({ tone: 'danger', icon: 'circle-x', html: `<b>${esc(c.title)}:</b> PTAM rejeitado. ${p.note ? `“${esc(p.note)}”` : ''} Procure a sua Regional.`, action: `openClassroom('${c.id}')`, label: 'Ver detalhes' });
-        const exam = PROGRESS.exams[c.id];
-        if (exam && exam.score == null) alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial em ${esc(exam.date)}, ${esc(exam.place)}.`, action: `openClassroom('${c.id}')`, label: 'Ver curso' });
+        const schedule = turmaExam(c);
+        const graded = PROGRESS.exams[c.id] && PROGRESS.exams[c.id].score != null;
+        if (schedule && !graded) alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial em ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`, action: `openClassroom('${c.id}')`, label: 'Ver curso' });
     });
 
     const firstName = user.name.split(' ')[0];
@@ -89,7 +90,7 @@ function enrolledRow(c) {
     let nextText = 'Todas as aulas concluídas';
     if (next) {
         const st = next.state;
-        if (st.key === 'available') nextText = `Próxima: <b>${esc(next.lesson.title)}</b>${next.lesson.type === 'presencial' ? ' · agende a prova' : ' · disponível agora'}`;
+        if (st.key === 'available') nextText = `Próxima: <b>${esc(next.lesson.title)}</b>${next.lesson.type === 'presencial' ? ' · aguardando a Regional agendar a prova' : ' · disponível agora'}`;
         else if (st.key === 'scheduled') nextText = `${esc(st.reason)}`;
         else if (st.key === 'failed') nextText = `Prova presencial: ${esc(st.reason)}`;
         else nextText = `Próxima: <b>${esc(next.lesson.title)}</b> · ${esc(st.reason)}`;

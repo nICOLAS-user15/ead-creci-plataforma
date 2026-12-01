@@ -294,12 +294,24 @@
         saveCourse();
         check('Admin Regional não cria curso nacional nem de outra Regional', COURSES.length === n1 + 1);
 
-        // D-03: notas presenciais com o Regional, só da sua Regional
+        // D-03 / L-06: prova presencial com o Regional, só da sua Regional
         switchView('notas');
-        check('Admin Regional acessa Notas presenciais', STATE.view === 'notas', STATE.view);
+        check('Admin Regional acessa Prova presencial', STATE.view === 'notas', STATE.view);
+        check('Regional de MG só vê turmas de MG', examTurmas().length >= 1 && examTurmas().every(x => x.course.regional === 'MG'), examTurmas().map(x => x.key).join());
+        selectExamTurma('x4:t1');
+        const x4t1 = courseById('x4').turmas[0];
         simulateXlsx();
-        check('planilha de notas fica só com alunos da Regional', STATE.importPreview.rows.length >= 1 && STATE.importPreview.rows.every(r => r.regional === 'MG'), JSON.stringify(STATE.importPreview.rows.map(r => r.regional)));
-        STATE.importPreview = null;
+        check('sem prova agendada não há importação de notas', !STATE.importPreview && !x4t1.exam);
+        Object.assign($('#ex-date'), { value: '' }); $('#ex-time').value = '09:00'; $('#ex-place').value = 'Sede CRECI-MG';
+        saveExamSchedule();
+        check('agendamento sem data é recusado', !x4t1.exam);
+        $('#ex-date').value = '2026-12-19';
+        saveExamSchedule();
+        check('Regional agenda a prova da turma', x4t1.exam?.date === '2026-12-19' && x4t1.exam.place === 'Sede CRECI-MG', JSON.stringify(x4t1.exam));
+        simulateXlsx();
+        check('planilha traz só os habilitados sem nota da turma', STATE.importPreview.rows.map(r => r.name).join() === 'Leandro Veiga,Patrícia Gomes' && STATE.importPreview.rows.every(r => r.regional === 'MG'), JSON.stringify(STATE.importPreview.rows));
+        confirmImport();
+        check('importação aprova e reprova pela nota (60%)', x4t1.roster[0].grade === 85 && x4t1.roster[1].grade === 55 && examRows(courseById('x4'), x4t1).map(r => r.situacao).join() === 'aprovado,reprovado');
 
         // Regional de SP responde os pedidos de SP: recusa um (com motivo) e aceita outro
         await loginAs('admin_regional', 'SP', 'carla.dias');
@@ -315,6 +327,39 @@
         answerRequest(pendingRequest('x2').id, true);
         check('Regional aceita o encerramento e o curso é encerrado', courseById('x2').closed === true && !pendingRequest('x2'));
         check('curso com pedido respondido aceita novo pedido', Regras.podeCriarPedido(PEDIDOS, 'x1').ok);
+
+        // Prova presencial de ponta a ponta com o corretor de demonstração (inscrito na Turma SP 2027.1)
+        switchView('notas');
+        selectExamTurma('x1:t2');
+        const x1t2 = courseById('x1').turmas[1];
+        launchGrade('demo', 80);
+        check('nota não é lançada sem prova agendada', !PROGRESS.exams.x1 || PROGRESS.exams.x1.score == null);
+        $('#ex-date').value = '2026-12-01'; $('#ex-time').value = '09:00'; $('#ex-place').value = 'Sede CRECI-SP, Rua Pamplona, 1200';
+        saveExamSchedule();
+        check('prova antes do início da turma é recusada', !x1t2.exam);
+        $('#ex-date').value = '2027-05-10';
+        saveExamSchedule();
+        check('corretor da turma é avisado do agendamento', !!x1t2.exam && NOTIFS.corretor.some(n => n.title === 'Prova presencial agendada' && /10\/05\/2027/.test(n.msg)), JSON.stringify(x1t2.exam));
+        launchGrade('demo', 80);
+        check('aluno que não concluiu as aulas on-line não recebe nota', !PROGRESS.exams.x1 || PROGRESS.exams.x1.score == null);
+        courseById('x1').lessons.forEach(le => { if (le.type !== 'presencial') PROGRESS.enrollments.x1.lessons[le.id] = { done: true, score: 100, correct: 3, doneDay: PROGRESS.simDay }; });
+        check('concluídas as aulas on-line, o aluno fica habilitado (L-19)', examRows(courseById('x1'), x1t2)[0].situacao === 'habilitado');
+        launchGrade('demo', 40);
+        check('nota abaixo de 60% reprova na hora', !isEnrolled('x1') && PROGRESS.history[0].turmaId === 't2' && PROGRESS.history[0].motivo === 'prova-presencial');
+        correctGrade('demo', 75, '  ');
+        check('correção sem motivo é recusada', !isEnrolled('x1'));
+        correctGrade('demo', 75, 'Erro de digitação');
+        check('correção para 75% refaz o resultado (aguarda o PTAM)', isEnrolled('x1') && PROGRESS.exams.x1.score === 75 && PROGRESS.exams.x1.log.length === 2 && PROGRESS.exams.x1.log[1].reason === 'Erro de digitação', JSON.stringify(PROGRESS.exams.x1));
+        check('a turma em que o aluno já tinha reprovado não pode mais ser alterada', (selectExamTurma('x1:t1'), !demoGradeEditable(selectedExamTurma())));
+        simulateXlsx();
+        check('planilha da Turma SP 2026.2 traz só a aluna habilitada sem nota', STATE.importPreview.rows.map(r => r.id).join() === 'a3', JSON.stringify(STATE.importPreview.rows.map(r => r.id)));
+        confirmImport();
+        const roster = courseById('x1').turmas[0].roster;
+        check('nota importada aprova a aluna', roster[2].grade === 85);
+        correctGrade('a3', 40, 'Revisão');
+        check('aprovado (certificado emitido) não cai abaixo de 60% na correção', roster[2].grade === 85);
+        correctGrade('a2', 65, 'Revisão da prova');
+        check('correção de reprovado para 65% aprova e fica registrada', roster[1].grade === 65 && roster[1].log.length === 2 && roster[1].log[1].by === 'Carla Dias');
 
         // foco preso no modal
         await loginAs('corretor');

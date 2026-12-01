@@ -21,6 +21,10 @@ function studentTurma(course) {
     const ref = PROGRESS.enrollments[course.id] || PROGRESS.completed[course.id];
     return ref && ref.turmaId ? turmaById(course, ref.turmaId) : null;
 }
+// Prova presencial da turma do aluno (agendada pela Regional, D-03) e como mostrar a data
+function turmaExam(course) { const t = studentTurma(course); return t ? t.exam : null; }
+function fmtExam(exam) { return `${isoToBr(exam.date)}, ${exam.time}`; }
+
 // Texto curto que identifica a edição: no Padrão, a edição; no Exclusivo, a turma
 function courseEdition(course, turmaId) {
     if (!course) return '';
@@ -130,8 +134,9 @@ function lessonState(course, idx) {
     if (lesson.type === 'presencial') {
         const exam = PROGRESS.exams[course.id];
         if (exam && exam.score != null) return Regras.aprovadoExclusivo(exam.score) ? { key: 'done', score: exam.score } : { key: 'failed', reason: `Nota ${exam.score}%: abaixo de 60%` };
-        if (exam) return { key: 'scheduled', reason: `Prova agendada: ${exam.date}` };
-        return { key: 'available', reason: 'Agende a prova presencial' };
+        const schedule = turmaExam(course);
+        if (schedule) return { key: 'scheduled', reason: `Prova agendada: ${fmtExam(schedule)}` };
+        return { key: 'available', reason: 'Aguardando a Regional agendar a prova' };
     }
     if (lp.mustRewatch) return { key: 'available', reason: 'Reassista a aula para liberar o exercício', mustRewatch: true };
     if (lp.reminded) return { key: 'available', reason: 'Exercício pendente: faça hoje para não reassistir a aula', reminded: true };
@@ -278,7 +283,7 @@ function completeCourse(courseId, pct = null) {
     if (!course || isCompleted(courseId)) return;
     const enrDone = PROGRESS.enrollments[courseId];
     delete PROGRESS.enrollments[courseId];
-    PROGRESS.completed[courseId] = { date: todayStr(), pct, from: enrDone ? fmtDay(enrDone.enrolledDay) : null, turmaId: enrDone ? enrDone.turmaId : undefined };
+    PROGRESS.completed[courseId] = { date: todayStr(), pct, from: enrDone ? fmtDay(enrDone.enrolledDay) : null, turmaId: enrDone ? enrDone.turmaId : undefined, exam: PROGRESS.exams[courseId] };
     const code = newCertCode(courseId);
     CERTS.unshift({ id: newId(`cert-${courseId}`), courseId, courseTitle: course.title, date: todayStr(), code, hours: course.hours, regional: course.regional || STATE.regional || 'SP', owner: 'corretor' });
     pushNotif('corretor', { icon: 'award', title: 'Certificado disponível', msg: `${course.title}, ${course.hours}h. Código ${code}.` });
@@ -292,7 +297,8 @@ function failCourse(courseId, motivo, pct) {
     const course = courseById(courseId);
     const enr = PROGRESS.enrollments[courseId];
     if (!course || !enr) return;
-    PROGRESS.history.unshift({ courseId, turmaId: enr.turmaId, from: fmtDay(enr.enrolledDay), to: todayStr(), result: 'reprovado', pct, motivo });
+    // a matrícula e a nota ficam guardadas: se a Regional corrigir a nota da prova, o resultado pode ser refeito
+    PROGRESS.history.unshift({ courseId, turmaId: enr.turmaId, from: fmtDay(enr.enrolledDay), to: todayStr(), result: 'reprovado', pct, motivo, enrollment: enr, exam: PROGRESS.exams[courseId] });
     delete PROGRESS.enrollments[courseId];
     delete PROGRESS.exams[courseId];
     delete PROGRESS.noticeShown[`exam-${courseId}`];
