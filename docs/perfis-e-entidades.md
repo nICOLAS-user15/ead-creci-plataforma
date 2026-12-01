@@ -179,9 +179,11 @@ Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional co
 3. Em "Reapresentar", o corretor pode enviar de novo, sem limite de vezes.
 
 ### Relatórios (D-04)
-1. O Regional gera o relatório da sua Regional (filtros por curso, período e resultado).
-2. Ao clicar em **Enviar ao Master**, o sistema guarda uma fotografia dos dados naquele momento.
-3. O Master vê a lista de relatórios recebidos (Regional, data, período) e abre cada um. Os dados não mudam depois de enviados.
+1. O Regional gera o relatório da sua Regional (filtros por curso, período, resultado e aluno). O relatório mostra também a nota da prova presencial.
+2. Ao clicar em **Enviar ao Master**, pode escrever uma observação. O sistema guarda uma fotografia dos dados naquele momento, com os filtros usados. Relatório vazio não é enviado.
+3. O Master recebe uma notificação. Na aba **Recebidos das Regionais**, vê a lista (Regional, data, quem enviou, filtros, total), com a marca "novo" até abrir. Os dados não mudam depois de enviados, mesmo que uma nota seja corrigida depois.
+4. Na aba **Cursos nacionais**, o Master gera ao vivo o relatório só dos cursos nacionais, que são dele.
+5. O Regional vê a lista do que a sua Regional já enviou; não vê os envios de outras Regionais.
 
 ---
 

@@ -177,3 +177,15 @@ test('nota presencial: 0 a 100; correção não derruba aprovado (certificado em
     assert.equal(R.podeCorrigirNota(null, 40).ok, true, 'primeiro lançamento');
     assert.equal(R.podeCorrigirNota(70, -1).motivo, 'nota-invalida');
 });
+
+test('D-04: resumo do relatório e envio só com linhas da própria Regional', () => {
+    const linhas = [
+        { result: 'aprovado', regional: 'MG' }, { result: 'reprovado', regional: 'MG' },
+        { result: 'andamento', regional: 'MG' }, { result: 'habilitado', regional: 'MG' },
+    ];
+    assert.deepEqual(R.resumoRelatorio(linhas), { total: 4, aprovados: 1, reprovados: 1, emCurso: 2 });
+    assert.deepEqual(R.resumoRelatorio([]), { total: 0, aprovados: 0, reprovados: 0, emCurso: 0 });
+    assert.equal(R.validarEnvioRelatorio(linhas, 'MG'), null);
+    assert.match(R.validarEnvioRelatorio([], 'MG'), /vazio/);
+    assert.match(R.validarEnvioRelatorio([...linhas, { result: 'aprovado', regional: 'SP' }], 'MG'), /outra Regional/);
+});

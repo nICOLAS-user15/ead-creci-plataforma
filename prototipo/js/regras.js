@@ -216,6 +216,19 @@
         return { ok: true, motivo: null };
     }
 
+    /* Relatórios (RF-27, D-04): totais por resultado. "Em curso" junta em andamento e habilitados para a prova. */
+    function resumoRelatorio(linhas) {
+        const conta = r => (linhas || []).filter(l => l.result === r).length;
+        return { total: (linhas || []).length, aprovados: conta('aprovado'), reprovados: conta('reprovado'), emCurso: conta('andamento') + conta('habilitado') };
+    }
+
+    /* D-04: o Regional só envia relatório com pelo menos uma linha, e só da própria Regional. */
+    function validarEnvioRelatorio(linhas, regional) {
+        if (!(linhas || []).length) return 'O relatório está vazio. Ajuste os filtros antes de enviar.';
+        if (linhas.some(l => l.regional !== regional)) return 'O relatório tem alunos de outra Regional.';
+        return null;
+    }
+
     /* Resposta do Regional: aceitar ou recusar. Recusa exige motivo, para o Master entender o porquê. */
     function validarRespostaPedido(pedido, aceitar, motivoRecusa) {
         if (!pedido || pedido.status !== 'pendente') return 'Este pedido já foi respondido.';
@@ -233,5 +246,6 @@
         avaliarPadrao, avaliarExclusivo, podeInscrever, turmasParaInscricao, podeExcluirCurso,
         podeCriarPedido, validarRespostaPedido,
         validarAgendamentoProva, habilitadoParaProva, notaValida, podeCorrigirNota,
+        resumoRelatorio, validarEnvioRelatorio,
     };
 });

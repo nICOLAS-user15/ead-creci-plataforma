@@ -222,6 +222,9 @@ const PTAM_STATUS = {
     rejected:  { label: 'Rejeitado',    badge: 'badge-danger',  icon: 'circle-x' },
 };
 
+// Relatórios enviados pelos Administradores Regionais ao Master (D-04): fotografias, não mudam depois do envio.
+const SENT_REPORTS = [];
+
 // Pedidos do Master para cursos das Regionais (D-02). Preenchido durante a sessão (telas/pedidos.js).
 const PEDIDOS = [];
 

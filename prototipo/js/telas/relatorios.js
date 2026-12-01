@@ -1,13 +1,15 @@
 /*
- * Relatórios (D2 s24 a s31).
+ * Relatórios (D2 s24 a s31) e envio ao Master (D-04).
  */
 'use strict';
 
 /*
- * D-04: o Admin Regional vê os alunos da sua Regional (RN-15); o Master vê só os cursos nacionais.
- * Os dados das Regionais chegam ao Master pelos relatórios enviados.
+ * D-04: o Admin Regional gera o relatório dos alunos da sua Regional (RN-15) e o ENVIA ao Master.
+ * O envio guarda uma fotografia dos dados: o que o Master recebe não muda depois.
+ * O Master lê os relatórios recebidos e gera ao vivo só o dos cursos nacionais.
  * Filtros do slide 27: Curso (1 ou mais), Período, Resultado e Regional (1 ou mais).
- * Os dados abaixo são fictícios; as linhas do corretor de demonstração vêm do estado vivo.
+ * Dados fictícios: as linhas dos cursos Padrão vêm de REPORT_SEED; as dos Exclusivos, dos alunos das turmas
+ * (com a nota da prova presencial); as do corretor de demonstração, do que ele fez na sessão.
  */
 const REPORT_RESULT = {
     aprovado:  { label: 'Aprovado',     badge: 'badge-success' },
@@ -23,34 +25,41 @@ const REPORT_SEED = [
     { courseId: 'c9',  name: 'Eduardo Salles',   regional: 'SP', from: '2026-08-20', to: '2026-09-18', result: 'aprovado' },
     { courseId: 'c10', name: 'Fabiana Rocha',    regional: 'PR', from: '2026-09-15', to: '2026-10-12', result: 'aprovado' },
     { courseId: 'c10', name: 'Gustavo Pires',    regional: 'SP', from: '2026-10-01', to: '',           result: 'andamento' },
-    { courseId: 'x1',  name: 'Helena Barbosa',   regional: 'SP', from: '2026-07-06', to: '2026-09-20', result: 'aprovado' },
-    { courseId: 'x1',  name: 'Igor Fontana',     regional: 'SP', from: '2026-07-06', to: '2026-09-20', result: 'reprovado' },
-    { courseId: 'x1',  name: 'Júlia Andrade',    regional: 'SP', from: '2026-07-08', to: '',           result: 'habilitado' },
-    { courseId: 'x3',  name: 'Karina Lopes',     regional: 'RJ', from: '2026-07-13', to: '',           result: 'andamento' },
-    { courseId: 'x4',  name: 'Leandro Veiga',    regional: 'MG', from: '2026-07-20', to: '',           result: 'habilitado' },
-    { courseId: 'x5',  name: 'Mariana Teixeira', regional: 'PR', from: '2026-08-03', to: '2026-10-05', result: 'aprovado' },
 ];
 
 function brToIso(br) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; }
 function isoToBr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; }
 
+// Regional do corretor de demonstração (a do cadastro de quem entrou por último como corretor)
+function studentRegional() { return (CORRETORES_ATIVOS.find(c => c.email === USERS.corretor.emailLocal) || {}).regional || 'SP'; }
+
+// Alunos das turmas dos cursos Exclusivos, com a nota da prova presencial
+function rosterReportRows() {
+    return COURSES.filter(c => c.type === 'exclusivo').flatMap(c => (c.turmas || []).flatMap(t => t.roster.map(a => ({
+        courseId: c.id, turmaId: t.id, name: a.name, regional: c.regional,
+        from: t.enrollFrom, to: a.grade != null && t.exam ? t.exam.date : '',
+        result: a.grade != null ? (Regras.aprovadoExclusivo(a.grade) ? 'aprovado' : 'reprovado') : a.status,
+        grade: a.grade,
+    }))));
+}
+
 // Junta os dados fictícios com o que o corretor de demonstração fez de verdade na sessão
 function reportRows() {
     const live = [];
     const me = STUDENT_NAME();
-    const regionalOf = id => courseById(id)?.regional || 'SP';
+    const regionalOf = id => courseById(id)?.regional || studentRegional();
     Object.entries(PROGRESS.enrollments).forEach(([id, enr]) => {
         const c = courseById(id); if (!c) return;
         const exclusivoPronto = c.type === 'exclusivo' && c.lessons.every(l => l.type === 'presencial' || (enr.lessons[l.id] || {}).done);
-        live.push({ courseId: id, name: me, regional: regionalOf(id), from: brToIso(fmtDay(enr.enrolledDay)), to: '', result: exclusivoPronto ? 'habilitado' : 'andamento' });
+        const grade = (PROGRESS.exams[id] || {}).score ?? null;
+        live.push({ courseId: id, turmaId: enr.turmaId, name: me, regional: regionalOf(id), from: brToIso(fmtDay(enr.enrolledDay)), to: '', result: exclusivoPronto ? 'habilitado' : 'andamento', grade });
     });
     Object.entries(PROGRESS.completed).forEach(([id, done]) => {
-        if (!courseById(id)) return;
-        live.push({ courseId: id, name: me, regional: regionalOf(id), from: brToIso(done.from || done.date), to: brToIso(done.date), result: 'aprovado' });
+        const c = courseById(id); if (!c) return;
+        live.push({ courseId: id, turmaId: done.turmaId, name: me, regional: regionalOf(id), from: brToIso(done.from || done.date), to: brToIso(done.date), result: 'aprovado', grade: c.type === 'exclusivo' ? (done.exam || {}).score ?? null : null });
     });
-    PROGRESS.history.forEach(h => live.push({ courseId: h.courseId, name: me, regional: regionalOf(h.courseId), from: brToIso(h.from), to: brToIso(h.to), result: h.result }));
-    const rows = [...live, ...REPORT_SEED];
-    return rows.filter(reportRowAllowed);
+    PROGRESS.history.forEach(h => live.push({ courseId: h.courseId, turmaId: h.turmaId, name: me, regional: regionalOf(h.courseId), from: brToIso(h.from), to: brToIso(h.to), result: h.result, grade: (h.exam || {}).score ?? null }));
+    return [...live, ...REPORT_SEED, ...rosterReportRows()].filter(reportRowAllowed);
 }
 
 function reportRowAllowed(r) {
@@ -77,21 +86,69 @@ function checkGroup(name, items, selected) {
         <label class="check-chip"><input type="checkbox" value="${esc(value)}" ${selected.includes(value) ? 'checked' : ''} onchange="toggleReportFilter('${name}', '${esc(value)}', this.checked)"> <span>${esc(label)}</span></label>`).join('')}</div>`;
 }
 
+function reportKpis(rows) {
+    const s = Regras.resumoRelatorio(rows);
+    return [
+        kpi({ label: 'Inscrições', value: s.total, icon: 'users', tone: 'primary', hint: 'Com os filtros atuais' }),
+        kpi({ label: 'Aprovados', value: s.aprovados, icon: 'circle-check', tone: 'success' }),
+        kpi({ label: 'Reprovados', value: s.reprovados, icon: 'circle-x', tone: 'danger' }),
+        kpi({ label: 'Em curso', value: s.emCurso, icon: 'hourglass', tone: 'warning', hint: 'Em andamento ou habilitados para a prova' }),
+    ].join('');
+}
+
+// Linha da tabela; aceita linha ao vivo (busca o curso) ou linha de relatório enviado (já traz título e edição)
+function reportRowHtml(r) {
+    const c = courseById(r.courseId);
+    const title = r.courseTitle ?? (c ? c.title : '—');
+    const edition = r.edition ?? courseEdition(c, r.turmaId);
+    const st = REPORT_RESULT[r.result];
+    return `
+        <tr>
+            <td><div class="font-semibold">${esc(title)}</div><div class="text-[11px] text-muted">${esc(edition)}</div></td>
+            <td class="font-semibold">${esc(r.name)}</td>
+            <td class="hidden sm:table-cell font-mono text-xs">CRECI-${esc(r.regional)}</td>
+            <td class="hidden md:table-cell font-mono text-xs">${isoToBr(r.from)}</td>
+            <td class="hidden md:table-cell font-mono text-xs">${isoToBr(r.to)}</td>
+            <td class="font-mono text-xs">${r.grade != null ? `${r.grade}%` : '—'}</td>
+            <td><span class="badge ${st.badge}">${st.label}</span></td>
+        </tr>`;
+}
+
+const REPORT_HEAD = `<thead><tr><th>Curso</th><th>Inscrito</th><th class="hidden sm:table-cell">Regional</th><th class="hidden md:table-cell">Data inscrição</th><th class="hidden md:table-cell">Data término</th><th title="Nota da prova presencial (cursos Exclusivos)">Prova</th><th>Resultado</th></tr></thead>`;
+
 function viewRelatorios() {
+    const receives = can('relatorio.receber');
+    const tab = receives ? (STATE.reportTab || 'recebidos') : 'gerar';
+    const header = pageHeader({
+        icon: 'bar-chart-3',
+        crumb: 'Gestão / Relatórios',
+        title: 'Relatórios',
+        subtitle: receives
+            ? 'Relatórios enviados pelas Regionais e, ao vivo, a participação nos cursos nacionais.'
+            : `Participação dos alunos da CRECI-${esc(STATE.regional)}. Gere o relatório e envie ao Administrador Master.`,
+        actions: tab === 'recebidos' ? '' : `
+            <button class="btn btn-secondary" onclick="exportReportCsv()"><i data-lucide="download"></i> Exportar CSV</button>
+            ${can('relatorio.enviar') ? `<button class="btn btn-primary" onclick="openSendReport()"><i data-lucide="send"></i> Enviar ao Master</button>` : ''}`,
+    });
+    const unread = SENT_REPORTS.filter(r => !r.readAt).length;
+    const tabs = receives ? `
+        <div class="tabs mb-4" role="tablist" aria-label="Relatórios">
+            <button role="tab" class="tab ${tab === 'recebidos' ? 'active' : ''}" aria-selected="${tab === 'recebidos'}" onclick="setReportTab('recebidos')">Recebidos das Regionais${unread ? ` (${unread} novo${unread > 1 ? 's' : ''})` : ''}</button>
+            <button role="tab" class="tab ${tab === 'nacionais' ? 'active' : ''}" aria-selected="${tab === 'nacionais'}" onclick="setReportTab('nacionais')">Cursos nacionais</button>
+        </div>` : '';
+    if (tab === 'recebidos') return header + tabs + receivedReportsHtml();
+    return header + tabs + liveReportHtml() + (can('relatorio.enviar') ? sentByMeHtml() : '');
+}
+
+function setReportTab(tab) { STATE.reportTab = tab; renderView(); }
+
+function liveReportHtml() {
     const f = STATE.report;
-    const master = scopeOf('relatorio.gerar') === 'nacional';
+    const nacional = scopeOf('relatorio.gerar') === 'nacional';
     const rows = reportRows();
     const courseOptions = COURSES.filter(c => rows.some(r => r.courseId === c.id)).map(c => [c.id, `${c.title}${c.type === 'exclusivo' ? ` · CRECI-${c.regional}` : ''}`]);
     const regionalOptions = [...new Set(rows.map(r => r.regional))].sort().map(r => [r, `CRECI-${r}`]);
     return `
-    ${pageHeader({
-        icon: 'bar-chart-3',
-        crumb: 'Gestão / Relatórios',
-        title: 'Relatórios',
-        subtitle: master ? 'Participação nos cursos nacionais, com alunos de todas as Regionais. Os cursos de cada Regional são relatados pelo Administrador Regional.' : `Participação dos alunos da CRECI-${esc(STATE.regional)}. Você vê apenas a sua Regional.`,
-        actions: `<button class="btn btn-secondary" onclick="exportReportCsv()"><i data-lucide="download"></i> Exportar CSV</button>`,
-    })}
-
     <div id="report-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
     <div class="panel mt-5">
@@ -110,19 +167,16 @@ function viewRelatorios() {
             </div>
         </div>
         <details class="report-filters" open>
-            <summary>Filtros por curso, resultado${master ? ' e Regional' : ''} <span class="text-muted text-xs">(vazio = todos)</span></summary>
+            <summary>Filtros por curso, resultado${nacional ? ' e Regional' : ''} <span class="text-muted text-xs">(vazio = todos)</span></summary>
             <div class="px-4 pb-4 space-y-3">
                 <div><div class="label-mono mb-1">Resultado</div>${checkGroup('results', Object.entries(REPORT_RESULT).map(([k, v]) => [k, v.label]), f.results)}</div>
-                ${master ? `<div><div class="label-mono mb-1">Regional</div>${checkGroup('regionals', regionalOptions, f.regionals)}</div>` : ''}
+                ${nacional ? `<div><div class="label-mono mb-1">Regional</div>${checkGroup('regionals', regionalOptions, f.regionals)}</div>` : ''}
                 <div><div class="label-mono mb-1">Curso</div>${checkGroup('courses', courseOptions, f.courses)}</div>
                 <button class="btn btn-ghost btn-sm" onclick="clearReportFilters()"><i data-lucide="x"></i> Limpar filtros</button>
             </div>
         </details>
         <div class="table-wrap">
-            <table class="table">
-                <thead><tr><th>Curso</th><th>Inscrito</th><th class="hidden sm:table-cell">Regional</th><th class="hidden md:table-cell">Data inscrição</th><th class="hidden md:table-cell">Data término</th><th>Resultado</th></tr></thead>
-                <tbody id="report-tbody"></tbody>
-            </table>
+            <table class="table">${REPORT_HEAD}<tbody id="report-tbody"></tbody></table>
         </div>
     </div>`;
 }
@@ -141,39 +195,128 @@ function updateReportTable() {
     const tbody = $('#report-tbody');
     if (!tbody) return;
     const rows = reportFiltered();
-    const count = k => rows.filter(r => r.result === k).length;
-    $('#report-kpis').innerHTML = [
-        kpi({ label: 'Inscrições', value: rows.length, icon: 'users', tone: 'primary', hint: 'Com os filtros atuais' }),
-        kpi({ label: 'Aprovados', value: count('aprovado'), icon: 'circle-check', tone: 'success' }),
-        kpi({ label: 'Reprovados', value: count('reprovado'), icon: 'circle-x', tone: 'danger' }),
-        kpi({ label: 'Em curso', value: count('andamento') + count('habilitado'), icon: 'hourglass', tone: 'warning', hint: 'Em andamento ou habilitados para a prova' }),
-    ].join('');
-    tbody.innerHTML = rows.length ? rows.map(r => {
-        const c = courseById(r.courseId);
-        const st = REPORT_RESULT[r.result];
-        return `
-        <tr>
-            <td><div class="font-semibold">${esc(c ? c.title : '—')}</div><div class="text-[11px] text-muted">${esc(courseEdition(c, r.turmaId))}</div></td>
-            <td class="font-semibold">${esc(r.name)}</td>
-            <td class="hidden sm:table-cell font-mono text-xs">CRECI-${esc(r.regional)}</td>
-            <td class="hidden md:table-cell font-mono text-xs">${isoToBr(r.from)}</td>
-            <td class="hidden md:table-cell font-mono text-xs">${isoToBr(r.to)}</td>
-            <td><span class="badge ${st.badge}">${st.label}</span></td>
-        </tr>`;
-    }).join('') : `<tr><td colspan="6">${emptyState('search-x', 'Nenhum resultado', 'Ajuste os filtros para ver mais inscrições.')}</td></tr>`;
+    $('#report-kpis').innerHTML = reportKpis(rows);
+    tbody.innerHTML = rows.length ? rows.map(reportRowHtml).join('') : `<tr><td colspan="7">${emptyState('search-x', 'Nenhum resultado', 'Ajuste os filtros para ver mais inscrições.')}</td></tr>`;
     icons();
 }
 
-function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
-function exportReportCsv() {
+/* Texto curto com os filtros usados, para quem recebe o relatório saber o que está vendo */
+function reportFilterSummary() {
+    const f = STATE.report;
+    const parts = [];
+    if (f.from || f.to) parts.push(`inscrições de ${f.from ? isoToBr(f.from) : 'início'} até ${f.to ? isoToBr(f.to) : 'hoje'}`);
+    if (f.results.length) parts.push(`resultado: ${f.results.map(r => REPORT_RESULT[r].label).join(', ')}`);
+    if (f.courses.length) parts.push(`${f.courses.length} curso(s) selecionado(s)`);
+    if (f.q.trim()) parts.push(`aluno: "${f.q.trim()}"`);
+    return parts.length ? parts.join(' · ') : 'Todos os alunos da Regional';
+}
+
+/* Envio ao Master (D-04) */
+function openSendReport() {
+    if (!can('relatorio.enviar')) return;
     const rows = reportFiltered();
-    const lines = [['Curso', 'Edição', 'Inscrito', 'Regional', 'Data inscrição', 'Data término', 'Resultado'].map(csvCell).join(';')]
-        .concat(rows.map(r => { const c = courseById(r.courseId); return [c?.title, courseEdition(c, r.turmaId), r.name, `CRECI-${r.regional}`, isoToBr(r.from), isoToBr(r.to), REPORT_RESULT[r.result].label].map(csvCell).join(';'); }));
+    const error = Regras.validarEnvioRelatorio(rows, STATE.regional);
+    if (error) return showToast(error, 'warning');
+    const s = Regras.resumoRelatorio(rows);
+    openModal({
+        title: 'Enviar relatório ao Master',
+        icon: 'send',
+        body: `<p class="text-sm mb-3">Será enviada uma fotografia do relatório da <b>CRECI-${esc(STATE.regional)}</b> como está agora. Mudanças posteriores não alteram o que o Master recebe.</p>
+               <ul class="text-sm mb-3" style="padding-left:1.1rem;list-style:disc">
+                   <li>${s.total} inscrição(ões): ${s.aprovados} aprovado(s), ${s.reprovados} reprovado(s), ${s.emCurso} em curso</li>
+                   <li>Filtros: ${esc(reportFilterSummary())}</li>
+               </ul>
+               <label class="field-label" for="send-note">Observação para o Master (opcional)</label>
+               <textarea id="send-note" class="textarea" rows="3" placeholder="Ex.: fechamento do mês de novembro."></textarea>`,
+        footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal()">Voltar</button>
+                 <button class="btn btn-primary" onclick="confirmSendReport($('#send-note').value)"><i data-lucide="send"></i> Enviar</button>`,
+    });
+}
+
+function confirmSendReport(note = '') {
+    if (!can('relatorio.enviar')) return;
+    const rows = reportFiltered();
+    const error = Regras.validarEnvioRelatorio(rows, STATE.regional);
+    if (error) return showToast(error, 'warning');
+    // Fotografia: título e edição do curso entram no envio, para não mudarem se o curso for editado depois
+    const snapshot = rows.map(r => {
+        const c = courseById(r.courseId);
+        return { ...r, courseTitle: c ? c.title : '—', edition: courseEdition(c, r.turmaId) };
+    });
+    const report = {
+        id: newId('rel'), regional: STATE.regional, author: currentUser().name, sentAt: todayStr(),
+        filters: reportFilterSummary(), note: String(note || '').trim(), rows: snapshot, summary: Regras.resumoRelatorio(snapshot), readAt: null,
+    };
+    SENT_REPORTS.unshift(report);
+    pushNotif('admin_master', { icon: 'bar-chart-3', title: `Relatório recebido da CRECI-${report.regional}`, msg: `${report.summary.total} inscrição(ões), enviado por ${report.author}.` });
+    closeModal();
+    showToast('Relatório enviado ao Administrador Master.', 'success');
+    refresh();
+}
+
+// O Regional vê os relatórios que a sua Regional já enviou
+function sentByMeHtml() {
+    const mine = SENT_REPORTS.filter(r => canOn('relatorio.enviar', r.regional));
+    return `
+    <div class="section-title">Enviados ao Master</div>
+    <div class="panel">${mine.length ? sentReportsTable(mine, false) : emptyState('send', 'Nenhum relatório enviado', 'Use "Enviar ao Master" para mandar o relatório com os filtros atuais.')}</div>`;
+}
+
+function receivedReportsHtml() {
+    const list = SENT_REPORTS;
+    return `<div class="panel">${list.length ? sentReportsTable(list, true) : emptyState('inbox', 'Nenhum relatório recebido', 'Quando um Administrador Regional enviar um relatório, ele aparece aqui.')}</div>`;
+}
+
+function sentReportsTable(list, master) {
+    return `
+    <div class="table-wrap"><table class="table">
+        <thead><tr>${master ? '<th>Regional</th>' : ''}<th>Enviado em</th><th>Por</th><th class="hidden md:table-cell">Filtros</th><th>Inscrições</th><th class="text-right">Ação</th></tr></thead>
+        <tbody id="sent-reports">${list.map(r => `
+            <tr data-report="${esc(r.id)}">
+                ${master ? `<td class="font-semibold">CRECI-${esc(r.regional)}${r.readAt ? '' : ' <span class="badge badge-primary">novo</span>'}</td>` : ''}
+                <td class="font-mono text-xs">${esc(r.sentAt)}</td>
+                <td class="text-sm">${esc(r.author)}</td>
+                <td class="hidden md:table-cell text-xs text-muted">${esc(r.filters)}</td>
+                <td>${r.summary.total}</td>
+                <td class="text-right"><button class="btn btn-secondary btn-sm" onclick="openSentReport('${r.id}')"><i data-lucide="eye"></i> Abrir</button></td>
+            </tr>`).join('')}
+        </tbody>
+    </table></div>`;
+}
+
+function openSentReport(id) {
+    const r = SENT_REPORTS.find(x => x.id === id);
+    if (!r || !(can('relatorio.receber') || canOn('relatorio.enviar', r.regional))) return;
+    if (can('relatorio.receber') && !r.readAt) { r.readAt = todayStr(); refresh(); }
+    openModal({
+        title: `Relatório da CRECI-${r.regional}`,
+        icon: 'bar-chart-3',
+        size: 'lg',
+        body: `
+        <p class="text-sm text-muted mb-3">Enviado por <b>${esc(r.author)}</b> em ${esc(r.sentAt)} · ${esc(r.filters)}</p>
+        ${r.note ? `<div class="alert alert-info mb-3"><i data-lucide="message-square"></i><div>${esc(r.note)}</div></div>` : ''}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">${reportKpis(r.rows)}</div>
+        <div class="table-wrap"><table class="table">${REPORT_HEAD}<tbody id="sent-report-rows">${r.rows.map(reportRowHtml).join('')}</tbody></table></div>`,
+        footer: `<button class="btn btn-secondary mr-auto" onclick="exportReportCsv('${r.id}')"><i data-lucide="download"></i> Exportar CSV</button>
+                 <button class="btn btn-primary" onclick="closeModal()">Fechar</button>`,
+    });
+}
+
+function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
+// Exporta o relatório ao vivo (com os filtros) ou um relatório enviado (pelo id)
+function exportReportCsv(sentId) {
+    const sent = sentId ? SENT_REPORTS.find(r => r.id === sentId) : null;
+    const rows = sent ? sent.rows : reportFiltered();
+    const lines = [['Curso', 'Edição', 'Inscrito', 'Regional', 'Data inscrição', 'Data término', 'Nota da prova (%)', 'Resultado'].map(csvCell).join(';')]
+        .concat(rows.map(r => {
+            const c = courseById(r.courseId);
+            return [r.courseTitle ?? c?.title, r.edition ?? courseEdition(c, r.turmaId), r.name, `CRECI-${r.regional}`, isoToBr(r.from), isoToBr(r.to), r.grade ?? '', REPORT_RESULT[r.result].label].map(csvCell).join(';');
+        }));
     try {
         const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'relatorio-ead-creci.csv';
+        a.download = sent ? `relatorio-creci-${sent.regional.toLowerCase()}-${sent.id}.csv` : 'relatorio-ead-creci.csv';
         document.body.appendChild(a); a.click();
         setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
         showToast(`${rows.length} linhas exportadas.`, 'success');
