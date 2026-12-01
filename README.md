@@ -47,7 +47,7 @@ Todo o acesso é **exclusivo a corretores de imóveis**. Aprovação: no mínimo
 | [plano-etapas-e-tecnologias.md](docs/plano-etapas-e-tecnologias.md) | Fases, stack do protótipo e stack recomendada |
 | [auditoria-e-melhorias.md](docs/auditoria-e-melhorias.md) | O que foi corrigido no protótipo e por quê |
 
-Acompanhe o andamento em [STATUS.md](STATUS.md). A apresentação executiva está em `apresentacao/`.
+Acompanhe o andamento em [STATUS.md](STATUS.md). O material das reuniões com o gestor está em `apresentacao/` (resumo e roteiro da demonstração da v2; a apresentação da v1 fica em `apresentacao/v1/`).
 
 ## Protótipo
 
@@ -73,7 +73,7 @@ EAD-CRECI/
 ├── CHANGELOG.md               histórico de versões
 ├── .github/workflows/         testes automáticos no GitHub
 ├── docs/                      requisitos, perguntas, plano, comparativo, log de prompts
-├── apresentacao/              documento de apresentação
+├── apresentacao/              resumo e roteiro da demonstração da v2; apresentação da v1 em v1/
 └── prototipo/
     ├── index.html             estrutura da página (menu, barra superior, janela modal)
     ├── manual-do-aluno.html
