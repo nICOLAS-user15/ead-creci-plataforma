@@ -14,11 +14,10 @@ function courseStatus(courseId) {
     return 'available';
 }
 
-// Cursos que o perfil enxerga no catálogo
+// Cursos que o perfil enxerga no catálogo: o corretor, os que pode cursar; os administradores, os que pode listar
 function visibleCourses() {
-    if (can('all_regions')) return COURSES;
-    return COURSES.filter(c =>
-        c.type === 'exclusivo' ? c.regional === STATE.regional : (c.scope === 'Nacional' || c.scope === STATE.regional));
+    const acao = can('curso.inscrever') ? 'curso.inscrever' : 'curso.listar';
+    return COURSES.filter(c => canOn(acao, Permissoes.donoDoCurso(c)));
 }
 
 // RN-07: prazo de participação do curso Padrão (dias a partir da inscrição). Padrão do protótipo: 30.

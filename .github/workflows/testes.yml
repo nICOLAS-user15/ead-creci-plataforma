@@ -21,7 +21,7 @@ jobs:
           node-version: 22
 
       - name: Testes das regras de negócio
-        run: node --test prototipo/tests/regras.test.js
+        run: node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js
 
       - name: Teste de navegador (fluxos completos)
         run: node prototipo/tests/rodar-smoke.js

@@ -5,7 +5,7 @@
 
 function viewCatalogo() {
     const f = STATE.catalog;
-    const isAdmin = !can('learn');
+    const isAdmin = !can('curso.inscrever');
     const hasExclusive = visibleCourses().some(c => c.type === 'exclusivo');
     return `
     ${pageHeader({
@@ -13,7 +13,7 @@ function viewCatalogo() {
         crumb: isAdmin ? 'Gestão / Catálogo' : 'Aprendizagem / Todos os Cursos',
         title: isAdmin ? 'Catálogo de cursos' : 'Todos os Cursos',
         subtitle: isAdmin
-            ? (can('all_regions') ? 'Todos os cursos publicados, de todas as Regionais.' : `Cursos disponíveis para os corretores da CRECI-${esc(STATE.regional)}.`)
+            ? (scopeOf('curso.listar') === 'todas' ? 'Todos os cursos publicados: os nacionais e os de todas as Regionais.' : `Cursos da CRECI-${esc(STATE.regional)}. Os cursos nacionais ficam com o Administrador Master.`)
             : 'Cursos padrão abrem para inscrição na hora. Os exclusivos são turmas fechadas da sua Regional.',
     })}
 
@@ -74,7 +74,7 @@ function updateCatalogGrid() {
     const list = visibleCourses().filter(c =>
         (f.tipo === 'todos' || c.type === f.tipo) &&
         (f.categoria === 'todas' || c.category === f.categoria) &&
-        (f.situacao === 'todas' || !can('learn') || courseStatus(c.id) === f.situacao) &&
+        (f.situacao === 'todas' || !can('curso.inscrever') || courseStatus(c.id) === f.situacao) &&
         (!q || normalize(`${c.title} ${c.description} ${c.category}`).includes(q)));
 
     const count = $('#catalog-count');
@@ -91,7 +91,7 @@ function courseCard(c) {
     const status = courseStatus(c.id);
     const full = excl && c.seatsTaken >= c.seats;
     let action;
-    if (!can('learn')) {
+    if (!can('curso.inscrever')) {
         action = `<button class="btn btn-secondary btn-sm" onclick="openClassroom('${c.id}', true)"><i data-lucide="eye"></i> Ver conteúdo</button>`;
     } else if (status === 'completed') {
         action = `<button class="btn btn-ghost btn-sm" onclick="openClassroom('${c.id}', true)"><i data-lucide="eye"></i> Consultar</button>`;
@@ -117,7 +117,7 @@ function courseCard(c) {
         <div class="p-4 flex flex-col flex-1">
             <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="label-mono" style="color:rgb(var(${excl ? '--c-gold' : '--c-primary'}))">${esc(c.category)} · ${esc(scopeLabel)}</span>
-                ${can('learn') ? statusBadge : ''}
+                ${can('curso.inscrever') ? statusBadge : ''}
             </div>
             <h3 class="font-bold leading-snug mb-1.5">${esc(c.title)}</h3>
             <p class="text-xs text-muted line-clamp-2 mb-3">${esc(c.description)}</p>

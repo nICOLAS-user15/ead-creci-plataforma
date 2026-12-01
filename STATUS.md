@@ -31,8 +31,12 @@ _Atualizado em 01/12/2026_
 - [x] Respostas da primeira reunião registradas em [docs/lacunas-e-perguntas.md](docs/lacunas-e-perguntas.md), 30/11/2026
 - [x] Regras do protótipo ajustadas às respostas: liberação imediata, 3 tentativas, lembrete/reassistir, prova em %, PTAM só com o Master, 30/11/2026
 - [x] Respostas sobre prova presencial, certificado, turmas, conteúdo da aula, PTAM, vagas, migração e vídeos registradas, 01/12/2026
-- [ ] Documento de perfis e entidades ([docs/perfis-e-entidades.md](docs/perfis-e-entidades.md)) aprovado
-- [ ] Protótipo reestruturado conforme o documento de perfis (login por e-mail, cursos por Regional, prova presencial, relatórios enviados)
+- [x] Documento de perfis e entidades ([docs/perfis-e-entidades.md](docs/perfis-e-entidades.md)) aprovado, 01/12/2026
+- [x] Permissões reunidas em `prototipo/js/permissoes.js`, com teste que confere o código contra o documento, 01/12/2026
+- [ ] Login por e-mail e tela de Usuários do Master
+- [ ] Cursos com turmas, catálogo do Master em pastas e pedido de alteração com aceite do Regional
+- [ ] Prova presencial de ponta a ponta (agendar, lançar nota, aprovar ou reprovar)
+- [ ] Relatórios enviados pelo Regional e recebidos pelo Master
 - [ ] Apresentação refeita para demonstrar a evolução da v1 para a v2 (`apresentacao/`)
 
 ## Situação Atual
@@ -43,9 +47,8 @@ _Atualizado em 01/12/2026_
 
 ## Próximos passos
 
-1. Aprovar o documento de perfis e entidades
-2. Reestruturar o protótipo conforme o documento (permissões, login, cursos, prova presencial, relatórios)
-3. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
+1. Seguir a reestruturação do protótipo: login por e-mail, depois cursos, prova presencial e relatórios
+2. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 
 ## Decisões em aberto
 

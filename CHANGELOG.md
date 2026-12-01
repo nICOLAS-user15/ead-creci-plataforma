@@ -17,6 +17,11 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - nota da prova presencial em porcentagem, mínimo 60% (antes: 0 a 10, mínimo 6,0);
   - só o Administrador Master analisa PTAM; o Administrador Regional fica com relatórios e cursos da sua Regional.
 - Manual do Aluno atualizado com as regras novas.
+- Perfis reorganizados conforme `docs/perfis-e-entidades.md` (01/12/2026):
+  - permissões reunidas em um arquivo só (`prototipo/js/permissoes.js`), em vez de espalhadas pelas telas;
+  - o Administrador Regional cria cursos da sua Regional e importa as notas presenciais; no catálogo, vê só os cursos da sua Regional;
+  - o Administrador Master cria só cursos nacionais, e o relatório dele mostra só os cursos nacionais;
+  - a validação de certificado virou pública, na tela de login, e saiu do menu dos administradores.
 
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.
@@ -24,11 +29,13 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 
 ### Testes e automação
 - Testes rodam sozinhos no GitHub a cada push (`.github/workflows/testes.yml`).
+- Teste novo confere se a tabela de permissões do código é igual à do documento de perfis.
 - Teste de navegador corrigido: usa um perfil de navegador descartável e explica o motivo quando não consegue rodar.
 
 ### Documentação
 - Plano de etapas e tecnologias atualizado (dependências locais e fontes).
 - Este histórico de versões.
+- Documento de perfis e entidades (`docs/perfis-e-entidades.md`): o que cada perfil pode fazer e como os dados se ligam.
 
 ## v1.0 (23/11/2026)
 

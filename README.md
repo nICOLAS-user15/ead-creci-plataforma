@@ -53,13 +53,13 @@ Acompanhe o andamento em [STATUS.md](STATUS.md). A apresentação executiva est�
 
 Abra `prototipo/index.html` no navegador. Tecnologias: HTML5, Tailwind CSS e JavaScript ES6+. Tailwind, ícones (Lucide) e fontes ficam em `prototipo/vendor/`, então o protótipo funciona sem internet.
 
-As regras de negócio (60 %, liberação de aulas, prazo, reprovação) ficam em `prototipo/js/regras.js`, sem ligação com a tela. O restante do código fica dividido por assunto em `prototipo/js/` (ver estrutura abaixo).
+As regras de negócio (60 %, liberação de aulas, prazo, reprovação) ficam em `prototipo/js/regras.js`, e as permissões de cada perfil em `prototipo/js/permissoes.js`, as duas sem ligação com a tela. O restante do código fica dividido por assunto em `prototipo/js/` (ver estrutura abaixo).
 
 ### Testes
 
 ```
-node --test prototipo/tests/regras.test.js   # 11 testes das regras
-node prototipo/tests/rodar-smoke.js          # 32 verificações no navegador (Chrome/Edge)
+node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 22 testes: regras e permissões
+node prototipo/tests/rodar-smoke.js                                              # 52 verificações no navegador (Chrome/Edge)
 ```
 
 Os dois rodam sozinhos no GitHub a cada push (aba **Actions**). O selo no topo desta página mostra o resultado do último push.
@@ -83,6 +83,7 @@ EAD-CRECI/
     ├── tests/                 testes das regras e de navegador
     └── js/                    carregados nesta ordem pelo index.html
         ├── regras.js          regras de negócio (sem tela; roda também no Node)
+        ├── permissoes.js      quem pode fazer o quê (cópia da tabela de docs/perfis-e-entidades.md)
         ├── utilitarios.js     funções de apoio e datas simuladas
         ├── dados.js           dados fictícios
         ├── estado.js          estado da interface, tema e fonte

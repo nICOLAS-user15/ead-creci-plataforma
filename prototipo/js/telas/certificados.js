@@ -1,20 +1,18 @@
 /*
- * Certificados: lista do corretor, validação por código e visualização do certificado.
+ * Certificados: lista do corretor, validação por código (também pública, na tela de login) e visualização.
  */
 'use strict';
 
 function viewCertificados() {
-    const mine = can('learn') ? CERTS.filter(c => c.owner === 'corretor') : [];
-    const isStudent = can('learn');
+    const mine = CERTS.filter(c => c.owner === 'corretor');
     return `
     ${pageHeader({
         icon: 'award',
-        crumb: isStudent ? 'Aprendizagem / Certificados' : 'Gestão / Certificados',
-        title: isStudent ? 'Meus Certificados' : 'Validar certificado',
-        subtitle: isStudent ? 'Emita e valide seus certificados nesta tela.' : 'Confira se um certificado emitido pela plataforma é verdadeiro.',
+        crumb: 'Aprendizagem / Certificados',
+        title: 'Meus Certificados',
+        subtitle: 'Emita e valide seus certificados nesta tela.',
     })}
-    <div class="grid grid-cols-1 ${isStudent ? 'lg:grid-cols-3' : ''} gap-4">
-        ${isStudent ? `
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="panel lg:col-span-2">
             <div class="panel-head">
                 <span class="panel-head-icon"><i data-lucide="award"></i></span>
@@ -39,22 +37,40 @@ function viewCertificados() {
                     </tbody>
                 </table>
             </div>` : emptyState('award', 'Nenhum certificado ainda', 'Conclua um curso para receber o certificado.')}
-        </div>` : ''}
+        </div>
 
-        <div class="panel ${isStudent ? '' : 'max-w-xl'}">
+        <div class="panel">
             <div class="panel-head">
                 <span class="panel-head-icon"><i data-lucide="shield-check"></i></span>
                 <div><div class="panel-title">Validar autenticidade</div><div class="panel-sub">Digite o código impresso no certificado</div></div>
             </div>
-            <form class="panel-body" onsubmit="validateCertificate(event)">
-                <label class="field-label" for="val-code">Código de validação</label>
-                <input id="val-code" class="input font-mono uppercase" placeholder="0000-XXXX" maxlength="9" autocomplete="off">
-                <p class="field-hint">Exemplos para testar: ${CERTS[0] ? `<button type="button" class="link-btn" style="color:rgb(var(--c-primary))" onclick="fillCode('${esc(CERTS[0].code)}')">${esc(CERTS[0].code)}</button>, ` : ''}<button type="button" class="link-btn" style="color:rgb(var(--c-primary))" onclick="fillCode('8812-C04A')">8812-C04A</button></p>
-                <button type="submit" class="btn btn-primary btn-block mt-3"><i data-lucide="search-check"></i> Validar</button>
-                <div id="val-result" class="mt-4" aria-live="polite"></div>
-            </form>
+            ${validationForm()}
         </div>
     </div>`;
+}
+
+function validationForm() {
+    const example = code => `<button type="button" class="link-btn" style="color:rgb(var(--c-primary))" onclick="fillCode('${esc(code)}')">${esc(code)}</button>`;
+    return `
+    <form class="panel-body" onsubmit="validateCertificate(event)">
+        <label class="field-label" for="val-code">Código de validação</label>
+        <input id="val-code" class="input font-mono uppercase" placeholder="0000-XXXX" maxlength="9" autocomplete="off">
+        <p class="field-hint">Exemplos para testar: ${CERTS[0] ? `${example(CERTS[0].code)}, ` : ''}${example('8812-C04A')}</p>
+        <button type="submit" class="btn btn-primary btn-block mt-3"><i data-lucide="search-check"></i> Validar</button>
+        <div id="val-result" class="mt-4" aria-live="polite"></div>
+    </form>`;
+}
+
+// D-05: qualquer pessoa confere um certificado pela tela de login, sem entrar na plataforma
+function openPublicValidation() {
+    openModal({
+        title: 'Validar certificado',
+        icon: 'badge-check',
+        body: `<p class="text-sm text-muted px-1">Confira se um certificado emitido pela plataforma EAD CRECI é verdadeiro. Não é preciso entrar.</p>${validationForm()}`,
+        footer: `<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`,
+    });
+    const input = $('#val-code');
+    if (input) input.focus();
 }
 
 function fillCode(code) {

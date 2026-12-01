@@ -25,7 +25,10 @@ const STATE = {
     courseDraft: null,
 };
 
-const can = perm => !!STATE.profile && PROFILES[STATE.profile].perms.includes(perm);
+// Permissões: a tabela fica em permissoes.js (cópia de docs/perfis-e-entidades.md)
+const can = acao => !!STATE.profile && Permissoes.pode(STATE.profile, acao);
+const canOn = (acao, dono) => !!STATE.profile && Permissoes.podeEm({ perfil: STATE.profile, regional: STATE.regional }, acao, dono);
+const scopeOf = acao => (STATE.profile ? Permissoes.alcance(STATE.profile, acao) : null);
 const currentUser = () => (STATE.profile ? USERS[STATE.profile] : null);
 const userEmail = (profile = STATE.profile) => `${(profile === STATE.profile && STATE.emailLocal) || USERS[profile].emailLocal}@creci.org.br`;
 
