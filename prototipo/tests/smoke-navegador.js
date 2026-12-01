@@ -141,6 +141,8 @@
         check('home do admin é Gestão (PTAM)', STATE.view === 'admin', STATE.view);
         check('menu tem Relatórios e Criar curso', !!$('[data-view="relatorios"]:not([hidden])') && !!$('[data-view="criar-curso"]:not([hidden])'));
         switchView('relatorios');
+        check('Master abre Relatórios na aba de recebidos (D-04)', !$('#report-tbody') && /Nenhum relatório recebido/.test($('#view-root').textContent));
+        setReportTab('nacionais');
         let rows = $$('#report-tbody tr').length;
         check('relatório do Master só tem cursos nacionais (D-04)', rows >= 6 && reportRows().every(r => Permissoes.donoDoCurso(courseById(r.courseId)) === Permissoes.NACIONAL), String(rows));
         check('Master não vê Notas presenciais (D-03)', $('.nav-link[data-view="notas"]').hidden);
@@ -267,6 +269,7 @@
         draftAddTurma();
         Object.assign(STATE.courseDraft.turmas[1], { ...turmaOk, classFrom: '2027-08-01', classTo: '2027-10-31' });
         saveCourse();
+        check('turma nova já nasce sem alunos e sem prova agendada', turmaX.turmas.every(t => Array.isArray(t.roster) && t.exam === null) && reportRows().length > 0);
         check('Regional acrescenta turma ao curso', turmaX.turmas.map(t => t.id).join() === 't1,t2' && turmaX.turmas[1].name === 'Turma MG 2027.2', JSON.stringify(turmaX.turmas.map(t => t.name)));
         editCourse('x4');
         STATE.courseDraft.turmas[0].seats = 5;
@@ -313,8 +316,26 @@
         confirmImport();
         check('importação aprova e reprova pela nota (60%)', x4t1.roster[0].grade === 85 && x4t1.roster[1].grade === 55 && examRows(courseById('x4'), x4t1).map(r => r.situacao).join() === 'aprovado,reprovado');
 
+        // D-04: o Regional envia o relatório ao Master (uma fotografia dos dados)
+        switchView('relatorios');
+        setReportText('q', 'ninguém com este nome');
+        openSendReport();
+        check('relatório vazio não é enviado', SENT_REPORTS.length === 0 && !$('#send-note'));
+        setReportText('q', '');
+        openSendReport();
+        $('#send-note').value = 'Fechamento de novembro';
+        confirmSendReport($('#send-note').value);
+        const relMG = SENT_REPORTS[0];
+        check('Regional envia o relatório da sua Regional', relMG?.regional === 'MG' && relMG.rows.length >= 3 && relMG.rows.every(r => r.regional === 'MG') && relMG.note === 'Fechamento de novembro', JSON.stringify(relMG && relMG.rows.map(r => r.name)));
+        check('relatório leva a nota da prova presencial', relMG.rows.some(r => r.name === 'Leandro Veiga' && r.grade === 85 && r.result === 'aprovado'));
+        check('Master é avisado do relatório', NOTIFS.admin_master.some(n => /Relatório recebido da CRECI-MG/.test(n.title)));
+        switchView('notas'); selectExamTurma('x4:t1');
+        correctGrade('a7', 70, 'Revisão da prova');
+        check('correção depois do envio não muda o relatório enviado', relMG.rows.find(r => r.name === 'Patrícia Gomes').grade === 55 && reportRows().find(r => r.name === 'Patrícia Gomes').grade === 70);
+
         // Regional de SP responde os pedidos de SP: recusa um (com motivo) e aceita outro
         await loginAs('admin_regional', 'SP', 'carla.dias');
+        check('Regional de SP não vê o relatório enviado por MG', !SENT_REPORTS.some(r => canOn('relatorio.enviar', r.regional)));
         check('Regional de SP vê os pedidos pendentes no menu', $('#nav-count-pedidos').textContent === '2' && !$('#nav-count-pedidos').hidden, $('#nav-count-pedidos').textContent);
         const pedidoEditar = pendingRequest('x1');
         answerRequest(pedidoEditar.id, false, '   ');
@@ -360,6 +381,15 @@
         check('aprovado (certificado emitido) não cai abaixo de 60% na correção', roster[2].grade === 85);
         correctGrade('a2', 65, 'Revisão da prova');
         check('correção de reprovado para 65% aprova e fica registrada', roster[1].grade === 65 && roster[1].log.length === 2 && roster[1].log[1].by === 'Carla Dias');
+
+        // D-04: o Master lê o relatório recebido
+        await loginAs('admin_master');
+        switchView('relatorios'); setReportTab('recebidos');
+        check('Master vê o relatório recebido de MG como novo', !relMG.readAt && $$('#sent-reports tr').length === 1 && /novo/.test($('#sent-reports').textContent));
+        openSentReport(relMG.id);
+        check('Master abre o relatório e ele fica lido', !!relMG.readAt && $$('#sent-report-rows tr').length === relMG.rows.length);
+        closeModal();
+        check('Master não envia relatório', !can('relatorio.enviar') && (openSendReport(), !$('#send-note')));
 
         // foco preso no modal
         await loginAs('corretor');

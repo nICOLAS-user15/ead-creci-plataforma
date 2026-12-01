@@ -20,6 +20,7 @@ const STATE = {
     profileDraft: null,
     importPreview: null,
     examTurma: null,
+    reportTab: null,
     fontScale: 100,
     report: { q: '', from: '', to: '', courses: [], results: [], regionals: [] },
     courseDraft: null,

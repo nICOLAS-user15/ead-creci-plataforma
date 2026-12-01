@@ -37,7 +37,7 @@ _Atualizado em 01/12/2026_
 - [x] Cursos com turmas, catálogo do Master em pastas, editar, encerrar e excluir curso, 01/12/2026
 - [x] Pedido de alteração do Master em curso de Regional, com aceite do Regional, 01/12/2026
 - [x] Prova presencial de ponta a ponta (agendar, lançar nota, aprovar ou reprovar, corrigir com registro), 01/12/2026
-- [ ] Relatórios enviados pelo Regional e recebidos pelo Master
+- [x] Relatórios enviados pelo Regional e recebidos pelo Master, 01/12/2026 (fim da reestruturação pelo documento de perfis)
 - [ ] Apresentação refeita para demonstrar a evolução da v1 para a v2 (`apresentacao/`)
 
 ## Situação Atual
@@ -48,8 +48,9 @@ _Atualizado em 01/12/2026_
 
 ## Próximos passos
 
-1. Seguir a reestruturação do protótipo: relatórios enviados pelo Regional ao Master
-2. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
+1. Refazer a apresentação (`apresentacao/`) mostrando a evolução da v1 para a v2
+2. Levar a v2 ao gestor, com as decisões de projeto do Nicolas (L-03, L-08 b, D-01 a D-07) e a decisão sobre construir o sistema real (etapa 6 do plano)
+3. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 
 ## Decisões em aberto
 

@@ -44,10 +44,10 @@
 | RF-24 | Admin: **Notas de Provas** — importar lista `.xlsx` (Diploma, CRECI, Regional, Nome, Nota Final, Turma, ID do Curso, Cidade, Data de Início, Data de Conclusão, Data de Entrega, E-mail) para gerar certificados; botão só habilita após selecionar o curso | D2 s20–s21 | Alta | Confirmado. **01/12/2026:** feita pelo Administrador Regional na tela Prova presencial, por turma; no protótipo a leitura da planilha é simulada (D-03) | L-13 |
 | RF-25 | Admin: **Editar Nota de Aluno** (selecionar curso, buscar aluno, editar nota) | D2 s22 | Alta | Confirmado. **Nicolas, 01/12/2026:** quem agenda a prova e lança as notas é o Administrador Regional (D-03) | L-05, L-06 |
 | RF-26 | Admin: **Gerenciar Atividades de Cursos** — fila de arquivos enviados por curso, com colunas Aluno, E-mail, Status, Data de envio, Ação; status vistos: *não enviado*, *concluído*, *reapresentar*, *rejeitado* | D2 s23 | Alta | Confirmado | L-12 |
-| RF-27 | Admin: **Relatórios** — (a) Busca por Aluno (cursos em andamento, aprovados com data do certificado, reprovados com período); (b) Relatórios por Curso; (c) Estatísticas Gerais | D2 s24–s28 | Alta | Confirmado (conteúdo de (c) é imagem) | L-17 |
+| RF-27 | Admin: **Relatórios** — (a) Busca por Aluno (cursos em andamento, aprovados com data do certificado, reprovados com período); (b) Relatórios por Curso; (c) Estatísticas Gerais | D2 s24–s28 | Alta | Confirmado (conteúdo de (c) é imagem). **01/12/2026:** o Regional envia o relatório ao Master, que lê os recebidos e gera ao vivo só os cursos nacionais (D-04) | L-17 |
 | RF-28 | Relatório por Curso com filtros: Curso (1 ou mais), Período (ou tudo), Resultado (aprovados, reprovados, em curso), Regional (1 ou mais) | D2 s27 | Alta | Confirmado | — |
 | RF-29 | Admin Regional: acesso restrito a Relatórios e navegação em Todos os Cursos, filtrado à sua Regional (sem filtro de Regional) | D2 s29–s31; D1 s7 | Alta | Confirmado. **Nicolas, 01/12/2026:** o Regional envia os relatórios ao Master, que vê só o que foi enviado (D-04) | — |
-| RF-30 | Resultado do relatório exibe Curso/Edição, Inscrito, Regional, Data inscrição, Data término, Resultado (Aprovado, Reprovado, Em Andamento, **Habilitado para Prova**) | D2 s31 | Média | Confirmado | L-19 |
+| RF-30 | Resultado do relatório exibe Curso/Edição, Inscrito, Regional, Data inscrição, Data término, Resultado (Aprovado, Reprovado, Em Andamento, **Habilitado para Prova**) | D2 s31 | Média | Confirmado. O protótipo mostra também a nota da prova presencial nos cursos Exclusivos | L-19 |
 
 ### Regras de Negócio
 

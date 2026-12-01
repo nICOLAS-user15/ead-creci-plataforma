@@ -10,7 +10,7 @@
  * O mesmo formulário serve para criar e para editar (editingId preenchido).
  * As mudanças valem para a sessão (em memória).
  */
-const TURMA_DRAFT_EMPTY = () => ({ name: '', seats: 30, seatsTaken: 0, enrollFrom: '', enrollTo: '', classFrom: '', classTo: '', closed: false });
+const TURMA_DRAFT_EMPTY = () => ({ name: '', seats: 30, seatsTaken: 0, enrollFrom: '', enrollTo: '', classFrom: '', classTo: '', closed: false, exam: null, roster: [] });
 
 const COURSE_DRAFT_EMPTY = () => ({
     editingId: null, hasStudents: false,
@@ -225,7 +225,7 @@ function saveCourse() {
     const turmas = !excl ? undefined : d.turmas.map(t => {
         const name = turmaName(t, d.regional, names);
         names.push(name);
-        return { id: t.id || `t${nextTurma++}`, name, seats: t.seats, seatsTaken: t.seatsTaken || 0, enrollFrom: t.enrollFrom, enrollTo: t.enrollTo, classFrom: t.classFrom, classTo: t.classTo, closed: !!t.closed };
+        return { id: t.id || `t${nextTurma++}`, name, seats: t.seats, seatsTaken: t.seatsTaken || 0, enrollFrom: t.enrollFrom, enrollTo: t.enrollTo, classFrom: t.classFrom, classTo: t.classTo, closed: !!t.closed, exam: t.exam || null, roster: t.roster || [] };
     });
 
     const fields = { title: d.title.trim(), category: d.category, hours: d.hours || 1, lessons, certText: d.certText, ...(excl ? { turmas } : { deadlineDays: d.deadlineDays }) };
@@ -256,11 +256,12 @@ function addCourse(data) {
     return course;
 }
 
-// Grava a edição. Vagas ocupadas vêm do curso atual (podem ter mudado desde que o pedido foi feito).
+// Grava a edição. Vagas ocupadas, prova e alunos vêm do curso atual (podem ter mudado desde que o pedido foi feito).
 function applyCourseEdit(course, fields) {
     const turmas = fields.turmas && fields.turmas.map(t => {
         const now = turmaById(course, t.id);
-        return { ...t, seatsTaken: now ? now.seatsTaken : t.seatsTaken };
+        // vagas ocupadas, prova agendada e alunos vêm do curso atual: o formulário não mexe neles
+        return now ? { ...t, seatsTaken: now.seatsTaken, exam: now.exam, roster: now.roster } : t;
     });
     Object.assign(course, fields, turmas ? { turmas } : {});
     course.version = (course.version || 1) + 1;

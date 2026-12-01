@@ -9,8 +9,8 @@ Entregas pequenas e visíveis, porque o projeto tem prioridade secundária. Cada
 | 0. Infraestrutura | Repositório, README, STATUS, pastas | Repositório criado | Feito |
 | 1. Análise | Leitura dos 2 PPTX; matriz de requisitos com origem por slide | 100 % dos slides com texto mapeados; ambiguidades listadas | **Feito** em 16/11/2026 (texto; imagens não lidas) |
 | 2. Documentação | Lacunas e perguntas; log de prompts; comparativo Moodle; este plano | Todos os arquivos de `/docs` preenchidos | **Feito** (comparativo depende de dados do Moodle) |
-| 3. Prototipação | Protótipo navegável mobile-first, 3 perfis | Cada tela do D2 tem equivalente; regras RN-01 a RN-16 simuladas ou listadas como pendentes | **Em andamento** (v5) |
-| 4. Validação | Reunião com o gestor; respostas às perguntas P1; ajuste do protótipo | Perguntas L-01 a L-05 e L-08 respondidas; matriz sem "Ambíguo" de prioridade alta | Não iniciado |
+| 3. Prototipação | Protótipo navegável mobile-first, 3 perfis | Cada tela do D2 tem equivalente; regras RN-01 a RN-16 simuladas ou listadas como pendentes | **Feito** na v1.0 (23/11/2026); reestruturado na v2.0 pelo documento de perfis (01/12/2026) |
+| 4. Validação | Reunião com o gestor; respostas às perguntas P1; ajuste do protótipo | Perguntas L-01 a L-05 e L-08 respondidas; matriz sem "Ambíguo" de prioridade alta | **Em andamento**: 1ª reunião em ~24/11/2026, perguntas P1 respondidas; falta apresentar a v2 e as decisões de projeto |
 | 5. Apresentação | Deck executivo defendendo o método e a decisão | Roteiro de 10 min ensaiado | Rascunho em `/apresentacao` |
 | 6. Evolução (futuro) | Back-end real, banco, e-mail, certificados em PDF | Fora do escopo desta demanda; só com aprovação | Planejado |
 
