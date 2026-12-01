@@ -39,6 +39,7 @@ _Atualizado em 01/12/2026_
 - [x] Prova presencial de ponta a ponta (agendar, lançar nota, aprovar ou reprovar, corrigir com registro), 01/12/2026
 - [x] Relatórios enviados pelo Regional e recebidos pelo Master, 01/12/2026 (fim da reestruturação pelo documento de perfis)
 - [ ] Apresentação refeita para demonstrar a evolução da v1 para a v2 (`apresentacao/`)
+- [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
 
