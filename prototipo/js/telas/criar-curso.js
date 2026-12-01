@@ -214,7 +214,7 @@ function saveCourse() {
         showToast(`Curso "${editing.title}" atualizado.`, 'success');
     } else {
         COURSES.push({
-            id: `n${Date.now()}`, type: d.type, icon: excl ? 'graduation-cap' : 'book-open', modality: excl ? 'EAD + Presencial' : 'Online',
+            id: newId('n'), type: d.type, icon: excl ? 'graduation-cap' : 'book-open', modality: excl ? 'EAD + Presencial' : 'Online',
             description: 'Curso criado no protótipo.', closed: false,
             ...(excl ? { regional: d.regional, requiresExam: true, requiresPtam: false } : { scope: d.scope, edition: `Edição ${1 + COURSES.length}` }),
             ...fields,

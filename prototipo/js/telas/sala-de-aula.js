@@ -368,7 +368,7 @@ function handlePtamFile(input, courseId) {
     if (p) {
         Object.assign(p, { document: file.name, submittedAt: todayStr(), status: 'analyzing', note: '' });
     } else {
-        p = { id: `p${Date.now()}`, courseId, corretor: STUDENT_NAME(), creci: `CRECI-${course.regional} ${USERS.corretor.creci}`, regional: course.regional, document: file.name, submittedAt: todayStr(), status: 'analyzing', note: '' };
+        p = { id: newId('p'), courseId, corretor: STUDENT_NAME(), creci: `CRECI-${course.regional} ${USERS.corretor.creci}`, regional: course.regional, document: file.name, submittedAt: todayStr(), status: 'analyzing', note: '' };
         PTAM_QUEUE.unshift(p);
     }
     pushNotif('admin_master', { icon: 'inbox', title: 'Novo PTAM na fila', msg: `${STUDENT_NAME()} enviou ${file.name}.` });
