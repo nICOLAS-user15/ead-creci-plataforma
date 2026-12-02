@@ -491,6 +491,10 @@ button.lesson:hover { border-color: rgb(var(--c-primary) / .6); background: rgb(
 /* Conteúdo da aula: vídeo, PDF e texto de apoio (Criar/Editar curso e sala de aula) */
 .lesson-edit { border: 1px solid rgb(var(--c-line)); border-radius: 10px; padding: .6rem; }
 .lesson-content { margin: .5rem 0 0 calc(30px + .5rem); }
+.lesson-questions { margin: .6rem 0 0 calc(30px + .5rem); border-top: 1px dashed rgb(var(--c-line)); padding-top: .5rem; }
+.lesson-questions > summary { cursor: pointer; font-weight: 700; font-size: .82rem; }
+.question-edit { border: 1px solid rgb(var(--c-line)); border-radius: 8px; padding: .6rem .7rem .7rem; margin-top: .6rem; }
+.question-edit input[type="radio"] { accent-color: rgb(var(--c-primary)); width: 18px; height: 18px; flex: none; }
 .file-btn { cursor: pointer; }
 .file-btn:focus-within { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
 .file-pill {
@@ -506,7 +510,7 @@ a.file-pill:hover { background: rgb(var(--c-primary) / .12); }
 .icon-btn.icon-btn-sm { width: 26px; height: 26px; border-radius: 99px; }
 .icon-btn.icon-btn-sm svg { width: 14px; height: 14px; }
 .support-text { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.55; }
-@media (max-width: 640px) { .lesson-content { margin-left: 0; } }
+@media (max-width: 640px) { .lesson-content, .lesson-questions { margin-left: 0; } }
 
 .quiz-q { border: 1px solid rgb(var(--c-line)); border-radius: 8px; padding: .9rem 1rem; }
 .quiz-opt { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: 6px; cursor: pointer; font-size: .84rem; }
@@ -873,6 +877,9 @@ html:not(.dark) .login {
     font: 600 .58rem 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase;
     color: var(--l-faint);
 }
+/* Botão com cara de link (ex.: "Restaurar dados de exemplo" no rodapé do login) */
+.link-button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; background: none; border: 0; padding: 0; }
+.link-button:hover, .link-button:focus-visible { color: var(--l-text, currentColor); }
 
 /* ── RESPONSIVO ──
    Faixas: desktop ≥1024px · tablet 641–1023px · celular ≤640px */

@@ -1,5 +1,5 @@
 /*
- * Dados fictícios: Regionais, perfis, usuários, cursos, questões, progresso, certificados, fila PTAM e notificações.
+ * Dados fictícios: Regionais, perfis, usuários, cursos, perguntas, matrículas, certificados, fila PTAM e notificações.
  * Tudo fica em memória e volta ao estado inicial quando a página é recarregada.
  */
 'use strict';
@@ -33,18 +33,17 @@ const PROFILES = {
     },
 };
 
-// Dados de cadastro por perfil (editáveis pelo modal de perfil; persistem na sessão)
+// Dados de quem está usando cada perfil (preenchidos no login; telefone, nascimento e foto são editáveis em Meu perfil)
 const USERS = {
     corretor:       { name: 'Monteiro Lobato', creci: '123456-F', emailLocal: 'monteiro.lobato', phone: '(11) 98765-4321', birth: '1985-04-18', photo: null },
     admin_regional: { name: 'Helena Prado',    creci: 'Matrícula 0392', emailLocal: 'helena.prado', phone: '(11) 3456-7890', birth: '1979-09-02', photo: null },
     admin_master:   { name: 'Ricardo Alves',   creci: 'Matrícula 0007', emailLocal: 'ricardo.alves', phone: '(11) 99876-1234', birth: '1974-01-27', photo: null },
 };
-const STUDENT_NAME = () => USERS.corretor.name;
 
 /*
  * Quem pode entrar (D-06, D-07). O e-mail é só a parte antes de @creci.org.br.
  * No sistema real, os corretores vêm do cadastro oficial do CRECI e os administradores da lista mantida pelo Master
- * (tela Usuários). Aqui o progresso de cursos é um só, de demonstração, para qualquer corretor que entrar.
+ * (tela Usuários). Cada corretor tem as suas próprias matrículas, notas, PTAM e certificados (ver MATRICULAS).
  */
 // 'Sérgio Barros' → 'sergio.barros' (sem acentos, primeiro e último nome)
 function emailFromName(name) {
@@ -57,6 +56,15 @@ const CORRETORES_ATIVOS = [
     { email: 'joao.silva',      name: 'João da Silva',     creci: '123987-F', regional: 'SP' },
     { email: 'roberto.mendes',  name: 'Roberto Mendes',    creci: '556677-F', regional: 'MG' },
     { email: 'ana.costa',       name: 'Ana Beatriz Costa', creci: '112233-F', regional: 'RJ' },
+    // corretores que aparecem nas turmas, na fila de PTAM e nos relatórios de exemplo
+    ...[
+        ['SP', 'Helena Barbosa', '201311-F'], ['SP', 'Igor Fontana', '201544-F'], ['SP', 'Júlia Andrade', '202087-F'], ['SP', 'Marcos Pereira', '202310-F'],
+        ['SP', 'Maria Fernandes', '789012-F'], ['SP', 'Carlos Eduardo', '345678-F'], ['SP', 'Fernanda Lima', '998877-F'],
+        ['SP', 'Beatriz Nogueira', '204518-F'], ['SP', 'Eduardo Salles', '205230-F'], ['SP', 'Gustavo Pires', '206044-F'],
+        ['RJ', 'Karina Lopes', '118020-F'], ['RJ', 'Carlos Menezes', '119377-F'],
+        ['MG', 'Leandro Veiga', '557102-F'], ['MG', 'Patrícia Gomes', '667788-F'], ['MG', 'Daniela Torres', '558940-F'],
+        ['PR', 'Mariana Teixeira', '330415-F'],
+    ].map(([regional, name, creci]) => ({ email: emailFromName(name), name, creci, regional })),
     // um corretor de exemplo em cada uma das outras Regionais
     ...[
         ['RS', 'Gabriel Rocha'], ['GO', 'Larissa Borges'], ['PR', 'Fabiana Rocha'], ['PE', 'Thiago Cavalcanti'],
@@ -87,10 +95,9 @@ const CATEGORIAS = ['Finanças', 'Jurídico', 'Marketing', 'Vendas', 'Gestão', 
 
 function L(id, title, duration, quiz = true, type = 'video') { return { id, title, duration, quiz, type }; }
 // Turma de curso Exclusivo: datas no formato AAAA-MM-DD (inscrições de/até, aulas de/até).
-// exam = prova presencial agendada pela Regional ({ date, time, place }); roster = outros alunos da turma (fictícios).
-function T(id, name, seats, seatsTaken, enrollFrom, enrollTo, classFrom, classTo) { return { id, name, seats, seatsTaken, enrollFrom, enrollTo, classFrom, classTo, closed: false, exam: null, roster: [] }; }
-// Aluno fictício de turma: status 'andamento' (aulas on-line em curso) ou 'habilitado' (L-19); grade = nota da prova em %
-function A(id, name, creci, status, grade = null) { return { id, name, creci, status, grade, log: grade == null ? [] : [{ grade, by: 'Importação inicial', at: '20/09/2026', reason: '' }] }; }
+// exam = prova presencial agendada pela Regional ({ date, time, place }).
+// seatsTaken = vagas ocupadas: é a quantidade de matrículas da turma (calculada mais abaixo, a partir de MATRICULAS).
+function T(id, name, seats, enrollFrom, enrollTo, classFrom, classTo) { return { id, name, seats, seatsTaken: 0, enrollFrom, enrollTo, classFrom, classTo, closed: false, exam: null }; }
 
 const COURSES = [
     { id: 'c1', title: 'Matemática Financeira e HP12C', type: 'padrao', scope: 'Nacional', category: 'Finanças', icon: 'calculator', hours: 20, modality: 'Online', edition: 'Edição 357',
@@ -132,47 +139,42 @@ const COURSES = [
 
     // Exclusivos: cada curso é de uma Regional e acontece em turmas, com prova presencial
     { id: 'x1', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'SP', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
-      turmas: [T('t1', 'Turma SP 2026.2', 40, 31, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18'), T('t2', 'Turma SP 2027.1', 40, 5, '2026-11-01', '2027-01-31', '2027-02-01', '2027-04-30')],
+      turmas: [T('t1', 'Turma SP 2026.2', 40, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18'), T('t2', 'Turma SP 2027.1', 40, '2026-11-01', '2027-01-31', '2027-02-01', '2027-04-30')],
       requiresExam: true, requiresPtam: true,
       description: 'Elaboração do Parecer Técnico de Avaliação Mercadológica, com envio do PTAM em PDF e prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
     { id: 'x2', title: 'Vendas de Alto Padrão', type: 'exclusivo', regional: 'SP', category: 'Vendas', icon: 'gem', hours: 40, modality: 'EAD + Presencial',
-      turmas: [T('t1', 'Turma SP 2026.2', 30, 30, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
+      turmas: [T('t1', 'Turma SP 2026.2', 5, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
       requiresExam: true, requiresPtam: false,
       description: 'Comportamento do cliente de luxo, network e negociação no mercado de alto padrão.',
       lessons: [L('l1', 'Perfil do Cliente de Luxo', '40min'), L('l2', 'Negociação Avançada', '45min'), L('l3', 'Prova presencial', '2h', false, 'presencial')] },
     { id: 'x3', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'RJ', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
-      turmas: [T('t1', 'Turma RJ 2026.2', 35, 12, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
+      turmas: [T('t1', 'Turma RJ 2026.2', 35, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
       requiresExam: true, requiresPtam: true,
       description: 'Elaboração do Parecer Técnico de Avaliação Mercadológica, com envio do PTAM em PDF e prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
     { id: 'x4', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'MG', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
-      turmas: [T('t1', 'Turma MG 2026.2', 35, 20, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
+      turmas: [T('t1', 'Turma MG 2026.2', 35, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
       requiresExam: true, requiresPtam: true,
       description: 'Elaboração do Parecer Técnico de Avaliação Mercadológica, com envio do PTAM em PDF e prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
     { id: 'x5', title: 'Perícia Judicial Imobiliária', type: 'exclusivo', regional: 'PR', category: 'Avaliação', icon: 'gavel', hours: 32, modality: 'EAD + Presencial',
-      turmas: [T('t1', 'Turma PR 2026.1', 25, 8, '2026-03-01', '2026-11-30', '2026-04-01', '2026-12-18')],
+      turmas: [T('t1', 'Turma PR 2026.1', 25, '2026-03-01', '2026-11-30', '2026-04-01', '2026-12-18')],
       requiresExam: true, requiresPtam: false,
       description: 'Atuação do corretor como perito: laudos, quesitos e audiências.',
       lessons: [L('l1', 'O corretor como perito', '40min'), L('l2', 'Laudo pericial', '45min'), L('l3', 'Prova presencial', '2h', false, 'presencial')] },
 ];
 const courseById = id => COURSES.find(c => c.id === id);
 
-// Prova presencial e alunos de exemplo (o corretor de demonstração entra na turma pela inscrição)
-Object.assign(courseById('x1').turmas[0], {
-    exam: { date: '2026-12-12', time: '09:00', place: 'Sede CRECI-SP, Rua Pamplona, 1200' },
-    roster: [A('a1', 'Helena Barbosa', 'CRECI-SP 201311-F', 'habilitado', 82), A('a2', 'Igor Fontana', 'CRECI-SP 201544-F', 'habilitado', 45),
-             A('a3', 'Júlia Andrade', 'CRECI-SP 202087-F', 'habilitado'), A('a4', 'Marcos Pereira', 'CRECI-SP 202310-F', 'andamento')],
-});
-courseById('x3').turmas[0].roster = [A('a5', 'Karina Lopes', 'CRECI-RJ 118020-F', 'andamento')];
-courseById('x4').turmas[0].roster = [A('a6', 'Leandro Veiga', 'CRECI-MG 557102-F', 'habilitado'), A('a7', 'Patrícia Gomes', 'CRECI-MG 667788-F', 'habilitado')];
-Object.assign(courseById('x5').turmas[0], {
-    exam: { date: '2026-09-26', time: '14:00', place: 'Sede CRECI-PR, Curitiba' },
-    roster: [A('a8', 'Mariana Teixeira', 'CRECI-PR 330415-F', 'habilitado', 90)],
-});
+// Prova presencial já agendada pela Regional em duas turmas
+courseById('x1').turmas[0].exam = { date: '2026-11-28', time: '09:00', place: 'Sede CRECI-SP, Rua Pamplona, 1200' };
+courseById('x5').turmas[0].exam = { date: '2026-09-26', time: '14:00', place: 'Sede CRECI-PR, Curitiba' };
 
-// Banco de perguntas dos exercícios diários (3 sorteadas por aula)
+/*
+ * Perguntas dos exercícios. Cada aula com exercício guarda as suas próprias perguntas (lesson.questions),
+ * escritas por quem cria ou edita o curso. Nos cursos de exemplo elas vêm deste banco, 3 por aula.
+ * Pergunta = { q: enunciado, options: [alternativas], answer: índice da alternativa certa }.
+ */
 const QUESTION_BANK = [
     { q: 'Qual lei regulamenta a profissão de corretor de imóveis?', options: ['Lei 8.245/91', 'Lei 6.530/78', 'Lei 10.406/02'], answer: 1 },
     { q: 'Para que serve o PTAM?', options: ['Estimar o valor de mercado de um imóvel', 'Registrar a escritura', 'Calcular o ITBI devido'], answer: 0 },
@@ -181,46 +183,163 @@ const QUESTION_BANK = [
     { q: 'A LGPD trata principalmente de:', options: ['Licenciamento ambiental', 'Proteção de dados pessoais', 'Registro de imóveis'], answer: 1 },
     { q: 'Qual é o papel do CRECI?', options: ['Conceder financiamentos', 'Emitir matrículas de imóveis', 'Fiscalizar o exercício da profissão'], answer: 2 },
 ];
+function bankQuestions(courseId, idx) {
+    const start = hashStr(`${courseId}-${idx}`) % QUESTION_BANK.length;
+    return [0, 1, 2].map(k => {
+        const q = QUESTION_BANK[(start + k) % QUESTION_BANK.length];
+        return { q: q.q, options: [...q.options], answer: q.answer };
+    });
+}
+COURSES.forEach(c => c.lessons.forEach((l, idx) => { l.questions = l.quiz && l.type !== 'presencial' ? bankQuestions(c.id, idx) : []; }));
 
-// Progresso do corretor de demonstração
-const PROGRESS = {
-    simDay: SIM_DAY_START,
-    enrollments: {
-        // Inscrito há 3 dias; concluiu hoje a aula 1 (sem exercício), então a aula 2 está liberada
-        c1: { enrolledDay: 7, lessons: { l1: { done: true, score: null, doneDay: 10 } } },
-    },
-    completed: { c3: { date: '15/05/2026' } },
-    history: [],     // resultados encerrados (reprovações). RN-14: o histórico sobrevive à eliminação da inscrição
-    exams: {},       // courseId → { score, log }: nota da prova presencial lançada pela Regional (a data e o local ficam na turma)
-    noticeShown: {}, // avisos já exibidos
-};
+/*
+ * MATRÍCULAS: a inscrição de um corretor em um curso (e na turma, no Exclusivo).
+ * É a lista única de onde todas as telas leem: Meus Cursos, Prova presencial, PTAM, relatórios e certificados.
+ *   corretor     e-mail (sem @creci.org.br) de quem está no cadastro de corretores ativos
+ *   status       'andamento' | 'aprovado' | 'reprovado'
+ *   enrolledDay  dia da inscrição; endDay = dia em que foi aprovado ou reprovado (null enquanto em andamento)
+ *   lessons      progresso por aula: assistiu, tentativas do exercício, maior nota, lembrete, reassistir
+ *   exam         nota da prova presencial: { score, log: [quem, quando, nota, motivo] } (só Exclusivo)
+ *   pct, motivo  resultado final em % e o porquê da reprovação
+ * Um corretor pode ter várias matrículas no mesmo curso ao longo do tempo (depois de reprovar),
+ * mas só uma em andamento e nenhuma nova depois de aprovado (RN-12, RN-13).
+ */
+const MATRICULAS = [];
+let seedMatriculas = 0;
+// Matrícula de exemplo. o = { turma, de / ate (datas AAAA-MM-DD) ou dia (dia simulado da inscrição), status, pct, motivo,
+//   feitas (quantas aulas on-line concluiu, ou 'todas'), feitasEm (dia em que concluiu), nota e notaEm (prova presencial) }
+function M(corretor, courseId, o = {}) {
+    const course = courseById(courseId);
+    const enrolledDay = o.dia ?? dayOfIso(o.de);
+    const status = o.status || 'andamento';
+    const online = course.lessons.filter(l => l.type !== 'presencial');
+    const lessons = {};
+    online.slice(0, o.feitas === 'todas' ? online.length : (o.feitas || 0)).forEach((l, i) => {
+        // quem está em andamento fez a última aula "hoje", para o prazo do próximo exercício começar a contar agora
+        const doneDay = o.feitasEm ?? (status === 'andamento' ? SIM_DAY_START : enrolledDay + 1 + i);
+        const total = l.questions.length;
+        lessons[l.id] = l.quiz
+            ? { watched: true, done: true, attempts: [{ acertos: total, dia: doneDay }], correct: total, score: 100, total, doneDay }
+            : { watched: true, done: true, score: null, doneDay };
+    });
+    const m = {
+        id: `m${++seedMatriculas}`, corretor, courseId, turmaId: o.turma, enrolledDay, lessons, status,
+        pct: o.pct ?? null, motivo: o.motivo || null, endDay: o.ate ? dayOfIso(o.ate) : null,
+        exam: o.nota == null ? null : { score: o.nota, log: [{ grade: o.nota, by: 'Importação inicial', at: o.notaEm, reason: '' }] },
+    };
+    MATRICULAS.push(m);
+    return m;
+}
 
-const CERTS = [
-    { id: 'cert-c3', courseId: 'c3', courseTitle: 'Fotografia de Imóveis com Smartphone', date: '15/05/2026', code: '1544-E33F', hours: 15, regional: 'SP', owner: 'corretor' },
-    { id: 'cert-h1', courseId: null, courseTitle: 'Lucro Imobiliário e Legislação', date: '17/10/2025', code: '4678-B17C', hours: 30, regional: 'SP', owner: 'corretor' },
-    { id: 'cert-h2', courseId: null, courseTitle: 'Captação de Imóveis Urbanos', date: '02/08/2025', code: '3291-A09D', hours: 20, regional: 'SP', owner: 'corretor' },
-];
-// Certificados de outros corretores (para testar a validação por código em Meus Certificados)
-const OTHER_CERTS = [
-    { code: '8812-C04A', name: 'Ana Beatriz Costa', courseTitle: 'Avaliação Imobiliária e PTAM', date: '20/09/2026', hours: 60, regional: 'RJ' },
-    { code: '5530-D71B', name: 'João da Silva', courseTitle: 'Direito Imobiliário Aplicado', date: '11/07/2026', hours: 40, regional: 'SP' },
-];
+// Monteiro Lobato (SP), a conta usada na demonstração: um curso em andamento (aula 2 liberada) e um concluído
+M('monteiro.lobato', 'c1', { dia: 7, feitas: 1, feitasEm: SIM_DAY_START });
+const mC3 = M('monteiro.lobato', 'c3', { de: '2026-04-20', ate: '2026-05-15', status: 'aprovado', pct: 100, feitas: 'todas' });
 
-const PTAM_QUEUE = [
-    { id: 'p1', courseId: 'x1', corretor: 'João da Silva',     creci: 'CRECI-SP 123987-F', regional: 'SP', document: 'PTAM_Apto_Moema.pdf',        submittedAt: '28/10/2026', status: 'analyzing', note: '' },
-    { id: 'p2', courseId: 'x1', corretor: 'Maria Fernandes',   creci: 'CRECI-SP 789012-F', regional: 'SP', document: 'PTAM_Casa_Alphaville.pdf',   submittedAt: '30/10/2026', status: 'analyzing', note: '' },
-    { id: 'p3', courseId: 'x1', corretor: 'Carlos Eduardo',    creci: 'CRECI-SP 345678-F', regional: 'SP', document: 'PTAM_Terreno_Guarulhos.pdf', submittedAt: '01/11/2026', status: 'resubmit',  note: 'Faltam as fotos dos comparativos 3 e 4.' },
-    { id: 'p4', courseId: 'x3', corretor: 'Ana Beatriz Costa', creci: 'CRECI-RJ 112233-F', regional: 'RJ', document: 'PTAM_Cobertura_Leblon.pdf',  submittedAt: '25/10/2026', status: 'completed', note: '' },
-    { id: 'p5', courseId: 'x4', corretor: 'Roberto Mendes',    creci: 'CRECI-MG 556677-F', regional: 'MG', document: 'PTAM_Sala_Comercial_BH.pdf', submittedAt: '02/11/2026', status: 'analyzing', note: '' },
-    { id: 'p6', courseId: 'x1', corretor: 'Fernanda Lima',     creci: 'CRECI-SP 998877-F', regional: 'SP', document: 'PTAM_Galpao_Osasco.pdf',     submittedAt: '03/11/2026', status: 'rejected',  note: 'Método comparativo aplicado sem amostra mínima.' },
-];
+// Cursos nacionais (Padrão)
+const mJoaoC2    = M('joao.silva',       'c2',  { de: '2026-06-10', ate: '2026-07-11', status: 'aprovado', pct: 83, feitas: 'todas' });
+const mBeatrizC2 = M('beatriz.nogueira', 'c2',  { de: '2026-08-03', ate: '2026-09-02', status: 'aprovado', pct: 75, feitas: 'todas' });
+M('carlos.menezes', 'c2', { de: '2026-08-10', ate: '2026-09-09', status: 'reprovado', pct: 42, motivo: 'prazo-encerrado', feitas: 2 });
+M('daniela.torres', 'c9', { dia: 0, feitas: 2 });
+const mEduardoC9 = M('eduardo.salles',   'c9',  { de: '2026-08-20', ate: '2026-09-18', status: 'aprovado', pct: 92, feitas: 'todas' });
+const mFabianaC10 = M('fabiana.rocha',   'c10', { de: '2026-09-15', ate: '2026-10-12', status: 'aprovado', pct: 78, feitas: 'todas' });
+M('gustavo.pires', 'c10', { dia: 4, feitas: 1 });
+const mAnaC10    = M('ana.costa',        'c10', { de: '2026-08-25', ate: '2026-09-20', status: 'aprovado', pct: 89, feitas: 'todas' });
 
+// Avaliação Imobiliária e PTAM, CRECI-SP, Turma SP 2026.2 (prova em 28/11): um exemplo de cada situação
+const mHelenaX1 = M('helena.barbosa', 'x1', { turma: 't1', de: '2026-09-08', ate: '2026-11-30', status: 'aprovado', pct: 82, feitas: 'todas', nota: 82, notaEm: '30/11/2026' });
+M('igor.fontana',    'x1', { turma: 't1', de: '2026-09-09', ate: '2026-11-30', status: 'reprovado', pct: 45, motivo: 'prova-presencial', feitas: 'todas', nota: 45, notaEm: '30/11/2026' });
+M('julia.andrade',   'x1', { turma: 't1', de: '2026-09-10', feitas: 'todas' });
+M('marcos.pereira',  'x1', { turma: 't1', de: '2026-09-12', feitas: 1 });
+M('joao.silva',      'x1', { turma: 't1', de: '2026-09-15', feitas: 2 });
+M('maria.fernandes', 'x1', { turma: 't1', de: '2026-09-16', feitas: 2 });
+M('carlos.eduardo',  'x1', { turma: 't1', de: '2026-09-20', feitas: 1 });
+// PTAM rejeitado em 06/11: a matrícula foi encerrada como reprovada (pode entrar em outra turma)
+M('fernanda.lima',   'x1', { turma: 't1', de: '2026-09-22', ate: '2026-11-06', status: 'reprovado', motivo: 'ptam-rejeitado', feitas: 2 });
+// Vendas de Alto Padrão, CRECI-SP: turma lotada (5 vagas, 5 inscritos)
+['beatriz.nogueira', 'eduardo.salles', 'gustavo.pires', 'maria.fernandes', 'fernanda.lima'].forEach((email, i) => M(email, 'x2', { turma: 't1', de: `2026-09-${String(3 + i).padStart(2, '0')}`, feitas: 1 }));
+// Regionais RJ, MG e PR
+M('karina.lopes',   'x3', { turma: 't1', de: '2026-09-05', feitas: 1 });
+M('ana.costa',      'x3', { turma: 't1', de: '2026-09-07', feitas: 'todas' });
+M('leandro.veiga',  'x4', { turma: 't1', de: '2026-09-04', feitas: 'todas' });
+M('patricia.gomes', 'x4', { turma: 't1', de: '2026-09-06', feitas: 'todas' });
+M('roberto.mendes', 'x4', { turma: 't1', de: '2026-09-11', feitas: 2 });
+const mMarianaX5 = M('mariana.teixeira', 'x5', { turma: 't1', de: '2026-04-06', ate: '2026-09-28', status: 'aprovado', pct: 90, feitas: 'todas', nota: 90, notaEm: '28/09/2026' });
+
+// Vagas ocupadas de cada turma = matrículas da turma (o reprovado continua contando na turma em que esteve)
+COURSES.forEach(c => (c.turmas || []).forEach(t => { t.seatsTaken = MATRICULAS.filter(m => m.courseId === c.id && m.turmaId === t.id).length; }));
+
+/*
+ * CERTIFICADOS: um por matrícula aprovada, com código único.
+ * O nome, as datas e o texto ficam gravados na emissão: editar o curso depois não muda certificado já emitido.
+ * o = dados do certificado quando não há matrícula na plataforma (cursos de edições anteriores).
+ */
+const CERTS = [];
+function buildCert(id, code, corretor, m, o = {}) {
+    const course = m ? courseById(m.courseId) : null;
+    const person = CORRETORES_ATIVOS.find(c => c.email === corretor) || {};
+    const cert = {
+        id, code, corretor, name: person.name || corretor, matriculaId: m ? m.id : null,
+        courseId: course ? course.id : null, courseTitle: course ? course.title : o.courseTitle, hours: course ? course.hours : o.hours,
+        regional: (course && course.regional) || person.regional || o.regional,
+        from: m ? fmtDay(m.enrolledDay) : o.from, date: m ? fmtDay(m.endDay) : o.date,
+    };
+    cert.text = Regras.preencherCoringas((course && course.certText) || Regras.TEXTO_CERTIFICADO_PADRAO,
+        { nome_curso: cert.courseTitle, dt_inicio_curso: cert.from, dt_fim_curso: cert.date });
+    return cert;
+}
+CERTS.push(
+    buildCert('cert-c3', '1544-E33F', 'monteiro.lobato', mC3),
+    buildCert('cert-h1', '4678-B17C', 'monteiro.lobato', null, { courseTitle: 'Lucro Imobiliário e Legislação', hours: 30, from: '15/09/2025', date: '17/10/2025' }),
+    buildCert('cert-h2', '3291-A09D', 'monteiro.lobato', null, { courseTitle: 'Captação de Imóveis Urbanos', hours: 20, from: '01/07/2025', date: '02/08/2025' }),
+    buildCert('cert-s1', '8812-C04A', 'ana.costa', mAnaC10),
+    buildCert('cert-s2', '5530-D71B', 'joao.silva', mJoaoC2),
+    buildCert('cert-s3', '6120-F5B2', 'beatriz.nogueira', mBeatrizC2),
+    buildCert('cert-s4', '7043-A91C', 'eduardo.salles', mEduardoC9),
+    buildCert('cert-s5', '2385-D40E', 'fabiana.rocha', mFabianaC10),
+    buildCert('cert-s6', '9076-B33A', 'helena.barbosa', mHelenaX1),
+    buildCert('cert-s7', '4417-C82F', 'mariana.teixeira', mMarianaX5),
+);
+
+/*
+ * FILA DE PTAM: cada item é o PTAM de uma matrícula. Os campos principais mostram a entrega atual;
+ * history guarda tudo o que aconteceu (envios, reenvios e análises), com data e autor.
+ */
 const PTAM_STATUS = {
     analyzing: { label: 'Em análise',   badge: 'badge-warning', icon: 'hourglass' },
     completed: { label: 'Concluído',    badge: 'badge-success', icon: 'circle-check' },
     resubmit:  { label: 'Reapresentar', badge: 'badge-primary', icon: 'rotate-ccw' },
     rejected:  { label: 'Rejeitado',    badge: 'badge-danger',  icon: 'circle-x' },
 };
+const PTAM_QUEUE = [];
+function buildPtam(id, m, document, submittedAt) {
+    const person = CORRETORES_ATIVOS.find(c => c.email === m.corretor) || {};
+    const course = courseById(m.courseId);
+    return {
+        id, matriculaId: m.id, courseId: m.courseId, corretorEmail: m.corretor,
+        corretor: person.name || m.corretor, creci: `CRECI-${person.regional} ${person.creci}`, regional: course.regional,
+        document, submittedAt, status: 'analyzing', note: '',
+        history: [{ at: submittedAt, by: person.name || m.corretor, text: `Enviou ${document}` }],
+    };
+}
+// PTAM de exemplo: status e comentário da análise já feita pelo Master (quando houver)
+function P(id, corretor, courseId, document, submittedAt, status, note = '', analyzedAt = submittedAt) {
+    const p = buildPtam(id, MATRICULAS.find(m => m.corretor === corretor && m.courseId === courseId), document, submittedAt);
+    if (status !== 'analyzing') {
+        Object.assign(p, { status, note });
+        p.history.push({ at: analyzedAt, by: 'Ricardo Alves', text: `${PTAM_STATUS[status].label}${note ? `: ${note}` : ''}` });
+    }
+    PTAM_QUEUE.push(p);
+}
+P('p1', 'joao.silva',      'x1', 'PTAM_Apto_Moema.pdf',        '28/10/2026', 'analyzing');
+P('p2', 'maria.fernandes', 'x1', 'PTAM_Casa_Alphaville.pdf',   '30/10/2026', 'analyzing');
+P('p3', 'carlos.eduardo',  'x1', 'PTAM_Terreno_Guarulhos.pdf', '01/11/2026', 'resubmit', 'Faltam as fotos dos comparativos 3 e 4.', '04/11/2026');
+P('p4', 'ana.costa',       'x3', 'PTAM_Cobertura_Leblon.pdf',  '25/10/2026', 'completed', '', '29/10/2026');
+P('p5', 'roberto.mendes',  'x4', 'PTAM_Sala_Comercial_BH.pdf', '02/11/2026', 'analyzing');
+P('p6', 'fernanda.lima',   'x1', 'PTAM_Galpao_Osasco.pdf',     '03/11/2026', 'rejected', 'Método comparativo aplicado sem amostra mínima.', '06/11/2026');
+P('p7', 'helena.barbosa',  'x1', 'PTAM_Casa_Perdizes.pdf',     '20/10/2026', 'completed', '', '23/10/2026');
+P('p8', 'igor.fontana',    'x1', 'PTAM_Loja_Pinheiros.pdf',    '21/10/2026', 'completed', '', '24/10/2026');
+P('p9', 'julia.andrade',   'x1', 'PTAM_Apto_Santana.pdf',      '22/10/2026', 'completed', '', '26/10/2026');
+P('p10', 'leandro.veiga',  'x4', 'PTAM_Casa_Pampulha.pdf',     '23/10/2026', 'completed', '', '27/10/2026');
 
 // Relatórios enviados pelos Administradores Regionais ao Master (D-04): fotografias, não mudam depois do envio.
 const SENT_REPORTS = [];
@@ -228,11 +347,11 @@ const SENT_REPORTS = [];
 // Pedidos do Master para cursos das Regionais (D-02). Preenchido durante a sessão (telas/pedidos.js).
 const PEDIDOS = [];
 
-// Notificações por perfil. Com "regional", só o usuário daquela Regional vê.
+// Notificações por perfil. Com "regional", só o usuário daquela Regional vê; com "to", só aquela pessoa (corretores).
 const NOTIFS = {
     corretor: [
-        { id: 'n1', icon: 'calendar-clock', title: 'Nova aula liberada', msg: 'Matemática Financeira e HP12C: a Aula 3 já está disponível.', time: 'Hoje, 07:00', read: false },
-        { id: 'n2', icon: 'award', title: 'Certificado disponível', msg: 'Fotografia de Imóveis com Smartphone, 15h.', time: '15/05/2026', read: true },
+        { id: 'n1', to: 'monteiro.lobato', icon: 'calendar-clock', title: 'Nova aula liberada', msg: 'Matemática Financeira e HP12C: a Aula 2 já está disponível.', time: 'Hoje, 07:00', read: false },
+        { id: 'n2', to: 'monteiro.lobato', icon: 'award', title: 'Certificado disponível', msg: 'Fotografia de Imóveis com Smartphone, 15h.', time: '15/05/2026', read: true },
     ],
     admin_regional: [
         { id: 'n3', icon: 'bar-chart-3', title: 'Novas inscrições', msg: '3 corretores da sua Regional se inscreveram esta semana.', time: 'Hoje, 08:12', read: false },

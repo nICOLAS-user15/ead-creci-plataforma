@@ -81,7 +81,7 @@ function updateAdminTable() {
         <tr>
             <td><span class="badge ${st.badge}">${st.label}</span></td>
             <td><div class="font-semibold">${esc(p.corretor)}</div><div class="text-[11px] text-muted font-mono">${esc(p.creci)}</div></td>
-            <td class="hidden md:table-cell"><div class="text-sm">${esc(course ? course.title : '—')}</div><div class="text-[11px] text-muted">${esc(courseEdition(course))}</div></td>
+            <td class="hidden md:table-cell"><div class="text-sm">${esc(course ? course.title : '—')}</div><div class="text-[11px] text-muted">${esc(courseEdition(course, (matriculaById(p.matriculaId) || {}).turmaId))}</div></td>
             <td><span class="inline-flex items-center gap-1.5 text-sm"><i data-lucide="file-text" class="text-danger" style="width:15px;height:15px"></i><span class="truncate" style="max-width:190px">${esc(p.document)}</span></span></td>
             <td class="hidden sm:table-cell font-mono text-xs">${esc(p.submittedAt)}</td>
             <td class="text-right"><button class="btn ${p.status === 'analyzing' ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="openPtamReview('${p.id}')"><i data-lucide="${p.status === 'analyzing' ? 'clipboard-check' : 'eye'}"></i> ${p.status === 'analyzing' ? 'Avaliar' : 'Ver'}</button></td>
@@ -97,6 +97,7 @@ function openPtamReview(id) {
     const course = courseById(p.courseId);
     const st = PTAM_STATUS[p.status];
     const final = p.status === 'completed' || p.status === 'rejected';
+    const reabrir = podeReabrirPtam(p);
     openModal({
         title: 'Avaliar parecer PTAM',
         icon: 'clipboard-check',
@@ -105,7 +106,7 @@ function openPtamReview(id) {
         <dl class="info-grid mb-4">
             <div class="info-item"><dt class="label-mono">Corretor</dt><dd>${esc(p.corretor)}</dd></div>
             <div class="info-item"><dt class="label-mono">Inscrição</dt><dd class="font-mono text-sm">${esc(p.creci)}</dd></div>
-            <div class="info-item"><dt class="label-mono">Curso</dt><dd>${esc(course ? `${course.title} · ${courseEdition(course)}` : '—')}</dd></div>
+            <div class="info-item"><dt class="label-mono">Curso</dt><dd>${esc(course ? `${course.title} · ${courseEdition(course, (matriculaById(p.matriculaId) || {}).turmaId)}` : '—')}</dd></div>
             <div class="info-item"><dt class="label-mono">Status atual</dt><dd><span class="badge ${st.badge}">${st.label}</span></dd></div>
         </dl>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
@@ -119,24 +120,41 @@ function openPtamReview(id) {
                 <p class="text-[11px] text-muted mt-2">Arquivo simulado para o protótipo.</p>
             </div>
             <div class="md:col-span-3">
+                <div class="label-mono mb-1">Histórico</div>
+                <div class="text-xs mb-3">${ptamHistoryHtml(p)}</div>
                 <label class="field-label" for="ptam-note">Comentário para o corretor</label>
                 <textarea id="ptam-note" class="textarea" placeholder="Obrigatório para Reapresentar ou Rejeitar" ${final ? 'readonly' : ''}>${esc(p.note)}</textarea>
                 <p class="field-error" id="ptam-note-error" hidden>Escreva o motivo para o corretor.</p>
                 <div class="text-xs text-muted mt-3 space-y-1">
                     <p><b>Concluído:</b> aprovado; o corretor pode receber o certificado.</p>
                     <p><b>Reapresentar:</b> há ajustes técnicos; o corretor corrige e envia de novo.</p>
-                    <p><b>Rejeitado:</b> não atende aos critérios principais.</p>
+                    <p><b>Rejeitado:</b> não atende aos critérios principais. A matrícula do corretor nesta turma é encerrada como reprovada; ele pode se inscrever em outra turma.</p>
                 </div>
             </div>
         </div>`,
         footer: final ? `
             <button class="btn btn-secondary" onclick="closeModal()">Fechar</button>
-            <button class="btn btn-ghost" onclick="setPtamStatus('${p.id}', 'analyzing')"><i data-lucide="undo-2"></i> Reabrir análise</button>` : `
+            ${reabrir.ok ? `<button class="btn btn-ghost" onclick="setPtamStatus('${p.id}', 'analyzing')"><i data-lucide="undo-2"></i> Reabrir análise</button>` : `<span class="text-xs text-muted mr-auto">${esc(reabrir.motivo)}</span>`}` : `
             <button class="btn btn-ghost mr-auto" onclick="closeModal()">Cancelar</button>
             <button class="btn btn-danger" onclick="setPtamStatus('${p.id}', 'rejected')"><i data-lucide="circle-x"></i> Rejeitar</button>
             <button class="btn btn-warning" onclick="setPtamStatus('${p.id}', 'resubmit')"><i data-lucide="rotate-ccw"></i> Reapresentar</button>
             <button class="btn btn-success" onclick="setPtamStatus('${p.id}', 'completed')"><i data-lucide="circle-check"></i> Aprovar</button>`,
     });
+}
+
+/* Reabrir a análise de um PTAM já decidido:
+   - aprovado com certificado emitido: não (o certificado já saiu, como na correção de nota);
+   - rejeitado: só se o corretor não estiver em outra turma do curso (a matrícula encerrada volta a valer). */
+function podeReabrirPtam(p) {
+    const m = matriculaById(p.matriculaId);
+    if (!m) return { ok: true, motivo: null };
+    if (m.status === 'aprovado') return { ok: false, motivo: 'O corretor já foi aprovado e recebeu o certificado; a análise não pode ser reaberta.' };
+    if (m.status === 'reprovado' && m.motivo === 'ptam-rejeitado'
+        && MATRICULAS.some(o => o !== m && o.corretor === m.corretor && o.courseId === m.courseId && o.status !== 'reprovado')) {
+        return { ok: false, motivo: 'O corretor já está em outra turma deste curso; a análise não pode ser reaberta.' };
+    }
+    if (m.status === 'reprovado' && m.motivo !== 'ptam-rejeitado') return { ok: false, motivo: 'A matrícula deste PTAM já foi encerrada pela nota da prova.' };
+    return { ok: true, motivo: null };
 }
 
 function setPtamStatus(id, status) {
@@ -145,19 +163,30 @@ function setPtamStatus(id, status) {
     const noteEl = $('#ptam-note');
     const note = noteEl ? noteEl.value.trim() : p.note;
     if ((status === 'resubmit' || status === 'rejected') && !note) {
-        $('#ptam-note-error').hidden = false;
+        const err = $('#ptam-note-error');
+        if (err) err.hidden = false;
         noteEl?.classList.add('is-invalid');
         noteEl?.focus();
         return;
     }
+    if (!canOn('ptam.analisar', p.regional)) return showToast('Você não tem permissão para analisar este parecer.', 'error');
+    const m = matriculaById(p.matriculaId);
+    if (status === 'analyzing') {
+        const r = podeReabrirPtam(p);
+        if (!r.ok) return showToast(r.motivo, 'warning');
+        // reabrir um PTAM rejeitado devolve a matrícula que a rejeição tinha encerrado
+        if (m && m.status === 'reprovado' && m.motivo === 'ptam-rejeitado') reopenMatricula(m);
+    }
     p.status = status;
     p.note = status === 'analyzing' ? p.note : note;
+    // a análise fica registrada: quem, quando e o que decidiu (RNF-06)
+    p.history.push({ at: todayStr(), by: currentUser().name, text: status === 'analyzing' ? 'Reabriu a análise' : `${PTAM_STATUS[status].label}${note ? `: ${note}` : ''}` });
     closeModal();
     showToast(`Parecer de ${p.corretor}: ${PTAM_STATUS[status].label}.`, status === 'rejected' ? 'warning' : 'success');
 
-    if (p.corretor === STUDENT_NAME()) {
-        pushNotif('corretor', { icon: PTAM_STATUS[status].icon, title: `PTAM: ${PTAM_STATUS[status].label}`, msg: note || p.document });
-        if (status === 'completed') checkCompletion(p.courseId);
-    }
+    // o dono do PTAM é avisado; se a nota da prova já aprovava, o PTAM concluído libera o certificado
+    pushNotif('corretor', { to: p.corretorEmail, icon: PTAM_STATUS[status].icon, title: `PTAM: ${PTAM_STATUS[status].label}`, msg: note || p.document });
+    // Concluído pode aprovar (se a nota já aprovava); Rejeitado encerra a matrícula como reprovada
+    if (status === 'completed' || status === 'rejected') checkCompletion(m);
     refresh();
 }

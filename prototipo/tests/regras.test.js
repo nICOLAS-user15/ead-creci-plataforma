@@ -134,6 +134,25 @@ test('L-09: reprovado em turma exclusiva pode se inscrever em outra turma do mes
     assert.equal(R.turmasParaInscricao([]).motivo, 'sem-turma-aberta');
 });
 
+test('turma só aceita inscrição dentro do período de inscrições', () => {
+    const t1 = { id: 't1', vagas: 40, inscritos: 3, inscricaoDe: '2026-09-01', inscricaoAte: '2026-11-30' };
+    const t2 = { id: 't2', vagas: 40, inscritos: 0, inscricaoDe: '2026-11-01', inscricaoAte: '2027-01-31' };
+    assert.deepEqual(R.turmasParaInscricao([t1, t2], [], '2026-11-15').turmas.map(t => t.id), ['t1', 't2']);
+    assert.deepEqual(R.turmasParaInscricao([t1, t2], [], '2026-12-02').turmas.map(t => t.id), ['t2'], 'inscrições da t1 já fecharam');
+    assert.deepEqual(R.turmasParaInscricao([t1, t2], [], '2026-11-30').turmas.map(t => t.id), ['t1', 't2'], 'o último dia ainda vale');
+    assert.deepEqual(R.turmasParaInscricao([t1], [], '2026-12-02'), { turmas: [], motivo: 'fora-do-periodo', proximaAbertura: null });
+    assert.deepEqual(R.turmasParaInscricao([t2], [], '2026-10-01'), { turmas: [], motivo: 'fora-do-periodo', proximaAbertura: '2026-11-01' });
+    assert.equal(R.turmasParaInscricao([t1, t2], ['t2'], '2026-12-02').motivo, 'reprovado-nesta-turma');
+});
+
+test('curso Padrão sem nenhuma pergunta: só aprova quem assistiu a todas as aulas', () => {
+    const base = { acertos: 0, totalQuestoes: 0, totalAulas: 4, inscricaoDia: 0, prazoDias: 30, podeMelhorar: false };
+    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 4, diaAtual: 10 }), { status: 'aprovado', pct: 100, motivo: 'ultima-aula' });
+    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 1, diaAtual: 10 }), { status: 'andamento', pct: 25, motivo: null });
+    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 0, diaAtual: 31 }), { status: 'reprovado', pct: 0, motivo: 'prazo-encerrado' }, 'antes: 0 de 0 virava 100% e aprovava');
+    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 4, diaAtual: 31 }), { status: 'aprovado', pct: 100, motivo: 'prazo-encerrado' });
+});
+
 test('curso com alunos não é excluído, só encerrado', () => {
     assert.equal(R.podeExcluirCurso(0).ok, true);
     assert.deepEqual(R.podeExcluirCurso(3), { ok: false, motivo: 'tem-alunos' });
@@ -210,4 +229,34 @@ test('duração do vídeo e tamanho do arquivo para exibir', () => {
     assert.equal(R.formatarDuracao(NaN), null);
     assert.equal(R.formatarTamanho(500 * 1024), '500 KB');
     assert.equal(R.formatarTamanho(12.4 * 1024 * 1024), '12,4 MB');
+});
+
+test('RF-15: perguntas do exercício escritas por quem cria o curso', () => {
+    const q = (extra = {}) => ({ enunciado: 'Qual lei regulamenta a profissão?', alternativas: ['Lei 6.530/78', 'Lei 8.245/91', 'Lei 10.406/02'], correta: 0, ...extra });
+    assert.equal(R.validarQuestoes([q()]), null);
+    assert.match(R.validarQuestoes([]), /ao menos uma pergunta/);
+    assert.match(R.validarQuestoes([q({ enunciado: '  ' })]), /enunciado da pergunta 1/);
+    assert.match(R.validarQuestoes([q(), q({ alternativas: ['Só uma'] })]), /pergunta 2 precisa de ao menos 2 alternativas/);
+    assert.match(R.validarQuestoes([q({ alternativas: ['A', 'B', 'C', 'D', 'E', 'F'] })]), /no máximo 5/);
+    assert.match(R.validarQuestoes([q({ alternativas: ['A', ' '] })]), /preencha todas as alternativas/);
+    assert.match(R.validarQuestoes([q({ alternativas: ['Sim', 'sim '] })]), /repetidas/);
+    assert.match(R.validarQuestoes([q({ correta: null })]), /marque a alternativa certa/);
+    assert.match(R.validarQuestoes([q({ correta: 3 })]), /marque a alternativa certa/);
+    // no cadastro do curso: aula sem exercício (null) não é conferida; a mensagem diz qual aula tem o problema
+    const curso = { titulo: 'Curso', tipo: 'padrao', aulas: ['A', 'B'], prazoDias: 30 };
+    assert.deepEqual(R.validarCurso({ ...curso, questoesPorAula: [[q()], null] }), []);
+    const erro = R.validarCurso({ ...curso, questoesPorAula: [[q()], []] })[0];
+    assert.deepEqual([erro.aba, erro.campo, erro.aula], ['estrutura', 'questoes', 1]);
+    assert.match(erro.mensagem, /^Aula 2: inclua ao menos uma pergunta/);
+});
+
+test('situação da matrícula é a mesma em todas as telas (inclui "aguardando PTAM")', () => {
+    const m = (extra = {}) => ({ status: 'andamento', exclusivo: true, aulasOnlineConcluidas: 3, totalAulasOnline: 3, notaProva: null, ...extra });
+    assert.equal(R.situacaoMatricula(m({ aulasOnlineConcluidas: 2 })), 'andamento');
+    assert.equal(R.situacaoMatricula(m()), 'habilitado');
+    assert.equal(R.situacaoMatricula(m({ notaProva: 75 })), 'aguardando-ptam'); // a nota aprova, falta o PTAM
+    assert.equal(R.situacaoMatricula(m({ status: 'aprovado', notaProva: 75 })), 'aprovado');
+    assert.equal(R.situacaoMatricula(m({ status: 'reprovado', notaProva: 40 })), 'reprovado');
+    assert.equal(R.situacaoMatricula(m({ exclusivo: false })), 'andamento'); // Padrão não tem prova presencial
+    assert.equal(R.resumoRelatorio([{ result: 'aguardando-ptam' }, { result: 'habilitado' }, { result: 'aprovado' }]).emCurso, 2);
 });

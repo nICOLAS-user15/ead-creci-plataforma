@@ -53,6 +53,12 @@ function lessonContentSummary(l) {
 }
 
 /* O que muda: resumo do curso em linhas comparáveis (antes × depois) */
+// Perguntas de uma aula em uma linha: enunciado e alternativa certa de cada uma
+function lessonQuestionsSummary(l) {
+    const qs = lessonQuestions(l);
+    return `${l.title}: ${qs.length ? qs.map((q, i) => `${i + 1}) ${q.q} (certa: ${q.options[q.answer] ?? '—'})`).join(' ') : 'sem exercício'}`;
+}
+
 function courseSummary(c) {
     if (!c) return {};
     const turmas = c.type === 'exclusivo'
@@ -60,10 +66,14 @@ function courseSummary(c) {
         : null;
     return {
         'Nome': c.title,
+        'Descrição': c.description || '—',
+        'Categoria': c.category || '—',
         'Tipo': c.type === 'exclusivo' ? 'Exclusivo' : 'Padrão',
+        ...(c.type === 'exclusivo' ? { 'Envio do PTAM': c.requiresPtam ? 'Exigido' : 'Não exigido' } : {}),
         'Carga horária': `${c.hours}h`,
         'Aulas': (c.lessons || []).map(l => l.title).join('; '),
         'Conteúdo das aulas': (c.lessons || []).filter(l => l.type !== 'presencial').map(lessonContentSummary).join('; '),
+        'Perguntas dos exercícios': (c.lessons || []).filter(l => l.type !== 'presencial').map(lessonQuestionsSummary).join('; '),
         ...(turmas !== null ? { 'Turmas': turmas } : { 'Prazo de participação': `${c.deadlineDays ?? 30} dias` }),
         'Texto do certificado': c.certText || Regras.TEXTO_CERTIFICADO_PADRAO,
         'Situação': c.closed ? 'Encerrado' : 'Aberto',

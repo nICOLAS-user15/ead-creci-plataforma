@@ -1,24 +1,45 @@
 /*
- * Inscrição, progresso, liberação de aulas, aprovação e reprovação.
- * As decisões ficam em regras.js; aqui fica a ligação com o estado e a tela.
+ * Matrículas: inscrição, progresso, liberação de aulas, aprovação e reprovação.
+ * As decisões ficam em regras.js; aqui fica a ligação com os dados (MATRICULAS) e a tela.
+ *
+ * Cada corretor tem as suas matrículas. As funções "do aluno" (isEnrolled, lessonState...) valem para
+ * o corretor que está usando a plataforma; as que mudam resultado (checkCompletion, completeCourse,
+ * failCourse) recebem a matrícula, porque também são chamadas pelos administradores (nota, PTAM).
  */
 'use strict';
 
-function isCompleted(courseId) { return !!PROGRESS.completed[courseId]; }
-function isEnrolled(courseId) { return !!PROGRESS.enrollments[courseId]; }
-function wasFailed(courseId) { return PROGRESS.history.some(h => h.courseId === courseId && h.result === 'reprovado'); }
+/* Quem é o aluno: o corretor que entrou. Para administradores não há aluno (null). */
+function aluno() { return STATE.profile === 'corretor' ? STATE.emailLocal : null; }
+function corretorByEmail(email) { return CORRETORES_ATIVOS.find(c => c.email === email) || null; }
+function corretorNome(email) { const c = corretorByEmail(email); return c ? c.name : String(email || ''); }
+function corretorRegional(email) { const c = corretorByEmail(email); return c ? c.regional : null; }
+
+function matriculaById(id) { return MATRICULAS.find(m => m.id === id) || null; }
+function matriculasDe(email = aluno()) { return MATRICULAS.filter(m => m.corretor === email); }
+function matriculaAtiva(courseId, email = aluno()) { return MATRICULAS.find(m => m.corretor === email && m.courseId === courseId && m.status === 'andamento') || null; }
+function matriculaAprovada(courseId, email = aluno()) { return MATRICULAS.find(m => m.corretor === email && m.courseId === courseId && m.status === 'aprovado') || null; }
+function matriculasAtivas(email = aluno()) { return matriculasDe(email).filter(m => m.status === 'andamento'); }
+// Matrículas já encerradas com reprovação, da mais recente para a mais antiga (RN-14: o histórico fica guardado)
+function reprovacoes(email = aluno()) { return matriculasDe(email).filter(m => m.status === 'reprovado').reverse(); }
+function matriculaFrom(m) { return fmtDay(m.enrolledDay); }
+function matriculaTo(m) { return m.endDay != null ? fmtDay(m.endDay) : ''; }
+
+function isCompleted(courseId) { return !!matriculaAprovada(courseId); }
+function isEnrolled(courseId) { return !!matriculaAtiva(courseId); }
+function wasFailed(courseId) { return reprovacoes().some(m => m.courseId === courseId); }
 
 /* Turmas (só curso Exclusivo). O aluno se inscreve em uma turma; reprovado, pode tentar outra (L-09). */
 function turmaById(course, turmaId) { return (course.turmas || []).find(t => t.id === turmaId) || null; }
-function failedTurmaIds(courseId) { return PROGRESS.history.filter(h => h.courseId === courseId && h.result === 'reprovado' && h.turmaId).map(h => h.turmaId); }
+function failedTurmaIds(courseId) { return reprovacoes().filter(m => m.courseId === courseId && m.turmaId).map(m => m.turmaId); }
 function turmasForEnrollment(course) {
-    const turmas = (course.turmas || []).map(t => ({ id: t.id, vagas: t.seats, inscritos: t.seatsTaken, encerrada: t.closed }));
-    const r = Regras.turmasParaInscricao(turmas, failedTurmaIds(course.id));
-    return { turmas: r.turmas.map(t => turmaById(course, t.id)), motivo: r.motivo };
+    const turmas = (course.turmas || []).map(t => ({ id: t.id, vagas: t.seats, inscritos: t.seatsTaken, encerrada: t.closed, inscricaoDe: t.enrollFrom, inscricaoAte: t.enrollTo }));
+    // só entra turma com inscrições abertas na data de hoje (simulada)
+    const r = Regras.turmasParaInscricao(turmas, failedTurmaIds(course.id), isoOfDay(SIM.day));
+    return { turmas: r.turmas.map(t => turmaById(course, t.id)), motivo: r.motivo, proximaAbertura: r.proximaAbertura || null };
 }
 // Turma em que o aluno está (ou em que foi aprovado)
 function studentTurma(course) {
-    const ref = PROGRESS.enrollments[course.id] || PROGRESS.completed[course.id];
+    const ref = matriculaAtiva(course.id) || matriculaAprovada(course.id);
     return ref && ref.turmaId ? turmaById(course, ref.turmaId) : null;
 }
 // Prova presencial da turma do aluno (agendada pela Regional, D-03) e como mostrar a data
@@ -33,13 +54,8 @@ function courseEdition(course, turmaId) {
     const turma = (turmaId && turmaById(course, turmaId)) || studentTurma(course) || (turmas.length === 1 ? turmas[0] : null);
     return turma ? turma.name : `${turmas.length} turmas`;
 }
-// Quantas matrículas o curso já teve (em andamento, aprovadas ou reprovadas), de qualquer aluno
-function courseEnrollmentCount(course) {
-    const demo = [PROGRESS.enrollments[course.id], PROGRESS.completed[course.id]].filter(Boolean).length + PROGRESS.history.filter(h => h.courseId === course.id).length;
-    const seats = (course.turmas || []).reduce((n, t) => n + t.seatsTaken, 0);
-    const others = REPORT_SEED.filter(r => r.courseId === course.id).length + PTAM_QUEUE.filter(p => p.courseId === course.id).length;
-    return demo + Math.max(seats, others);
-}
+// Quantas matrículas o curso já teve (em andamento, aprovadas ou reprovadas), de qualquer corretor
+function courseEnrollmentCount(course) { return MATRICULAS.filter(m => m.courseId === course.id).length; }
 
 function courseStatus(courseId) {
     if (isCompleted(courseId)) return 'completed';
@@ -57,16 +73,20 @@ function visibleCourses() {
 
 // RN-07: prazo de participação do curso Padrão (dias a partir da inscrição). Padrão do protótipo: 30.
 function courseDeadlineDays(course) { return course.deadlineDays ?? 30; }
-function courseDeadlineDay(course, enr) { return Regras.diaLimiteCurso(enr.enrolledDay, courseDeadlineDays(course)); }
+function courseDeadlineDay(course, m) { return Regras.diaLimiteCurso(m.enrolledDay, courseDeadlineDays(course)); }
+
+// Perguntas do exercício de uma aula: as que foram escritas para ela por quem criou o curso
+function lessonQuestions(lesson) { return (lesson && lesson.quiz && lesson.type !== 'presencial' && lesson.questions) || []; }
 
 // Acertos (melhor tentativa de cada exercício) e total de questões de TODOS os exercícios do curso (RN-09).
 // Só o Padrão usa isso no resultado.
-function courseTotals(course, enr) {
+function courseTotals(course, m) {
     let acertos = 0, totalQuestoes = 0;
     course.lessons.forEach(l => {
-        if (l.type === 'presencial' || !l.quiz) return;
-        totalQuestoes += Regras.QUESTOES_POR_EXERCICIO;
-        acertos += ((enr.lessons[l.id] || {}).correct) || 0;
+        const n = lessonQuestions(l).length;
+        if (!n) return;
+        totalQuestoes += n;
+        acertos += Math.min(n, ((m.lessons[l.id] || {}).correct) || 0);
     });
     return { acertos, totalQuestoes };
 }
@@ -74,65 +94,77 @@ function courseTotals(course, enr) {
 function quizAttempts(lp) { return (lp && lp.attempts) || []; }
 
 // L-21: ainda dá para melhorar a nota em algum exercício já feito?
-function canImproveScore(course, enr) {
+function canImproveScore(course, m) {
     return course.lessons.some(l => {
-        const lp = enr.lessons[l.id];
-        return l.quiz && l.type !== 'presencial' && lp && lp.done
-            && lp.correct < Regras.QUESTOES_POR_EXERCICIO && Regras.tentativasRestantes(quizAttempts(lp)) > 0;
+        const lp = m.lessons[l.id];
+        const n = lessonQuestions(l).length;
+        return n > 0 && lp && lp.done && lp.correct < n && Regras.tentativasRestantes(quizAttempts(lp)) > 0;
+    });
+}
+
+// Aulas on-line concluídas de uma matrícula
+function onlineLessons(course) { return course.lessons.filter(l => l.type !== 'presencial'); }
+function onlineDoneCount(course, m) { return onlineLessons(course).filter(l => (m.lessons[l.id] || {}).done).length; }
+
+// Situação da matrícula, igual em todas as telas: andamento, habilitado, aguardando-ptam, aprovado ou reprovado
+function situacaoMatricula(m) {
+    const course = courseById(m.courseId);
+    return Regras.situacaoMatricula({
+        status: m.status, exclusivo: !!course && course.type === 'exclusivo',
+        aulasOnlineConcluidas: course ? onlineDoneCount(course, m) : 0, totalAulasOnline: course ? onlineLessons(course).length : 0,
+        notaProva: m.exam ? m.exam.score : null,
     });
 }
 
 /* RN-06 / L-03: ao virar o dia, verifica os exercícios liberados e ainda não feitos.
    48 h sem fazer: lembrete. 24 h depois do lembrete: o aluno precisa reassistir a aula. */
-function checkActivityDeadlines(courseId) {
-    const course = courseById(courseId);
-    const enr = PROGRESS.enrollments[courseId];
-    if (!course || !enr) return;
+function checkActivityDeadlines(m) {
+    const course = courseById(m.courseId);
+    if (!course || m.status !== 'andamento') return;
     course.lessons.forEach((l, idx) => {
         if (!l.quiz || l.type === 'presencial') return;
-        const lp = enr.lessons[l.id] || {};
+        const lp = m.lessons[l.id] || {};
         if (lp.done || lp.mustRewatch) return;
-        const release = lessonRelease(courseId, idx);
-        if (release === Infinity || PROGRESS.simDay < release) return;
-        const situacao = Regras.situacaoPrazoAtividade(lp.deadlineFrom ?? release, PROGRESS.simDay);
+        const release = lessonRelease(m, idx);
+        if (release === Infinity || SIM.day < release) return;
+        const situacao = Regras.situacaoPrazoAtividade(lp.deadlineFrom ?? release, SIM.day);
         if (situacao === 'lembrete' && !lp.reminded) {
-            enr.lessons[l.id] = { ...lp, reminded: true };
-            pushNotif('corretor', { icon: 'alarm-clock', title: 'Lembrete: exercício pendente', msg: `${course.title}, ${l.title}: faça o exercício em até 24 horas para não precisar reassistir a aula.` });
+            m.lessons[l.id] = { ...lp, reminded: true };
+            pushNotif('corretor', { to: m.corretor, icon: 'alarm-clock', title: 'Lembrete: exercício pendente', msg: `${course.title}, ${l.title}: faça o exercício em até 24 horas para não precisar reassistir a aula.` });
         } else if (situacao === 'reassistir') {
-            enr.lessons[l.id] = { ...lp, watched: false, mustRewatch: true, reminded: false };
-            pushNotif('corretor', { icon: 'rotate-ccw', title: 'Reassista a aula', msg: `${course.title}, ${l.title}: o exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.` });
+            m.lessons[l.id] = { ...lp, watched: false, mustRewatch: true, reminded: false };
+            pushNotif('corretor', { to: m.corretor, icon: 'rotate-ccw', title: 'Reassista a aula', msg: `${course.title}, ${l.title}: o exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.` });
         }
     });
 }
 
-// RN-04: dia da liberação de cada aula, calculado em regras.js
-function lessonRelease(courseId, idx) {
-    const enr = PROGRESS.enrollments[courseId];
-    if (!enr) return Infinity;
-    const course = courseById(courseId);
+// RN-04: dia da liberação de cada aula de uma matrícula, calculado em regras.js
+function lessonRelease(m, idx) {
+    const course = m && courseById(m.courseId);
+    if (!course) return Infinity;
     const aulas = course.lessons.map(l => {
-        const lp = enr.lessons[l.id] || {};
-        return { concluidaDia: lp.done ? (lp.doneDay ?? enr.enrolledDay) : null };
+        const lp = m.lessons[l.id] || {};
+        return { concluidaDia: lp.done ? (lp.doneDay ?? m.enrolledDay) : null };
     });
-    return Regras.diaLiberacaoAula(idx, enr.enrolledDay, aulas);
+    return Regras.diaLiberacaoAula(idx, m.enrolledDay, aulas);
 }
 
 function lessonState(course, idx) {
     const lesson = course.lessons[idx];
     if (isCompleted(course.id)) return { key: 'done' };
-    const enr = PROGRESS.enrollments[course.id];
-    if (!enr) return { key: 'locked', reason: 'Inscrição necessária' };
-    const lp = enr.lessons[lesson.id] || {};
+    const m = matriculaAtiva(course.id);
+    if (!m) return { key: 'locked', reason: 'Inscrição necessária' };
+    const lp = m.lessons[lesson.id] || {};
     if (lp.done) return { key: 'done', score: lp.score, attemptsLeft: lesson.quiz ? Regras.tentativasRestantes(quizAttempts(lp)) : 0 };
 
-    const release = lessonRelease(course.id, idx);
+    const release = lessonRelease(m, idx);
     if (release === Infinity) return { key: 'locked', reason: 'Conclua a aula anterior' };
-    if (PROGRESS.simDay < release) {
-        const diff = release - PROGRESS.simDay;
+    if (SIM.day < release) {
+        const diff = release - SIM.day;
         return { key: 'locked', reason: diff === 1 ? `Libera amanhã (${fmtDay(release)})` : `Libera em ${fmtDay(release)}` };
     }
     if (lesson.type === 'presencial') {
-        const exam = PROGRESS.exams[course.id];
+        const exam = m.exam;
         if (exam && exam.score != null) return Regras.aprovadoExclusivo(exam.score) ? { key: 'done', score: exam.score } : { key: 'failed', reason: `Nota ${exam.score}%: abaixo de 60%` };
         const schedule = turmaExam(course);
         if (schedule) return { key: 'scheduled', reason: `Prova agendada: ${fmtExam(schedule)}` };
@@ -146,8 +178,8 @@ function lessonState(course, idx) {
 function courseProgress(course) {
     const total = course.lessons.length;
     if (isCompleted(course.id)) return { done: total, total, pct: 100 };
-    const enr = PROGRESS.enrollments[course.id];
-    const done = enr ? course.lessons.filter(l => (enr.lessons[l.id] || {}).done).length : 0;
+    const m = matriculaAtiva(course.id);
+    const done = m ? course.lessons.filter(l => (m.lessons[l.id] || {}).done).length : 0;
     return { done, total, pct: Math.round(done / total * 100) };
 }
 
@@ -162,7 +194,7 @@ function nextLessonInfo(course) {
 /* Inscrição (RF-11, RF-12): o aluno lê os Termos de Participação e aceita. */
 function enrollCourse(courseId) {
     const course = courseById(courseId);
-    if (!course) return;
+    if (!course || !aluno()) return;
     if (isEnrolled(courseId)) return openClassroom(courseId);
     if (course.closed) return showToast('Este curso foi encerrado e não aceita novas inscrições.', 'warning');
     if (!canOn('curso.inscrever', Permissoes.donoDoCurso(course))) return showToast('Este curso não está disponível para a sua Regional.', 'error');
@@ -173,6 +205,11 @@ function enrollCourse(courseId) {
         inscritoAgora: isEnrolled(courseId), reprovadoNestaTurma: excl && offer.motivo === 'reprovado-nesta-turma',
     });
     const motivo = check.ok ? (excl ? offer.motivo : null) : check.motivo;
+    if (motivo === 'fora-do-periodo') {
+        return showToast(offer.proximaAbertura
+            ? `As inscrições deste curso estão fechadas. A próxima turma abre inscrições em ${isoToBr(offer.proximaAbertura)}.`
+            : 'As inscrições das turmas deste curso já foram encerradas. Aguarde a abertura de uma nova turma.', 'warning');
+    }
     if (motivo) {
         const msg = {
             'ja-aprovado': 'Você já foi aprovado neste curso. Não é possível se inscrever de novo, mas o conteúdo continua disponível para consulta.',
@@ -190,7 +227,7 @@ function openTermsModal(courseId) {
     const excl = course.type === 'exclusivo';
     const n = course.lessons.filter(l => l.type !== 'presencial').length;
     const desc = excl
-        ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte.`
+        ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte.${course.requiresPtam ? ' O curso exige o envio do PTAM em PDF, que precisa ser aprovado para o certificado sair.' : ''}`
         : `O curso é composto por ${n} aulas. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte, que é liberada assim que o exercício é concluído. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição.`;
     const terms = excl
         ? [`A PROVA FINAL será realizada na sede da CRECI-${esc(course.regional)}, em data e local a serem definidos pela Regional.`,
@@ -233,39 +270,43 @@ function turmaChoice(course) {
         </div>`;
 }
 
+// Cria a matrícula do corretor que está usando a plataforma
 function confirmEnroll(courseId) {
     const course = courseById(courseId);
-    if (!course || !$('#terms-check')?.checked) return;
-    const enrollment = { enrolledDay: PROGRESS.simDay, lessons: {} };
+    if (!course || !aluno() || !$('#terms-check')?.checked) return;
+    if (isEnrolled(courseId) || isCompleted(courseId)) return closeModal();
+    const m = { id: newId('m'), corretor: aluno(), courseId, turmaId: undefined, enrolledDay: SIM.day, lessons: {}, status: 'andamento', pct: null, motivo: null, endDay: null, exam: null };
     if (course.type === 'exclusivo') {
         const { turmas } = turmasForEnrollment(course);
         const turma = turmas.find(t => t.id === $('input[name="enroll-turma"]:checked')?.value) || turmas[0];
         if (!turma) return showToast('Não há turma disponível para inscrição.', 'warning');
         turma.seatsTaken += 1;
-        enrollment.turmaId = turma.id;
+        m.turmaId = turma.id;
     }
-    PROGRESS.enrollments[courseId] = enrollment;
+    MATRICULAS.push(m);
     closeModal();
-    const tail = course.type === 'padrao' ? ` Prazo de participação: até ${fmtDay(courseDeadlineDay(course, PROGRESS.enrollments[courseId]))}.` : '';
-    showToast(`Inscrição confirmada em "${course.title}". A Aula 1 será liberada amanhã (${fmtDay(PROGRESS.simDay + 1)}).${tail}`, 'success');
-    pushNotif('corretor', { icon: 'book-open-check', title: 'Inscrição confirmada', msg: `${course.title}: a Aula 1 abre em ${fmtDay(PROGRESS.simDay + 1)}.` });
+    const tail = course.type === 'padrao' ? ` Prazo de participação: até ${fmtDay(courseDeadlineDay(course, m))}.` : '';
+    showToast(`Inscrição confirmada em "${course.title}". A Aula 1 será liberada amanhã (${fmtDay(SIM.day + 1)}).${tail}`, 'success');
+    pushNotif('corretor', { to: m.corretor, icon: 'book-open-check', title: 'Inscrição confirmada', msg: `${course.title}: a Aula 1 abre em ${fmtDay(SIM.day + 1)}.` });
     refresh();
 }
 
+// O dia vira para todo mundo: prazos e lembretes valem para todas as matrículas em andamento, não só para quem clicou
 function advanceDay() {
-    PROGRESS.simDay += 1;
+    SIM.day += 1;
     const released = [];
-    Object.keys(PROGRESS.enrollments).forEach(id => {
-        const course = courseById(id);
-        course.lessons.forEach((l, idx) => { if (lessonRelease(id, idx) === PROGRESS.simDay) released.push(`${course.title}: ${l.title}`); });
+    matriculasAtivas().forEach(m => {
+        const course = courseById(m.courseId);
+        if (course) course.lessons.forEach((l, idx) => { if (lessonRelease(m, idx) === SIM.day) released.push(`${course.title}: ${l.title}`); });
     });
     // RN-06 / L-03: lembrete e reassistir; RN-07: ao vencer o prazo, o sistema avalia o aproveitamento
-    Object.keys(PROGRESS.enrollments).forEach(checkActivityDeadlines);
-    Object.keys(PROGRESS.enrollments).forEach(checkCompletion);
+    const ativas = MATRICULAS.filter(m => m.status === 'andamento');
+    ativas.forEach(checkActivityDeadlines);
+    ativas.forEach(checkCompletion);
 
     if (released.length) {
         showToast(`Novo dia (${todayStr()}). Aula liberada: ${released[0]}${released.length > 1 ? ` e mais ${released.length - 1}` : ''}.`, 'success');
-        released.forEach(r => pushNotif('corretor', { icon: 'calendar-clock', title: 'Nova aula liberada', msg: r }));
+        released.forEach(r => pushNotif('corretor', { to: aluno(), icon: 'calendar-clock', title: 'Nova aula liberada', msg: r }));
     } else {
         showToast(`Novo dia simulado: ${todayStr()}.`, 'info');
     }
@@ -274,85 +315,101 @@ function advanceDay() {
     else if (STATE.classroom) renderClassroom();
 }
 
-function newCertCode(courseId) {
-    return `${String(1000 + (hashStr(courseId + Date.now()) % 9000))}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+// Código de validação no formato 0000-XXXX, sem repetir um código já emitido
+function newCertCode(seed) {
+    for (let n = 0; ; n++) {
+        const h = hashStr(`${seed}-${CERTS.length}-${n}`);
+        const code = `${String(1000 + (h % 9000))}-${(h.toString(36).toUpperCase() + 'XXXX').slice(0, 4)}`;
+        if (!CERTS.some(c => c.code === code)) return code;
+    }
 }
 
-function completeCourse(courseId, pct = null) {
-    const course = courseById(courseId);
-    if (!course || isCompleted(courseId)) return;
-    const enrDone = PROGRESS.enrollments[courseId];
-    delete PROGRESS.enrollments[courseId];
-    PROGRESS.completed[courseId] = { date: todayStr(), pct, from: enrDone ? fmtDay(enrDone.enrolledDay) : null, turmaId: enrDone ? enrDone.turmaId : undefined, exam: PROGRESS.exams[courseId] };
-    const code = newCertCode(courseId);
-    CERTS.unshift({ id: newId(`cert-${courseId}`), courseId, courseTitle: course.title, date: todayStr(), code, hours: course.hours, regional: course.regional || STATE.regional || 'SP', owner: 'corretor' });
-    pushNotif('corretor', { icon: 'award', title: 'Certificado disponível', msg: `${course.title}, ${course.hours}h. Código ${code}.` });
+// É o próprio corretor que está vendo o resultado acontecer?
+function isMe(m) { return aluno() === m.corretor; }
 
-    if (STATE.profile === 'corretor') showToast(`Parabéns! Você foi aprovado em "${course.title}"${pct != null ? ` com ${pct}%` : ''}. O certificado já está em Meus Certificados.`, 'success');
-    else showToast(`${STUDENT_NAME()} foi aprovado em "${course.title}" e já pode emitir o certificado.`, 'success');
+/* Aprovação: encerra a matrícula como aprovada e emite o certificado (um por matrícula). */
+function completeCourse(m, pct = null) {
+    const course = courseById(m.courseId);
+    if (!course || m.status === 'aprovado') return;
+    Object.assign(m, { status: 'aprovado', pct, motivo: null, endDay: SIM.day });
+    const cert = buildCert(newId('cert'), newCertCode(m.id), m.corretor, m);
+    CERTS.unshift(cert);
+    pushNotif('corretor', { to: m.corretor, icon: 'award', title: 'Certificado disponível', msg: `${course.title}, ${course.hours}h. Código ${cert.code}.` });
+
+    if (isMe(m)) showToast(`Parabéns! Você foi aprovado em "${course.title}"${pct != null ? ` com ${pct}%` : ''}. O certificado já está em Meus Certificados.`, 'success');
+    else showToast(`${corretorNome(m.corretor)} foi aprovado em "${course.title}" e já pode emitir o certificado.`, 'success');
 }
 
-/* RN-13: reprovado perde o acesso, o resultado vai para o histórico e (Padrão) pode se inscrever de novo. */
-function failCourse(courseId, motivo, pct) {
-    const course = courseById(courseId);
-    const enr = PROGRESS.enrollments[courseId];
-    if (!course || !enr) return;
-    // a matrícula e a nota ficam guardadas: se a Regional corrigir a nota da prova, o resultado pode ser refeito
-    PROGRESS.history.unshift({ courseId, turmaId: enr.turmaId, from: fmtDay(enr.enrolledDay), to: todayStr(), result: 'reprovado', pct, motivo, enrollment: enr, exam: PROGRESS.exams[courseId] });
-    delete PROGRESS.enrollments[courseId];
-    delete PROGRESS.exams[courseId];
-    delete PROGRESS.noticeShown[`exam-${courseId}`];
-    // o PTAM enviado valia para a turma em que reprovou; em outra turma, o aluno envia de novo
-    const oldPtam = PTAM_QUEUE.findIndex(p => p.courseId === courseId && p.corretor === STUDENT_NAME());
-    if (oldPtam >= 0) PTAM_QUEUE.splice(oldPtam, 1);
-    const why = motivo === 'prazo-encerrado' ? 'o prazo do curso terminou' : motivo === 'prova-presencial' ? 'a nota da prova ficou abaixo de 60%' : 'o aproveitamento ficou abaixo de 60%';
+/* RN-13: reprovado perde o acesso e (Padrão) pode se inscrever de novo.
+   A matrícula não é apagada: fica como reprovada, com a nota e o PTAM, para o histórico (RN-14)
+   e para o resultado poder ser refeito se a Regional corrigir a nota da prova. */
+function failCourse(m, motivo, pct) {
+    const course = courseById(m.courseId);
+    if (!course || m.status !== 'andamento') return;
+    Object.assign(m, { status: 'reprovado', pct, motivo, endDay: SIM.day });
+    delete m.examNoticeShown;
+    const why = {
+        'prazo-encerrado': 'o prazo do curso terminou',
+        'prova-presencial': 'a nota da prova ficou abaixo de 60%',
+        'ptam-rejeitado': 'o PTAM foi rejeitado pelo Administrador Master',
+    }[motivo] || 'o aproveitamento ficou abaixo de 60%';
     const next = course.type === 'padrao' ? 'Você pode se inscrever de novo.' : 'O acesso a esta turma foi encerrado. Você pode se inscrever em outra turma do curso.';
-    pushNotif('corretor', { icon: 'circle-x', title: 'Resultado do curso: reprovado', msg: `${course.title}: ${why}${pct != null ? ` (${pct}%)` : ''}. ${next}` });
-    if (STATE.profile === 'corretor') showToast(`Reprovado em "${course.title}": ${why}. ${next}`, 'error');
+    pushNotif('corretor', { to: m.corretor, icon: 'circle-x', title: 'Resultado do curso: reprovado', msg: `${course.title}: ${why}${pct != null ? ` (${pct}%)` : ''}. ${next}` });
+    if (isMe(m)) showToast(`Reprovado em "${course.title}": ${why}. ${next}`, 'error');
 }
 
-// Decide a situação do curso pelas regras de regras.js (RN-09 a RN-13)
-function checkCompletion(courseId) {
-    const course = courseById(courseId);
-    const enr = PROGRESS.enrollments[courseId];
-    if (!course || !enr || isCompleted(courseId)) return;
+// A Regional corrigiu a nota de quem tinha reprovado pela prova: a matrícula volta a valer e o resultado é refeito
+function reopenMatricula(m) {
+    Object.assign(m, { status: 'andamento', pct: null, motivo: null, endDay: null });
+}
+
+// PTAM de uma matrícula (fila em dados.js)
+function ptamOf(m) { return m ? PTAM_QUEUE.find(p => p.matriculaId === m.id) || null : null; }
+
+// Decide a situação de uma matrícula pelas regras de regras.js (RN-09 a RN-13)
+function checkCompletion(m) {
+    const course = m && courseById(m.courseId);
+    if (!course || m.status !== 'andamento') return;
 
     if (course.type === 'padrao') {
-        const { acertos, totalQuestoes } = courseTotals(course, enr);
+        const { acertos, totalQuestoes } = courseTotals(course, m);
         const r = Regras.avaliarPadrao({
             acertos, totalQuestoes,
-            aulasConcluidas: course.lessons.filter(l => (enr.lessons[l.id] || {}).done).length,
+            aulasConcluidas: course.lessons.filter(l => (m.lessons[l.id] || {}).done).length,
             totalAulas: course.lessons.length,
-            diaAtual: PROGRESS.simDay, inscricaoDia: enr.enrolledDay, prazoDias: courseDeadlineDays(course),
-            podeMelhorar: canImproveScore(course, enr),
+            diaAtual: SIM.day, inscricaoDia: m.enrolledDay, prazoDias: courseDeadlineDays(course),
+            podeMelhorar: canImproveScore(course, m),
         });
-        if (r.motivo === 'pode-refazer' && !enr.retryNoticeShown) {
-            enr.retryNoticeShown = true;
-            const msg = `${course.title}: todas as aulas concluídas, mas o aproveitamento está em ${r.pct}% (mínimo 60%). Refaça exercícios para melhorar a nota até ${fmtDay(courseDeadlineDay(course, enr))}.`;
-            pushNotif('corretor', { icon: 'rotate-ccw', title: 'Aproveitamento abaixo de 60%', msg });
-            if (STATE.profile === 'corretor') showToast(msg, 'warning');
+        if (r.motivo === 'pode-refazer' && !m.retryNoticeShown) {
+            m.retryNoticeShown = true;
+            const msg = `${course.title}: todas as aulas concluídas, mas o aproveitamento está em ${r.pct}% (mínimo 60%). Refaça exercícios para melhorar a nota até ${fmtDay(courseDeadlineDay(course, m))}.`;
+            pushNotif('corretor', { to: m.corretor, icon: 'rotate-ccw', title: 'Aproveitamento abaixo de 60%', msg });
+            if (isMe(m)) showToast(msg, 'warning');
         }
-        if (r.status === 'aprovado') completeCourse(courseId, r.pct);
-        else if (r.status === 'reprovado') failCourse(courseId, r.motivo, r.pct);
+        if (r.status === 'aprovado') completeCourse(m, r.pct);
+        else if (r.status === 'reprovado') failCourse(m, r.motivo, r.pct);
         return;
     }
 
+    // Exclusivo: PTAM rejeitado encerra a matrícula (o "Reapresentar" é que permite corrigir e enviar de novo).
+    // O aluno pode se inscrever em outra turma do curso, como quem reprova na prova.
+    if (course.requiresPtam && (ptamOf(m) || {}).status === 'rejected') return failCourse(m, 'ptam-rejeitado', null);
+
     // Exclusivo: o resultado é a prova presencial
-    const onlineDone = course.lessons.every(l => l.type === 'presencial' || (enr.lessons[l.id] || {}).done);
-    if (!onlineDone) return;
-    const exam = PROGRESS.exams[courseId];
+    if (onlineDoneCount(course, m) < onlineLessons(course).length) return;
+    const exam = m.exam;
     if (!exam || exam.score == null) {
-        if (!PROGRESS.noticeShown[`exam-${courseId}`] && STATE.profile === 'corretor') {
-            PROGRESS.noticeShown[`exam-${courseId}`] = true;
+        if (!m.examNoticeShown && isMe(m)) {
+            m.examNoticeShown = true;
             showToast('Aulas online concluídas! Agora falta a prova presencial.', 'info');
         }
         return;
     }
     const r = Regras.avaliarExclusivo(exam.score);
-    if (r.status === 'reprovado') return failCourse(courseId, r.motivo, r.pct);
+    if (r.status === 'reprovado') return failCourse(m, r.motivo, r.pct);
     if (course.requiresPtam) {
-        const ptam = studentPtam(courseId);
-        if (!ptam || ptam.status !== 'completed') return;
+        const ptam = ptamOf(m);
+        if (!ptam || ptam.status !== 'completed') return; // fica "aguardando PTAM"
     }
-    completeCourse(courseId, r.pct);
+    completeCourse(m, r.pct);
 }

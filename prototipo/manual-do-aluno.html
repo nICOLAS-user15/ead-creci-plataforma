@@ -340,7 +340,7 @@
         })();
 
         // O manual abre em aba nova a partir da plataforma. Recarregar index.html aqui recomeçaria
-        // o protótipo do login (o estado fica só na memória). Então, se esta aba foi aberta só para
+        // o protótipo do login (quem entrou fica guardado só na aba da plataforma). Então, se esta aba foi aberta só para
         // o manual, fecha e devolve o usuário à aba da plataforma, onde ele estava.
         function voltarPlataforma() {
             if (history.length > 1) return true;          // chegou navegando: segue o link normal

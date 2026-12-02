@@ -10,14 +10,18 @@
  * O mesmo formulário serve para criar e para editar (editingId preenchido).
  * As mudanças valem para a sessão (em memória).
  */
-const TURMA_DRAFT_EMPTY = () => ({ name: '', seats: 30, seatsTaken: 0, enrollFrom: '', enrollTo: '', classFrom: '', classTo: '', closed: false, exam: null, roster: [] });
+const TURMA_DRAFT_EMPTY = () => ({ name: '', seats: 30, seatsTaken: 0, enrollFrom: '', enrollTo: '', classFrom: '', classTo: '', closed: false, exam: null });
 
-// Aula no formulário: video e pdf = { name, size, url, duration? }; text = null (sem texto de apoio) ou o texto
-const LESSON_DRAFT_EMPTY = () => ({ title: '', quiz: true, video: null, pdf: null, text: null });
+// Pergunta de múltipla escolha no formulário: enunciado, alternativas e qual é a certa (null = ainda não marcada)
+const QUESTION_DRAFT_EMPTY = () => ({ q: '', options: ['', '', ''], answer: null });
+
+// Aula no formulário: video e pdf = { name, size, url, duration? }; text = null (sem texto de apoio) ou o texto;
+// questions = perguntas do exercício; qOpen = a lista de perguntas está aberta na tela
+const LESSON_DRAFT_EMPTY = () => ({ title: '', quiz: true, video: null, pdf: null, text: null, questions: [QUESTION_DRAFT_EMPTY()], qOpen: true });
 
 const COURSE_DRAFT_EMPTY = () => ({
     editingId: null, hasStudents: false,
-    tab: 'estrutura', title: '', type: 'padrao', category: 'Mercado', hours: 10,
+    tab: 'estrutura', title: '', description: '', type: 'padrao', category: 'Mercado', hours: 10, requiresPtam: false,
     lessons: [LESSON_DRAFT_EMPTY()],
     scope: draftScope(), regional: STATE.regional, deadlineDays: 30,
     turmas: [TURMA_DRAFT_EMPTY()],
@@ -37,12 +41,83 @@ function draftSetOwner(value) {
 }
 
 function draftField(key, value) { STATE.courseDraft[key] = value; if (key === 'certText') updateCertPreview(); }
-function draftLesson(i, key, value) { STATE.courseDraft.lessons[i][key] = value; }
+function draftLesson(i, key, value) { const l = STATE.courseDraft && STATE.courseDraft.lessons[i]; if (l) l[key] = value; }
 function draftAddLesson() { STATE.courseDraft.lessons.push(LESSON_DRAFT_EMPTY()); renderView(); }
 
 /*
+ * Perguntas do exercício (RF-15): quem cria ou edita o curso escreve as perguntas de cada aula.
+ * Em curso que já tem alunos, a quantidade de perguntas das aulas existentes não muda (a nota final é
+ * acertos ÷ total de questões); o texto e a alternativa certa podem ser corrigidos e valem para as próximas tentativas.
+ */
+function draftLessonQuiz(i, on) {
+    const l = STATE.courseDraft.lessons[i];
+    l.quiz = on;
+    if (on && !(l.questions || []).length) l.questions = [QUESTION_DRAFT_EMPTY()];
+    if (on) l.qOpen = true;
+    renderView();
+}
+function draftQ(i, qi) { const l = STATE.courseDraft && STATE.courseDraft.lessons[i]; return l && l.questions ? l.questions[qi] : null; }
+function draftQuestion(i, qi, value) { const q = draftQ(i, qi); if (q) q.q = value; }
+function draftOption(i, qi, oi, value) { const q = draftQ(i, qi); if (q) q.options[oi] = value; }
+function draftAnswer(i, qi, oi) { const q = draftQ(i, qi); if (q) q.answer = oi; }
+function draftAddQuestion(i) {
+    const l = STATE.courseDraft.lessons[i];
+    if (draftLessonLocked(l)) return showToast('Este curso já tem alunos: a quantidade de perguntas desta aula não muda.', 'warning');
+    l.questions.push(QUESTION_DRAFT_EMPTY());
+    l.qOpen = true;
+    renderView();
+}
+function draftRemoveQuestion(i, qi) {
+    const l = STATE.courseDraft.lessons[i];
+    if (draftLessonLocked(l)) return showToast('Este curso já tem alunos: a quantidade de perguntas desta aula não muda.', 'warning');
+    if (l.questions.length <= 1) return showToast('O exercício precisa de ao menos uma pergunta. Para tirar o exercício, desmarque "Exercício".', 'warning');
+    l.questions.splice(qi, 1);
+    renderView();
+}
+function draftAddOption(i, qi) {
+    const q = draftQ(i, qi);
+    if (!q || q.options.length >= Regras.MAX_ALTERNATIVAS) return;
+    q.options.push('');
+    renderView();
+}
+function draftRemoveOption(i, qi, oi) {
+    const q = draftQ(i, qi);
+    if (!q || q.options.length <= Regras.MIN_ALTERNATIVAS) return;
+    q.options.splice(oi, 1);
+    // a alternativa certa acompanha a mudança de posição; se era a removida, precisa ser marcada de novo
+    if (q.answer === oi) q.answer = null; else if (q.answer > oi) q.answer -= 1;
+    renderView();
+}
+function lessonQuestionsFields(l, i) {
+    if (!l.quiz) return '';
+    const locked = draftLessonLocked(l);
+    const qs = l.questions || [];
+    return `
+                <details class="lesson-questions" ${l.qOpen ? 'open' : ''} ontoggle="draftLesson(${i}, 'qOpen', this.open)">
+                    <summary>Perguntas do exercício (${qs.length})</summary>
+                    <p class="field-hint">Escreva o enunciado e as alternativas e marque a alternativa certa.${locked ? ' Este curso já tem alunos: você pode corrigir os textos e a alternativa certa, mas não mudar a quantidade de perguntas.' : ''}</p>
+                    ${qs.map((q, qi) => `
+                    <fieldset class="question-edit">
+                        <legend class="label-mono">Pergunta ${qi + 1}</legend>
+                        <div class="flex items-center gap-2">
+                            <input class="input flex-1" id="cd-l${i}-q${qi}" aria-label="Enunciado da pergunta ${qi + 1} da aula ${i + 1}" value="${esc(q.q)}" placeholder="Enunciado da pergunta" oninput="draftQuestion(${i}, ${qi}, this.value)">
+                            <button type="button" class="icon-btn icon-btn-sm" aria-label="Remover a pergunta ${qi + 1} da aula ${i + 1}" title="Remover pergunta" onclick="draftRemoveQuestion(${i}, ${qi})" ${locked || qs.length === 1 ? 'disabled' : ''}><i data-lucide="trash-2"></i></button>
+                        </div>
+                        ${q.options.map((opt, oi) => `
+                        <div class="flex items-center gap-2 mt-2">
+                            <input type="radio" name="cd-l${i}-q${qi}-certa" ${q.answer === oi ? 'checked' : ''} title="Marcar como a alternativa certa" aria-label="A alternativa ${oi + 1} é a certa" onchange="draftAnswer(${i}, ${qi}, ${oi})">
+                            <input class="input flex-1" aria-label="Alternativa ${oi + 1} da pergunta ${qi + 1} da aula ${i + 1}" value="${esc(opt)}" placeholder="Alternativa ${oi + 1}" oninput="draftOption(${i}, ${qi}, ${oi}, this.value)">
+                            <button type="button" class="icon-btn icon-btn-sm" aria-label="Remover a alternativa ${oi + 1}" title="Remover alternativa" onclick="draftRemoveOption(${i}, ${qi}, ${oi})" ${q.options.length <= Regras.MIN_ALTERNATIVAS ? 'disabled' : ''}><i data-lucide="x"></i></button>
+                        </div>`).join('')}
+                        <button type="button" class="btn btn-ghost btn-sm mt-2" onclick="draftAddOption(${i}, ${qi})" ${q.options.length >= Regras.MAX_ALTERNATIVAS ? 'disabled' : ''}><i data-lucide="plus"></i> Alternativa</button>
+                    </fieldset>`).join('')}
+                    <button type="button" class="btn btn-secondary btn-sm mt-2" onclick="draftAddQuestion(${i})" ${locked ? 'disabled' : ''}><i data-lucide="plus"></i> Adicionar pergunta</button>
+                </details>`;
+}
+
+/*
  * Conteúdo da aula (L-11 / L-16): vídeo na própria plataforma e, se quiser, PDF e texto de apoio.
- * No protótipo o arquivo fica só no navegador, enquanto a página estiver aberta (não há servidor).
+ * No protótipo o arquivo fica guardado só neste navegador (IndexedDB, ver persistencia.js); não há servidor.
  */
 function draftLessonFile(i, kind, input) {
     const file = input.files && input.files[0];
@@ -51,7 +126,9 @@ function draftLessonFile(i, kind, input) {
     const erro = Regras.validarArquivoAula(kind, { nome: file.name, tipo: file.type, tamanho: file.size });
     if (erro) return showToast(erro, 'error');
     const lesson = STATE.courseDraft.lessons[i];
-    const media = { name: file.name, size: file.size, url: URL.createObjectURL(file) };
+    // o arquivo também fica guardado no navegador, para continuar na aula depois de recarregar a página
+    const media = { name: file.name, size: file.size, url: URL.createObjectURL(file), fileKey: newId('arq') };
+    guardarArquivo(media.fileKey, file);
     lesson[kind] = media;
     if (kind === 'video') {
         readVideoDuration(media.url).then(sec => {
@@ -136,9 +213,18 @@ function draftInsertToken(token) {
     draftField('certText', ta.value);
     ta.focus(); ta.selectionStart = ta.selectionEnd = start + token.length;
 }
+/* Pré-visualização do texto do certificado, com os dados do próprio curso:
+   Exclusivo, as datas da primeira turma; Padrão, um aluno que se inscreve hoje e usa o prazo inteiro. */
+function certPreviewText() {
+    const d = STATE.courseDraft;
+    const turma = d.type === 'exclusivo' ? (d.turmas || []).find(t => t.classFrom || t.classTo) : null;
+    const inicio = turma ? isoToBr(turma.classFrom) : todayStr();
+    const fim = turma ? isoToBr(turma.classTo) : fmtDay(SIM.day + (Number(d.deadlineDays) || 30));
+    return Regras.preencherCoringas(d.certText, { nome_curso: String(d.title || '').trim() || '(nome do curso)', dt_inicio_curso: inicio, dt_fim_curso: fim });
+}
 function updateCertPreview() {
     const el = $('#cd-cert-preview');
-    if (el) el.textContent = Regras.preencherCoringas(STATE.courseDraft.certText, { nome_curso: STATE.courseDraft.title || 'Nome do curso', dt_inicio_curso: '01/03/2027', dt_fim_curso: '31/03/2027' });
+    if (el) el.textContent = certPreviewText();
 }
 
 function turmaFields(t, i, total) {
@@ -188,20 +274,28 @@ function viewCriarCurso() {
                 : `<p class="text-sm pt-2">Padrão, para todo o Brasil</p><p class="field-hint">Curso Exclusivo só existe em uma Regional.</p>`}</div>
             <div><label class="field-label" for="cd-hours">Carga horária (h)</label>
                 <input id="cd-hours" class="input" type="number" min="1" value="${esc(d.hours)}" oninput="draftField('hours', Number(this.value))"></div>
+            <div><label class="field-label" for="cd-category">Categoria</label>
+                <select id="cd-category" class="select" onchange="draftField('category', this.value)">${CATEGORIAS.map(c => `<option ${d.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+            ${excl ? `<div><label class="field-label">Trabalho em PDF</label>
+                <label class="check-chip" title="O corretor envia o PTAM em PDF e o Administrador Master analisa"><input type="checkbox" id="cd-ptam" ${d.requiresPtam ? 'checked' : ''} ${d.hasStudents ? 'disabled' : ''} onchange="draftField('requiresPtam', this.checked)"> <span>Exige envio do PTAM</span></label>
+                <p class="field-hint">${d.hasStudents ? 'Não muda depois que o curso tem alunos.' : 'Com PTAM, o certificado só sai com a nota da prova e o PTAM aprovados.'}</p></div>` : '<div></div>'}
+            <div class="md:col-span-2"><label class="field-label" for="cd-description">Descrição</label>
+                <textarea id="cd-description" class="textarea" rows="2" placeholder="O que o corretor aprende neste curso. Aparece no cartão do curso, no catálogo." oninput="draftField('description', this.value)">${esc(d.description)}</textarea></div>
         </div>
         <div class="label-mono mt-4 mb-2">Aulas <em class="text-danger">*</em></div>
         ${d.hasStudents ? `<div class="alert alert-info mb-3"><i data-lucide="info"></i><div>Este curso já tem alunos. As aulas existentes podem ser renomeadas, mas não apagadas; você pode adicionar aulas novas.</div></div>` : ''}
-        <p class="field-hint mb-3">Cada aula tem um vídeo (${Regras.ARQUIVOS_AULA.video.formatos}, até 2 GB). PDF (até ${Regras.ARQUIVOS_AULA.pdf.maxMB} MB) e texto de apoio são opcionais. Aula sem vídeo mostra um vídeo simulado.</p>
+        <p class="field-hint mb-3">Cada aula tem um vídeo (${Regras.ARQUIVOS_AULA.video.formatos}, até 2 GB). PDF (até ${Regras.ARQUIVOS_AULA.pdf.maxMB} MB) e texto de apoio são opcionais. Aula sem vídeo mostra um vídeo simulado. Aula com exercício precisa de ao menos uma pergunta.</p>
         <div class="space-y-3">
             ${d.lessons.map((l, i) => `
             <div class="lesson-edit">
                 <div class="flex items-center gap-2">
                     <span class="lesson-num">${i + 1}</span>
                     <input class="input flex-1" aria-label="Título da aula ${i + 1}" value="${esc(l.title)}" placeholder="Título da aula" oninput="draftLesson(${i}, 'title', this.value)">
-                    <label class="check-chip" title="Exercício de múltipla escolha ao final da aula"><input type="checkbox" ${l.quiz ? 'checked' : ''} ${draftLessonLocked(l) ? 'disabled' : ''} onchange="draftLesson(${i}, 'quiz', this.checked)"> <span>Exercício</span></label>
+                    <label class="check-chip" title="Exercício de múltipla escolha ao final da aula"><input type="checkbox" ${l.quiz ? 'checked' : ''} ${draftLessonLocked(l) ? 'disabled' : ''} onchange="draftLessonQuiz(${i}, this.checked)"> <span>Exercício</span></label>
                     <button class="icon-btn" aria-label="Remover aula ${i + 1}" onclick="draftRemoveLesson(${i})" ${d.lessons.length === 1 || draftLessonLocked(l) ? 'disabled' : ''}><i data-lucide="trash-2"></i></button>
                 </div>
                 ${lessonContentFields(l, i)}
+                ${lessonQuestionsFields(l, i)}
             </div>`).join('')}
         </div>
         <p class="field-error" id="cd-lessons-error" hidden></p>
@@ -236,7 +330,8 @@ function viewCriarCurso() {
         <div class="flex flex-wrap gap-2 my-2">${['[nome_curso]', '[dt_inicio_curso]', '[dt_fim_curso]'].map(t => `<button type="button" class="btn btn-secondary btn-sm font-mono" onclick="draftInsertToken('${t}')">${t}</button>`).join('')}</div>
         <ul class="text-xs text-muted" style="padding-left:1.1rem;list-style:disc"><li><b>[nome_curso]</b>: nome completo do curso</li><li><b>[dt_inicio_curso]</b>: data de início do curso</li><li><b>[dt_fim_curso]</b>: data de término do curso</li></ul>
         <div class="label-mono mt-4 mb-1">Pré-visualização</div>
-        <p id="cd-cert-preview" class="panel panel-body text-sm" style="box-shadow:none"></p>`;
+        <p id="cd-cert-preview" class="panel panel-body text-sm" style="box-shadow:none">${esc(certPreviewText())}</p>
+        <p class="field-hint">${excl ? 'As datas são as da primeira turma.' : 'Exemplo de um aluno que se inscreve hoje e termina no fim do prazo.'}</p>`;
     }
 
     const ownerText = canOn('curso.gerenciar', Permissoes.NACIONAL) ? 'Cursos nacionais, para corretores de todas as Regionais.' : `Cursos da CRECI-${esc(STATE.regional)}, só para os corretores da sua Regional.`;
@@ -280,20 +375,29 @@ function saveCourse() {
     const errors = Regras.validarCurso({
         titulo: d.title, tipo: d.type, aulas: d.lessons.map(l => l.title), prazoDias: d.deadlineDays,
         turmas: d.turmas.map(t => ({ vagas: t.seats, inscritos: t.seatsTaken, inscricaoDe: t.enrollFrom, inscricaoAte: t.enrollTo, turmaDe: t.classFrom, turmaAte: t.classTo })),
+        questoesPorAula: d.lessons.map(l => (l.quiz ? (l.questions || []).map(q => ({ enunciado: q.q, alternativas: q.options, correta: q.answer })) : null)),
     });
     if (errors.length) {
-        // abre a aba que contém o primeiro erro
+        // abre a aba (e a lista de perguntas da aula) que contém o primeiro erro
+        if (errors[0].campo === 'questoes') d.lessons[errors[0].aula].qOpen = true;
         draftTab(errors[0].aba);
         showToast(errors[0].mensagem, 'error');
         return;
     }
+    // Curso com alunos: a quantidade de perguntas das aulas que já existiam não muda
+    const recount = editing && d.hasStudents && d.lessons.find(l => {
+        const old = l.id && editing.lessons.find(x => x.id === l.id);
+        return old && old.quiz && lessonQuestions(old).length !== (l.questions || []).length;
+    });
+    if (recount) return showToast(`"${recount.title}": este curso já tem alunos, e a quantidade de perguntas desta aula não muda.`, 'error');
 
     // Aulas: as que já existiam mantêm o código (o progresso dos alunos depende dele); as novas ganham o próximo número
     let nextLesson = 1 + Math.max(0, ...(editing ? editing.lessons : []).map(l => Number(String(l.id).replace(/\D/g, '')) || 0));
     const lessons = d.lessons.map(l => {
         const old = editing && l.id ? editing.lessons.find(x => x.id === l.id) : null;
         const base = old ? { ...old, title: l.title.trim(), quiz: l.quiz } : L(`l${nextLesson++}`, l.title.trim(), '30min', l.quiz);
-        const content = { video: l.video || null, pdf: l.pdf || null, text: String(l.text ?? '').trim() || null };
+        const questions = l.quiz ? (l.questions || []).map(q => ({ q: q.q.trim(), options: q.options.map(o => String(o).trim()), answer: q.answer })) : [];
+        const content = { video: l.video || null, pdf: l.pdf || null, text: String(l.text ?? '').trim() || null, questions };
         // Com vídeo de verdade, a duração da aula passa a ser a do vídeo
         return { ...base, ...content, duration: (l.video && l.video.duration) || base.duration };
     });
@@ -304,14 +408,18 @@ function saveCourse() {
     const turmas = !excl ? undefined : d.turmas.map(t => {
         const name = turmaName(t, d.regional, names);
         names.push(name);
-        return { id: t.id || `t${nextTurma++}`, name, seats: t.seats, seatsTaken: t.seatsTaken || 0, enrollFrom: t.enrollFrom, enrollTo: t.enrollTo, classFrom: t.classFrom, classTo: t.classTo, closed: !!t.closed, exam: t.exam || null, roster: t.roster || [] };
+        return { id: t.id || `t${nextTurma++}`, name, seats: t.seats, seatsTaken: t.seatsTaken || 0, enrollFrom: t.enrollFrom, enrollTo: t.enrollTo, classFrom: t.classFrom, classTo: t.classTo, closed: !!t.closed, exam: t.exam || null };
     });
 
-    const fields = { title: d.title.trim(), category: d.category, hours: d.hours || 1, lessons, certText: d.certText, ...(excl ? { turmas } : { deadlineDays: d.deadlineDays }) };
+    // exigir PTAM só existe no Exclusivo e não muda depois que o curso tem alunos
+    const requiresPtam = excl && (editing && d.hasStudents ? !!editing.requiresPtam : !!d.requiresPtam);
+    const fields = {
+        title: d.title.trim(), description: String(d.description || '').trim(), category: d.category, hours: d.hours || 1, lessons, certText: d.certText,
+        ...(excl ? { turmas, requiresPtam } : { deadlineDays: d.deadlineDays }),
+    };
     const created = editing ? null : {
-        type: d.type, icon: excl ? 'graduation-cap' : 'book-open', modality: excl ? 'EAD + Presencial' : 'Online',
-        description: 'Curso criado no protótipo.', closed: false,
-        ...(excl ? { regional: d.regional, requiresExam: true, requiresPtam: false } : { scope: d.scope }),
+        type: d.type, icon: excl ? 'graduation-cap' : 'book-open', modality: excl ? 'EAD + Presencial' : 'Online', closed: false,
+        ...(excl ? { regional: d.regional, requiresExam: true } : { scope: d.scope }),
         ...fields,
     };
     if (request) {
@@ -339,8 +447,8 @@ function addCourse(data) {
 function applyCourseEdit(course, fields) {
     const turmas = fields.turmas && fields.turmas.map(t => {
         const now = turmaById(course, t.id);
-        // vagas ocupadas, prova agendada e alunos vêm do curso atual: o formulário não mexe neles
-        return now ? { ...t, seatsTaken: now.seatsTaken, exam: now.exam, roster: now.roster } : t;
+        // vagas ocupadas e prova agendada vêm do curso atual: o formulário não mexe nelas
+        return now ? { ...t, seatsTaken: now.seatsTaken, exam: now.exam } : t;
     });
     Object.assign(course, fields, turmas ? { turmas } : {});
     course.version = (course.version || 1) + 1;
@@ -355,8 +463,11 @@ function editCourse(courseId) {
     STATE.courseDraft = {
         ...COURSE_DRAFT_EMPTY(),
         editingId: c.id, hasStudents: courseEnrollmentCount(c) > 0,
-        title: c.title, type: c.type, category: c.category, hours: c.hours,
-        lessons: c.lessons.filter(l => l.type !== 'presencial').map(l => ({ id: l.id, title: l.title, quiz: l.quiz, video: l.video || null, pdf: l.pdf || null, text: l.text || null })),
+        title: c.title, description: c.description || '', type: c.type, category: c.category, hours: c.hours, requiresPtam: !!c.requiresPtam,
+        lessons: c.lessons.filter(l => l.type !== 'presencial').map(l => ({
+            id: l.id, title: l.title, quiz: l.quiz, video: l.video || null, pdf: l.pdf || null, text: l.text || null,
+            questions: lessonQuestions(l).map(q => ({ q: q.q, options: [...q.options], answer: q.answer })), qOpen: false,
+        })),
         scope: excl ? c.regional : c.scope, regional: excl ? c.regional : STATE.regional,
         deadlineDays: courseDeadlineDays(c),
         turmas: excl ? c.turmas.map(t => ({ ...t })) : [TURMA_DRAFT_EMPTY()],

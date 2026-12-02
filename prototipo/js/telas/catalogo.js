@@ -140,7 +140,10 @@ function courseCard(c) {
     const shown = !excl ? [] : student ? [studentTurma(c) || (offer.turmas[0] || turmas[turmas.length - 1])].filter(Boolean) : turmas;
     const seats = shown.reduce((n, t) => n + t.seats, 0);
     const seatsTaken = shown.reduce((n, t) => n + t.seatsTaken, 0);
-    const blocked = offer && !offer.turmas.length ? { 'turma-lotada': 'Turma lotada', 'reprovado-nesta-turma': 'Aguarde nova turma', 'sem-turma-aberta': 'Sem turma aberta' }[offer.motivo] : null;
+    const blocked = offer && !offer.turmas.length ? {
+        'turma-lotada': 'Turma lotada', 'reprovado-nesta-turma': 'Aguarde nova turma', 'sem-turma-aberta': 'Sem turma aberta',
+        'fora-do-periodo': offer.proximaAbertura ? `Inscrições a partir de ${isoToBr(offer.proximaAbertura)}` : 'Inscrições encerradas',
+    }[offer.motivo] : null;
     let action;
     if (!student) {
         action = `${courseAdminActions(c)}<button class="btn btn-secondary btn-sm" onclick="openClassroom('${c.id}', true)"><i data-lucide="eye"></i> Ver conteúdo</button>`;

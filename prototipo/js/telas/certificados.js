@@ -3,8 +3,11 @@
  */
 'use strict';
 
+// Certificados do corretor que está usando a plataforma
+function myCertificates() { return CERTS.filter(c => c.corretor === aluno()); }
+
 function viewCertificados() {
-    const mine = CERTS.filter(c => c.owner === 'corretor');
+    const mine = myCertificates();
     return `
     ${pageHeader({
         icon: 'award',
@@ -55,7 +58,7 @@ function validationForm() {
     <form class="panel-body" onsubmit="validateCertificate(event)">
         <label class="field-label" for="val-code">Código de validação</label>
         <input id="val-code" class="input font-mono uppercase" placeholder="0000-XXXX" maxlength="9" autocomplete="off">
-        <p class="field-hint">Exemplos para testar: ${CERTS[0] ? `${example(CERTS[0].code)}, ` : ''}${example('8812-C04A')}</p>
+        <p class="field-hint">Exemplos para testar: ${[...new Set([myCertificates()[0]?.code, '8812-C04A'].filter(Boolean))].map(example).join(', ')}</p>
         <button type="submit" class="btn btn-primary btn-block mt-3"><i data-lucide="search-check"></i> Validar</button>
         <div id="val-result" class="mt-4" aria-live="polite"></div>
     </form>`;
@@ -76,8 +79,8 @@ function validateCertificate(event) {
         out.innerHTML = `<div class="alert alert-warning"><i data-lucide="triangle-alert"></i><div>Formato inválido. Use 0000-XXXX.</div></div>`;
         return icons();
     }
-    const own = CERTS.find(c => c.code === code);
-    const found = own ? { name: USERS.corretor.name, courseTitle: own.courseTitle, date: own.date, hours: own.hours, regional: own.regional } : OTHER_CERTS.find(c => c.code === code);
+    // qualquer certificado emitido pela plataforma, de qualquer corretor
+    const found = CERTS.find(c => c.code === code);
     out.innerHTML = found ? `
         <div class="alert alert-success"><i data-lucide="badge-check"></i>
             <div><b>Certificado válido.</b><br>${esc(found.name)} concluiu <b>${esc(found.courseTitle)}</b> (${found.hours}h) em ${esc(found.date)}. CRECI-${esc(found.regional)}.</div>
@@ -92,20 +95,9 @@ function copyCode(code) {
     else showToast(`Código: ${code}`, 'info');
 }
 
-function openCertificateByCourse(courseId) {
-    const cert = CERTS.find(c => c.courseId === courseId);
-    if (cert) openCertificate(cert.id); else showToast('Certificado não encontrado.', 'error');
-}
-
-function certTextFor(cert) {
-    const course = courseById(cert.courseId);
-    const done = PROGRESS.completed[cert.courseId];
-    return Regras.preencherCoringas(course?.certText || Regras.TEXTO_CERTIFICADO_PADRAO,
-        { nome_curso: cert.courseTitle, dt_inicio_curso: done?.from, dt_fim_curso: cert.date });
-}
-
+// O corretor só abre os próprios certificados. Nome, datas e texto são os gravados na emissão.
 function openCertificate(certId) {
-    const cert = CERTS.find(c => c.id === certId);
+    const cert = myCertificates().find(c => c.id === certId);
     if (!cert) return showToast('Certificado não encontrado.', 'error');
     const r = regionalInfo(cert.regional);
     openModal({
@@ -122,8 +114,8 @@ function openCertificate(certId) {
                 <div style="font:600 .66rem 'JetBrains Mono',monospace;letter-spacing:.2em;color:#9a7b2c">CERTIFICADO DE CONCLUSÃO</div>
                 <div style="width:70px;height:2px;background:#b8953b;margin:.7rem auto 1.1rem"></div>
                 <p style="color:#475569;margin:0">Certificamos que</p>
-                <p style="font-family:'Source Serif 4',Georgia,serif;font-size:1.6rem;font-weight:600;margin:.3rem 0 .6rem">${esc(USERS.corretor.name)}</p>
-                <p style="font-size:1rem;font-weight:600;color:#1d4ed8;margin:.35rem 0 .8rem">${esc(certTextFor(cert))}</p>
+                <p style="font-family:'Source Serif 4',Georgia,serif;font-size:1.6rem;font-weight:600;margin:.3rem 0 .6rem">${esc(cert.name)}</p>
+                <p style="font-size:1rem;font-weight:600;color:#1d4ed8;margin:.35rem 0 .8rem">${esc(cert.text)}</p>
                 <p style="font-size:.82rem;color:#64748b;margin:0 0 1.4rem">Carga horária de ${cert.hours} horas · concluído em ${esc(cert.date)}</p>
                 <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;border-top:1px solid #e2e8f0;padding-top:1rem;text-align:left">
                     <div><div style="font:600 .55rem 'JetBrains Mono',monospace;letter-spacing:.14em;color:#94a3b8">CÓDIGO DE VALIDAÇÃO</div><div style="font:700 .9rem 'JetBrains Mono',monospace">${esc(cert.code)}</div></div>

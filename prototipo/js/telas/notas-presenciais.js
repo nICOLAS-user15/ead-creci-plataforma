@@ -18,49 +18,30 @@ function selectedExamTurma() {
 
 function selectExamTurma(key) { STATE.examTurma = key; STATE.importPreview = null; renderView(); }
 
-/* Linhas da turma: alunos fictícios + o corretor de demonstração, se ele estiver (ou esteve) nesta turma */
+/* Linhas da turma: as matrículas dos corretores inscritos nela (m = a matrícula; id = o código dela) */
 function examRows(course, turma) {
-    const rows = turma.roster.map(a => ({ ...a, demo: false }));
-    const demo = demoExamRow(course, turma);
-    if (demo) rows.unshift(demo);
-    return rows.map(r => ({ ...r, situacao: r.grade != null ? (Regras.aprovadoExclusivo(r.grade) ? 'aprovado' : 'reprovado') : r.status }));
+    return MATRICULAS.filter(m => m.courseId === course.id && m.turmaId === turma.id).map(m => {
+        const c = corretorByEmail(m.corretor) || {};
+        return {
+            id: m.id, m, name: c.name || m.corretor, creci: `CRECI-${c.regional || course.regional} ${c.creci || ''}`,
+            grade: m.exam && m.exam.score != null ? m.exam.score : null, log: (m.exam && m.exam.log) || [],
+            situacao: situacaoMatricula(m),
+        };
+    }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function demoExamRow(course, turma) {
-    const base = { id: 'demo', demo: true, name: STUDENT_NAME(), creci: `CRECI-${course.regional} ${USERS.corretor.creci}` };
-    const enr = PROGRESS.enrollments[course.id];
-    if (enr && enr.turmaId === turma.id) {
-        const online = course.lessons.filter(l => l.type !== 'presencial');
-        const done = online.filter(l => (enr.lessons[l.id] || {}).done).length;
-        const exam = PROGRESS.exams[course.id] || {};
-        return { ...base, status: Regras.habilitadoParaProva(done, online.length) ? 'habilitado' : 'andamento', grade: exam.score ?? null, log: exam.log || [] };
-    }
-    const completed = PROGRESS.completed[course.id];
-    if (completed && completed.turmaId === turma.id) {
-        const exam = completed.exam || {};
-        return { ...base, status: 'habilitado', grade: exam.score ?? completed.pct ?? null, log: exam.log || [] };
-    }
-    const failed = PROGRESS.history.find(h => h.courseId === course.id && h.turmaId === turma.id && h.result === 'reprovado');
-    if (failed) {
-        const exam = failed.exam || {};
-        return { ...base, status: exam.score != null ? 'habilitado' : 'andamento', grade: exam.score ?? null, log: exam.log || [] };
-    }
-    return null;
-}
-
-/* A nota do corretor de demonstração nesta turma ainda pode mudar?
-   Não, se ele já foi para outra turma do curso, ou se reprovou por outro motivo (prazo). */
-function demoGradeEditable(sel) {
-    const cid = sel.course.id;
-    if (PROGRESS.enrollments[cid]) return PROGRESS.enrollments[cid].turmaId === sel.turma.id;
-    if (PROGRESS.completed[cid]) return PROGRESS.completed[cid].turmaId === sel.turma.id;
-    const failed = PROGRESS.history.find(h => h.courseId === cid && h.turmaId === sel.turma.id && h.result === 'reprovado');
-    return !!failed && failed.motivo === 'prova-presencial';
+/* A nota desta matrícula ainda pode mudar?
+   Não, se o aluno reprovou por outro motivo (prazo), ou se depois de reprovar aqui já entrou em outra turma do curso. */
+function gradeEditable(m) {
+    if (m.status !== 'reprovado') return true;
+    if (m.motivo !== 'prova-presencial') return false;
+    return !MATRICULAS.some(o => o !== m && o.corretor === m.corretor && o.courseId === m.courseId && o.status !== 'reprovado');
 }
 
 const EXAM_SITUACAO = {
     andamento:  { label: 'Em andamento', badge: 'badge-primary' },
     habilitado: { label: 'Habilitado para prova', badge: 'badge-gold' },
+    'aguardando-ptam': { label: 'Aguardando PTAM', badge: 'badge-warning' },
     aprovado:   { label: 'Aprovado', badge: 'badge-success' },
     reprovado:  { label: 'Reprovado', badge: 'badge-danger' },
 };
@@ -71,7 +52,7 @@ function viewNotas() {
         icon: 'clipboard-check',
         crumb: 'Gestão / Prova presencial',
         title: 'Prova presencial',
-        subtitle: `Agende as provas das turmas da CRECI-${esc(STATE.regional)} e lance as notas. A nota aprova (60% ou mais) ou reprova o aluno na hora.`,
+        subtitle: `Agende as provas das turmas da CRECI-${esc(STATE.regional)} e lance as notas. Abaixo de 60% reprova na hora; 60% ou mais aprova (com o PTAM aprovado, quando o curso exige).`,
     });
     if (!sel) return header + `<div class="panel">${emptyState('calendar-x', 'Nenhuma turma', 'A sua Regional ainda não tem curso Exclusivo. Crie um em Criar curso.')}</div>`;
     const { course, turma } = sel;
@@ -106,7 +87,7 @@ function viewNotas() {
         <div class="panel lg:col-span-2">
             <div class="panel-head">
                 <span class="panel-head-icon"><i data-lucide="users"></i></span>
-                <div class="flex-1"><div class="panel-title">Alunos e notas</div><div class="panel-sub">${rows.length} aluno(s) · ${count('habilitado')} habilitado(s) sem nota · ${count('aprovado')} aprovado(s) · ${count('reprovado')} reprovado(s)</div></div>
+                <div class="flex-1"><div class="panel-title">Alunos e notas</div><div class="panel-sub">${rows.length} aluno(s) · ${count('habilitado')} habilitado(s) sem nota · ${count('aprovado')} aprovado(s) · ${count('reprovado')} reprovado(s)${count('aguardando-ptam') ? ` · ${count('aguardando-ptam')} aguardando PTAM` : ''}</div></div>
                 <button class="btn btn-ghost btn-sm" onclick="simulateXlsx()" ${turma.exam ? '' : 'disabled'} title="Lança as notas dos habilitados a partir de uma planilha"><i data-lucide="file-spreadsheet"></i> Importar planilha</button>
             </div>
             ${turma.exam ? '' : `<div class="alert alert-warning m-4"><i data-lucide="calendar-x"></i><div>Agende a prova antes de lançar notas.</div></div>`}
@@ -116,7 +97,7 @@ function viewNotas() {
                     <tbody id="exam-tbody">${rows.length ? rows.map(r => examRowHtml(r, sel)).join('') : `<tr><td colspan="4">${emptyState('users', 'Turma sem alunos', 'Os inscritos aparecem aqui.')}</td></tr>`}</tbody>
                 </table>
             </div>
-            <p class="text-xs text-muted px-4 py-3">"Habilitado para prova" = concluiu todas as aulas on-line (L-19). Só habilitados recebem nota.</p>
+            <p class="text-xs text-muted px-4 py-3">"Habilitado para prova" = concluiu todas as aulas on-line (L-19). Só habilitados recebem nota.${course.requiresPtam ? ' "Aguardando PTAM" = a nota já aprova, mas o certificado só sai quando o Master aprovar o PTAM.' : ''}</p>
         </div>
     </div>
     ${prev ? importPreviewHtml(prev) : ''}`;
@@ -124,7 +105,7 @@ function viewNotas() {
 
 function examRowHtml(r, sel) {
     const st = EXAM_SITUACAO[r.situacao];
-    const editable = !r.demo || demoGradeEditable(sel);
+    const editable = gradeEditable(r.m);
     const corrections = r.log && r.log.length > 1 ? `<div class="text-[11px] text-muted">corrigida ${r.log.length - 1}x · <button class="link-btn" onclick="openGradeLog('${r.id}')">ver registro</button></div>` : '';
     let cell = '—', action = '';
     if (r.grade != null) {
@@ -136,7 +117,7 @@ function examRowHtml(r, sel) {
     }
     return `
     <tr data-row="${esc(r.id)}">
-        <td><div class="font-semibold">${esc(r.name)}${r.demo ? ' <span class="badge badge-primary">demonstração</span>' : ''}</div><div class="text-[11px] text-muted font-mono">${esc(r.creci)}</div></td>
+        <td><div class="font-semibold">${esc(r.name)}</div><div class="text-[11px] text-muted font-mono">${esc(r.creci)}</div></td>
         <td><span class="badge ${st.badge}">${st.label}</span></td>
         <td>${cell}</td>
         <td class="text-right">${action}</td>
@@ -157,10 +138,10 @@ function saveExamSchedule(event) {
     }
     const rescheduled = !!sel.turma.exam;
     sel.turma.exam = exam;
-    const enr = PROGRESS.enrollments[sel.course.id];
-    if (enr && enr.turmaId === sel.turma.id) {
-        pushNotif('corretor', { icon: 'calendar-check', title: rescheduled ? 'Prova presencial remarcada' : 'Prova presencial agendada', msg: `${sel.course.title}: ${fmtExam(exam)}, ${exam.place}.` });
-    }
+    // cada aluno em andamento na turma recebe o aviso
+    examRows(sel.course, sel.turma).filter(r => r.m.status === 'andamento').forEach(r => {
+        pushNotif('corretor', { to: r.m.corretor, icon: 'calendar-check', title: rescheduled ? 'Prova presencial remarcada' : 'Prova presencial agendada', msg: `${sel.course.title}: ${fmtExam(exam)}, ${exam.place}.` });
+    });
     showToast(`Prova ${rescheduled ? 'remarcada' : 'agendada'}: ${fmtExam(exam)}. Os alunos da turma foram avisados.`, 'success');
     refresh();
 }
@@ -172,49 +153,27 @@ function launchGrade(rowId, value) {
     const row = examRows(sel.course, sel.turma).find(r => r.id === rowId);
     if (!row) return;
     if (!sel.turma.exam) return showToast('Agende a prova antes de lançar notas.', 'warning');
-    if (row.situacao !== 'habilitado' || row.grade != null || (row.demo && !demoGradeEditable(sel))) return showToast('Só aluno habilitado e ainda sem nota recebe lançamento.', 'warning');
+    if (row.situacao !== 'habilitado' || row.grade != null) return showToast('Só aluno habilitado e ainda sem nota recebe lançamento.', 'warning');
     const raw = value ?? ($(`#grade-${rowId}`) || {}).value;
     if (!Regras.notaValida(raw)) return showToast('Informe uma nota de 0 a 100.', 'error');
     setGrade(sel, row, Number(raw), '');
-    showToast(`${row.name}: nota ${Number(raw)}%, ${Regras.aprovadoExclusivo(raw) ? 'aprovado' : 'reprovado'}.`, Regras.aprovadoExclusivo(raw) ? 'success' : 'info');
+    showToast(`${row.name}: nota ${Number(raw)}%, ${EXAM_SITUACAO[situacaoMatricula(row.m)].label.toLowerCase()}.`, row.m.status === 'reprovado' ? 'info' : 'success');
     refresh();
 }
 
-/* Grava a nota e decide o resultado. No corretor de demonstração, passa pelas mesmas regras do curso (checkCompletion). */
+/* Grava a nota na matrícula e decide o resultado pelas mesmas regras para qualquer aluno (checkCompletion). */
 function setGrade(sel, row, grade, reason) {
-    const entry = { grade, by: currentUser().name, at: todayStr(), reason };
-    if (!row.demo) {
-        const a = sel.turma.roster.find(x => x.id === row.id);
-        a.grade = grade;
-        a.log.push(entry);
-        return;
-    }
-    const cid = sel.course.id;
-    if (isEnrolled(cid)) {
-        const exam = PROGRESS.exams[cid] || (PROGRESS.exams[cid] = { score: null, log: [] });
-        exam.score = grade;
-        exam.log.push(entry);
-        pushNotif('corretor', { icon: 'clipboard-check', title: row.grade == null ? 'Nota da prova lançada' : 'Nota da prova corrigida', msg: `${sel.course.title}: ${grade}%.` });
-        checkCompletion(cid);
-        return;
-    }
-    const completed = PROGRESS.completed[cid];
-    if (completed) {
-        completed.exam = completed.exam || { score: completed.pct, log: [] };
-        completed.exam.score = grade;
-        completed.exam.log.push(entry);
-        completed.pct = grade;
-        pushNotif('corretor', { icon: 'clipboard-check', title: 'Nota da prova corrigida', msg: `${sel.course.title}: ${grade}%.` });
-        return;
-    }
-    // Reprovado pela prova e a nota foi corrigida: refaz o resultado com a matrícula guardada
-    const i = PROGRESS.history.findIndex(h => h.courseId === cid && h.turmaId === sel.turma.id && h.result === 'reprovado');
-    const h = PROGRESS.history[i];
-    PROGRESS.history.splice(i, 1);
-    PROGRESS.enrollments[cid] = h.enrollment;
-    PROGRESS.exams[cid] = { score: grade, log: [...((h.exam && h.exam.log) || []), entry] };
-    pushNotif('corretor', { icon: 'clipboard-check', title: 'Nota da prova corrigida', msg: `${sel.course.title}: ${grade}%.` });
-    checkCompletion(cid);
+    const m = row.m;
+    const first = !m.exam || m.exam.score == null;
+    m.exam = m.exam || { score: null, log: [] };
+    m.exam.score = grade;
+    m.exam.log.push({ grade, by: currentUser().name, at: todayStr(), reason });
+    pushNotif('corretor', { to: m.corretor, icon: 'clipboard-check', title: first ? 'Nota da prova lançada' : 'Nota da prova corrigida', msg: `${sel.course.title}: ${grade}%.` });
+    // Já aprovado (certificado emitido): só o registro da nota muda
+    if (m.status === 'aprovado') { m.pct = grade; return; }
+    // Reprovado pela prova e a nota foi corrigida: a matrícula volta a valer (com o PTAM dela) e o resultado é refeito
+    if (m.status === 'reprovado') reopenMatricula(m);
+    checkCompletion(m);
 }
 
 /* Corrigir nota: exige motivo e fica registrada */
@@ -241,11 +200,12 @@ function correctGrade(rowId, value, reason) {
     if (!sel || !canOn('prova.notas', sel.course.regional)) return showToast('Você não tem permissão para corrigir notas desta Regional.', 'error');
     const row = examRows(sel.course, sel.turma).find(r => r.id === rowId);
     if (!row || row.grade == null) return;
-    if (row.demo && !demoGradeEditable(sel)) return showToast('O aluno já está em outra turma deste curso. A nota desta turma não pode mais ser alterada.', 'warning');
-    const check = Regras.podeCorrigirNota(row.grade, value);
+    if (!gradeEditable(row.m)) return showToast('O aluno já está em outra turma deste curso. A nota desta turma não pode mais ser alterada.', 'warning');
+    // só quem já foi aprovado (certificado emitido) tem a nota protegida contra cair abaixo de 60%
+    const check = Regras.podeCorrigirNota(row.m.status === 'aprovado' ? row.grade : null, value);
     if (!check.ok) {
         return check.motivo === 'certificado-emitido'
-            ? showToast('O aluno já foi aprovado e recebeu o certificado. A nota não pode ficar abaixo de 60%; procure o Administrador Master.', 'warning')
+            ? showToast('O aluno já foi aprovado e recebeu o certificado. A nota não pode ficar abaixo de 60%.', 'warning')
             : showToast('Informe uma nota de 0 a 100.', 'error');
     }
     if (!String(reason || '').trim()) return showToast('Informe o motivo da correção.', 'error');
@@ -275,7 +235,7 @@ function simulateXlsx() {
     const sel = selectedExamTurma();
     if (!sel || !sel.turma.exam) return showToast('Agende a prova antes de importar notas.', 'warning');
     const sample = [85, 55, 72, 91, 64];
-    const rows = examRows(sel.course, sel.turma).filter(r => r.situacao === 'habilitado' && r.grade == null && (!r.demo || demoGradeEditable(sel)))
+    const rows = examRows(sel.course, sel.turma).filter(r => r.situacao === 'habilitado' && r.grade == null)
         .map((r, i) => ({ id: r.id, name: r.name, creci: r.creci, regional: sel.course.regional, turma: sel.turma.name, score: sample[i % sample.length] }));
     STATE.importPreview = { file: 'notas_presenciais_exemplo.xlsx', key: sel.key, rows };
     showToast(rows.length ? `Planilha lida: ${rows.length} nota(s) para conferir.` : 'A planilha não tem notas novas para esta turma.', 'info');
@@ -283,14 +243,20 @@ function simulateXlsx() {
 }
 
 function importPreviewHtml(prev) {
-    const ok = r => Regras.aprovadoExclusivo(r.score);
+    // o resultado previsto considera o PTAM: com 60% ou mais e PTAM ainda não aprovado, o aluno fica aguardando
+    const sel = selectedExamTurma();
+    const outcome = r => {
+        if (!Regras.aprovadoExclusivo(r.score)) return { label: 'Reprovado', badge: 'badge-danger' };
+        const ptam = ptamOf(matriculaById(r.id));
+        return sel.course.requiresPtam && !(ptam && ptam.status === 'completed') ? EXAM_SITUACAO['aguardando-ptam'] : EXAM_SITUACAO.aprovado;
+    };
     return `
     <div class="panel mt-4">
         <div class="panel-head"><span class="panel-head-icon"><i data-lucide="table"></i></span><div><div class="panel-title">Conferir importação</div><div class="panel-sub">${esc(prev.file)} · ${prev.rows.length} linha(s)</div></div></div>
         ${prev.rows.length ? `
         <div class="table-wrap"><table class="table">
             <thead><tr><th>Aluno</th><th>Nota (%)</th><th>Resultado</th></tr></thead>
-            <tbody>${prev.rows.map(r => `<tr><td><div class="font-semibold">${esc(r.name)}</div><div class="text-[11px] text-muted font-mono">${esc(r.creci)}</div></td><td class="font-mono font-bold">${r.score}%</td><td><span class="badge ${ok(r) ? 'badge-success' : 'badge-danger'}">${ok(r) ? 'Aprovado' : 'Reprovado'}</span></td></tr>`).join('')}</tbody>
+            <tbody>${prev.rows.map(r => `<tr><td><div class="font-semibold">${esc(r.name)}</div><div class="text-[11px] text-muted font-mono">${esc(r.creci)}</div></td><td class="font-mono font-bold">${r.score}%</td><td><span class="badge ${outcome(r).badge}">${outcome(r).label}</span></td></tr>`).join('')}</tbody>
         </table></div>` : emptyState('table', 'Nada para importar', 'Todos os habilitados desta turma já têm nota.')}
         <div class="flex justify-end gap-2 p-4 border-t border-line">
             <button class="btn btn-ghost" onclick="STATE.importPreview = null; refresh()">Descartar</button>

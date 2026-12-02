@@ -65,14 +65,18 @@ function toggleDropdown(id, event) {
 function closeDropdowns() { $$('.dropdown.open').forEach(d => d.classList.remove('open')); }
 
 /* Notificações */
+// Aviso para corretor sempre tem destinatário (to = e-mail): cada corretor vê só os seus
 function pushNotif(profile, notif) {
+    if (profile === 'corretor' && !notif.to) return;
     NOTIFS[profile] = NOTIFS[profile] || [];
     NOTIFS[profile].unshift({ id: newId('notif'), time: 'Agora', read: false, ...notif });
     if (profile === STATE.profile) renderNotifs();
 }
 
-// Notificação com Regional só aparece para o usuário daquela Regional
-function visibleNotifs() { return (NOTIFS[STATE.profile] || []).filter(n => !n.regional || n.regional === STATE.regional); }
+// Notificação com Regional só aparece para o usuário daquela Regional; com destinatário, só para aquela pessoa
+function visibleNotifs() {
+    return (NOTIFS[STATE.profile] || []).filter(n => (!n.regional || n.regional === STATE.regional) && (!n.to || n.to === STATE.emailLocal));
+}
 
 function renderNotifs() {
     const list = visibleNotifs();
@@ -104,6 +108,7 @@ function switchView(view) {
     // Tela sem permissão (inclusive digitada à mão) volta para a tela inicial do perfil
     if (!Permissoes.podeVerTela(STATE.profile, view)) view = PROFILES[STATE.profile].home;
     STATE.view = view;
+    salvarSessao();
 
     $$('.nav-link[data-view], .bottom-nav-item[data-view]').forEach(el => {
         const active = el.dataset.view === view;
@@ -153,4 +158,5 @@ function refresh() {
     if (main) main.scrollTop = top;
     updatePtamCount();
     updateRequestCount();
+    salvarDados(); // depois de cada ação, os dados ficam guardados no navegador (persistencia.js)
 }

@@ -193,7 +193,7 @@
 
         <footer class="login-foot">
             <span>Conselho Regional de Corretores de Imóveis</span>
-            <span>Protótipo · dados simulados</span>
+            <span>Protótipo · dados simulados · <button type="button" class="link-button" onclick="restaurarDadosExemplo()">Restaurar dados de exemplo</button></span>
         </footer>
     </div>
 
@@ -314,6 +314,7 @@
                                     <a class="dropdown-item" href="manual-do-aluno.html" target="_blank" rel="noopener" onclick="closeDropdowns()">
                                         <i data-lucide="life-buoy"></i> Ajuda · Manual do Aluno <i data-lucide="external-link" class="ml-auto" style="width:13px;height:13px"></i>
                                     </a>
+                                    <button class="dropdown-item" onclick="closeDropdowns(); restaurarDadosExemplo()"><i data-lucide="rotate-ccw"></i> Restaurar dados de exemplo</button>
                                     <button class="dropdown-item danger" onclick="logout()"><i data-lucide="log-out"></i> Sair</button>
                                 </div>
                             </div>
@@ -362,6 +363,7 @@
     <script src="js/utilitarios.js"></script>
     <script src="js/dados.js"></script>
     <script src="js/estado.js"></script>
+    <script src="js/persistencia.js"></script>
     <script src="js/componentes.js"></script>
     <script src="js/login-cenario.js"></script>
     <script src="js/login.js"></script>
