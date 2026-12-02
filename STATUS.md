@@ -1,6 +1,6 @@
 # Painel Executivo — Status do Projeto
 
-_Atualizado em 01/12/2026_
+_Atualizado em 02/12/2026_
 
 **Versão em andamento:** v2.0 · **última versão fechada:** v1.0 (ver [CHANGELOG.md](CHANGELOG.md))
 
@@ -40,13 +40,16 @@ _Atualizado em 01/12/2026_
 - [x] Relatórios enviados pelo Regional e recebidos pelo Master, 01/12/2026 (fim da reestruturação pelo documento de perfis)
 - [x] Material da reunião da v2 em `apresentacao/`: resumo para o gestor e roteiro da demonstração (a apresentação da v1 foi para `apresentacao/v1/`), 01/12/2026
 - [x] Aulas com vídeo de verdade e PDF ou texto de apoio, enviados por quem cria ou edita o curso, 01/12/2026
+- [x] Matrículas por corretor: cada corretor com os seus cursos, notas, PTAM e certificados; todas as telas leem da mesma lista, 02/12/2026
+- [x] Perguntas dos exercícios escritas por quem cria o curso; formulário do curso com descrição, categoria e exigência de PTAM, 02/12/2026
+- [x] Correções: período de inscrição da turma, PTAM rejeitado, curso sem exercícios, filtros ao sair e dados guardados ao recarregar, 02/12/2026
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
 
 - **Fase:** 4 (Validação) com o gestor, em paralelo à evolução do protótipo (v2.0)
 - **Bloqueios:** nenhum nas regras centrais; as 7 perguntas P1 foram respondidas
-- **Riscos:** reassistir a aula (L-03), cadastro de corretores ativos (L-08 b) e a estrutura dos perfis (D-01 a D-07) são decisões do Nicolas e ainda precisam ser apresentadas ao gestor; os vídeos hospedados na plataforma (L-16) aumentam o custo de infraestrutura
+- **Riscos:** reassistir a aula (L-03), cadastro de corretores ativos (L-08 b), a estrutura dos perfis (D-01 a D-07) e as regras de 02/12 (seção 10 do documento de perfis) são decisões do Nicolas e ainda precisam ser apresentadas ao gestor; os vídeos hospedados na plataforma (L-16) aumentam o custo de infraestrutura
 
 ## Próximos passos
 

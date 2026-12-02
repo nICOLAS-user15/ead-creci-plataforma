@@ -8,58 +8,28 @@
  * O envio guarda uma fotografia dos dados: o que o Master recebe não muda depois.
  * O Master lê os relatórios recebidos e gera ao vivo só o dos cursos nacionais.
  * Filtros do slide 27: Curso (1 ou mais), Período, Resultado e Regional (1 ou mais).
- * Dados fictícios: as linhas dos cursos Padrão vêm de REPORT_SEED; as dos Exclusivos, dos alunos das turmas
- * (com a nota da prova presencial); as do corretor de demonstração, do que ele fez na sessão.
+ * Os dados vêm das matrículas (MATRICULAS, em dados.js): uma linha por matrícula, de qualquer corretor,
+ * com a mesma situação que aparece na tela Prova presencial.
  */
 const REPORT_RESULT = {
     aprovado:  { label: 'Aprovado',     badge: 'badge-success' },
     reprovado: { label: 'Reprovado',    badge: 'badge-danger' },
     andamento: { label: 'Em andamento', badge: 'badge-primary' },
     habilitado:{ label: 'Habilitado para prova', badge: 'badge-gold' },
+    'aguardando-ptam': { label: 'Aguardando PTAM', badge: 'badge-warning' },
 };
 
-const REPORT_SEED = [
-    { courseId: 'c2',  name: 'Beatriz Nogueira', regional: 'SP', from: '2026-08-03', to: '2026-09-02', result: 'aprovado' },
-    { courseId: 'c2',  name: 'Carlos Menezes',   regional: 'RJ', from: '2026-08-10', to: '2026-09-09', result: 'reprovado' },
-    { courseId: 'c9',  name: 'Daniela Torres',   regional: 'MG', from: '2026-09-01', to: '',           result: 'andamento' },
-    { courseId: 'c9',  name: 'Eduardo Salles',   regional: 'SP', from: '2026-08-20', to: '2026-09-18', result: 'aprovado' },
-    { courseId: 'c10', name: 'Fabiana Rocha',    regional: 'PR', from: '2026-09-15', to: '2026-10-12', result: 'aprovado' },
-    { courseId: 'c10', name: 'Gustavo Pires',    regional: 'SP', from: '2026-10-01', to: '',           result: 'andamento' },
-];
-
-function brToIso(br) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; }
 function isoToBr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; }
 
-// Regional do corretor de demonstração (a do cadastro de quem entrou por último como corretor)
-function studentRegional() { return (CORRETORES_ATIVOS.find(c => c.email === USERS.corretor.emailLocal) || {}).regional || 'SP'; }
-
-// Alunos das turmas dos cursos Exclusivos, com a nota da prova presencial
-function rosterReportRows() {
-    return COURSES.filter(c => c.type === 'exclusivo').flatMap(c => (c.turmas || []).flatMap(t => t.roster.map(a => ({
-        courseId: c.id, turmaId: t.id, name: a.name, regional: c.regional,
-        from: t.enrollFrom, to: a.grade != null && t.exam ? t.exam.date : '',
-        result: a.grade != null ? (Regras.aprovadoExclusivo(a.grade) ? 'aprovado' : 'reprovado') : a.status,
-        grade: a.grade,
-    }))));
-}
-
-// Junta os dados fictícios com o que o corretor de demonstração fez de verdade na sessão
+// Uma linha por matrícula, da mais recente para a mais antiga. A Regional é a do corretor (a do cadastro).
 function reportRows() {
-    const live = [];
-    const me = STUDENT_NAME();
-    const regionalOf = id => courseById(id)?.regional || studentRegional();
-    Object.entries(PROGRESS.enrollments).forEach(([id, enr]) => {
-        const c = courseById(id); if (!c) return;
-        const exclusivoPronto = c.type === 'exclusivo' && c.lessons.every(l => l.type === 'presencial' || (enr.lessons[l.id] || {}).done);
-        const grade = (PROGRESS.exams[id] || {}).score ?? null;
-        live.push({ courseId: id, turmaId: enr.turmaId, name: me, regional: regionalOf(id), from: brToIso(fmtDay(enr.enrolledDay)), to: '', result: exclusivoPronto ? 'habilitado' : 'andamento', grade });
-    });
-    Object.entries(PROGRESS.completed).forEach(([id, done]) => {
-        const c = courseById(id); if (!c) return;
-        live.push({ courseId: id, turmaId: done.turmaId, name: me, regional: regionalOf(id), from: brToIso(done.from || done.date), to: brToIso(done.date), result: 'aprovado', grade: c.type === 'exclusivo' ? (done.exam || {}).score ?? null : null });
-    });
-    PROGRESS.history.forEach(h => live.push({ courseId: h.courseId, turmaId: h.turmaId, name: me, regional: regionalOf(h.courseId), from: brToIso(h.from), to: brToIso(h.to), result: h.result, grade: (h.exam || {}).score ?? null }));
-    return [...live, ...REPORT_SEED, ...rosterReportRows()].filter(reportRowAllowed);
+    return MATRICULAS.filter(m => courseById(m.courseId)).map(m => ({
+        matriculaId: m.id, courseId: m.courseId, turmaId: m.turmaId,
+        name: corretorNome(m.corretor), regional: corretorRegional(m.corretor),
+        from: isoOfDay(m.enrolledDay), to: m.endDay != null ? isoOfDay(m.endDay) : '',
+        result: situacaoMatricula(m),
+        grade: m.exam && m.exam.score != null ? m.exam.score : null,
+    })).reverse().filter(reportRowAllowed);
 }
 
 function reportRowAllowed(r) {

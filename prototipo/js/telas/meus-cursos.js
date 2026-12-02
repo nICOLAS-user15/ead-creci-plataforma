@@ -5,9 +5,9 @@
 
 function viewMeusCursos() {
     const user = currentUser();
-    const enrolled = Object.keys(PROGRESS.enrollments).map(courseById).filter(Boolean);
-    const myCerts = CERTS.filter(c => c.owner === 'corretor');
-    const hours = CERTS.filter(c => c.owner === 'corretor').reduce((s, c) => s + c.hours, 0);
+    const enrolled = matriculasAtivas().map(m => courseById(m.courseId)).filter(Boolean);
+    const myCerts = myCertificates();
+    const hours = myCerts.reduce((s, c) => s + c.hours, 0);
     const availableToday = enrolled.reduce((n, c) => n + c.lessons.filter((l, i) => lessonState(c, i).key === 'available').length, 0);
 
     // Avisos "precisa de atenção"
@@ -15,9 +15,9 @@ function viewMeusCursos() {
     enrolled.forEach(c => {
         const p = studentPtam(c.id);
         if (p && p.status === 'resubmit') alerts.push({ tone: 'warning', icon: 'rotate-ccw', html: `<b>${esc(c.title)}:</b> seu PTAM precisa ser reapresentado. ${p.note ? `Motivo: “${esc(p.note)}”` : ''}`, action: `openClassroom('${c.id}')`, label: 'Corrigir PTAM' });
-        if (p && p.status === 'rejected') alerts.push({ tone: 'danger', icon: 'circle-x', html: `<b>${esc(c.title)}:</b> PTAM rejeitado. ${p.note ? `“${esc(p.note)}”` : ''} Procure a sua Regional.`, action: `openClassroom('${c.id}')`, label: 'Ver detalhes' });
         const schedule = turmaExam(c);
-        const graded = PROGRESS.exams[c.id] && PROGRESS.exams[c.id].score != null;
+        const exam = matriculaAtiva(c.id).exam;
+        const graded = exam && exam.score != null;
         if (schedule && !graded) alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial em ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`, action: `openClassroom('${c.id}')`, label: 'Ver curso' });
     });
 
@@ -35,7 +35,7 @@ function viewMeusCursos() {
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         ${kpi({ label: 'Em andamento', value: enrolled.length, icon: 'book-open', tone: 'primary' })}
         ${kpi({ label: 'Aulas disponíveis', value: availableToday, icon: 'play-circle', tone: 'warning', hint: 'Liberadas e ainda não feitas' })}
-        ${kpi({ label: 'Concluídos', value: CERTS.filter(c => c.owner === 'corretor').length, icon: 'circle-check', tone: 'success' })}
+        ${kpi({ label: 'Concluídos', value: myCerts.length, icon: 'circle-check', tone: 'success' })}
         ${kpi({ label: 'Horas certificadas', value: `${hours}h`, icon: 'clock', tone: 'gold' })}
     </div>
 

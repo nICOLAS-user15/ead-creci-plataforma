@@ -22,10 +22,19 @@ const DAY_MS = 86400000;
 const BASE_DATE = new Date(new Date().toDateString()); // hoje 00:00
 const SIM_DAY_START = 10;
 
+// Dia simulado da plataforma. É um só para todos os usuários: o tempo passa igual para todo mundo.
+const SIM = { day: SIM_DAY_START };
+
 function dateOfDay(day) { return new Date(BASE_DATE.getTime() + (day - SIM_DAY_START) * DAY_MS); }
 function fmtDate(d) { return d.toLocaleDateString('pt-BR'); }
 function fmtDay(day) { return fmtDate(dateOfDay(day)); }
-function todayStr() { return fmtDay(PROGRESS.simDay); }
+function todayStr() { return fmtDay(SIM.day); }
+// Data AAAA-MM-DD ↔ dia simulado (os dados de exemplo usam datas; as regras usam dias)
+function dayOfIso(iso) { return SIM_DAY_START + Math.round((new Date(`${iso}T00:00:00`).getTime() - BASE_DATE.getTime()) / DAY_MS); }
+function isoOfDay(day) {
+    const d = dateOfDay(day);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 function hashStr(str) {
     let h = 0;

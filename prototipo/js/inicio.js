@@ -45,7 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLoginOptions();
     showLoginStep(1);
     Scene.init();
-    Scene.start();
+    // Recarregou a página com alguém dentro: continua dentro, na mesma tela (persistencia.js)
+    if (!restoreSession()) Scene.start();
+    restaurarArquivos();
     icons();
 
     // Segue o tema do sistema enquanto o usuário não escolher um manualmente

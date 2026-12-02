@@ -58,8 +58,8 @@ As regras de negócio (60 %, liberação de aulas, prazo, reprovação) ficam em
 ### Testes
 
 ```
-node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 31 testes: regras e permissões
-node prototipo/tests/rodar-smoke.js                                              # 131 verificações no navegador (Chrome/Edge)
+node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 37 testes: regras e permissões
+node prototipo/tests/rodar-smoke.js                                              # 177 verificações no navegador (Chrome/Edge)
 ```
 
 Os dois rodam sozinhos no GitHub a cada push (aba **Actions**). O selo no topo desta página mostra o resultado do último push.
@@ -85,13 +85,14 @@ EAD-CRECI/
         ├── regras.js          regras de negócio (sem tela; roda também no Node)
         ├── permissoes.js      quem pode fazer o quê (cópia da tabela de docs/perfis-e-entidades.md)
         ├── utilitarios.js     funções de apoio e datas simuladas
-        ├── dados.js           dados fictícios
+        ├── dados.js           dados fictícios: cursos, perguntas, matrículas, certificados, fila de PTAM
         ├── estado.js          estado da interface, tema e fonte
+        ├── persistencia.js    dados guardados no navegador (voltam ao recarregar)
         ├── componentes.js     peças reaproveitadas: cabeçalho, modal, avisos
         ├── login-cenario.js   fundo animado do login
         ├── login.js           fluxo de login
         ├── layout.js          menu, barra superior, notificações, troca de telas
-        ├── cursos.js          inscrição, progresso, aprovação e reprovação
+        ├── cursos.js          matrículas: inscrição, progresso, aprovação e reprovação
         ├── telas/             uma tela por arquivo
         └── inicio.js          eventos globais e inicialização (sempre por último)
 ```

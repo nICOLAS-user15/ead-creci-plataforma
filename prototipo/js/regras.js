@@ -15,7 +15,7 @@
     'use strict';
 
     const APROVACAO_MINIMA_PCT = 60;     // RN-10: pelo menos 60% no Resultado Final
-    const QUESTOES_POR_EXERCICIO = 3;    // premissa do protótipo (múltipla escolha)
+    const QUESTOES_POR_EXERCICIO = 3;    // quantidade nos cursos de exemplo; quem cria o curso escreve quantas quiser
     const TENTATIVAS_POR_EXERCICIO = 3;  // L-21: 3 tentativas; vale a maior nota
     const ATRASO_PRIMEIRA_AULA_DIAS = 1; // RN-04: a Aula 1 abre no dia seguinte à inscrição
     const PRAZO_ATIVIDADE_HORAS = 48;    // RN-06: depois disso o aluno recebe um lembrete (L-03)
@@ -91,10 +91,13 @@
        - Prazo encerrado, ou abaixo de 60% sem tentativas: decide pelo aproveitamento.
        Saída: { status: 'andamento'|'aprovado'|'reprovado', pct, motivo } */
     function avaliarPadrao(e) {
-        const pct = percentual(e.acertos, e.totalQuestoes);
         const concluiuTudo = e.aulasConcluidas >= e.totalAulas;
         const prazoEncerrado = e.diaAtual > diaLimiteCurso(e.inscricaoDia, e.prazoDias);
-        const ok = aprovadoPadrao(e.acertos, e.totalQuestoes);
+        // Curso sem nenhuma pergunta: não há aproveitamento para medir, então vale ter assistido a todas as aulas.
+        // Sem isso, 0 de 0 questões daria 100% e o aluno seria aprovado no fim do prazo sem ter visto nada.
+        const semQuestoes = !(e.totalQuestoes > 0);
+        const pct = semQuestoes ? percentual(e.aulasConcluidas, e.totalAulas) : percentual(e.acertos, e.totalQuestoes);
+        const ok = semQuestoes ? concluiuTudo : aprovadoPadrao(e.acertos, e.totalQuestoes);
 
         if (prazoEncerrado) return { status: ok ? 'aprovado' : 'reprovado', pct, motivo: 'prazo-encerrado' };
         if (concluiuTudo && ok) return { status: 'aprovado', pct, motivo: 'ultima-aula' };
@@ -156,17 +159,51 @@
                 else if (Number(t.vagas) < Number(t.inscritos || 0)) erro('vagas', `As vagas não podem ficar abaixo dos ${t.inscritos} inscritos.`);
             });
         }
+        // Perguntas dos exercícios: uma lista por aula (null = aula sem exercício). Só confere se a lista foi informada.
+        (c.questoesPorAula || []).forEach((questoes, i) => {
+            if (questoes === null || questoes === undefined) return;
+            const erro = validarQuestoes(questoes);
+            if (erro) erros.push({ aba: 'estrutura', campo: 'questoes', aula: i, mensagem: `Aula ${i + 1}: ${erro}` });
+        });
         return erros;
+    }
+
+    /* Perguntas de múltipla escolha de um exercício (RF-15), escritas por quem cria o curso.
+       questoes = [{ enunciado, alternativas: [texto, ...], correta: índice }]
+       Devolve null (ok) ou a mensagem do primeiro problema. */
+    const MIN_ALTERNATIVAS = 2;
+    const MAX_ALTERNATIVAS = 5;
+    function validarQuestoes(questoes) {
+        if (!(questoes || []).length) return 'inclua ao menos uma pergunta no exercício.';
+        for (let i = 0; i < questoes.length; i++) {
+            const q = questoes[i] || {};
+            const n = `pergunta ${i + 1}`;
+            const alternativas = (q.alternativas || []).map(a => String(a || '').trim());
+            if (!String(q.enunciado || '').trim()) return `escreva o enunciado da ${n}.`;
+            if (alternativas.length < MIN_ALTERNATIVAS) return `a ${n} precisa de ao menos ${MIN_ALTERNATIVAS} alternativas.`;
+            if (alternativas.length > MAX_ALTERNATIVAS) return `a ${n} pode ter no máximo ${MAX_ALTERNATIVAS} alternativas.`;
+            if (alternativas.some(a => !a)) return `preencha todas as alternativas da ${n}.`;
+            if (new Set(alternativas.map(a => a.toLowerCase())).size !== alternativas.length) return `a ${n} tem alternativas repetidas.`;
+            if (!Number.isInteger(q.correta) || q.correta < 0 || q.correta >= alternativas.length) return `marque a alternativa certa da ${n}.`;
+        }
+        return null;
     }
 
     /* Turmas em que o aluno pode se inscrever (L-09): abertas, com vaga e em que ele não foi reprovado.
        turmas = [{ id, vagas, inscritos, encerrada }]; reprovadas = ids das turmas em que foi reprovado. */
-    function turmasParaInscricao(turmas, reprovadas = []) {
+    function turmasParaInscricao(turmas, reprovadas = [], hoje = null) {
         const abertas = (turmas || []).filter(t => !t.encerrada);
-        const novas = abertas.filter(t => !reprovadas.includes(t.id));
+        // Período de inscrição da turma (datas AAAA-MM-DD). Sem "hoje", não confere as datas.
+        const noPeriodo = abertas.filter(t => !hoje || ((!t.inscricaoDe || t.inscricaoDe <= hoje) && (!t.inscricaoAte || hoje <= t.inscricaoAte)));
+        const novas = noPeriodo.filter(t => !reprovadas.includes(t.id));
         const comVaga = novas.filter(t => Number(t.inscritos || 0) < Number(t.vagas));
         if (comVaga.length) return { turmas: comVaga, motivo: null };
         if (!abertas.length) return { turmas: [], motivo: 'sem-turma-aberta' };
+        if (!noPeriodo.length) {
+            // a próxima turma que vai abrir inscrições, para o aviso dizer quando
+            const futuras = abertas.filter(t => t.inscricaoDe && t.inscricaoDe > hoje).map(t => t.inscricaoDe).sort();
+            return { turmas: [], motivo: 'fora-do-periodo', proximaAbertura: futuras[0] || null };
+        }
         if (!novas.length) return { turmas: [], motivo: 'reprovado-nesta-turma' };
         return { turmas: [], motivo: 'turma-lotada' };
     }
@@ -216,10 +253,20 @@
         return { ok: true, motivo: null };
     }
 
-    /* Relatórios (RF-27, D-04): totais por resultado. "Em curso" junta em andamento e habilitados para a prova. */
+    /* Situação de uma matrícula, igual em todas as telas (Prova presencial, relatórios).
+       m = { status: 'andamento'|'aprovado'|'reprovado', exclusivo, aulasOnlineConcluidas, totalAulasOnline, notaProva }
+       Em andamento no Exclusivo: 'habilitado' quando concluiu as aulas on-line (L-19);
+       'aguardando-ptam' quando a nota da prova já aprova, mas o PTAM ainda não foi aprovado. */
+    function situacaoMatricula(m) {
+        if (m.status !== 'andamento') return m.status;
+        if (!m.exclusivo || !habilitadoParaProva(m.aulasOnlineConcluidas, m.totalAulasOnline)) return 'andamento';
+        return aprovadoExclusivo(m.notaProva) ? 'aguardando-ptam' : 'habilitado';
+    }
+
+    /* Relatórios (RF-27, D-04): totais por resultado. "Em curso" junta em andamento, habilitados para a prova e quem aguarda o PTAM. */
     function resumoRelatorio(linhas) {
         const conta = r => (linhas || []).filter(l => l.result === r).length;
-        return { total: (linhas || []).length, aprovados: conta('aprovado'), reprovados: conta('reprovado'), emCurso: conta('andamento') + conta('habilitado') };
+        return { total: (linhas || []).length, aprovados: conta('aprovado'), reprovados: conta('reprovado'), emCurso: conta('andamento') + conta('habilitado') + conta('aguardando-ptam') };
     }
 
     /* D-04: o Regional só envia relatório com pelo menos uma linha, e só da própria Regional. */
@@ -288,5 +335,6 @@
         podeCriarPedido, validarRespostaPedido,
         validarAgendamentoProva, habilitadoParaProva, notaValida, podeCorrigirNota,
         resumoRelatorio, validarEnvioRelatorio,
+        validarQuestoes, MIN_ALTERNATIVAS, MAX_ALTERNATIVAS, situacaoMatricula,
     };
 });

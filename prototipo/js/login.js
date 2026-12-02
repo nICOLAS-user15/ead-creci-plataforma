@@ -78,7 +78,10 @@ function selectProfile(profile) {
     const accounts = demoAccounts(profile);
     const own = accounts.find(a => a.regional === STATE.regional);
     $('#login-email').value = own ? own.email : '';
-    $('#login-email-hint').textContent = `Contas de exemplo deste perfil: ${accounts.map(a => `${a.email} (${a.regional})`).join(', ')}.`;
+    // a dica mostra as contas de exemplo da Regional escolhida; se não houver, diz em quais Regionais há
+    $('#login-email-hint').textContent = own
+        ? `Contas de exemplo na CRECI-${STATE.regional}: ${accounts.filter(a => a.regional === STATE.regional).map(a => a.email).join(', ')}.`
+        : `Não há conta de exemplo deste perfil na CRECI-${STATE.regional}. Há em: ${[...new Set(accounts.map(a => a.regional))].map(r => `CRECI-${r}`).join(', ')}.`;
     setEmailError('');
     showLoginStep(3);
 }
@@ -161,6 +164,25 @@ function openMagicLink() {
     enterApp();
 }
 
+/* Recarregou a página com alguém dentro (mesma aba): entra de novo direto, se a conta ainda tiver acesso */
+function restoreSession() {
+    const s = lerSessao();
+    if (!s || !PROFILES[s.profile]) return false;
+    const access = Permissoes.conferirAcesso({ perfil: s.profile, regional: s.regional, email: s.emailLocal }, CORRETORES_ATIVOS, ADMINISTRADORES);
+    if (!access.ok) return false;
+    const c = access.conta;
+    Object.assign(USERS[s.profile], { name: c.name, emailLocal: c.email, creci: c.creci || `Matrícula ${c.matricula}` });
+    Object.assign(STATE, { regional: s.regional, profile: s.profile, emailLocal: s.emailLocal, loggedIn: true });
+    STATE.courseDraft = COURSE_DRAFT_EMPTY();
+    $("#app-login").hidden = true;
+    $("#app-main").hidden = false;
+    $("#bottom-nav").hidden = false;
+    STATE.view = null;
+    renderChrome();
+    switchView(s.view || PROFILES[STATE.profile].home);
+    return true;
+}
+
 function enterApp() {
     STATE.loggedIn = true;
     STATE.courseDraft = COURSE_DRAFT_EMPTY(); // rascunho já com a Regional de quem entrou
@@ -188,8 +210,8 @@ function logout() {
     STATE.profile = null;
     STATE.regional = null;
     STATE.emailLocal = '';
-    STATE.view = null;
-    STATE.importPreview = null;
+    Object.assign(STATE, estadoDaSessao()); // filtros, buscas e rascunhos não passam para o próximo usuário
+    salvarDados();
     $('#app-main').hidden = true;
     $('#bottom-nav').hidden = true;
     $('#app-login').hidden = false;

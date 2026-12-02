@@ -1,6 +1,6 @@
 # Perfis e Entidades
 
-_Versão 1 · aprovada pelo Nicolas em 01/12/2026_
+_Versão 1 · aprovada pelo Nicolas em 01/12/2026 · atualizada em 02/12/2026 (matrículas por corretor e perguntas dos exercícios, ver seção 10)_
 
 Este documento é a **regra do protótipo**: o que cada perfil pode fazer, quais informações o sistema guarda e como elas se ligam. As telas e as permissões do código seguem o que está escrito aqui. Se uma regra mudar, ela muda **primeiro aqui** e depois no código.
 
@@ -104,16 +104,16 @@ Um mesmo e-mail não pode ser de corretor e de administrador. A tela Usuários d
 | **Administrador** | Quem pode entrar como Regional ou Master | nome, e-mail, perfil, Regional, matrícula |
 | **Curso** | O conteúdo: aulas, regras e texto do certificado | título, tipo (Padrão ou Exclusivo), dono (Nacional ou uma Regional), categoria, carga horária, prazo em dias (Padrão), texto do certificado, situação (ativo ou encerrado) |
 | **Aula** | Uma aula do curso | ordem, título, vídeo, duração, tem exercício?, PDF ou texto de apoio (opcional, L-11) |
-| **Questão** | Pergunta de múltipla escolha de uma aula | enunciado, alternativas, resposta certa |
+| **Questão** | Pergunta de múltipla escolha de uma aula, escrita por quem cria ou edita o curso | enunciado, de 2 a 5 alternativas, resposta certa |
 | **Turma** | Uma edição de curso Exclusivo. Pertence ao curso, que é de uma Regional | curso, nome, período de inscrição, período do curso, vagas (L-24), situação (aberta ou encerrada), data e local da prova |
-| **Matrícula** | A inscrição de um corretor em um curso (ou turma) | corretor, curso, turma (se Exclusivo), data da inscrição, situação (em andamento, aprovado, reprovado), resultado em % |
+| **Matrícula** | A inscrição de um corretor em um curso (ou turma) | corretor, curso, turma (se Exclusivo), data da inscrição, data do resultado, situação (em andamento, aprovado, reprovado), motivo da reprovação, resultado em % |
 | **Progresso da aula** | Como o corretor está em cada aula | assistiu?, tentativas do exercício (até 3), maior nota, lembrete enviado?, precisa reassistir? |
 | **Nota presencial** | Nota da prova de um aluno do Exclusivo | matrícula, nota em %, quem lançou, quando |
-| **Entrega de PTAM** | Cada envio de PDF | matrícula, arquivo, data, situação (Em análise, Concluído, Reapresentar, Rejeitado), parecer, quem analisou |
-| **Certificado** | Comprovante de aprovação | matrícula, código de validação, data de emissão |
+| **Entrega de PTAM** | Cada envio de PDF | matrícula, arquivo, data, situação (Em análise, Concluído, Reapresentar, Rejeitado), parecer, quem analisou, histórico de envios e análises |
+| **Certificado** | Comprovante de aprovação | matrícula, código de validação, data de emissão, nome do corretor, datas e texto como estavam na emissão |
 | **Pedido de alteração** | Pedido do Master para mexer em curso de uma Regional | curso, Regional, tipo (criar, editar, encerrar, reabrir, excluir), mudanças pedidas, situação (pendente, aceito, recusado), motivo da recusa, quem pediu e quem respondeu, datas |
 | **Relatório enviado** | Fotografia dos dados que o Regional enviou | Regional, quem enviou, data do envio, período, filtros usados, linhas do relatório |
-| **Notificação** | Aviso para um usuário | destinatário, texto, data, lida? |
+| **Notificação** | Aviso para um usuário | destinatário (o corretor; ou o perfil e a Regional, para administradores), texto, data, lida? |
 
 ---
 
@@ -149,7 +149,11 @@ Em palavras:
 - No Exclusivo, o reprovado pode se inscrever em **outra turma** do mesmo curso, mas não na mesma (L-09).
 - Cada aula pode ter **até 3 tentativas** de exercício; vale a maior nota (L-21).
 - Uma matrícula pode ter **várias entregas de PTAM** (reapresentações sem limite, L-12), mas só uma em análise de cada vez.
-- O **certificado** só existe para matrícula aprovada, e cada um tem um código único.
+- O **certificado** só existe para matrícula aprovada, e cada um tem um código único. O que está escrito nele não muda depois da emissão, mesmo que o curso seja editado.
+- **Tudo o que é do aluno pertence à matrícula**: progresso das aulas, nota da prova, PTAM e certificado. Meus Cursos, Prova presencial, fila de PTAM e relatórios leem da mesma lista de matrículas, então mostram sempre a mesma coisa.
+- As **vagas ocupadas** de uma turma são as matrículas dela.
+- A matrícula tem uma **situação**, igual em todas as telas: *Em andamento*, *Habilitado para prova* (concluiu as aulas on-line), *Aguardando PTAM* (a nota da prova já aprova, mas o PTAM ainda não foi aprovado), *Aprovado* ou *Reprovado*.
+- A matrícula reprovada **não é apagada**: fica no histórico, com a nota e o PTAM. O PTAM vale para aquela matrícula; em outra turma, o corretor envia de novo.
 
 ---
 
@@ -169,14 +173,21 @@ Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional co
 2. Os alunos da turma veem o agendamento na aula "Prova presencial" e em Meus Cursos, e recebem uma notificação (também se a prova for remarcada).
 3. Só recebe nota o aluno **habilitado para prova**: quem concluiu todas as aulas on-line (L-19).
 4. Depois da prova, o Regional lança as notas, uma a uma ou por planilha.
-5. O sistema decide sozinho: **60 % ou mais**, aprovado (com PTAM aprovado, quando o curso exigir) e certificado emitido; **abaixo**, reprovado e perde o acesso à turma, podendo se inscrever em outra.
+5. O sistema decide sozinho: **60 % ou mais**, aprovado (com PTAM aprovado, quando o curso exigir) e certificado emitido; **abaixo**, reprovado e perde o acesso à turma, podendo se inscrever em outra. Com 60 % ou mais e PTAM ainda não aprovado, o aluno fica **Aguardando PTAM**, e o certificado sai quando o Master aprovar o PTAM.
 6. O Regional pode corrigir a nota, sempre com motivo. A correção fica registrada (quem, quando, nota antiga, nota nova e motivo) (RNF-06). Uma correção pode aprovar quem tinha reprovado; mas a nota de quem já foi aprovado (certificado emitido) não pode cair abaixo de 60 %.
 7. O Master não lança nem corrige notas; acompanha os resultados pelos relatórios enviados.
 
 ### PTAM
 1. O corretor envia o PDF; a entrega fica "Em análise".
 2. O Master analisa: **Concluído** (aprovado), **Reapresentar** (ajustes técnicos, o corretor corrige e envia de novo) ou **Rejeitado** (não atende aos critérios principais).
-3. Em "Reapresentar", o corretor pode enviar de novo, sem limite de vezes.
+3. Em "Reapresentar", o corretor pode enviar de novo, sem limite de vezes. "Rejeitado" encerra a matrícula naquela turma como **reprovada**; o corretor é avisado e pode se inscrever em outra turma do curso.
+4. Cada envio e cada análise ficam no histórico do PTAM (quem, quando e o quê). O corretor e o Master veem esse histórico.
+5. Quando o PTAM é aprovado e a nota da prova já era de 60 % ou mais, o aluno é aprovado e o certificado é emitido.
+6. O Master pode reabrir a análise de um PTAM rejeitado; a matrícula volta a valer, se o corretor ainda não entrou em outra turma do curso. PTAM aprovado de quem já recebeu o certificado não é reaberto.
+
+### Inscrição em turma (curso Exclusivo)
+1. A turma só aceita inscrição entre a data de abertura e a data de fim das inscrições, e enquanto tiver vaga.
+2. Fora do período, o corretor vê quando a próxima turma abre as inscrições (ou que as inscrições foram encerradas).
 
 ### Relatórios (D-04)
 1. O Regional gera o relatório da sua Regional (filtros por curso, período, resultado e aluno). O relatório mostra também a nota da prova presencial.
@@ -193,6 +204,10 @@ Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional co
 - **Vagas** de uma turma não podem ficar abaixo do número de inscritos.
 - Mudança nas **aulas** de um curso com alunos em andamento: não se pode apagar aula já feita por algum aluno.
 - O Regional não consegue agir em dado de outra Regional, mesmo digitando o endereço da tela.
+- **Perguntas** de um exercício em curso com alunos: o texto e a alternativa certa podem ser corrigidos (valem para as próximas tentativas), mas a quantidade de perguntas das aulas existentes não muda, porque a nota final é acertos ÷ total de questões.
+- **Exigir PTAM** não muda depois que o curso tem alunos.
+- Cada corretor só vê as próprias matrículas, certificados e avisos.
+- Ao sair da conta, filtros, buscas e rascunhos da sessão são apagados; quem entra depois no mesmo navegador não herda nada.
 
 ---
 
@@ -220,3 +235,23 @@ Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional co
 3. **Administradores por Regional:** uma Regional pode ter mais de um Administrador Regional.
 4. **Pedido pendente:** um curso só pode ter um pedido do Master pendente de cada vez.
 5. Também aprovados: um e-mail não pode ser de corretor e de administrador ao mesmo tempo; aula já feita por algum aluno não pode ser apagada.
+
+---
+
+## 10. Atualização de 02/12/2026 (a validar com o gestor)
+
+Feita a pedido do Nicolas, para o protótipo seguir o desenho das seções 4 e 5.
+
+1. **Matrículas por corretor.** Antes, o protótipo guardava um único progresso, usado por qualquer corretor que entrasse. Agora cada corretor tem as suas matrículas, e o tempo (dias) passa para todas elas.
+2. **Situação "Aguardando PTAM".** Nova situação, para a mesma matrícula não aparecer como "Aprovado" numa tela e "Habilitado para prova" em outra.
+3. **Perguntas dos exercícios.** Quem cria ou edita o curso escreve as perguntas de cada aula (de 2 a 5 alternativas, uma certa). Antes, todos os exercícios vinham de um banco fixo.
+4. **Cadastro do curso.** O formulário passou a ter descrição, categoria e, no Exclusivo, a opção de exigir o envio do PTAM.
+
+As regras novas que isso trouxe (quantidade de perguntas travada em curso com alunos; PTAM não muda em curso com alunos; correção de nota só é barrada abaixo de 60 % para quem já tem certificado) são decisão de projeto e ainda não foram apresentadas ao gestor.
+
+Na mesma data, também a validar com o gestor:
+
+5. **PTAM rejeitado encerra a matrícula** como reprovada, e o corretor pode entrar em outra turma. Antes, o aluno ficava parado, sem poder reenviar nem se inscrever de novo.
+6. **Período de inscrição da turma** passou a valer: fora das datas, a turma não aceita inscrição.
+7. **Curso Padrão sem nenhuma pergunta:** só aprova quem assistiu a todas as aulas dentro do prazo. Antes, 0 de 0 questões contava como 100 % e aprovava no fim do prazo quem não tinha visto nada.
+8. **Protótipo:** os dados ficam guardados no navegador e voltam ao recarregar a página ("Restaurar dados de exemplo" volta ao começo). Não é regra do sistema real, onde os dados ficam no servidor.

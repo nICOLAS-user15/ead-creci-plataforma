@@ -34,6 +34,32 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - contas de exemplo de corretor e Administrador Regional nas 27 Regionais.
 - Conteúdo de verdade nas aulas (L-11 e L-16): quem cria ou edita o curso envia o vídeo de cada aula (MP4 ou WebM, até 2 GB) e, se quiser, um PDF de apoio (até 20 MB) e um texto de apoio. O corretor assiste ao vídeo na tela da aula, e a aula conta como assistida quando o vídeo termina. Aula sem vídeo continua com o vídeo simulado. No protótipo, os arquivos ficam só no navegador enquanto a página estiver aberta. Os limites de tamanho são proposta e ainda serão validados.
 
+- Matrículas por corretor (02/12/2026): cada corretor tem as suas matrículas, com progresso, nota da prova, PTAM e certificado. Antes havia um progresso único, usado por qualquer corretor que entrasse.
+  - Meus Cursos, Meus Certificados e notificações mostram só o que é do corretor que entrou;
+  - Prova presencial, fila de PTAM e relatórios leem da mesma lista de matrículas. Os alunos das turmas de exemplo agora são corretores do cadastro, com conta para entrar;
+  - vagas ocupadas de uma turma = matrículas da turma;
+  - nova situação "Aguardando PTAM": a nota da prova já aprova, mas o certificado só sai com o PTAM aprovado. Aparece igual na Prova presencial e nos relatórios;
+  - a nota lançada pelo Regional e o PTAM aprovado pelo Master aprovam, reprovam e emitem certificado para qualquer aluno (antes, só para o corretor de demonstração);
+  - a matrícula reprovada fica guardada com a nota e o PTAM. Se a nota for corrigida, o PTAM já aprovado continua valendo;
+  - o PTAM guarda o histórico de envios e análises (quem e quando), visível para o corretor e para o Master;
+  - o certificado guarda o nome, as datas e o texto do dia da emissão. Os certificados de exemplo deixaram de mostrar "início em —";
+  - o tempo simulado (+1 dia) passa para todas as matrículas, não só para quem clicou;
+  - na tela de login, a dica mostra só as contas de exemplo da Regional escolhida.
+- Perguntas dos exercícios e cadastro do curso (02/12/2026):
+  - quem cria ou edita o curso escreve as perguntas de cada aula: enunciado, de 2 a 5 alternativas e a alternativa certa. Exercício sem pergunta, alternativa em branco ou repetida e pergunta sem alternativa certa são recusados;
+  - em curso com alunos, o texto e a alternativa certa podem ser corrigidos, mas a quantidade de perguntas das aulas existentes não muda;
+  - o formulário do curso ganhou descrição, categoria e, no Exclusivo, a opção de exigir o envio do PTAM (não muda depois que o curso tem alunos);
+  - o pedido do Master mostra ao Regional também a descrição, a categoria, o PTAM e as perguntas.
+
+- Correções (02/12/2026):
+  - período de inscrição da turma: fora das datas, a turma não aceita inscrição, e o corretor vê quando a próxima abre. Antes, as datas eram só informativas;
+  - PTAM rejeitado: encerra a matrícula como reprovada, e o corretor pode se inscrever em outra turma. Antes, o aluno ficava parado, com a mensagem "procure a sua Regional". O Master pode reabrir a análise (a matrícula volta a valer); PTAM aprovado de quem já tem certificado não reabre;
+  - curso Padrão sem nenhuma pergunta: só aprova quem assiste a todas as aulas. Antes, aprovava no fim do prazo quem não tinha visto nada (0 de 0 contava como 100%);
+  - ao sair da conta, filtros do relatório, buscas e rascunhos são apagados. Antes, o próximo usuário via o relatório com os filtros do anterior;
+  - os dados ficam guardados no navegador e voltam ao recarregar a página, inclusive quem entrou (na mesma aba) e os vídeos e PDFs enviados. "Restaurar dados de exemplo" (menu do usuário e rodapé do login) volta ao começo.
+  - exemplo atualizado: a Fernanda Lima, com PTAM rejeitado, aparece como reprovada na Turma SP 2026.2;
+  - Criar curso, aba Certificado: a pré-visualização aparecia vazia até alguém digitar no texto. Agora já abre preenchida, com o nome do curso e as datas da primeira turma (Exclusivo) ou de um aluno que se inscreve hoje (Padrão).
+
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.
 - `regras.js` movido para `prototipo/js/regras.js`.
@@ -42,6 +68,8 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - Testes rodam sozinhos no GitHub a cada push (`.github/workflows/testes.yml`).
 - Teste novo confere se a tabela de permissões do código é igual à do documento de perfis.
 - Teste de navegador corrigido: usa um perfil de navegador descartável e explica o motivo quando não consegue rodar.
+- Cenário de navegador corrigido (02/12/2026): as 4 verificações de vídeo e PDF da aula falhavam, porque reaproveitavam um formulário recusado no passo anterior.
+- Testes novos para as matrículas por corretor, o PTAM ligado à matrícula e as perguntas dos exercícios.
 
 ### Documentação
 - Plano de etapas e tecnologias atualizado (dependências locais e fontes).

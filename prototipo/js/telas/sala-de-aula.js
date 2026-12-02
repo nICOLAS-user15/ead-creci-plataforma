@@ -68,7 +68,7 @@ function renderClassroomList(course) {
         <p class="text-sm text-muted mb-4">${esc(course.description)}</p>
 
         ${cr.review ? `
-        <div class="alert alert-success mb-4"><i data-lucide="eye"></i><div><b>Modo consulta.</b> ${isCompleted(course.id) ? `Curso concluído em ${esc(PROGRESS.completed[course.id].date)}. O conteúdo continua aberto, mas não é possível se inscrever de novo.` : 'Visualização do conteúdo, sem registrar progresso.'}</div></div>` : `
+        <div class="alert alert-success mb-4"><i data-lucide="eye"></i><div><b>Modo consulta.</b> ${isCompleted(course.id) ? `Curso concluído em ${esc(matriculaTo(matriculaAprovada(course.id)))}. O conteúdo continua aberto, mas não é possível se inscrever de novo.` : 'Visualização do conteúdo, sem registrar progresso.'}</div></div>` : `
         <div class="flex flex-wrap items-center gap-3 mb-4">
             <div class="progress flex-1 ${excl ? 'gold' : ''}" style="min-width:160px"><span style="width:${prog.pct}%"></span></div>
             <span class="font-mono text-xs font-bold">${prog.done}/${prog.total} aulas</span>
@@ -96,7 +96,7 @@ function openLesson(idx) {
         const st = lessonState(course, idx);
         if (st.key === 'locked') return showToast(st.reason, 'warning');
     }
-    const lp = (PROGRESS.enrollments[cr.courseId]?.lessons || {})[course.lessons[idx].id] || {};
+    const lp = (matriculaAtiva(cr.courseId)?.lessons || {})[course.lessons[idx].id] || {};
     Object.assign(cr, { lessonIdx: idx, watched: !!lp.done || !!lp.watched, answers: {}, result: null, retrying: false });
     renderClassroom();
     $('#modal-body').scrollTop = 0;
@@ -109,9 +109,10 @@ function backToLessons() {
     $('#modal-body').scrollTop = 0;
 }
 
+// Perguntas do exercício da aula: as que quem criou o curso escreveu para ela
 function quizFor(courseId, idx) {
-    const start = hashStr(`${courseId}-${idx}`) % QUESTION_BANK.length;
-    return [0, 2, 4].map(k => QUESTION_BANK[(start + k) % QUESTION_BANK.length]);
+    const course = courseById(courseId);
+    return lessonQuestions(course && course.lessons[idx]);
 }
 
 function renderLesson(course, idx) {
@@ -124,7 +125,9 @@ function renderLesson(course, idx) {
         content = examSection(course, st);
     } else {
         // Vídeo enviado por quem criou o curso; sem vídeo, o protótipo mostra um vídeo simulado
-        content = lesson.video ? `
+        // Vídeo guardado em outro navegador (ou apagado): o aluno vê o vídeo simulado e um aviso
+        if (lesson.video && lesson.video.missing) content = `<div class="alert alert-warning mb-2"><i data-lucide="triangle-alert"></i><div>O vídeo "${esc(lesson.video.name)}" não está guardado neste navegador. No sistema real ele fica no servidor.</div></div>`;
+        content += lesson.video && lesson.video.url ? `
         <video class="lesson-video mb-4" controls preload="metadata" playsinline src="${esc(lesson.video.url)}" onended="videoEnded()" aria-label="Vídeo da aula ${esc(lesson.title)}"></video>` : `
         <div class="video-mock mb-4">
             <div class="video-play"><i data-lucide="play"></i></div>
@@ -173,7 +176,7 @@ function quizSection(course, idx) {
     // O gabarito só aparece quando não há mais o que melhorar; antes disso, refazer seria só copiar a resposta.
     const showKey = res && (res.attemptsLeft === 0 || res.correct === res.total);
     return `
-    <div class="section-title" style="margin-top:.5rem">Exercício do dia</div>
+    <div class="section-title" style="margin-top:.5rem">Exercício da aula · ${questions.length} ${questions.length === 1 ? 'pergunta' : 'perguntas'}</div>
     <form id="quiz-form" class="space-y-3" onsubmit="submitQuiz(event)">
         ${questions.map((q, qi) => `
         <fieldset class="quiz-q">
@@ -202,12 +205,12 @@ function markWatched() {
     if (!cr) return;
     cr.watched = true;
     const course = courseById(cr.courseId);
-    const enr = PROGRESS.enrollments[cr.courseId];
+    const enr = matriculaAtiva(cr.courseId);
     if (enr) {
         const id = course.lessons[cr.lessonIdx].id;
         const lp = enr.lessons[id] || {};
         enr.lessons[id] = lp.mustRewatch
-            ? { ...lp, watched: true, mustRewatch: false, deadlineFrom: PROGRESS.simDay }
+            ? { ...lp, watched: true, mustRewatch: false, deadlineFrom: SIM.day }
             : { ...lp, watched: true };
     }
     renderClassroom();
@@ -226,7 +229,8 @@ function supportSection(lesson) {
         <div class="mb-4">
             <div class="label-mono mb-2">Material de apoio</div>
             ${lesson.text ? `<div class="panel panel-body text-sm support-text mb-2" style="box-shadow:none">${esc(lesson.text)}</div>` : ''}
-            ${lesson.pdf ? `<a class="file-pill" href="${esc(lesson.pdf.url)}" target="_blank" rel="noopener" title="Abrir ${esc(lesson.pdf.name)} em outra aba"><i data-lucide="file-text"></i><span class="file-pill-name">${esc(lesson.pdf.name)}</span><span class="text-muted">${esc(Regras.formatarTamanho(lesson.pdf.size))} · abrir</span></a>` : ''}
+            ${lesson.pdf && !lesson.pdf.url ? `<span class="file-pill" title="${lesson.pdf.missing ? 'O arquivo não está guardado neste navegador' : 'Carregando o arquivo'}"><i data-lucide="file-text"></i><span class="file-pill-name">${esc(lesson.pdf.name)}</span><span class="text-muted">${lesson.pdf.missing ? 'indisponível neste navegador' : 'carregando…'}</span></span>` : ''}
+            ${lesson.pdf && lesson.pdf.url ? `<a class="file-pill" href="${esc(lesson.pdf.url)}" target="_blank" rel="noopener" title="Abrir ${esc(lesson.pdf.name)} em outra aba"><i data-lucide="file-text"></i><span class="file-pill-name">${esc(lesson.pdf.name)}</span><span class="text-muted">${esc(Regras.formatarTamanho(lesson.pdf.size))} · abrir</span></a>` : ''}
         </div>`;
 }
 
@@ -243,13 +247,13 @@ function submitQuiz(event) {
     const questions = quizFor(course.id, cr.lessonIdx);
     if (questions.some((_, qi) => cr.answers[qi] === undefined)) return showToast('Responda todas as perguntas antes de enviar.', 'warning');
 
-    const enr = PROGRESS.enrollments[course.id];
+    const enr = matriculaAtiva(course.id);
     const lp0 = (enr?.lessons || {})[lesson.id] || {};
     const prev = quizAttempts(lp0);
     if (Regras.tentativasRestantes(prev) === 0) return showToast(`Você já usou as ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas deste exercício.`, 'info');
     const correct = questions.filter((q, qi) => cr.answers[qi] === q.answer).length;
     const score = Regras.percentual(correct, questions.length);
-    const attempts = [...prev, { acertos: correct, dia: PROGRESS.simDay }];
+    const attempts = [...prev, { acertos: correct, dia: SIM.day }];
     const best = Regras.melhorTentativa(attempts).acertos;
     const bestScore = Regras.percentual(best, questions.length);
     cr.result = { score, correct, total: questions.length, attempt: attempts.length, attemptsLeft: Regras.tentativasRestantes(attempts), best: bestScore };
@@ -257,10 +261,10 @@ function submitQuiz(event) {
 
     if (enr) {
         // correct/score guardam a MELHOR tentativa; doneDay é o dia da primeira (libera a aula seguinte)
-        enr.lessons[lesson.id] = { ...lp0, attempts, correct: best, score: bestScore, total: questions.length, done: true, doneDay: lp0.doneDay ?? PROGRESS.simDay };
+        enr.lessons[lesson.id] = { ...lp0, attempts, correct: best, score: bestScore, total: questions.length, done: true, doneDay: lp0.doneDay ?? SIM.day };
     }
     showToast(`Tentativa ${attempts.length} de ${Regras.TENTATIVAS_POR_EXERCICIO}: ${correct} de ${questions.length} (${score}%). Melhor nota: ${bestScore}%.`, 'info');
-    checkCompletion(course.id);
+    if (enr) checkCompletion(enr);
 
     // Aprovado ou reprovado encerra a inscrição: fecha a sala de aula
     if (!isEnrolled(course.id)) { closeModal(); refresh(); return; }
@@ -280,11 +284,11 @@ function completeLesson() {
     if (!cr) return;
     const course = courseById(cr.courseId);
     const lesson = course.lessons[cr.lessonIdx];
-    const enr = PROGRESS.enrollments[course.id];
+    const enr = matriculaAtiva(course.id);
     if (!enr) return;
-    enr.lessons[lesson.id] = { ...(enr.lessons[lesson.id] || {}), done: true, score: null, doneDay: PROGRESS.simDay };
+    enr.lessons[lesson.id] = { ...(enr.lessons[lesson.id] || {}), done: true, score: null, doneDay: SIM.day };
     showToast(`Aula "${lesson.title}" concluída.`, 'success');
-    checkCompletion(course.id);
+    checkCompletion(enr);
     if (!isEnrolled(course.id)) { closeModal(); refresh(); return; }
     cr.lessonIdx = null;
     renderClassroom();
@@ -294,7 +298,7 @@ function completeLesson() {
 /* Prova presencial (D-03): data e local definidos pela Regional para a turma; a nota é lançada pela Regional */
 function examSection(course) {
     const cr = STATE.classroom;
-    const exam = PROGRESS.exams[course.id];
+    const exam = (matriculaAtiva(course.id) || matriculaAprovada(course.id) || {}).exam;
     const schedule = turmaExam(course);
     const header = `
         <div class="alert alert-info mb-4"><i data-lucide="map-pin"></i><div>A prova presencial é agendada pela Regional para toda a turma, e a nota é lançada por ela. É preciso <b>60% ou mais</b>. Abaixo disso, você perde o acesso a esta turma e pode se inscrever em outra.</div></div>`;
@@ -317,9 +321,9 @@ function examSection(course) {
         </div>`;
 }
 
-/* PTAM (corretor) */
+/* PTAM (corretor): o PTAM pertence à matrícula. Em outra turma, a matrícula é outra e o aluno envia de novo. */
 function studentPtam(courseId) {
-    return PTAM_QUEUE.find(p => p.courseId === courseId && p.corretor === STUDENT_NAME());
+    return ptamOf(matriculaAtiva(courseId) || matriculaAprovada(courseId));
 }
 
 function ptamSection(course) {
@@ -339,6 +343,7 @@ function ptamSection(course) {
             <span class="badge ${st.badge}"><i data-lucide="${st.icon}"></i> ${st.label}</span>
         </div>
         ${p.note ? `<div class="px-4 pb-4 text-xs"><span class="label-mono">Comentário do avaliador</span><p class="mt-1">${esc(p.note)}</p></div>` : ''}
+        ${p.history.length > 1 ? `<details class="px-4 pb-4 text-xs"><summary class="cursor-pointer text-muted">Histórico de envios e análises (${p.history.length})</summary>${ptamHistoryHtml(p)}</details>` : ''}
     </div>` : ''}
     ${canUpload ? `
     <label class="dropzone">
@@ -347,8 +352,13 @@ function ptamSection(course) {
         <span class="block text-sm font-semibold">${p ? 'Enviar PTAM corrigido' : 'Selecionar arquivo PDF'}</span>
         <span class="block text-xs text-muted mt-1">Apenas .pdf, até 10 MB</span>
     </label>` : p.status === 'rejected'
-        ? `<p class="text-xs text-muted">Parecer rejeitado. Não é possível reenviar nesta turma; procure a sua Regional.</p>`
+        ? `<p class="text-xs text-muted">Parecer rejeitado. A sua matrícula nesta turma foi encerrada; você pode se inscrever em outra turma do curso.</p>`
         : `<p class="text-xs text-muted">${p.status === 'completed' ? 'Parecer aprovado.' : 'Aguarde a análise. Você será avisado quando o status mudar.'}</p>`}`;
+}
+
+// Tudo o que já aconteceu com o PTAM: envios, reenvios e análises
+function ptamHistoryHtml(p) {
+    return `<ul class="mt-2 space-y-1">${p.history.map(h => `<li><span class="font-mono">${esc(h.at)}</span> · <b>${esc(h.by)}</b>: ${esc(h.text)}</li>`).join('')}</ul>`;
 }
 
 function handlePtamFile(input, courseId) {
@@ -359,17 +369,20 @@ function handlePtamFile(input, courseId) {
     if (!isPdf) return showToast('Envie o PTAM em formato PDF.', 'error');
     if (file.size > 10 * 1024 * 1024) return showToast('O arquivo passa de 10 MB.', 'error');
 
-    const course = courseById(courseId);
-    let p = studentPtam(courseId);
+    const m = matriculaAtiva(courseId);
+    if (!m) return showToast('Só quem está inscrito no curso envia o PTAM.', 'warning');
+    let p = ptamOf(m);
     if (p && p.status !== 'resubmit') return showToast('Já existe um PTAM em análise para este curso.', 'warning');
 
     if (p) {
+        // reenvio: a entrega anterior e o comentário do avaliador continuam no histórico
         Object.assign(p, { document: file.name, submittedAt: todayStr(), status: 'analyzing', note: '' });
+        p.history.push({ at: todayStr(), by: p.corretor, text: `Reenviou ${file.name}` });
     } else {
-        p = { id: newId('p'), courseId, corretor: STUDENT_NAME(), creci: `CRECI-${course.regional} ${USERS.corretor.creci}`, regional: course.regional, document: file.name, submittedAt: todayStr(), status: 'analyzing', note: '' };
+        p = buildPtam(newId('p'), m, file.name, todayStr());
         PTAM_QUEUE.unshift(p);
     }
-    pushNotif('admin_master', { icon: 'inbox', title: 'Novo PTAM na fila', msg: `${STUDENT_NAME()} enviou ${file.name}.` });
+    pushNotif('admin_master', { icon: 'inbox', title: 'Novo PTAM na fila', msg: `${p.corretor} enviou ${file.name}.` });
     showToast(`"${file.name}" enviado. Status: Em análise.`, 'success');
     renderClassroom();
     refresh();

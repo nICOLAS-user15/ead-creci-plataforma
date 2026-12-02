@@ -3,28 +3,36 @@
  */
 'use strict';
 
+// O que pertence à sessão de quem entrou: tela, filtros, buscas e rascunhos.
+// Volta ao início ao sair da conta, para o próximo usuário não herdar filtros nem rascunhos do anterior.
+function estadoDaSessao() {
+    return {
+        view: null,
+        catalog: { q: '', tipo: 'todos', categoria: 'todas', situacao: 'todas', closedFolders: [] },
+        admin: { q: '', status: 'todos', regional: 'todas' },
+        classroom: null,
+        profileDraft: null,
+        importPreview: null,
+        examTurma: null,
+        reportTab: null,
+        report: { q: '', from: '', to: '', courses: [], results: [], regionals: [] },
+        courseDraft: null,
+        adminDraft: null,
+    };
+}
+
 const STATE = {
     loggedIn: false,
     regional: null,
     profile: null,
     emailLocal: '',
-    view: null,
     loginStep: 1,
     magicExpiresAt: 0,
     magicTimer: null,
     resendTimer: null,
     resendAvailableAt: 0,
-    catalog: { q: '', tipo: 'todos', categoria: 'todas', situacao: 'todas', closedFolders: [] },
-    admin: { q: '', status: 'todos', regional: 'todas' },
-    classroom: null,
-    profileDraft: null,
-    importPreview: null,
-    examTurma: null,
-    reportTab: null,
     fontScale: 100,
-    report: { q: '', from: '', to: '', courses: [], results: [], regionals: [] },
-    courseDraft: null,
-    adminDraft: null,
+    ...estadoDaSessao(),
 };
 
 // Permissões: a tabela fica em permissoes.js (cópia de docs/perfis-e-entidades.md)
