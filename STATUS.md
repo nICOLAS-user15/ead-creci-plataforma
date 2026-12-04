@@ -46,7 +46,8 @@ _Atualizado em 03/12/2026_
 - [x] Ideias de outras plataformas de cursos, pedidas pelo gestor na primeira reunião ([apresentacao/ideias-outras-plataformas.html](apresentacao/ideias-outras-plataformas.html)), 03/12/2026
 - [x] As seis ideias recomendadas no protótipo: continuar o vídeo de onde parou, avaliação do curso, "Avise-me" quando abrir turma, prova na agenda, certificado no LinkedIn, legendas e transcrição, 03/12/2026
 - [x] Aula 2 de Matemática Financeira com vídeo animado e narrado, legendas, PDF de apoio e exercício sobre juros, para a demonstração; programas em `ferramentas/midia-aula2/`, 04/12/2026
-- [x] Ajustes: linha do topo toda azul, administrador transformado em Corretor pelo Master, botão Voltar maior no login pelo celular, 04/12/2026
+- [x] Ajustes: linha do topo toda azul, administrador transformado em Corretor pelo Master, botão Voltar maior no login pelo celular, tela "Pareceres PTAM" renomeada para "Atividades dos cursos", 04/12/2026
+- [x] Página `apresentacao/` só com o que é para o gestor (protótipo, resumo da v2 e ideias). A apresentação da v1 saiu (continua na marcação `v1.0`) e o roteiro da demonstração ficou só no computador local, 04/12/2026
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
@@ -57,7 +58,7 @@ _Atualizado em 03/12/2026_
 
 ## Próximos passos
 
-1. Ensaiar a demonstração com o roteiro (`apresentacao/roteiro-demo-v2.html`)
+1. Ensaiar a demonstração com o roteiro (`material-local/roteiro-demo-v2.html`, só no computador local)
 2. Levar a v2 ao gestor, com as decisões de projeto do Nicolas (L-03, L-08 b, D-01 a D-07) e a decisão sobre construir o sistema real (etapa 6 do plano)
 3. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 

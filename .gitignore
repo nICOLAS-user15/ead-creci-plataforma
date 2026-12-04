@@ -30,3 +30,6 @@ prints PTAM e CRECI INTEGRA/
 
 # PPTX de requisitos (material interno do CRECI, uso local)
 *.pptx
+
+# Material só para quem apresenta (roteiro da demonstração), fora do GitHub
+material-local/

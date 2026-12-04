@@ -82,6 +82,13 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - a linha colorida do topo (login e plataforma) ficou toda azul, sem o vermelho no fim;
   - tela Usuários: o Master pode transformar um administrador em Corretor, quando a pessoa é destituída do cargo. Pede confirmação; a conta sai da lista de administradores e passa a entrar como Corretor da mesma Regional (D-08);
   - login no celular: o botão Voltar ficou maior, com contorno e área de toque de 44 px.
+  - a tela "Pareceres PTAM" do Master passou a se chamar "Atividades dos cursos", como no slide 23 de "Telas e navegação" (RF-26). É a fila dos trabalhos em PDF (PTAM) dos cursos exclusivos, e o nome antigo confundia com o sistema PTAM. Os avisos ao Master também mudaram de nome.
+
+### Material de apresentação
+- A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
+- A apresentação da v1 saiu da página. Ela continua guardada na marcação `v1.0`.
+- O roteiro da demonstração saiu do GitHub e fica só no computador de quem apresenta, na pasta `material-local/` (ignorada pelo Git).
+- O resumo da v2 ganhou o administrador transformado em Corretor e o nome novo da tela "Atividades dos cursos".
 
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.

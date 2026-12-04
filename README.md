@@ -47,7 +47,7 @@ Todo o acesso é **exclusivo a corretores de imóveis**. Aprovação: no mínimo
 | [plano-etapas-e-tecnologias.md](docs/plano-etapas-e-tecnologias.md) | Fases, stack do protótipo e stack recomendada |
 | [auditoria-e-melhorias.md](docs/auditoria-e-melhorias.md) | O que foi corrigido no protótipo e por quê |
 
-Acompanhe o andamento em [STATUS.md](STATUS.md). O material das reuniões com o gestor está em `apresentacao/` (resumo e roteiro da demonstração da v2; a apresentação da v1 fica em `apresentacao/v1/`).
+Acompanhe o andamento em [STATUS.md](STATUS.md). O material para o gestor está em `apresentacao/`: resumo da v2 e ideias de outras plataformas. O roteiro da demonstração fica só no computador local, em `material-local/`, fora do GitHub.
 
 ## Protótipo
 
@@ -73,7 +73,7 @@ EAD-CRECI/
 ├── CHANGELOG.md               histórico de versões
 ├── .github/workflows/         testes automáticos no GitHub
 ├── docs/                      requisitos, perguntas, plano, comparativo, log de prompts
-├── apresentacao/              resumo e roteiro da demonstração da v2; apresentação da v1 em v1/
+├── apresentacao/              material para o gestor: resumo da v2 e ideias de outras plataformas
 ├── ferramentas/midia-aula2/   programas que geram o vídeo e o PDF da Aula 2 (o protótipo não depende deles)
 └── prototipo/
     ├── index.html             estrutura da página (menu, barra superior, janela modal)
@@ -87,7 +87,7 @@ EAD-CRECI/
         ├── regras.js          regras de negócio (sem tela; roda também no Node)
         ├── permissoes.js      quem pode fazer o quê (cópia da tabela de docs/perfis-e-entidades.md)
         ├── utilitarios.js     funções de apoio e datas simuladas
-        ├── dados.js           dados fictícios: cursos, perguntas, matrículas, certificados, fila de PTAM
+        ├── dados.js           dados fictícios: cursos, perguntas, matrículas, certificados, fila de PTAM (tela Atividades dos cursos)
         ├── estado.js          estado da interface, tema e fonte
         ├── persistencia.js    dados guardados no navegador (voltam ao recarregar)
         ├── componentes.js     peças reaproveitadas: cabeçalho, modal, avisos
