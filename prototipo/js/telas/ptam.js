@@ -1,5 +1,6 @@
 /*
- * Fila de pareceres PTAM (só o Administrador Master analisa).
+ * Atividades dos cursos: fila dos trabalhos em PDF (PTAM) enviados pelos alunos
+ * dos cursos exclusivos (RF-26, "Gerenciar Atividades de Cursos"). Só o Administrador Master analisa.
  */
 'use strict';
 
@@ -16,9 +17,9 @@ function viewAdmin() {
     return `
     ${pageHeader({
         icon: 'inbox',
-        crumb: 'Gestão / Pareceres',
-        title: 'Pareceres PTAM',
-        subtitle: 'Fila de análise de todas as Regionais. Só o Administrador Master analisa PTAM.',
+        crumb: 'Gestão / Atividades',
+        title: 'Atividades dos cursos',
+        subtitle: 'Trabalhos em PDF (PTAM) enviados pelos alunos dos cursos exclusivos, de todas as Regionais. Só o Administrador Master analisa.',
     })}
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -86,20 +87,20 @@ function updateAdminTable() {
             <td class="hidden sm:table-cell font-mono text-xs">${esc(p.submittedAt)}</td>
             <td class="text-right"><button class="btn ${p.status === 'analyzing' ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="openPtamReview('${p.id}')"><i data-lucide="${p.status === 'analyzing' ? 'clipboard-check' : 'eye'}"></i> ${p.status === 'analyzing' ? 'Avaliar' : 'Ver'}</button></td>
         </tr>`;
-    }).join('') : `<tr><td colspan="6">${emptyState('inbox', 'Nada na fila', 'Nenhum parecer com esses filtros.')}</td></tr>`;
+    }).join('') : `<tr><td colspan="6">${emptyState('inbox', 'Nada na fila', 'Nenhuma atividade com esses filtros.')}</td></tr>`;
     icons();
 }
 
 function openPtamReview(id) {
     const p = PTAM_QUEUE.find(x => x.id === id);
-    if (!p) return showToast('Parecer não encontrado.', 'error');
-    if (!canOn('ptam.analisar', p.regional)) return showToast('Você não tem permissão para analisar este parecer.', 'error');
+    if (!p) return showToast('Atividade não encontrada.', 'error');
+    if (!canOn('ptam.analisar', p.regional)) return showToast('Você não tem permissão para analisar esta atividade.', 'error');
     const course = courseById(p.courseId);
     const st = PTAM_STATUS[p.status];
     const final = p.status === 'completed' || p.status === 'rejected';
     const reabrir = podeReabrirPtam(p);
     openModal({
-        title: 'Avaliar parecer PTAM',
+        title: 'Avaliar atividade (PTAM)',
         icon: 'clipboard-check',
         size: 'lg',
         body: `
@@ -169,7 +170,7 @@ function setPtamStatus(id, status) {
         noteEl?.focus();
         return;
     }
-    if (!canOn('ptam.analisar', p.regional)) return showToast('Você não tem permissão para analisar este parecer.', 'error');
+    if (!canOn('ptam.analisar', p.regional)) return showToast('Você não tem permissão para analisar esta atividade.', 'error');
     const m = matriculaById(p.matriculaId);
     if (status === 'analyzing') {
         const r = podeReabrirPtam(p);
@@ -182,7 +183,7 @@ function setPtamStatus(id, status) {
     // a análise fica registrada: quem, quando e o que decidiu (RNF-06)
     p.history.push({ at: todayStr(), by: currentUser().name, text: status === 'analyzing' ? 'Reabriu a análise' : `${PTAM_STATUS[status].label}${note ? `: ${note}` : ''}` });
     closeModal();
-    showToast(`Parecer de ${p.corretor}: ${PTAM_STATUS[status].label}.`, status === 'rejected' ? 'warning' : 'success');
+    showToast(`Atividade de ${p.corretor}: ${PTAM_STATUS[status].label}.`, status === 'rejected' ? 'warning' : 'success');
 
     // o dono do PTAM é avisado; se a nota da prova já aprovava, o PTAM concluído libera o certificado
     pushNotif('corretor', { to: p.corretorEmail, icon: PTAM_STATUS[status].icon, title: `PTAM: ${PTAM_STATUS[status].label}`, msg: note || p.document });

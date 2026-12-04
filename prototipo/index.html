@@ -227,7 +227,7 @@
                 <div class="nav-section" data-perm="curso.listar">
                     <button class="nav-section-title" onclick="toggleNavSection(this)" aria-expanded="true">Gestão <i data-lucide="chevron-down"></i></button>
                     <div class="nav-items">
-                        <button class="nav-link" data-view="admin" data-perm="ptam.analisar" onclick="switchView('admin')"><i data-lucide="inbox"></i> Pareceres PTAM <span class="nav-count" id="nav-count-ptam" hidden></span></button>
+                        <button class="nav-link" data-view="admin" data-perm="ptam.analisar" onclick="switchView('admin')"><i data-lucide="inbox"></i> Atividades dos cursos <span class="nav-count" id="nav-count-ptam" hidden></span></button>
                         <button class="nav-link" data-view="relatorios" data-perm="relatorio.gerar|relatorio.receber" onclick="switchView('relatorios')"><i data-lucide="bar-chart-3"></i> Relatórios</button>
                         <button class="nav-link" data-view="notas" data-perm="prova.notas" onclick="switchView('notas')"><i data-lucide="clipboard-check"></i> Prova presencial</button>
                         <button class="nav-link" data-view="criar-curso" data-perm="curso.gerenciar" onclick="switchView('criar-curso')"><i data-lucide="plus-circle"></i> Criar curso</button>
@@ -331,7 +331,7 @@
 
     <!-- Bottom nav (mobile) -->
     <nav id="bottom-nav" class="bottom-nav" aria-label="Navegação inferior" hidden>
-        <button class="bottom-nav-item" data-view="admin" data-perm="ptam.analisar" onclick="switchView('admin')"><i data-lucide="inbox"></i>PTAM</button>
+        <button class="bottom-nav-item" data-view="admin" data-perm="ptam.analisar" onclick="switchView('admin')"><i data-lucide="inbox"></i>Atividades</button>
         <button class="bottom-nav-item" data-view="relatorios" data-perm="relatorio.gerar|relatorio.receber" onclick="switchView('relatorios')"><i data-lucide="bar-chart-3"></i>Relatórios</button>
         <button class="bottom-nav-item" data-view="notas" data-perm="prova.notas" onclick="switchView('notas')"><i data-lucide="clipboard-check"></i>Prova</button>
         <button class="bottom-nav-item" data-view="catalogo" onclick="switchView('catalogo')"><i data-lucide="library"></i>Cursos</button>

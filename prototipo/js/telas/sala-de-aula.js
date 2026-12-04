@@ -619,7 +619,7 @@ function handlePtamFile(input, courseId) {
         p = buildPtam(newId('p'), m, file.name, todayStr());
         PTAM_QUEUE.unshift(p);
     }
-    pushNotif('admin_master', { icon: 'inbox', title: 'Novo PTAM na fila', msg: `${p.corretor} enviou ${file.name}.` });
+    pushNotif('admin_master', { icon: 'inbox', title: 'Nova atividade para analisar', msg: `${p.corretor} enviou o PTAM ${file.name}.` });
     showToast(`"${file.name}" enviado. Status: Em análise.`, 'success');
     renderClassroom();
     refresh();
