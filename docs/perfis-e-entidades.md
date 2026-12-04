@@ -93,6 +93,8 @@ Para a demonstração, ao escolher o perfil, o campo de e-mail já vem com uma c
 
 Um mesmo e-mail não pode ser de corretor e de administrador. A tela Usuários do Master recusa esse cadastro.
 
+Quando um administrador é destituído do cargo, o Master escolhe **Corretor de Imóveis** no perfil dele, na tela Usuários, e confirma. A conta sai da lista de administradores e passa a entrar como Corretor da mesma Regional, com o mesmo e-mail (D-08). O Master não faz isso com a própria conta.
+
 ---
 
 ## 4. Entidades (o que o sistema guarda)
@@ -255,3 +257,16 @@ Na mesma data, também a validar com o gestor:
 6. **Período de inscrição da turma** passou a valer: fora das datas, a turma não aceita inscrição.
 7. **Curso Padrão sem nenhuma pergunta:** só aprova quem assistiu a todas as aulas dentro do prazo. Antes, 0 de 0 questões contava como 100 % e aprovava no fim do prazo quem não tinha visto nada.
 8. **Protótipo:** os dados ficam guardados no navegador e voltam ao recarregar a página ("Restaurar dados de exemplo" volta ao começo). Não é regra do sistema real, onde os dados ficam no servidor.
+
+## 11. Ideias de outras plataformas de cursos (03/12/2026, a validar com o gestor)
+
+Na primeira reunião, o gestor sugeriu buscar ideias em outros sites de cursos on-line. A lista completa, com o que ficou para depois e o que não foi recomendado, está em [apresentacao/ideias-outras-plataformas.html](../apresentacao/ideias-outras-plataformas.html). As seis ideias recomendadas já funcionam no protótipo:
+
+1. **Continuar o vídeo de onde parou.** A posição do vídeo fica guardada por pessoa, curso e aula. Recomeça do início se a pessoa mal começou (menos de 5 segundos) ou se estava nos últimos 5 segundos. No vídeo simulado, o play faz o vídeo andar 60 vezes mais rápido.
+2. **Avaliação do curso pelo aluno.** Depois de aprovado, o corretor dá uma nota de 1 a 5 e, se quiser, um comentário (até 500 caracteres), e pode alterar depois. A avaliação fica na matrícula. Os administradores veem a nota média por curso no catálogo e, nos relatórios, as notas e os comentários **sem o nome do aluno**. O relatório enviado ao Master leva as avaliações das inscrições enviadas. O CSV do relatório não traz a avaliação, porque ele tem o nome do aluno.
+3. **Avise-me quando abrir turma.** No curso Exclusivo sem turma com inscrição aberta e vaga (lotada, fora do período, sem turma ou reprovado nas turmas abertas), o corretor pede o aviso. Quando uma turma passa a aceitar a inscrição dele (turma nova, mais vagas ou período que começou), ele recebe a notificação e sai da lista. O Administrador Regional vê quantos esperam no cartão do curso e ao editar as turmas. Curso encerrado não avisa.
+4. **Colocar a prova presencial na agenda.** Na aula da prova e em Meus Cursos: Google Agenda, Outlook ou arquivo .ics (abre no celular e no Outlook do computador, com lembrete um dia antes). O horário vai sem fuso: vale o horário local do corretor, que está na Regional da prova. A duração é a da aula presencial do curso.
+5. **Compartilhar o certificado no LinkedIn.** Abre o formulário "Adicionar licença ou certificado" do perfil do corretor, já preenchido com o curso, o CRECI da Regional, o mês e o ano e o código. Como não há página pública de validação (D-05), o LinkedIn mostra o código, mas não um link para conferir.
+6. **Legendas e transcrição.** Quem cria ou edita o curso envia a legenda de cada aula (.vtt ou .srt, até 1 MB). A legenda aparece sobre o vídeo (botão CC), e a transcrição da aula é montada a partir dela, com o tempo de cada trecho. Clicar num trecho leva o vídeo até ele.
+
+Decisões de projeto que vieram com as ideias e ainda não foram apresentadas ao gestor: avaliação sem o nome do aluno para os administradores; avaliação só depois da aprovação; limite de 1 MB para a legenda.

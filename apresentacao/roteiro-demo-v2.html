@@ -26,6 +26,7 @@
   .box{border:2px solid var(--warn);border-radius:10px;padding:12px 16px;margin:16px 0}
   .box h3{margin:0 0 6px;color:var(--warn);font-size:16px}
   .box ul{margin:0;padding-left:1.2em}
+  b.ideia{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--warn);border:1px solid var(--warn);border-radius:4px;padding:0 4px;margin-right:2px}
   @media print{body{background:#fff;color:#000;font-size:12.5px}main{padding:0;max-width:none}ol.steps>li{break-inside:avoid}h2{break-after:avoid}}
 </style>
 </head>
@@ -33,7 +34,7 @@
 <main>
   <span class="tag">Para uso do Nicolas durante a reunião</span>
   <h1>Roteiro da demonstração da v2</h1>
-  <p class="sub">Cerca de 15 minutos. Mostra as respostas da primeira reunião funcionando e o que cada perfil faz agora. Entregue o <a href="resumo-v2.html">resumo da v2</a> ao chefe antes ou depois.</p>
+  <p class="sub">Cerca de 22 minutos. Mostra as respostas da primeira reunião funcionando e o que cada perfil faz agora. Entregue o <a href="resumo-v2.html">resumo da v2</a> ao chefe antes ou depois.</p>
 
   <div class="box">
     <h3>Antes de começar</h3>
@@ -58,10 +59,18 @@
   </ol>
 
   <h2>2. Corretor: as respostas da primeira reunião</h2>
-  <span class="time">5 minutos</span>
+  <span class="time">9 minutos</span>
   <ol class="steps">
     <li>Abra <b class="ui">Meus Cursos</b> e clique em <b class="ui">Continuar</b> em "Matemática Financeira e HP12C".</li>
-    <li>Abra a <b class="ui">Aula 2</b>, clique em <b class="ui">Marcar vídeo como assistido</b>, responda o exercício errando e clique em <b class="ui">Enviar respostas</b>.
+    <li>Abra a <b class="ui">Aula 2 (Juros Simples e Compostos)</b>. Esta aula tem vídeo, PDF e exercício de verdade: é a aula vista pelo corretor. Ligue o som.
+      <span class="say">Esta é uma aula como o corretor vai ver: vídeo, legenda, transcrição, material em PDF e exercício.</span></li>
+    <li><b class="ideia">ideia nova</b> Mostre o aviso "Você parou em 01:02" e aperte o <b class="ui">play</b>: o vídeo continua desse ponto, no começo dos juros compostos, com a legenda sobre a imagem. Deixe tocar uns 30 segundos.
+      <span class="say">O senhor pediu ideias de outros sites de cursos. Como no YouTube e no Coursera, o vídeo continua de onde o corretor parou, e tem legenda, o que ajuda quem tem deficiência auditiva ou assiste sem som.</span></li>
+    <li><b class="ideia">ideia nova</b> Abra <b class="ui">Transcrição da aula</b>, logo abaixo do vídeo, e clique no trecho "Mais um cuidado: 1% ao mês não é a mesma coisa que 12% ao ano": o vídeo vai até ele. O trecho que está tocando fica destacado.</li>
+    <li>Em <b class="ui">Material de apoio</b>, clique no PDF <b class="ui">aula2-juros-simples-e-compostos.pdf</b>. Ele abre numa aba nova: 3 páginas com as fórmulas, a tabela comparando os dois regimes, as teclas da HP12C e um exercício resolvido. Volte para a aba do protótipo.
+      <span class="say">O corretor pode ler, baixar ou imprimir o material da aula.</span></li>
+    <li>O vídeo tem 3 minutos. Para não esperar o fim, clique em <b class="ui">Marcar vídeo como assistido</b> (quando o vídeo termina sozinho, acontece o mesmo). A aula fica assistida e o exercício aparece, com perguntas sobre juros.</li>
+    <li>Responda o exercício errando e clique em <b class="ui">Enviar respostas</b>.
       <span class="say">Como o senhor pediu: são 3 tentativas e vale a maior nota. E a próxima aula já abriu, sem esperar 24 horas.</span></li>
     <li>Mostre o botão <b class="ui">Refazer</b>. Clique em <b class="ui">Voltar às aulas</b> e mostre a <b class="ui">Aula 3</b> liberada.</li>
     <li>Na lista de aulas, clique <b>duas vezes</b> em <b class="ui">+1 dia</b>, sem fazer o exercício da Aula 3. Aparece o lembrete e a aula fica "Pendente".
@@ -70,12 +79,18 @@
       <span class="say">Esta parte é proposta minha: se em 24 horas depois do lembrete ele não fizer, precisa assistir à aula de novo. Preciso da sua validação.</span></li>
     <li>Feche o curso no <b class="ui">X</b>. Em <b class="ui">Todos os Cursos</b>, clique em <b class="ui">Inscrever-se</b> em "Avaliação Imobiliária e PTAM". Só aparece a <b>Turma SP 2027.1</b>: as inscrições da Turma SP 2026.2 fecharam em 30/11. Confirme a inscrição.
       <span class="say">Curso exclusivo agora tem turmas, cada uma com período de inscrição e limite de vagas. Fora do período, a turma não aceita inscrição. Quem reprova numa turma pode entrar em outra.</span></li>
+    <li><b class="ideia">ideia nova</b> Ainda em <b class="ui">Todos os Cursos</b>, em "Vendas de Alto Padrão" (inscrições encerradas), clique em <b class="ui">Avise-me</b>.
+      <span class="say">Quando não há turma aberta, o corretor pede um aviso e é notificado quando abrir. Daqui a pouco a Carla abre uma turma e ele recebe a notificação.</span></li>
+    <li><b class="ideia">ideia nova</b> Abra <b class="ui">Meus Cursos</b>. Em "Cursos finalizados", clique em <b class="ui">Avaliar</b> em "Fotografia de Imóveis com Smartphone", dê <b>5 estrelas</b>, escreva um comentário e envie.
+      <span class="say">Como na Udemy e na Alura, o aluno avalia o curso. A Regional e o Master veem a nota e o comentário, mas não o nome de quem avaliou.</span></li>
     <li>Abra <b class="ui">Meus Certificados</b>, clique no código de exemplo <span class="login">8812-C04A</span> e mostre "Certificado válido".</li>
+    <li><b class="ideia">ideia nova</b> Mostre o botão do <b class="ui">LinkedIn</b> ao lado de um certificado (abre o LinkedIn numa aba nova, com o certificado preenchido; precisa de internet).
+      <span class="say">O corretor coloca o certificado no perfil profissional dele com um clique, e isso divulga os cursos do CRECI.</span></li>
     <li>Clique em <b class="ui">Sair</b>.</li>
   </ol>
 
   <h2>3. Administrador Regional: cursos, prova e relatório</h2>
-  <span class="time">5 minutos</span>
+  <span class="time">6 minutos</span>
   <ol class="steps">
     <li>Entre com <b class="ui">CRECI-SP</b> → <b class="ui">Administrador Regional</b> → <span class="login">carla.dias</span>.
       <span class="say">Cada Regional tem o seu administrador, que só vê os dados da própria Regional.</span></li>
@@ -86,8 +101,13 @@
       <span class="say">Toda correção fica registrada: quem corrigiu, quando, a nota antiga e o motivo.</span></li>
     <li>Abra <b class="ui">Catálogo de cursos</b> e mostre os botões de editar, encerrar e excluir no cartão de um curso.
       <span class="say">A Regional cuida dos próprios cursos. Curso com alunos não pode ser excluído, só encerrado, para não perder histórico e certificados.</span></li>
-    <li>Abra <b class="ui">Relatórios</b>, clique em <b class="ui">Enviar ao Master</b>, escreva uma observação e clique em <b class="ui">Enviar</b>.
+    <li><b class="ideia">ideia nova</b> No cartão de "Vendas de Alto Padrão", mostre "4 esperando turma". Clique no lápis (<b class="ui">Editar</b>), abra a aba <b class="ui">Inscrição e Participação</b> e clique em <b class="ui">Adicionar turma</b>: 20 vagas, inscrições de <b>hoje</b> até 31/01/2027, turma de 01/02/2027 a 30/04/2027. Clique em <b class="ui">Salvar alterações</b>.
+      <span class="say">Os quatro corretores que pediram aviso, incluindo o Monteiro, acabaram de receber a notificação de que a turma abriu.</span></li>
+    <li>Abra <b class="ui">Relatórios</b>. Desça até <b class="ui">Avaliação dos cursos pelos alunos</b> e mostre a nota média e os comentários, sem nomes.</li>
+    <li>Clique em <b class="ui">Enviar ao Master</b>, escreva uma observação e clique em <b class="ui">Enviar</b>.
       <span class="say">A Regional envia uma fotografia do relatório. Se alguma coisa mudar depois, o que o Master recebeu continua igual.</span></li>
+    <li><b class="ideia">ideia nova</b> (Opcional, 1 minuto) Saia e entre como corretor <span class="login">marcos.pereira</span> (CRECI-SP). Em <b class="ui">Meus Cursos</b>, no aviso da prova presencial, clique em <b class="ui">Adicionar à agenda</b> e mostre as opções: Google Agenda, Outlook e arquivo para o celular.
+      <span class="say">A prova vai para a agenda do corretor com um clique, com lembrete um dia antes.</span></li>
     <li>Clique em <b class="ui">Sair</b>.</li>
   </ol>
 
@@ -108,7 +128,8 @@
   <span class="time">o tempo que for preciso</span>
   <ol class="steps">
     <li>Entregue ou abra o <a href="resumo-v2.html">resumo da v2</a> e passe pelo item <b>3, "Pontos que preciso que você valide"</b>.</li>
-    <li>Termine com o item <b>4</b>: a decisão de construir o sistema real e o que isso exige.</li>
+    <li>Abra as <a href="ideias-outras-plataformas.html">ideias de outras plataformas</a> . As seis do item 1 ele já viu funcionando; passe pelo item 2 (para depois), pelo item 3 (não recomendo) e peça as decisões do item 4.<span class="say">O senhor pediu ideias de outros sites de cursos. Separei as que ajudam o corretor e custam pouco, e as seis principais já estão no protótipo.</span></li>
+    <li>Termine com o item <b>4</b> do resumo: a decisão de construir o sistema real e o que isso exige.</li>
     <li>Anote tudo o que ele pedir. Os ajustes entram na v2 antes de marcá-la como fechada.</li>
   </ol>
 </main>

@@ -60,6 +60,29 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - exemplo atualizado: a Fernanda Lima, com PTAM rejeitado, aparece como reprovada na Turma SP 2026.2;
   - Criar curso, aba Certificado: a pré-visualização aparecia vazia até alguém digitar no texto. Agora já abre preenchida, com o nome do curso e as datas da primeira turma (Exclusivo) ou de um aluno que se inscreve hoje (Padrão).
 
+- Ideias de outras plataformas de cursos (03/12/2026), pedidas pelo gestor na primeira reunião. A lista está em `apresentacao/ideias-outras-plataformas.html`; as seis recomendadas entraram no protótipo:
+  - continuar o vídeo de onde parou: a posição fica guardada por pessoa, curso e aula, com "Começar do início". O vídeo simulado agora toca (60 vezes mais rápido) e, ao chegar ao fim, marca a aula como assistida;
+  - avaliação do curso pelo aluno: depois de aprovado, nota de 1 a 5 e comentário opcional, em Meus Cursos (e logo após a aprovação). Os administradores veem a nota média no catálogo e, nos relatórios, as notas e os comentários sem o nome do aluno;
+  - "Avise-me" quando abrir turma: no curso Exclusivo sem turma aberta, o corretor pede o aviso e é notificado quando uma turma passa a aceitar a inscrição dele. O Regional vê quantos esperam;
+  - prova presencial na agenda: Google Agenda, Outlook ou arquivo .ics com lembrete um dia antes, na aula da prova e em Meus Cursos;
+  - certificado no LinkedIn: abre o formulário do perfil já preenchido com o curso, o CRECI, a data e o código;
+  - legendas e transcrição: quem cria o curso envia a legenda (.vtt ou .srt); ela aparece sobre o vídeo (botão CC), e a transcrição da aula sai dela, com clique para ir ao trecho. Exemplo na Aula 2 de Matemática Financeira;
+  - dados de exemplo: avaliações em cursos concluídos, três corretores esperando turma de "Vendas de Alto Padrão", e o Monteiro Lobato parado em 12:00 na Aula 2 de Matemática Financeira;
+  - dados guardados no navegador por versões anteriores do protótipo são descartados uma vez, para os exemplos novos aparecerem.
+
+- Aula 2 de Matemática Financeira completa para a demonstração (04/12/2026), para o gestor ver a aula como o corretor vê:
+  - vídeo de 3 minutos sobre juros simples e compostos, com narração em voz neural, cenas animadas, diagramas e 41 legendas sincronizadas (`prototipo/midia/aula2-juros-simples-e-compostos.mp4`). A primeira versão, de slides parados com a voz do Windows, foi refeita no mesmo dia;
+  - PDF de apoio de 3 páginas, com fórmulas, tabela comparando os dois regimes, teclas da HP12C e exercício resolvido (`prototipo/midia/aula2-juros-simples-e-compostos.pdf`);
+  - exercício com 3 perguntas sobre juros, no lugar das perguntas genéricas;
+  - os arquivos ficam fixos na pasta `prototipo/midia`: funcionam em qualquer computador e não somem com "Restaurar dados de exemplo";
+  - o Monteiro Lobato agora parou a Aula 2 em 01:02, no começo dos juros compostos. O teste do vídeo simulado passou para a Aula 3;
+  - os programas que geram o vídeo e o PDF ficam em `ferramentas/midia-aula2/` (o protótipo não depende deles).
+
+- Ajustes pedidos em 04/12/2026:
+  - a linha colorida do topo (login e plataforma) ficou toda azul, sem o vermelho no fim;
+  - tela Usuários: o Master pode transformar um administrador em Corretor, quando a pessoa é destituída do cargo. Pede confirmação; a conta sai da lista de administradores e passa a entrar como Corretor da mesma Regional (D-08);
+  - login no celular: o botão Voltar ficou maior, com contorno e área de toque de 44 px.
+
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.
 - `regras.js` movido para `prototipo/js/regras.js`.
@@ -70,6 +93,9 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - Teste de navegador corrigido: usa um perfil de navegador descartável e explica o motivo quando não consegue rodar.
 - Cenário de navegador corrigido (02/12/2026): as 4 verificações de vídeo e PDF da aula falhavam, porque reaproveitavam um formulário recusado no passo anterior.
 - Testes novos para as matrículas por corretor, o PTAM ligado à matrícula e as perguntas dos exercícios.
+- Testes novos para as seis ideias de outras plataformas: 6 de regras e 31 verificações de navegador.
+- Testes novos para a Aula 2 com vídeo, PDF e legendas de verdade: 8 verificações de navegador.
+- Testes novos para o administrador transformado em Corretor: 5 verificações de navegador (221 no total).
 
 ### Documentação
 - Plano de etapas e tecnologias atualizado (dependências locais e fontes).
