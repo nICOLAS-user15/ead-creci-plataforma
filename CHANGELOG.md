@@ -76,7 +76,12 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - exercício com 3 perguntas sobre juros, no lugar das perguntas genéricas;
   - os arquivos ficam fixos na pasta `prototipo/midia`: funcionam em qualquer computador e não somem com "Restaurar dados de exemplo";
   - o Monteiro Lobato agora parou a Aula 2 em 01:02, no começo dos juros compostos. O teste do vídeo simulado passou para a Aula 3;
-  - os programas que geram o vídeo e o PDF ficam em `ferramentas/midia-aula2/` (o protótipo não depende deles).
+  - os programas que geram o vídeo e o PDF ficam em `ferramentas/midia-aulas/` (o protótipo não depende deles).
+- Aula 1 de Matemática Financeira completa (04/12/2026), no mesmo padrão da Aula 2:
+  - vídeo de 2 min 49 s, com narração em voz neural, 7 cenas animadas e 37 legendas: porcentagem, aumentos e descontos (o fator), valor do dinheiro no tempo e diagrama de fluxo de caixa;
+  - PDF de apoio de 3 páginas, com tabelas, o diagrama de fluxo de caixa, teclas da HP12C e exercício resolvido;
+  - a Aula 1 passou a ter exercício, com 3 perguntas (antes não tinha);
+  - os programas passaram a gerar qualquer aula: `ferramentas/midia-aula2/` virou `ferramentas/midia-aulas/`, com uma pasta por aula e as peças de desenho em comum.
 
 - Ajustes pedidos em 04/12/2026:
   - a linha colorida do topo (login e plataforma) ficou toda azul, sem o vermelho no fim;
@@ -104,6 +109,7 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - Testes novos para as seis ideias de outras plataformas: 6 de regras e 31 verificações de navegador.
 - Testes novos para a Aula 2 com vídeo, PDF e legendas de verdade: 8 verificações de navegador.
 - Testes novos para o administrador transformado em Corretor: 5 verificações de navegador (221 no total).
+- Testes novos para a Aula 1 com vídeo, PDF, legendas e exercício: 4 verificações de navegador (225 no total). O teste de reprovação do curso de Matemática Financeira passou de 33% para 50%, porque a Aula 1 agora tem exercício.
 
 ### Documentação
 - Plano de etapas e tecnologias atualizado (dependências locais e fontes).
