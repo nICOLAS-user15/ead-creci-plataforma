@@ -20,7 +20,6 @@
   .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
   .card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:14px 16px}
   .card.later{border-left-color:var(--warn)}
-  .card.no{border-left-color:var(--no)}
   .card h3{margin:0 0 6px;font-size:17px}
   .card p{font-size:15px;margin:0 0 6px}
   .where{font-size:13px;color:var(--muted)}
@@ -36,7 +35,7 @@
   <span class="tag">Plataforma EAD CRECI · protótipo</span>
   <h1>Ideias de outras plataformas de cursos</h1>
   <p class="sub">Nicolas de Moura · dezembro de 2026</p>
-  <p>Na primeira reunião, o senhor sugeriu buscar ideias em outros sites de cursos on-line. Olhei o que plataformas conhecidas oferecem (Udemy, Coursera, Alura, LinkedIn Learning, Duolingo, entre outras) e separei o que faz sentido para o corretor e para o CRECI.</p>
+  <p>Na primeira reunião, foi sugerido buscar ideias em outros sites de cursos on-line. Olhei o que plataformas conhecidas oferecem (Udemy, Coursera, Alura, LinkedIn Learning, Duolingo, entre outras) e separei o que faz sentido para o corretor e para o CRECI.</p>
   <p>Usei três perguntas para escolher: <b>ajuda o corretor a concluir o curso?</b> <b>Custa pouco para manter?</b> <b>Combina com as regras que já definimos?</b></p>
 
   <h2>O que o protótipo já tem</h2>
@@ -47,7 +46,7 @@
     <li>Avisos dentro da plataforma (notificações) e lembrete quando o exercício atrasa.</li>
   </ul>
 
-  <h2>1. Recomendo trazer (já funcionando no protótipo)</h2>
+  <h2>1. Novas Funcionalidades</h2>
   <p>Ideias simples, que o corretor entende sem explicação e que não mudam as regras do curso. As seis já podem ser vistas no protótipo.</p>
   <div class="grid">
     <div class="card">
@@ -89,14 +88,14 @@
     </div>
   </div>
 
-  <h2>2. Valem a pena mais tarde, no sistema real</h2>
+  <h2>2. Sugestões para o novo EAD</h2>
   <p>Ideias boas, mas que dependem de mais cursos, de alguém para cuidar delas ou de um servidor de verdade.</p>
   <div class="grid">
     <div class="card later">
       <h3>Dúvidas em cada aula</h3>
       <p>O corretor faz uma pergunta na própria aula, e a resposta fica visível para os próximos alunos.</p>
       <p class="where">Existe em: Udemy (perguntas e respostas), Alura (fórum)</p>
-      <p class="q">Precisa decidir quem responde: o autor do curso ou a Regional?</p>
+      <p class="note">Quem responde é o autor do curso.</p>
     </div>
     <div class="card later">
       <h3>Anotações durante a aula</h3>
@@ -119,27 +118,12 @@
       <p>O corretor coloca o EAD na tela inicial do celular, sem passar pela loja de aplicativos, e recebe avisos no próprio celular.</p>
       <p class="where">Existe em: vários sites; é um recurso dos navegadores</p>
     </div>
-  </div>
-
-  <h2>3. Não recomendo agora</h2>
-  <div class="grid">
-    <div class="card no">
-      <h3>Pontos, medalhas e ranking</h3>
-      <p>No Duolingo funcionam bem, mas o corretor faz o curso para se qualificar, e os cursos já têm prazos. Um ranking mostraria as notas dos colegas, o que exige cuidado com a LGPD.</p>
-    </div>
-    <div class="card no">
+    <div class="card later">
       <h3>Assistente com inteligência artificial</h3>
       <p>Um chat que tira dúvidas sobre a aula, como o do Coursera. Tem custo mensal e pode responder errado sobre normas e legislação. Vale reavaliar depois que o sistema estiver em uso.</p>
+      <p class="where">Existe em: Coursera</p>
     </div>
   </div>
-
-  <h2>4. O que preciso do senhor</h2>
-  <ul>
-    <li>Se as seis ideias do item 1, que já estão no protótipo, ficam no sistema.</li>
-    <li><span class="q">Avaliação sem o nome do aluno:</span> a Regional e o Master veem a nota e o comentário, mas não quem avaliou. Isso deixa o corretor mais à vontade para criticar. O senhor concorda?</li>
-    <li>Se alguma do item 2 deve subir de prioridade.</li>
-    <li><span class="q">Certificado com QR code:</span> muitos certificados no Brasil trazem um QR code que abre uma página pública de conferência. Hoje o protótipo não tem essa página, e só o próprio corretor confere o certificado, em Meus Certificados. O senhor prefere manter assim ou ter a página pública, para que imobiliárias e clientes possam conferir?</li>
-  </ul>
 </main>
 </body>
 </html>
