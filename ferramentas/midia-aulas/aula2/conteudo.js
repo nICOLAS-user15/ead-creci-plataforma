@@ -4,7 +4,9 @@
 // A legenda pode ter mais de um trecho: o tempo da fala é dividido entre eles, pelo tamanho de cada um.
 'use strict';
 
-module.exports = [
+module.exports = {
+    nome: 'aula2-juros-simples-e-compostos', // nome do vídeo, do PDF e da legenda em prototipo/midia
+    cenas: [
     {
         id: 'abertura', titulo: 'Juros Simples e Compostos',
         falas: [
@@ -91,4 +93,4 @@ module.exports = [
                 ['Agora é com você: responda o exercício desta aula. São até 3 tentativas.', 'O material de apoio, em PDF, está logo abaixo do vídeo. Até a próxima aula!']],
         ],
     },
-];
+]};

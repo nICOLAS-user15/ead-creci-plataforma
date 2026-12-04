@@ -1,6 +1,6 @@
-// Monta o vídeo da Aula 2: narração (voz neural) + cenas animadas (cenas.js) + legendas sincronizadas.
-// Uso:  node montar-video.js            gera o vídeo e as legendas em prototipo/midia
-//       node montar-video.js --quadros  só salva imagens de conferência (quadros/), sem gerar o vídeo
+// Monta o vídeo de uma aula: narração (voz neural) + cenas animadas (cenas.js da aula) + legendas sincronizadas.
+// Uso:  node montar-video.js aula1             gera o vídeo em prototipo/midia e as legendas em aula1/legendas.json
+//       node montar-video.js aula1 --quadros  só salva imagens de conferência (aula1/quadros/), sem gerar o vídeo
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -8,20 +8,24 @@ const crypto = require('crypto');
 const { spawn, execFileSync } = require('child_process');
 const ffmpeg = require('ffmpeg-static');
 const { createCanvas, GlobalFonts } = require('@napi-rs/canvas');
-const roteiro = require('./conteudo.js');
-const { W, H, desenhar } = require('./cenas.js');
+const AULA = process.argv[2];
+if (!AULA || !fs.existsSync(path.join(__dirname, AULA, 'conteudo.js'))) {
+    console.error('Diga qual aula montar, por exemplo: node montar-video.js aula1');
+    process.exit(1);
+}
+const { nome: NOME, cenas: roteiro } = require(`./${AULA}/conteudo.js`);
+const { W, H, desenhar } = require(`./${AULA}/cenas.js`);
 
-const AQUI = __dirname;
+const AQUI = __dirname, PASTA = path.join(AQUI, AULA);
 const MIDIA = path.join(AQUI, '..', '..', 'prototipo', 'midia');
 const FONTES = path.join(AQUI, '..', '..', 'prototipo', 'vendor', 'fonts');
-const NOME = 'aula2-juros-simples-e-compostos';
 const VOZ = 'pt-BR-FranciscaNeural'; // voz neural da Microsoft (a mesma do "Ler em voz alta" do Edge); precisa de internet
 const RITMO = '-4%';                  // um pouco mais devagar, em tom de aula
 const FPS = 30, SR = 24000;
 const INICIO = 0.7, PAUSA = 0.38, FIM = 1.0; // silêncio no começo da cena, entre as falas e no fim da cena (s)
 
 fs.readdirSync(FONTES).forEach(f => GlobalFonts.registerFromPath(path.join(FONTES, f)));
-['audio', 'quadros'].forEach(d => fs.mkdirSync(path.join(AQUI, d), { recursive: true }));
+fs.mkdirSync(path.join(AQUI, 'audio'), { recursive: true });
 
 /* ---------- narração ---------- */
 // Cada fala vira um arquivo em audio/, com nome tirado do texto: fala que não mudou não é gerada de novo.
@@ -90,11 +94,12 @@ const silencio = seg => Buffer.alloc(Math.round(seg * SR) * 2);
 
     if (process.argv.includes('--quadros')) {
         // imagens de conferência: o meio e o fim de cada cena
+        fs.mkdirSync(path.join(PASTA, 'quadros'), { recursive: true });
         cenas.forEach((c, i) => [0.5, 0.97].forEach((f, k) => {
             quadro(c.ini + c.dur * f);
-            fs.writeFileSync(path.join(AQUI, 'quadros', `cena${i + 1}-${k ? 'fim' : 'meio'}.png`), canvas.toBuffer('image/png'));
+            fs.writeFileSync(path.join(PASTA, 'quadros', `cena${i + 1}-${k ? 'fim' : 'meio'}.png`), canvas.toBuffer('image/png'));
         }));
-        return console.log('quadros salvos em quadros/');
+        return console.log(`quadros salvos em ${AULA}/quadros/`);
     }
 
     /* ---------- áudio ---------- */
@@ -103,7 +108,7 @@ const silencio = seg => Buffer.alloc(Math.round(seg * SR) * 2);
     cab.write('RIFF', 0); cab.writeUInt32LE(36 + dados.length, 4); cab.write('WAVEfmt ', 8); cab.writeUInt32LE(16, 16);
     cab.writeUInt16LE(1, 20); cab.writeUInt16LE(1, 22); cab.writeUInt32LE(SR, 24); cab.writeUInt32LE(SR * 2, 28);
     cab.writeUInt16LE(2, 32); cab.writeUInt16LE(16, 34); cab.write('data', 36); cab.writeUInt32LE(dados.length, 40);
-    const narracao = path.join(AQUI, 'audio', 'narracao.wav');
+    const narracao = path.join(AQUI, 'audio', `narracao-${AULA}.wav`);
     fs.writeFileSync(narracao, Buffer.concat([cab, dados]));
 
     /* ---------- vídeo: cada quadro é desenhado e enviado ao ffmpeg ---------- */
@@ -124,7 +129,7 @@ const silencio = seg => Buffer.alloc(Math.round(seg * SR) * 2);
     ff.stdin.end();
     await new Promise((ok, erro) => ff.on('close', cod => cod ? erro(new Error(`ffmpeg saiu com ${cod}`)) : ok()));
 
-    fs.writeFileSync(path.join(AQUI, 'legendas.json'), JSON.stringify(legendas, null, 1));
+    fs.writeFileSync(path.join(PASTA, 'legendas.json'), JSON.stringify(legendas, null, 1));
     console.log(`\rvídeo: ${saida} (${(fs.statSync(saida).size / 1024 / 1024).toFixed(2)} MB)`);
-    console.log('legendas: legendas.json (copie para a Aula 2 em prototipo/js/dados.js se o roteiro mudou)');
+    console.log(`legendas: ${AULA}/legendas.json (rode "node atualizar-dados.js ${AULA}" para levar ao protótipo)`);
 })().catch(e => { console.error('ERRO:', e && e.message || e); process.exit(1); });
