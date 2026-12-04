@@ -33,7 +33,7 @@ Todo o acesso é **exclusivo a corretores de imóveis**. Aprovação: no mínimo
 - **Corretor** (aluno)
 - **Administrador (Master)**: cria cursos, importa notas, vê tudo
 - **Administrador Regional**: relatórios e cursos da sua Regional
-- **Revisor** (previsto em D1, ainda não implementado, ver pergunta L-02)
+- Não há perfil Revisor: o gestor decidiu que as tarefas dele ficam com os administradores (pergunta L-02)
 
 ## Documentação (`/docs`)
 
