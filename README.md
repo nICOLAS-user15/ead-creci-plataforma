@@ -58,8 +58,8 @@ As regras de negócio (60 %, liberação de aulas, prazo, reprovação) ficam em
 ### Testes
 
 ```
-node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 37 testes: regras e permissões
-node prototipo/tests/rodar-smoke.js                                              # 177 verificações no navegador (Chrome/Edge)
+node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 43 testes: regras e permissões
+node prototipo/tests/rodar-smoke.js                                              # 221 verificações no navegador (Chrome/Edge)
 ```
 
 Os dois rodam sozinhos no GitHub a cada push (aba **Actions**). O selo no topo desta página mostra o resultado do último push.
@@ -74,11 +74,13 @@ EAD-CRECI/
 ├── .github/workflows/         testes automáticos no GitHub
 ├── docs/                      requisitos, perguntas, plano, comparativo, log de prompts
 ├── apresentacao/              resumo e roteiro da demonstração da v2; apresentação da v1 em v1/
+├── ferramentas/midia-aula2/   programas que geram o vídeo e o PDF da Aula 2 (o protótipo não depende deles)
 └── prototipo/
     ├── index.html             estrutura da página (menu, barra superior, janela modal)
     ├── manual-do-aluno.html
     ├── styles.css
     ├── icone.svg
+    ├── midia/                 vídeo e PDF da Aula 2 de Matemática Financeira (exemplo da demonstração)
     ├── vendor/                Tailwind, ícones e fontes (cópias locais)
     ├── tests/                 testes das regras e de navegador
     └── js/                    carregados nesta ordem pelo index.html

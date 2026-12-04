@@ -51,6 +51,7 @@ Decisões do Nicolas para organizar os perfis na v2.0. O detalhamento fica em [p
 | D-05 | A validação de certificado por código fica só em Meus Certificados, do corretor. Sai do menu dos administradores. _Revisada em 01/12/2026: a primeira versão criava uma validação pública na tela de login, que foi retirada._ |
 | D-06 | O login continua como no EAD real: a pessoa escolhe a Regional, o perfil e informa o e-mail. O sistema confere se o e-mail está cadastrado para esse perfil e essa Regional (corretores no cadastro de corretores ativos; administradores na lista mantida pelo Master, inclusive o Master, que também tem a sua Regional). Se não combinar, o acesso é negado. _Revisada em 01/12/2026: a primeira versão tirava a escolha de perfil e Regional._ |
 | D-07 | O corretor só entra se o e-mail estiver no cadastro de corretores ativos (simulado no protótipo). |
+| D-08 | O Master pode **transformar um administrador em Corretor**, quando a pessoa é destituída do cargo. A conta sai da lista de administradores e passa a entrar como Corretor da mesma Regional, com o mesmo e-mail (04/12/2026). No protótipo o número do CRECI dessa pessoa é fictício. |
 
 ## Inconsistências editoriais (sem pergunta, só correção)
 
@@ -62,3 +63,7 @@ Decisões do Nicolas para organizar os perfis na v2.0. O detalhamento fica em [p
 1. Apresentar ao gestor as decisões de projeto do Nicolas: reassistir a aula (L-03), cadastro de corretores ativos (L-08 b) e a estrutura dos perfis (D-01 a D-07).
 2. Perguntas ainda abertas, de menor prioridade: L-10, L-13, L-17, L-18, L-19, L-20 e o tamanho máximo do PDF (L-12 c).
 3. Confirmar com o gestor o conteúdo das telas que só existem como imagem (Meus Certificados, estatísticas).
+4. Apresentar as seis ideias de outras plataformas já colocadas no protótipo (seção 11 de [perfis-e-entidades.md](perfis-e-entidades.md)) e as decisões que vieram com elas: avaliação sem o nome do aluno, avaliação só depois da aprovação e limite de 1 MB para a legenda.
+5. Perguntar se o certificado deve ter QR code com página pública de conferência. Hoje não tem (D-05), e por isso o certificado no LinkedIn sai sem link para conferir.
+6. Administrador transformado em Corretor (D-08): confirmar de onde vem o número do CRECI dessa pessoa no sistema real (cadastro do CRECI) e o que fazer se ela não for corretora ativa.
+7. Tela "Pareceres PTAM" do Master: ela vem do slide 23 de "Telas e navegação" ("Gerenciar Atividades de Cursos", RF-26), que é a fila dos trabalhos em PDF enviados pelos alunos dos cursos exclusivos. Não é o sistema PTAM. Confirmar com o gestor se a tela continua e se o nome deve mudar para "Atividades dos cursos", para não confundir.
