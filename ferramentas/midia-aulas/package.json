@@ -1,0 +1,18 @@
+{
+  "name": "midia-aulas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gera os vídeos e os PDFs das aulas de Matemática Financeira (prototipo/midia)",
+  "scripts": {
+    "video:aula1": "node montar-video.js aula1",
+    "video:aula2": "node montar-video.js aula2",
+    "pdf:aula1": "node aula1/pdf.js",
+    "pdf:aula2": "node aula2/pdf.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "ffmpeg-static": "^5.3.0",
+    "msedge-tts": "^2.1.1",
+    "pdfkit": "^0.21.0"
+  }
+}
