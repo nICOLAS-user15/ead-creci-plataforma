@@ -152,7 +152,7 @@ Em palavras:
 - Cada aula pode ter **até 3 tentativas** de exercício; vale a maior nota (L-21).
 - Uma matrícula pode ter **várias entregas de PTAM** (reapresentações sem limite, L-12), mas só uma em análise de cada vez.
 - O **certificado** só existe para matrícula aprovada, e cada um tem um código único. O que está escrito nele não muda depois da emissão, mesmo que o curso seja editado.
-- **Tudo o que é do aluno pertence à matrícula**: progresso das aulas, nota da prova, PTAM e certificado. Meus Cursos, Prova presencial, fila de PTAM e relatórios leem da mesma lista de matrículas, então mostram sempre a mesma coisa.
+- **Tudo o que é do aluno pertence à matrícula**: progresso das aulas, nota da prova, PTAM e certificado. Meus Cursos, Prova presencial, Atividades dos cursos (fila de PTAM) e relatórios leem da mesma lista de matrículas, então mostram sempre a mesma coisa.
 - As **vagas ocupadas** de uma turma são as matrículas dela.
 - A matrícula tem uma **situação**, igual em todas as telas: *Em andamento*, *Habilitado para prova* (concluiu as aulas on-line), *Aguardando PTAM* (a nota da prova já aprova, mas o PTAM ainda não foi aprovado), *Aprovado* ou *Reprovado*.
 - A matrícula reprovada **não é apagada**: fica no histórico, com a nota e o PTAM. O PTAM vale para aquela matrícula; em outra turma, o corretor envia de novo.

@@ -297,7 +297,7 @@
         const criadoPorPedido = COURSES[COURSES.length - 1];
         check('Regional aceita o pedido de criação e o curso passa a existir', COURSES.length === nCursos + 1 && criadoPorPedido.title === 'Turma X' && criadoPorPedido.regional === 'MG' && pedidoCriar.status === 'aceito', JSON.stringify(pedidoCriar.status));
         check('Master é avisado do aceite', NOTIFS.admin_master.some(n => /aceito pela CRECI-MG/.test(n.title)));
-        check('Admin Regional não vê Pareceres PTAM no menu', $('.nav-link[data-view="admin"]').hidden);
+        check('Admin Regional não vê Atividades dos cursos no menu', $('.nav-link[data-view="admin"]').hidden);
         switchView('admin');
         check('Admin Regional não acessa PTAM por URL/estado', STATE.view !== 'admin', STATE.view);
         switchView('relatorios');

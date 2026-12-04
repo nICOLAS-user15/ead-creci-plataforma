@@ -452,6 +452,6 @@ const NOTIFS = {
         { id: 'n3', icon: 'bar-chart-3', title: 'Novas inscrições', msg: '3 corretores da sua Regional se inscreveram esta semana.', time: 'Hoje, 08:12', read: false },
     ],
     admin_master: [
-        { id: 'n4', icon: 'inbox', title: 'Pareceres aguardando análise', msg: 'Há PTAMs de SP e MG esperando parecer.', time: 'Ontem, 17:40', read: false },
+        { id: 'n4', icon: 'inbox', title: 'Atividades aguardando análise', msg: 'Há trabalhos de PTAM de SP e MG esperando análise.', time: 'Ontem, 17:40', read: false },
     ],
 };
