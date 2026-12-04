@@ -89,6 +89,7 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - A apresentação da v1 saiu da página. Ela continua guardada na marcação `v1.0`.
 - O roteiro da demonstração saiu do GitHub e fica só no computador de quem apresenta, na pasta `material-local/` (ignorada pelo Git).
 - O resumo da v2 ganhou o administrador transformado em Corretor e o nome novo da tela "Atividades dos cursos".
+- Ideias de outras plataformas: a seção "Valem a pena mais tarde, no sistema real" passou a se chamar "Sugestões para o novo EAD" e recebeu o assistente com inteligência artificial; saíram a ideia de pontos, medalhas e ranking, a seção "Não recomendo agora" e as perguntas ao gestor (que seguem em `docs/lacunas-e-perguntas.md`).
 
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.
