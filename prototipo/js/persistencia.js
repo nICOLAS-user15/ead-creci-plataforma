@@ -15,13 +15,13 @@
 
 const DADOS_CHAVE = 'ead-dados';
 // Muda quando os dados de exemplo ou o formato mudam: dados guardados de outra versão são descartados.
-const DADOS_VERSAO = 'v2-2026-12-02';
+const DADOS_VERSAO = 'v2-2026-12-04b';
 const SESSAO_CHAVE = 'ead-sessao';
 
 // Listas e objetos guardados. Os nomes são os de dados.js e utilitarios.js; o conteúdo é trocado no lugar
 // (as constantes continuam apontando para a mesma lista).
-const DADOS_LISTAS = { COURSES, MATRICULAS, CERTS, PTAM_QUEUE, SENT_REPORTS, PEDIDOS, CORRETORES_ATIVOS, ADMINISTRADORES, CATEGORIAS };
-const DADOS_OBJETOS = { NOTIFS, USERS, SIM };
+const DADOS_LISTAS = { COURSES, MATRICULAS, CERTS, PTAM_QUEUE, SENT_REPORTS, PEDIDOS, CORRETORES_ATIVOS, ADMINISTRADORES, CATEGORIAS, LISTA_ESPERA };
+const DADOS_OBJETOS = { NOTIFS, USERS, SIM, VIDEO_POS };
 
 const Persistencia = { carregou: false, avisouCheio: false, desligada: false };
 

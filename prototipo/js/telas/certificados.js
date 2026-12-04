@@ -34,6 +34,7 @@ function viewCertificados() {
                             <td><span class="font-mono text-xs">${esc(c.code)}</span></td>
                             <td class="text-right whitespace-nowrap">
                                 <button class="icon-btn" title="Copiar código" aria-label="Copiar código ${esc(c.code)}" onclick="copyCode('${esc(c.code)}')"><i data-lucide="copy"></i></button>
+                                <a class="icon-btn" href="${esc(linkedinUrl(c))}" target="_blank" rel="noopener" title="Adicionar ao LinkedIn" aria-label="Adicionar o certificado de ${esc(c.courseTitle)} ao LinkedIn"><i data-lucide="linkedin"></i></a>
                                 <button class="btn btn-secondary btn-sm" onclick="openCertificate('${c.id}')"><i data-lucide="download"></i> Emitir PDF</button>
                             </td>
                         </tr>`).join('')}
@@ -89,6 +90,13 @@ function validateCertificate(event) {
     icons();
 }
 
+/* Compartilhar no LinkedIn (ideia de outras plataformas, 03/12/2026): abre o formulário "Adicionar licença ou
+   certificado" do perfil do corretor já preenchido com o curso, o CRECI, a data e o código. Nada é publicado
+   sem o corretor confirmar no LinkedIn. Sem página pública de validação, o LinkedIn mostra o código, mas não um link. */
+function linkedinUrl(cert) {
+    return Regras.linkLinkedinCertificado({ curso: cert.courseTitle, organizacao: `CRECI-${cert.regional}`, data: cert.date, codigo: cert.code });
+}
+
 function copyCode(code) {
     const done = () => showToast(`Código ${code} copiado.`, 'success');
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(done, () => showToast(`Código: ${code}`, 'info'));
@@ -124,7 +132,8 @@ function openCertificate(certId) {
             </div>
         </div>`,
         footer: `
-            <button class="btn btn-secondary" onclick="closeModal()">Fechar</button>
+            <button class="btn btn-secondary mr-auto" onclick="closeModal()">Fechar</button>
+            <a class="btn btn-secondary" href="${esc(linkedinUrl(cert))}" target="_blank" rel="noopener"><i data-lucide="linkedin"></i> Adicionar ao LinkedIn</a>
             <button class="btn btn-primary" onclick="window.print()"><i data-lucide="printer"></i> Imprimir / salvar PDF</button>`,
     });
 }

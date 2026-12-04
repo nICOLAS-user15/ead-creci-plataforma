@@ -18,7 +18,7 @@ function viewMeusCursos() {
         const schedule = turmaExam(c);
         const exam = matriculaAtiva(c.id).exam;
         const graded = exam && exam.score != null;
-        if (schedule && !graded) alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial em ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`, action: `openClassroom('${c.id}')`, label: 'Ver curso' });
+        if (schedule && !graded) alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial em ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`, action: `openExamCalendar('${c.id}')`, label: 'Adicionar à agenda' });
     });
 
     const firstName = user.name.split(' ')[0];
@@ -62,7 +62,7 @@ function viewMeusCursos() {
         ${myCerts.length ? `
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Curso</th><th>Concluído em</th><th>Carga</th><th class="text-right">Ações</th></tr></thead>
+                <thead><tr><th>Curso</th><th>Concluído em</th><th>Carga</th><th>Sua avaliação</th><th class="text-right">Ações</th></tr></thead>
                 <tbody>
                 ${myCerts.map(cert => {
                     const c = courseById(cert.courseId);
@@ -71,6 +71,7 @@ function viewMeusCursos() {
                         <td><div class="font-semibold">${esc(cert.courseTitle)}</div><div class="text-xs text-muted">${c ? esc(courseEdition(c)) : 'Curso de edições anteriores'}</div></td>
                         <td class="font-mono text-xs">${esc(cert.date)}</td>
                         <td>${cert.hours}h</td>
+                        <td>${ratingCell(cert)}</td>
                         <td class="text-right whitespace-nowrap">
                             ${c ? `<button class="btn btn-ghost btn-sm" onclick="openClassroom('${c.id}', true)"><i data-lucide="eye"></i> Consultar</button>` : ''}
                             <button class="btn btn-secondary btn-sm" onclick="openCertificate('${cert.id}')"><i data-lucide="award"></i> Certificado</button>
@@ -81,6 +82,14 @@ function viewMeusCursos() {
             </table>
         </div>` : emptyState('trophy', 'Nenhum curso concluído ainda', 'Os cursos concluídos aparecem aqui.')}
     </div>`;
+}
+
+// Avaliação do curso (ideia de outras plataformas): estrelas dadas, ou o convite para avaliar
+function ratingCell(cert) {
+    const m = cert.matriculaId ? matriculaById(cert.matriculaId) : null;
+    if (!m || !courseById(m.courseId)) return '<span class="text-xs text-muted">—</span>';
+    if (m.rating) return `<button class="link-btn stars-text" title="Alterar avaliação" aria-label="Sua nota: ${m.rating.stars} de 5. Alterar avaliação" onclick="openRating('${m.courseId}')">${starsText(m.rating.stars)}</button>`;
+    return `<button class="btn btn-gold btn-sm" onclick="openRating('${m.courseId}')"><i data-lucide="star"></i> Avaliar</button>`;
 }
 
 function enrolledRow(c) {

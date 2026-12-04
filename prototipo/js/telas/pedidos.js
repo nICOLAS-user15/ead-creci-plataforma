@@ -48,6 +48,7 @@ function requestCourseChange(tipo, course, dados, owner) {
 function lessonContentSummary(l) {
     const parts = [l.video ? `vídeo "${l.video.name}"` : 'vídeo simulado'];
     if (l.pdf) parts.push(`PDF "${l.pdf.name}"`);
+    if (l.captions) parts.push(`legenda "${l.captions.name}"`);
     if (l.text) parts.push(l.text.length > 60 ? `texto "${l.text.slice(0, 60)}…" (${l.text.length} caracteres)` : `texto "${l.text}"`);
     return `${l.title}: ${parts.join(', ')}`;
 }

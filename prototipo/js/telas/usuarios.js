@@ -1,6 +1,7 @@
 /*
  * Usuários (D-06): lista de administradores mantida pelo Administrador Master.
  * Quem está nesta lista entra como Administrador Regional ou Master; os corretores vêm do cadastro do CRECI.
+ * O Master também pode tirar o cargo de um administrador: a conta sai desta lista e passa a entrar como Corretor (04/12/2026).
  */
 'use strict';
 
@@ -9,7 +10,7 @@ const ADMIN_DRAFT_EMPTY = () => ({ nome: '', email: '', perfil: 'admin_regional'
 function viewUsuarios() {
     const d = STATE.adminDraft || (STATE.adminDraft = ADMIN_DRAFT_EMPTY());
     const regionalOptions = value => REGIONAIS.map(r => `<option value="${r.sigla}" ${value === r.sigla ? 'selected' : ''}>CRECI-${r.sigla} · ${esc(r.estado)}</option>`).join('');
-    const profileOptions = value => ['admin_regional', 'admin_master'].map(p => `<option value="${p}" ${value === p ? 'selected' : ''}>${PROFILES[p].label}</option>`).join('');
+    const profileOptions = (value, comCorretor = false) => ['admin_regional', 'admin_master', ...(comCorretor ? ['corretor'] : [])].map(p => `<option value="${p}" ${value === p ? 'selected' : ''}>${PROFILES[p].label}</option>`).join('');
     const rows = [...ADMINISTRADORES].sort((a, b) => a.regional.localeCompare(b.regional) || a.name.localeCompare(b.name));
     return `
     ${pageHeader({
@@ -31,7 +32,7 @@ function viewUsuarios() {
                             return `
                         <tr>
                             <td><div class="font-semibold">${esc(a.name)}${me ? ' <span class="badge badge-primary">você</span>' : ''}</div><div class="text-[11px] text-muted font-mono">${esc(a.email)}@creci.org.br</div></td>
-                            <td><select class="select" aria-label="Perfil de ${esc(a.name)}" onchange="updateAdmin('${esc(a.email)}', 'perfil', this.value)" ${me ? 'disabled' : ''}>${profileOptions(a.perfil)}</select></td>
+                            <td><select class="select" aria-label="Perfil de ${esc(a.name)}" onchange="updateAdmin('${esc(a.email)}', 'perfil', this.value)" ${me ? 'disabled' : ''}>${profileOptions(a.perfil, !me)}</select></td>
                             <td><select class="select" aria-label="Regional de ${esc(a.name)}" onchange="updateAdmin('${esc(a.email)}', 'regional', this.value)" ${me ? 'disabled' : ''}>${regionalOptions(a.regional)}</select></td>
                             <td class="text-right"><button class="icon-btn" aria-label="Remover ${esc(a.name)}" title="${me ? 'Você não pode remover a si mesmo' : 'Remover'}" onclick="removeAdmin('${esc(a.email)}')" ${me ? 'disabled' : ''}><i data-lucide="trash-2"></i></button></td>
                         </tr>`;
@@ -77,6 +78,7 @@ function updateAdmin(email, key, value) {
     if (!can('usuarios.gerenciar') || email === STATE.emailLocal) return;
     const a = ADMINISTRADORES.find(x => x.email === email);
     if (!a) return;
+    if (key === 'perfil' && value === 'corretor') return askDemoteAdmin(email);
     a[key] = value;
     showToast(`${a.name}: ${key === 'perfil' ? PROFILES[value].label : `CRECI-${value}`}. Vale a partir do próximo login.`, 'success');
     refresh();
@@ -88,5 +90,39 @@ function removeAdmin(email) {
     if (i < 0) return;
     const [a] = ADMINISTRADORES.splice(i, 1);
     showToast(`${a.name} removido(a). Não entra mais como administrador.`, 'info');
+    refresh();
+}
+
+/*
+ * Administrador destituído do cargo: a conta deixa de ser de administrador e passa a entrar como Corretor,
+ * na mesma Regional. No protótipo o número do CRECI é fictício; no sistema real ele vem do cadastro do CRECI.
+ */
+function askDemoteAdmin(email) {
+    const a = ADMINISTRADORES.find(x => x.email === email);
+    if (!a || !can('usuarios.gerenciar') || email === STATE.emailLocal) return;
+    refresh(); // a lista volta a mostrar o perfil atual; a troca só vale depois da confirmação
+    openModal({
+        title: 'Transformar em Corretor',
+        icon: 'user-minus',
+        body: `<p class="text-sm mb-2"><b>${esc(a.name)}</b> deixa de ser ${PROFILES[a.perfil].label} da CRECI-${a.regional}.</p>
+               <ul class="text-sm list-disc pl-5 space-y-1">
+                   <li>A conta sai da lista de administradores e perde o acesso às telas de gestão.</li>
+                   <li>No próximo login, entra como <b>Corretor de Imóveis</b> da CRECI-${a.regional}, com o mesmo e-mail.</li>
+                   <li>Os cursos, notas e relatórios da Regional continuam como estão.</li>
+               </ul>`,
+        footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal(); refresh()">Voltar</button>
+                 <button class="btn btn-danger" onclick="demoteAdmin('${esc(a.email)}')"><i data-lucide="user-minus"></i> Transformar em Corretor</button>`,
+    });
+}
+function demoteAdmin(email) {
+    if (!can('usuarios.gerenciar') || email === STATE.emailLocal) return;
+    const i = ADMINISTRADORES.findIndex(x => x.email === email);
+    if (i < 0) return;
+    const [a] = ADMINISTRADORES.splice(i, 1);
+    if (!CORRETORES_ATIVOS.some(c => c.email === a.email)) {
+        CORRETORES_ATIVOS.push({ email: a.email, name: a.name, creci: `${700000 + Number(a.matricula || 0)}-F`, regional: a.regional });
+    }
+    closeModal();
+    showToast(`${a.name} agora é Corretor de Imóveis da CRECI-${a.regional}. Vale a partir do próximo login.`, 'success');
     refresh();
 }

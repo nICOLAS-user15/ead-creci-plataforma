@@ -193,6 +193,78 @@ function bankQuestions(courseId, idx) {
 COURSES.forEach(c => c.lessons.forEach((l, idx) => { l.questions = l.quiz && l.type !== 'presencial' ? bankQuestions(c.id, idx) : []; }));
 
 /*
+ * Aula 2 de Matemática Financeira, usada na demonstração: tem vídeo, PDF de apoio, legendas e exercício de verdade.
+ * Os arquivos ficam fixos na pasta prototipo/midia (não dependem do navegador, por isso não têm fileKey).
+ * Legendas (acessibilidade): falas com tempo de início e fim, em segundos. Quem cria o curso envia um arquivo
+ * .vtt ou .srt; a transcrição da aula é montada a partir delas.
+ */
+Object.assign(courseById('c1').lessons[1], {
+    duration: '3min',
+    video: { name: 'aula2-juros-simples-e-compostos.mp4', size: 7146504, url: 'midia/aula2-juros-simples-e-compostos.mp4', duration: '3min' },
+    pdf: { name: 'aula2-juros-simples-e-compostos.pdf', size: 7455, url: 'midia/aula2-juros-simples-e-compostos.pdf' },
+    captions: {
+        name: 'aula2-juros-simples-e-compostos.vtt',
+        cues: [
+            [0.7, 2.5, "Olá! Que bom ter você aqui."],
+            [2.5, 9.3, "Hoje, a gente vai entender, de um jeito simples, a diferença entre juros simples e juros compostos."],
+            [9.4, 15.3, "E, mais importante: como isso ajuda você a orientar o seu cliente na hora de financiar um imóvel."],
+            [16.7, 19.4, "Antes de tudo, vamos combinar alguns nomes."],
+            [19.4, 24.2, "O capital (C) é o valor inicial: o dinheiro que foi aplicado ou financiado."],
+            [24.3, 29.6, "A taxa (i) é o percentual de juros cobrado a cada período. Por exemplo, 1% ao mês."],
+            [29.6, 32.5, "E o prazo (n) é a quantidade de períodos."],
+            [32.6, 35.9, "Os juros (J) são o quanto esse dinheiro rendeu, ou custou."],
+            [35.9, 39.5, "E o montante (M) é o total no fim: o capital mais os juros."],
+            [40.9, 43.1, "Vamos começar pelos juros simples."],
+            [43.1, 47.2, "Aqui, os juros são calculados sempre sobre o capital inicial."],
+            [47.3, 49.9, "Imagine R$ 100 mil, a 1% ao mês."],
+            [49.9, 54.9, "Todo mês, rendem os mesmos R$ 1.000. Nem mais, nem menos."],
+            [55, 60.6, "Depois de 12 meses, são R$ 12 mil de juros, e um montante de R$ 112 mil."],
+            [62, 64.3, "Nos juros compostos, a história muda."],
+            [64.3, 68.8, "Os juros de cada mês passam a fazer parte da conta do mês seguinte."],
+            [68.9, 71.2, "No primeiro mês, rendem R$ 1.000."],
+            [71.2, 75.9, "No segundo, a taxa já incide sobre R$ 101 mil. E assim por diante."],
+            [75.9, 78.3, "É o famoso \"juros sobre juros\"."],
+            [78.4, 86.7, "Com os mesmos números, depois de 12 meses, o montante chega a R$ 112.682,50."],
+            [88.1, 92.4, "Parece pouca diferença, não é? E no começo, é mesmo."],
+            [92.4, 95.7, "Em 6 meses, são pouco mais de R$ 150."],
+            [95.8, 98.3, "Mas olhe o que acontece com o tempo."],
+            [98.3, 101.8, "Em 5 anos, a diferença já passa de R$ 21 mil."],
+            [101.9, 104.6, "E em 10 anos, ela ultrapassa R$ 110 mil."],
+            [104.6, 108.8, "Quanto maior o prazo, mais os juros compostos se afastam."],
+            [110.2, 112.8, "E por que isso importa para você, corretor?"],
+            [112.8, 116.4, "Porque o financiamento imobiliário usa juros compostos."],
+            [116.5, 121.7, "Veja um exemplo: um financiamento de R$ 300 mil, com parcelas fixas."],
+            [121.7, 126.6, "Ao passar de 20 para 30 anos, a parcela cai menos de R$ 300."],
+            [126.7, 130.2, "Só que o total de juros sobe cerca de R$ 240 mil."],
+            [130.2, 136, "Por isso, mostre sempre ao cliente as duas coisas: a parcela e o total pago."],
+            [137.4, 142.5, "Mais um cuidado: 1% ao mês não é a mesma coisa que 12% ao ano."],
+            [142.6, 147.4, "Como os juros se acumulam, a taxa efetiva chega a 12,68% ao ano."],
+            [147.4, 152.4, "Ao comparar propostas, compare sempre taxas do mesmo período."],
+            [152.5, 156.9, "Na próxima aula, vamos fazer essa conta juntos, na HP12C."],
+            [158.3, 163.8, "Então, para resumir: nos juros simples, os juros incidem sempre sobre o capital inicial."],
+            [163.8, 166.7, "Nos compostos, sobre o montante acumulado."],
+            [166.8, 169.4, "E é o prazo que faz a diferença crescer."],
+            [169.5, 174.7, "Agora é com você: responda o exercício desta aula. São até 3 tentativas."],
+            [174.7, 180.4, "O material de apoio, em PDF, está logo abaixo do vídeo. Até a próxima aula!"],
+        ].map(([ini, fim, texto]) => ({ ini, fim, texto })),
+    },
+    questions: [
+        { q: 'R$ 10.000,00 aplicados a juros simples de 2% ao mês, por 5 meses, rendem quanto de juros?', options: ['R$ 1.000,00', 'R$ 1.040,40', 'R$ 200,00'], answer: 0 },
+        { q: 'Nos juros compostos, os juros de cada mês são calculados sobre:', options: ['O capital inicial, sempre', 'O montante do mês anterior (capital + juros acumulados)', 'Apenas os juros do mês anterior'], answer: 1 },
+        { q: 'Uma taxa de 1% ao mês, com juros compostos, equivale a quanto ao ano?', options: ['Exatamente 12% ao ano', 'Cerca de 12,68% ao ano', 'Cerca de 10% ao ano'], answer: 1 },
+    ],
+});
+
+/*
+ * Onde cada pessoa parou o vídeo de cada aula (continuar de onde parou).
+ * Chave: e-mail|curso|aula. Valor: segundos.
+ */
+const VIDEO_POS = {
+    'monteiro.lobato|c1|l2': 62, // o Monteiro parou a Aula 2 em 01:02, no começo dos juros compostos
+};
+function videoPosKey(courseId, lessonId, email = STATE.emailLocal) { return `${email}|${courseId}|${lessonId}`; }
+
+/*
  * MATRÍCULAS: a inscrição de um corretor em um curso (e na turma, no Exclusivo).
  * É a lista única de onde todas as telas leem: Meus Cursos, Prova presencial, PTAM, relatórios e certificados.
  *   corretor     e-mail (sem @creci.org.br) de quem está no cadastro de corretores ativos
@@ -264,6 +336,21 @@ M('leandro.veiga',  'x4', { turma: 't1', de: '2026-09-04', feitas: 'todas' });
 M('patricia.gomes', 'x4', { turma: 't1', de: '2026-09-06', feitas: 'todas' });
 M('roberto.mendes', 'x4', { turma: 't1', de: '2026-09-11', feitas: 2 });
 const mMarianaX5 = M('mariana.teixeira', 'x5', { turma: 't1', de: '2026-04-06', ate: '2026-09-28', status: 'aprovado', pct: 90, feitas: 'todas', nota: 90, notaEm: '28/09/2026' });
+
+/*
+ * Avaliação do curso pelo aluno (m.rating): nota de 1 a 5 e comentário opcional, dada depois da aprovação.
+ * Os administradores veem as notas e os comentários sem o nome de quem avaliou.
+ * O Monteiro Lobato ainda não avaliou "Fotografia de Imóveis", para a demonstração.
+ */
+[
+    [mJoaoC2, 5, 'Muito prático. Os exemplos de contrato ajudaram no dia a dia.'],
+    [mBeatrizC2, 4, 'Bom conteúdo, mas a aula de Registro de Imóveis poderia ter mais exemplos.'],
+    [mEduardoC9, 5, ''],
+    [mFabianaC10, 4, 'Gostei das simulações de negociação.'],
+    [mAnaC10, 5, 'Excelente! Uso as técnicas de fechamento toda semana.'],
+    [mHelenaX1, 4, 'A prova presencial foi bem organizada.'],
+    [mMarianaX5, 3, 'Conteúdo bom, mas as aulas são longas demais para assistir no celular.'],
+].forEach(([m, stars, comment]) => { m.rating = { stars, comment, at: fmtDay(dayOfIso('2026-11-20')) }; });
 
 // Vagas ocupadas de cada turma = matrículas da turma (o reprovado continua contando na turma em que esteve)
 COURSES.forEach(c => (c.turmas || []).forEach(t => { t.seatsTaken = MATRICULAS.filter(m => m.courseId === c.id && m.turmaId === t.id).length; }));
@@ -346,6 +433,14 @@ const SENT_REPORTS = [];
 
 // Pedidos do Master para cursos das Regionais (D-02). Preenchido durante a sessão (telas/pedidos.js).
 const PEDIDOS = [];
+
+/*
+ * Avise-me quando abrir turma: corretores que pediram aviso porque não havia turma com inscrição aberta e vaga.
+ * Quando uma turma passa a aceitar a inscrição deles, recebem a notificação e saem da lista (cursos.js).
+ * Exemplo: três corretores de SP esperando nova turma de "Vendas de Alto Padrão" (turma lotada).
+ */
+const LISTA_ESPERA = ['helena.barbosa', 'igor.fontana', 'joao.silva']
+    .map((corretor, i) => ({ id: `w${i + 1}`, courseId: 'x2', corretor, since: fmtDay(dayOfIso(`2026-11-${String(20 + i).padStart(2, '0')}`)) }));
 
 // Notificações por perfil. Com "regional", só o usuário daquela Regional vê; com "to", só aquela pessoa (corretores).
 const NOTIFS = {

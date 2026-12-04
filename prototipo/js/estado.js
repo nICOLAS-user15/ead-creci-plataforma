@@ -18,6 +18,7 @@ function estadoDaSessao() {
         report: { q: '', from: '', to: '', courses: [], results: [], regionals: [] },
         courseDraft: null,
         adminDraft: null,
+        ratingDraft: null,
     };
 }
 

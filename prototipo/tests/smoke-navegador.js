@@ -183,6 +183,17 @@
         check('Master adiciona Administrador Regional', ADMINISTRADORES.some(a => a.email === 'marcos.lima' && a.regional === 'PR'));
         removeAdmin('ricardo.alves');
         check('Master não remove a si mesmo', ADMINISTRADORES.some(a => a.email === 'ricardo.alves'));
+        // Administrador destituído do cargo vira Corretor (04/12/2026)
+        Object.assign(STATE.adminDraft, { nome: 'Paula Reis', email: 'paula.reis', perfil: 'admin_regional', regional: 'PR' });
+        addAdmin();
+        check('lista de perfis oferece Corretor, menos para o próprio Master', $$('#users-tbody select[aria-label^="Perfil"]').every(s => !!s.querySelector('option[value="corretor"]') === !s.disabled));
+        updateAdmin('paula.reis', 'perfil', 'corretor');
+        check('transformar em Corretor pede confirmação', $('#modal').classList.contains('active') && ADMINISTRADORES.some(a => a.email === 'paula.reis'));
+        demoteAdmin('paula.reis');
+        check('administrador destituído vira Corretor da mesma Regional', !ADMINISTRADORES.some(a => a.email === 'paula.reis') && corretorByEmail('paula.reis')?.regional === 'PR' && !$('#modal').classList.contains('active'));
+        check('ex-administrador entra como Corretor e não mais como administrador', Permissoes.conferirAcesso({ perfil: 'corretor', regional: 'PR', email: 'paula.reis' }, CORRETORES_ATIVOS, ADMINISTRADORES).ok && !Permissoes.conferirAcesso({ perfil: 'admin_regional', regional: 'PR', email: 'paula.reis' }, CORRETORES_ATIVOS, ADMINISTRADORES).ok);
+        demoteAdmin('ricardo.alves');
+        check('Master não transforma a si mesmo em Corretor', ADMINISTRADORES.some(a => a.email === 'ricardo.alves'));
         switchView('relatorios');
         switchView('catalogo');
         check('Master lista cursos de todas as Regionais', ['SP', 'RJ', 'MG', 'PR', Permissoes.NACIONAL].every(d => visibleCourses().some(c => Permissoes.donoDoCurso(c) === d)));
@@ -531,6 +542,119 @@
         localStorage.setItem(DADOS_CHAVE, JSON.stringify({ versao: 'antiga', listas: {}, objetos: {} }));
         check('dados de uma versão antiga do protótipo são descartados', !carregarDados() && !localStorage.getItem(DADOS_CHAVE) && MATRICULAS.length === nMat);
         salvarDados();
+
+        /* ===== Ideias de outras plataformas (03/12/2026) ===== */
+        await loginAs('corretor');
+
+        // Aula 2 de Matemática Financeira: vídeo de verdade, PDF de apoio, legendas e perguntas sobre juros (arquivos em prototipo/midia)
+        openClassroom('c1', true); openLesson(1);
+        const aula2 = courseById('c1').lessons[1];
+        check('Aula 2 toca o vídeo da pasta midia', $('#lesson-video')?.getAttribute('src') === 'midia/aula2-juros-simples-e-compostos.mp4' && !$('#mock-player'), $('#lesson-video')?.getAttribute('src'));
+        check('vídeo da Aula 2 tem a faixa de legendas em português', $('#lesson-video track')?.getAttribute('kind') === 'subtitles' && /^blob:/.test($('#lesson-video track')?.getAttribute('src') || ''));
+        check('Aula 2 mostra onde o corretor parou (01:02)', /Você parou em\s*01:02/.test($('#resume-note')?.textContent || ''), $('#resume-note')?.textContent);
+        check('transcrição da Aula 2 com os 41 trechos do vídeo', $$('.transcript-cue').length === 41 && /juros sobre juros/.test($('.transcript').textContent));
+        check('PDF de apoio da Aula 2 abre a partir da pasta midia', !!$('a.file-pill[href="midia/aula2-juros-simples-e-compostos.pdf"]'));
+        check('exercício da Aula 2 pergunta sobre juros', aula2.questions.length === 3 && aula2.questions.every(q => /juros/i.test(q.q)), JSON.stringify(aula2.questions.map(q => q.q)));
+        videoProgress({ currentTime: 93.4 });
+        check('assistir guarda a posição e destaca o trecho da transcrição', VIDEO_POS[videoPosKey('c1', 'l2')] === 93 && /6 meses/.test($('.transcript-cue.current')?.textContent || ''), $('.transcript-cue.current')?.textContent);
+        restartVideo();
+        check('"Começar do início" no vídeo de verdade zera a posição', VIDEO_POS[videoPosKey('c1', 'l2')] === 0 && !$('#resume-note'));
+        closeModal();
+        check('a posição do vídeo é de cada pessoa', videoPosKey('c1', 'l2') === 'monteiro.lobato|c1|l2' && VIDEO_POS['ana.costa|c1|l2'] === undefined);
+
+        // Vídeo simulado (aula sem vídeo enviado): toca, continua de onde parou e mostra legendas. Aula 3 de Matemática Financeira.
+        courseById('c1').lessons[2].captions = { name: 'teste.vtt', cues: [{ ini: 0, fim: 300, texto: 'Conhecendo a HP12C' }, { ini: 300, fim: 600, texto: 'A tecla CHS troca o sinal' }, { ini: 600, fim: 2100, texto: 'A tecla FV calcula o valor futuro' }] };
+        VIDEO_POS[videoPosKey('c1', 'l3')] = 720;
+        openClassroom('c1', true); openLesson(2);
+        check('aula mostra onde o corretor parou o vídeo (12:00)', /Você parou em\s*12:00/.test($('#resume-note')?.textContent || '') && $('#mock-time').textContent === '12:00', $('#resume-note')?.textContent);
+        check('legenda da fala daquele momento aparece sobre o vídeo', /tecla FV/.test($('#mock-caption').textContent) && !$('#mock-caption').hidden, $('#mock-caption').textContent);
+        check('transcrição da aula com todos os trechos', $$('.transcript-cue').length === 3);
+        seekVideo(360);
+        check('clicar num trecho da transcrição leva o vídeo até ele', $('#mock-time').textContent === '06:00' && VIDEO_POS[videoPosKey('c1', 'l3')] === 360 && /CHS/.test($('#mock-caption').textContent), $('#mock-caption').textContent);
+        mockToggleCc();
+        check('botão CC esconde a legenda', $('#mock-caption').hidden);
+        mockToggleCc();
+        mockTogglePlay();
+        await sleep(700);
+        mockTogglePlay();
+        const posTocada = VIDEO_POS[videoPosKey('c1', 'l3')];
+        check('vídeo simulado toca e a posição fica guardada', posTocada > 360 && !STATE.classroom.mock.playing, String(posTocada));
+        backToLessons(); openLesson(2);
+        check('ao voltar à aula, continua de onde parou', $('#mock-time').textContent === Regras.formatarTempo(posTocada) && !!$('#resume-note'));
+        restartVideo();
+        check('"Começar do início" zera a posição', VIDEO_POS[videoPosKey('c1', 'l3')] === 0 && !$('#resume-note') && $('#mock-time').textContent === '00:00');
+        closeModal();
+        courseById('c1').lessons[2].captions = null;
+
+        // Avaliação do curso pelo aluno
+        switchView('meus-cursos');
+        check('curso concluído sem avaliação mostra o botão Avaliar', $$('#view-root [onclick="openRating(\'c3\')"]').length === 1);
+        openRating('c3');
+        saveRating();
+        check('avaliação sem estrelas é recusada', !matriculaAprovada('c3').rating && $('#modal').classList.contains('active'));
+        setRatingStars(4);
+        $('#rating-comment').value = 'Aprendi a usar a luz natural nas fotos.';
+        saveRating();
+        check('avaliação fica guardada na matrícula aprovada', matriculaAprovada('c3').rating?.stars === 4 && /luz natural/.test(matriculaAprovada('c3').rating.comment), JSON.stringify(matriculaAprovada('c3').rating));
+        check('Meus Cursos mostra as estrelas dadas', /★★★★☆/.test($('#view-root').textContent));
+
+        // Certificado no LinkedIn
+        switchView('certificados');
+        check('cada certificado tem o botão do LinkedIn', $$('#view-root a[href*="linkedin.com/profile/add"]').length === myCertificates().length);
+        const certC3 = myCertificates().find(c => c.courseId === 'c3');
+        openCertificate(certC3.id);
+        const lk = new URL($('#modal-footer a[href*="linkedin"]').href);
+        check('LinkedIn abre com curso, CRECI e código preenchidos', lk.searchParams.get('name') === certC3.courseTitle && lk.searchParams.get('organizationName') === 'CRECI-SP' && lk.searchParams.get('certId') === certC3.code, lk.href);
+        closeModal();
+
+        // Prova presencial na agenda (aluno da Turma SP 2026.2, prova agendada e sem nota)
+        await loginAs('corretor', 'SP', 'marcos.pereira');
+        switchView('meus-cursos');
+        check('aviso da prova oferece "Adicionar à agenda"', $$('#view-root [onclick="openExamCalendar(\'x1\')"]').length === 1);
+        openExamCalendar('x1');
+        const gLink = new URL($('#modal-body a[href*="calendar.google.com"]').href);
+        check('Google Agenda recebe data, horário (3 h de prova) e local', gLink.searchParams.get('dates') === '20261128T090000/20261128T120000' && /Rua Pamplona/.test(gLink.searchParams.get('location')), gLink.href);
+        check('Outlook e arquivo .ics também são oferecidos', !!$('#modal-body a[href*="outlook.office.com"]') && /\.ics/.test($('#modal-body').textContent));
+        check('arquivo .ics da prova traz o lembrete de um dia antes', /TRIGGER:-P1D/.test(Regras.gerarIcs(examEvent(courseById('x1')))));
+        closeModal();
+
+        // Avise-me quando abrir turma (Perícia Judicial, CRECI-PR: inscrições encerradas)
+        await loginAs('corretor', 'PR', 'fabiana.rocha');
+        switchView('catalogo');
+        check('curso sem turma aberta oferece "Avise-me"', /joinWaitlist\('x5'\)/.test($('#catalog-grid').innerHTML));
+        joinWaitlist('x5');
+        check('corretor entra na lista de espera', !!waitlistEntry('x5') && /leaveWaitlist\('x5'\)/.test($('#catalog-grid').innerHTML));
+        joinWaitlist('x5');
+        check('não entra duas vezes na mesma lista', LISTA_ESPERA.filter(e => e.courseId === 'x5').length === 1);
+        await loginAs('admin_regional', 'PR', 'eliane.kowalski');
+        switchView('catalogo');
+        check('Regional vê quantos esperam turma no cartão do curso', /1 esperando turma/.test($('#catalog-grid').textContent));
+        editCourse('x5');
+        draftTab('inscricao');
+        check('ao editar, o Regional é lembrado de quem pediu aviso', /pediram aviso quando abrir uma turma/.test($('#view-root').textContent));
+        STATE.courseDraft.turmas.push({ name: '', seats: 25, seatsTaken: 0, enrollFrom: dia(-1), enrollTo: dia(30), classFrom: dia(31), classTo: dia(90), closed: false, exam: null });
+        saveCourse();
+        check('turma nova com inscrição aberta avisa quem pediu e o tira da lista', !waitlistEntry('x5', 'fabiana.rocha') && NOTIFS.corretor.some(n => n.to === 'fabiana.rocha' && n.title === 'Inscrições abertas' && /Perícia Judicial/.test(n.msg)), JSON.stringify(courseById('x5').turmas.map(t => [t.name, t.enrollFrom, t.enrollTo])));
+        check('lista de espera de curso encerrado continua esperando', waitlistCount('x2') === 3 && courseById('x2').closed);
+
+        // Legenda enviada por quem cria o curso
+        STATE.courseDraft = COURSE_DRAFT_EMPTY();
+        switchView('criar-curso');
+        draftLessonCaptions(0, { files: [new File(['WEBVTT\n\n00:00.000 --> 00:02.000\nBoas-vindas\n\n00:02.000 --> 00:05.000\nVamos começar'], 'aula1.vtt', { type: 'text/vtt' })], value: 'x' });
+        await sleep(150);
+        check('legenda .vtt enviada vira falas da aula', STATE.courseDraft.lessons[0].captions?.cues.length === 2 && /aula1\.vtt/.test($('#view-root').textContent), JSON.stringify(STATE.courseDraft.lessons[0].captions));
+        draftLessonCaptions(0, { files: [new File(['texto qualquer'], 'errada.srt', { type: '' })], value: 'x' });
+        await sleep(150);
+        check('arquivo de legenda sem tempos é recusado', STATE.courseDraft.lessons[0].captions?.name === 'aula1.vtt');
+
+        // Relatório: avaliações sem o nome do aluno
+        await loginAs('admin_master');
+        switchView('relatorios'); setReportTab('nacionais');
+        const painel = $('#ratings-panel')?.textContent || '';
+        check('relatório mostra a nota média e os comentários do curso', /Fotografia de Imóveis/.test(painel) && /luz natural/.test(painel) && /Direito Imobiliário/.test(painel), painel.slice(0, 200));
+        check('comentários aparecem sem o nome de quem avaliou', !/Monteiro|Beatriz|João/.test(painel));
+        check('catálogo do Master mostra a nota média do curso', (switchView('catalogo'), /4,5 \(2\)/.test($('#catalog-grid').textContent)), $('#catalog-grid').textContent.match(/\d,\d \(\d+\)/g)?.join(' '));
+        STATE.courseDraft = COURSE_DRAFT_EMPTY();
 
         // foco preso no modal
         await loginAs('corretor');

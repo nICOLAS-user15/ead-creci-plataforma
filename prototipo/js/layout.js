@@ -158,5 +158,6 @@ function refresh() {
     if (main) main.scrollTop = top;
     updatePtamCount();
     updateRequestCount();
+    notifyWaitlist(); // avise-me: quem pediu aviso e já pode se inscrever é notificado (cursos.js)
     salvarDados(); // depois de cada ação, os dados ficam guardados no navegador (persistencia.js)
 }

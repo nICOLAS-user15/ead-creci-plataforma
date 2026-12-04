@@ -130,6 +130,25 @@ function courseAdminActions(c) {
         <button class="icon-btn" title="Excluir" aria-label="Excluir ${esc(c.title)}" onclick="deleteCourse('${c.id}')"><i data-lucide="trash-2"></i></button>`;
 }
 
+/* Avise-me quando abrir turma (ideia de outras plataformas, 03/12/2026) */
+function waitlistButton(c, offer) {
+    if (!Regras.podeEntrarNaListaEspera(offer.motivo)) return '';
+    return waitlistEntry(c.id)
+        ? `<button class="btn btn-ghost btn-sm" onclick="leaveWaitlist('${c.id}')" title="Você será avisado quando abrir uma turma. Clique para cancelar o aviso."><i data-lucide="bell-ring"></i> Aviso pedido</button>`
+        : `<button class="btn btn-gold btn-sm" onclick="joinWaitlist('${c.id}')" title="Receba uma notificação quando abrir uma turma com inscrição"><i data-lucide="bell"></i> Avise-me</button>`;
+}
+
+/* Para quem administra: corretores esperando turma e a nota média dada pelos alunos */
+function adminCourseExtras(c) {
+    const waiting = waitlistCount(c.id);
+    const notas = MATRICULAS.filter(m => m.courseId === c.id && m.rating).map(m => m.rating.stars);
+    const r = Regras.resumoAvaliacoes(notas);
+    return [
+        waiting ? `<span title="Corretores que pediram aviso quando abrir turma"><i data-lucide="bell-ring"></i> ${waiting} esperando turma</span>` : '',
+        r.total ? `<span title="Nota média dada pelos alunos"><i data-lucide="star"></i> ${fmtMedia(r.media)} (${r.total})</span>` : '',
+    ].join('');
+}
+
 function courseCard(c) {
     const excl = c.type === 'exclusivo';
     const status = courseStatus(c.id);
@@ -153,7 +172,7 @@ function courseCard(c) {
         action = `<button class="btn btn-primary btn-sm" onclick="openClassroom('${c.id}')"><i data-lucide="play-circle"></i> Continuar</button>`;
     } else if (excl) {
         action = blocked
-            ? `<button class="btn btn-secondary btn-sm" disabled>${blocked}</button>`
+            ? `<span class="text-[11px] text-muted text-right">${blocked}</span>${waitlistButton(c, offer)}`
             : `<button class="btn btn-gold btn-sm" onclick="enrollCourse('${c.id}')"><i data-lucide="plus"></i> Inscrever-se</button>`;
     } else {
         action = `<button class="btn btn-primary btn-sm" onclick="enrollCourse('${c.id}')"><i data-lucide="plus"></i> Inscrever-se</button>`;
@@ -180,6 +199,7 @@ function courseCard(c) {
                 <span><i data-lucide="list-video"></i> ${c.lessons.length} aulas</span>
                 <span><i data-lucide="${excl ? 'map-pin' : 'monitor'}"></i> ${esc(c.modality)}</span>
                 ${excl ? `<span><i data-lucide="users"></i> ${seatsTaken}/${seats} vagas</span>` : ''}
+                ${!student ? adminCourseExtras(c) : ''}
             </div>
             ${excl ? `<div class="text-[11px] text-muted mb-3 flex items-center gap-1.5"><i data-lucide="info" style="width:13px;height:13px"></i> Prova presencial${c.requiresPtam ? ' + envio do PTAM em PDF' : ''}</div>` : ''}
             <div class="mt-auto pt-3 border-t border-line flex items-center justify-between gap-2">

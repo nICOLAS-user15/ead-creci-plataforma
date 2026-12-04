@@ -260,3 +260,93 @@ test('situação da matrícula é a mesma em todas as telas (inclui "aguardando 
     assert.equal(R.situacaoMatricula(m({ exclusivo: false })), 'andamento'); // Padrão não tem prova presencial
     assert.equal(R.resumoRelatorio([{ result: 'aguardando-ptam' }, { result: 'habilitado' }, { result: 'aprovado' }]).emCurso, 2);
 });
+
+/* ===== Ideias de outras plataformas (03/12/2026) ===== */
+
+test('continuar o vídeo de onde parou: retoma do ponto, mas recomeça se mal começou ou se já estava no fim', () => {
+    assert.equal(R.duracaoEmSegundos('30min'), 1800);
+    assert.equal(R.duracaoEmSegundos('1h05min'), 3900);
+    assert.equal(R.duracaoEmSegundos('3h'), 10800);
+    assert.equal(R.duracaoEmSegundos('45s'), 45);
+    assert.equal(R.duracaoEmSegundos('meia hora'), null);
+    assert.equal(R.formatarTempo(720), '12:00');
+    assert.equal(R.formatarTempo(3723), '1:02:03');
+    assert.equal(R.posicaoParaRetomar(720, 1800), 720);
+    assert.equal(R.posicaoParaRetomar(720.8, 1800), 720);
+    assert.equal(R.posicaoParaRetomar(3, 1800), 0);      // mal começou
+    assert.equal(R.posicaoParaRetomar(1797, 1800), 0);   // já estava no fim
+    assert.equal(R.posicaoParaRetomar(undefined, 1800), 0);
+    assert.equal(R.posicaoParaRetomar(720, Infinity), 720); // vídeo de verdade antes de saber a duração
+});
+
+test('legendas: lê .vtt e .srt, monta o .vtt do player e acha a fala de cada momento', () => {
+    const srt = R.lerLegenda('1\r\n00:00:01,500 --> 00:00:04,000\r\nOlá <i>turma</i>\r\n\r\n2\r\n00:00:05,000 --> 00:00:07,000\r\nSegunda fala\r\n');
+    assert.deepEqual(srt.legendas, [{ ini: 1.5, fim: 4, texto: 'Olá turma' }, { ini: 5, fim: 7, texto: 'Segunda fala' }]);
+    const vtt = R.lerLegenda('WEBVTT\n\n00:01.000 --> 00:03.250 align:start\nPrimeira\nlinha dupla\n\nNOTE comentário\n\n01:00:00.000 --> 01:00:02.000\nDepois de uma hora');
+    assert.equal(vtt.legendas.length, 2);
+    assert.equal(vtt.legendas[0].texto, 'Primeira linha dupla');
+    assert.equal(vtt.legendas[1].ini, 3600);
+    assert.ok(R.lerLegenda('isto não é legenda').erro);
+    assert.ok(R.lerLegenda('00:00:05,000 --> 00:00:02,000\nfim antes do início').erro);
+    assert.equal(R.gerarVtt([{ ini: 1, fim: 3.25, texto: 'Oi' }]), 'WEBVTT\n\n00:00:01.000 --> 00:00:03.250\nOi\n');
+    assert.equal(R.legendaNoTempo(srt.legendas, 2).texto, 'Olá turma');
+    assert.equal(R.legendaNoTempo(srt.legendas, 4.5), null); // entre duas falas
+    assert.equal(R.validarArquivoAula('legenda', { nome: 'aula1.srt', tipo: '', tamanho: 2000 }), null);
+    assert.match(R.validarArquivoAula('legenda', { nome: 'aula1.docx', tipo: '', tamanho: 2000 }), /\.vtt ou \.srt/);
+    assert.match(R.validarArquivoAula('legenda', { nome: 'aula1.vtt', tipo: 'text/vtt', tamanho: 2 * 1024 * 1024 }), /limite de 1 MB/);
+});
+
+test('avaliação do curso: nota de 1 a 5, comentário até 500 caracteres; média com uma casa', () => {
+    assert.equal(R.validarAvaliacao({ estrelas: 5, comentario: '' }), null);
+    assert.match(R.validarAvaliacao({ estrelas: 0 }), /1 a 5/);
+    assert.match(R.validarAvaliacao({ estrelas: 6 }), /1 a 5/);
+    assert.match(R.validarAvaliacao({ estrelas: 4.5 }), /1 a 5/);
+    assert.match(R.validarAvaliacao({ estrelas: 4, comentario: 'x'.repeat(501) }), /500/);
+    const r = R.resumoAvaliacoes([5, 4, 4, 'x', 6]);
+    assert.equal(r.total, 3);
+    assert.equal(r.media, 4.3);
+    assert.deepEqual(r.porEstrela, { 1: 0, 2: 0, 3: 0, 4: 2, 5: 1 });
+    assert.equal(R.resumoAvaliacoes([]).media, null);
+});
+
+test('avise-me: entra na lista quem não consegue se inscrever por falta de turma', () => {
+    ['turma-lotada', 'fora-do-periodo', 'sem-turma-aberta', 'reprovado-nesta-turma'].forEach(m => assert.equal(R.podeEntrarNaListaEspera(m), true, m));
+    ['ja-aprovado', 'ja-inscrito', null].forEach(m => assert.equal(R.podeEntrarNaListaEspera(m), false, String(m)));
+    // quando a lista é conferida, vale a mesma regra da inscrição: turma nova com vaga e no período avisa
+    const lotada = { id: 't1', vagas: 5, inscritos: 5, inscricaoDe: '2026-09-01', inscricaoAte: '2026-12-31' };
+    assert.equal(R.turmasParaInscricao([lotada], [], '2026-12-03').motivo, 'turma-lotada');
+    const nova = { id: 't2', vagas: 20, inscritos: 0, inscricaoDe: '2026-12-01', inscricaoAte: '2027-01-31' };
+    assert.deepEqual(R.turmasParaInscricao([lotada, nova], [], '2026-12-03').turmas.map(t => t.id), ['t2']);
+});
+
+test('prova na agenda: .ics com horário local e lembrete; links do Google Agenda e do Outlook', () => {
+    const ev = { titulo: 'Prova presencial: Avaliação, PTAM', data: '2027-05-10', hora: '09:00', duracaoMin: 180, local: 'Sede CRECI-SP; Rua Pamplona, 1200', descricao: 'Leve documento', uid: 'prova-x1' };
+    const ics = R.gerarIcs(ev);
+    assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
+    assert.match(ics, /\r\nDTSTART:20270510T090000\r\n/);   // sem Z: horário local de quem adiciona
+    assert.match(ics, /\r\nDTEND:20270510T120000\r\n/);     // 3 horas de prova
+    assert.ok(ics.includes('\r\nSUMMARY:Prova presencial: Avaliação\\, PTAM\r\n'));           // vírgula escapada
+    assert.ok(ics.includes('\r\nLOCATION:Sede CRECI-SP\\; Rua Pamplona\\, 1200\r\n'));       // ponto e vírgula escapado
+    assert.match(ics, /\r\nTRIGGER:-P1D\r\n/);              // lembrete um dia antes
+    const g = new URL(R.linkGoogleAgenda(ev));
+    assert.equal(g.hostname, 'calendar.google.com');
+    assert.equal(g.searchParams.get('dates'), '20270510T090000/20270510T120000');
+    assert.equal(g.searchParams.get('location'), ev.local);
+    const o = new URL(R.linkOutlook(ev));
+    assert.equal(o.searchParams.get('startdt'), '2027-05-10T09:00:00');
+    assert.equal(o.searchParams.get('enddt'), '2027-05-10T12:00:00');
+    // prova que passa da meia-noite muda o dia
+    assert.match(R.gerarIcs({ ...ev, hora: '23:00', duracaoMin: 120 }), /DTEND:20270511T010000/);
+});
+
+test('certificado no LinkedIn: formulário do perfil já preenchido com curso, CRECI, mês e ano e código', () => {
+    const u = new URL(R.linkLinkedinCertificado({ curso: 'Fotografia de Imóveis', organizacao: 'CRECI-SP', data: '15/05/2026', codigo: '1544-E33F' }));
+    assert.equal(u.hostname, 'www.linkedin.com');
+    assert.equal(u.pathname, '/profile/add');
+    assert.equal(u.searchParams.get('startTask'), 'CERTIFICATION_NAME');
+    assert.equal(u.searchParams.get('name'), 'Fotografia de Imóveis');
+    assert.equal(u.searchParams.get('organizationName'), 'CRECI-SP');
+    assert.equal(u.searchParams.get('issueYear'), '2026');
+    assert.equal(u.searchParams.get('issueMonth'), '5');
+    assert.equal(u.searchParams.get('certId'), '1544-E33F');
+});
