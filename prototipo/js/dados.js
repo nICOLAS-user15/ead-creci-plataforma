@@ -102,7 +102,7 @@ function T(id, name, seats, enrollFrom, enrollTo, classFrom, classTo) { return {
 const COURSES = [
     { id: 'c1', title: 'Matemática Financeira e HP12C', type: 'padrao', scope: 'Nacional', category: 'Finanças', icon: 'calculator', hours: 20, modality: 'Online', edition: 'Edição 357',
       description: 'Domine a HP12C e os conceitos de matemática financeira aplicados ao mercado imobiliário.',
-      lessons: [L('l1', 'Introdução à Matemática Financeira', '25min', false), L('l2', 'Juros Simples e Compostos', '30min'), L('l3', 'Operando a HP12C', '35min'), L('l4', 'Tabela SAC vs. PRICE', '40min')] },
+      lessons: [L('l1', 'Introdução à Matemática Financeira', '25min'), L('l2', 'Juros Simples e Compostos', '30min'), L('l3', 'Operando a HP12C', '35min'), L('l4', 'Tabela SAC vs. PRICE', '40min')] },
     { id: 'c2', title: 'Direito Imobiliário Aplicado', type: 'padrao', scope: 'Nacional', category: 'Jurídico', icon: 'scale', hours: 40, modality: 'Online', edition: 'Edição 112',
       description: 'Contratos, locações e jurisprudência atualizada para dar segurança jurídica às transações.',
       lessons: [L('l1', 'Contratos de Compra e Venda', '45min'), L('l2', 'Lei do Inquilinato', '40min'), L('l3', 'Registro de Imóveis', '35min'), L('l4', 'Responsabilidade Civil do Corretor', '30min')] },
@@ -193,11 +193,64 @@ function bankQuestions(courseId, idx) {
 COURSES.forEach(c => c.lessons.forEach((l, idx) => { l.questions = l.quiz && l.type !== 'presencial' ? bankQuestions(c.id, idx) : []; }));
 
 /*
- * Aula 2 de Matemática Financeira, usada na demonstração: tem vídeo, PDF de apoio, legendas e exercício de verdade.
+ * Aulas 1 e 2 de Matemática Financeira, usadas na demonstração: têm vídeo, PDF de apoio, legendas e exercício de verdade.
  * Os arquivos ficam fixos na pasta prototipo/midia (não dependem do navegador, por isso não têm fileKey).
  * Legendas (acessibilidade): falas com tempo de início e fim, em segundos. Quem cria o curso envia um arquivo
  * .vtt ou .srt; a transcrição da aula é montada a partir delas.
+ * Os vídeos e os PDFs são gerados pelos programas de ferramentas/midia-aulas.
  */
+Object.assign(courseById('c1').lessons[0], {
+    duration: '3min',
+    video: { name: 'aula1-introducao-a-matematica-financeira.mp4', size: 6483230, url: 'midia/aula1-introducao-a-matematica-financeira.mp4', duration: '3min' },
+    pdf: { name: 'aula1-introducao-a-matematica-financeira.pdf', size: 8231, url: 'midia/aula1-introducao-a-matematica-financeira.pdf' },
+    captions: {
+        name: 'aula1-introducao-a-matematica-financeira.vtt',
+        cues: [
+            [0.7, 5.9, "Olá! Seja bem-vindo ao curso de Matemática Financeira e HP12C."],
+            [6, 10.3, "Nesta primeira aula, vamos ver as ideias que aparecem em todo o curso:"],
+            [10.3, 16.6, "porcentagem, aumentos e descontos, o valor do dinheiro no tempo e o diagrama de fluxo de caixa."],
+            [18, 23, "Pode parecer coisa de banco, mas a matemática financeira está no seu dia a dia."],
+            [23.1, 26.6, "Ela aparece no cálculo da comissão, no reajuste do aluguel,"],
+            [26.6, 31.4, "na simulação do financiamento e na conversa sobre a valorização do imóvel."],
+            [31.5, 35.1, "Quem domina essas contas passa mais segurança para o cliente."],
+            [36.5, 39, "Vamos começar pela porcentagem."],
+            [39, 44, "Por cento quer dizer \"por cem\". 6% são 6 partes de cada 100."],
+            [44.1, 50.1, "Para calcular, divida a taxa por 100 e multiplique pelo valor."],
+            [50.1, 51.7, "6% vira 0,06."],
+            [51.8, 57, "Numa venda de R$ 500 mil, a comissão de 6% é de R$ 30 mil."],
+            [58.4, 61.5, "Um atalho que ajuda muito é o fator."],
+            [61.5, 64.9, "Para aumentar 10%, multiplique por 1,10."],
+            [64.9, 69.1, "Para dar 10% de desconto, multiplique por 0,90."],
+            [69.2, 70.9, "Agora, um cuidado."],
+            [70.9, 76.2, "Um imóvel de R$ 200 mil valoriza 10% e vai a R$ 220 mil."],
+            [76.3, 81.2, "Se depois ele cair 10%, não volta aos R$ 200 mil: fica em R$ 198 mil."],
+            [81.2, 85.6, "Porque o desconto incide sobre o valor novo, que é maior."],
+            [87, 91.8, "Agora, a ideia mais importante do curso: o valor do dinheiro no tempo."],
+            [91.8, 95.3, "R$ 1.000 hoje valem mais do que R$ 1.000 daqui a um ano."],
+            [95.3, 99.9, "Primeiro, porque o dinheiro de hoje pode ser aplicado e render juros."],
+            [100, 102.5, "Segundo, por causa da inflação."],
+            [102.5, 111.2, "Com 5% de inflação no ano, os R$ 1.000 vão comprar, daqui a um ano, o que hoje custa cerca de R$ 952."],
+            [111.2, 116.1, "Por isso, valores em datas diferentes não podem ser comparados diretamente."],
+            [117.5, 121.3, "Para enxergar o tempo, usamos o diagrama de fluxo de caixa."],
+            [121.3, 123.7, "É uma linha do tempo, com setas."],
+            [123.8, 128.5, "Seta para cima é dinheiro que entra. Seta para baixo é dinheiro que sai."],
+            [128.6, 134.7, "No financiamento, visto pelo cliente: ele recebe o valor hoje e paga as parcelas todo mês."],
+            [134.7, 139.9, "É assim que a HP12C pensa, e vamos usar esse desenho nas próximas aulas."],
+            [141.3, 144.2, "Para resumir: porcentagem é uma parte de cem."],
+            [144.2, 148.9, "Aumentos e descontos se fazem com o fator, e um não desfaz o outro."],
+            [149, 151.2, "O dinheiro muda de valor com o tempo."],
+            [151.2, 155.2, "E o fluxo de caixa mostra, com setas, o que entra e o que sai."],
+            [155.3, 160.6, "Agora é com você: responda o exercício desta aula. São até 3 tentativas."],
+            [160.6, 164.6, "O material de apoio, em PDF, está logo abaixo do vídeo."],
+            [164.6, 168.6, "Na próxima aula: juros simples e compostos. Até lá!"],
+        ].map(([ini, fim, texto]) => ({ ini, fim, texto })),
+    },
+    questions: [
+        { q: 'Na venda de um imóvel de R$ 400.000,00, qual é a comissão de 6%?', options: ['R$ 24.000,00', 'R$ 2.400,00', 'R$ 240.000,00'], answer: 0 },
+        { q: 'Um imóvel de R$ 300.000,00 valoriza 20% e, depois, desvaloriza 20%. Quanto ele passa a valer?', options: ['R$ 300.000,00', 'R$ 312.000,00', 'R$ 288.000,00'], answer: 2 },
+        { q: 'No diagrama de fluxo de caixa, uma seta para baixo representa:', options: ['Dinheiro que entra', 'Dinheiro que sai', 'A taxa de juros do período'], answer: 1 },
+    ],
+});
 Object.assign(courseById('c1').lessons[1], {
     duration: '3min',
     video: { name: 'aula2-juros-simples-e-compostos.mp4', size: 7146504, url: 'midia/aula2-juros-simples-e-compostos.mp4', duration: '3min' },

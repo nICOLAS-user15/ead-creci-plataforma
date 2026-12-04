@@ -96,7 +96,7 @@
         doLesson('c1', 3, false);
         check('abaixo de 60% com tentativas sobrando continua inscrito', isEnrolled('c1'));
         retry('c1', 3, false); retry('c1', 3, false);
-        check('c1 reprovado sem tentativas (3/9 = 33%)', !isEnrolled('c1') && !isCompleted('c1') && falhas()[0]?.courseId === 'c1' && falhas()[0].pct === 33, JSON.stringify(falhas()[0]));
+        check('c1 reprovado sem tentativas (6/12 = 50%)', !isEnrolled('c1') && !isCompleted('c1') && falhas()[0]?.courseId === 'c1' && falhas()[0].pct === 50, JSON.stringify(falhas()[0]));
         check('a matrícula reprovada fica guardada no histórico (RN-14)', enr.status === 'reprovado' && MATRICULAS.includes(enr));
         check('reprovado Padrão pode se inscrever de novo', (enrollCourse('c1'), termsOpen()));
         closeModal();
@@ -545,6 +545,15 @@
 
         /* ===== Ideias de outras plataformas (03/12/2026) ===== */
         await loginAs('corretor');
+
+        // Aula 1 de Matemática Financeira: vídeo de verdade, PDF de apoio, legendas e exercício sobre porcentagem e fluxo de caixa
+        openClassroom('c1', true); openLesson(0);
+        const aula1 = courseById('c1').lessons[0];
+        check('Aula 1 toca o vídeo da pasta midia', $('#lesson-video')?.getAttribute('src') === 'midia/aula1-introducao-a-matematica-financeira.mp4' && !$('#mock-player'), $('#lesson-video')?.getAttribute('src'));
+        check('transcrição da Aula 1 com os 37 trechos do vídeo', $$('.transcript-cue').length === 37 && /fluxo de caixa/.test($('.transcript').textContent));
+        check('PDF de apoio da Aula 1 abre a partir da pasta midia', !!$('a.file-pill[href="midia/aula1-introducao-a-matematica-financeira.pdf"]'));
+        check('Aula 1 tem exercício com 3 perguntas', aula1.quiz && aula1.questions.length === 3 && /comissão/.test(aula1.questions[0].q), JSON.stringify(aula1.questions.map(q => q.q)));
+        closeModal();
 
         // Aula 2 de Matemática Financeira: vídeo de verdade, PDF de apoio, legendas e perguntas sobre juros (arquivos em prototipo/midia)
         openClassroom('c1', true); openLesson(1);
