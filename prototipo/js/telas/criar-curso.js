@@ -17,7 +17,8 @@ const QUESTION_DRAFT_EMPTY = () => ({ q: '', options: ['', '', ''], answer: null
 
 // Aula no formulário: video e pdf = { name, size, url, duration? }; text = null (sem texto de apoio) ou o texto;
 // questions = perguntas do exercício; qOpen = a lista de perguntas está aberta na tela
-const LESSON_DRAFT_EMPTY = () => ({ title: '', quiz: true, video: null, pdf: null, text: null, questions: [QUESTION_DRAFT_EMPTY()], qOpen: true });
+// captions = legendas { name, cues } (null = sem legenda)
+const LESSON_DRAFT_EMPTY = () => ({ title: '', quiz: true, video: null, pdf: null, text: null, captions: null, questions: [QUESTION_DRAFT_EMPTY()], qOpen: true });
 
 const COURSE_DRAFT_EMPTY = () => ({
     editingId: null, hasStudents: false,
@@ -142,6 +143,28 @@ function draftLessonFile(i, kind, input) {
     renderView();
 }
 function draftLessonClear(i, kind) { STATE.courseDraft.lessons[i][kind] = null; renderView(); }
+
+/* Legendas da aula (acessibilidade, ideia de outras plataformas): arquivo .vtt ou .srt.
+   O texto é lido na hora e guardado como falas com tempo; a transcrição da aula sai delas. */
+function draftLessonCaptions(i, input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const erro = Regras.validarArquivoAula('legenda', { nome: file.name, tipo: file.type, tamanho: file.size });
+    if (erro) return showToast(erro, 'error');
+    const reader = new FileReader();
+    reader.onload = () => {
+        const r = Regras.lerLegenda(reader.result);
+        if (r.erro) return showToast(r.erro, 'error');
+        const lesson = STATE.courseDraft && STATE.courseDraft.lessons[i];
+        if (!lesson) return;
+        lesson.captions = { name: file.name, cues: r.legendas };
+        showToast(`Legenda "${file.name}" adicionada à aula ${i + 1}: ${r.legendas.length} falas.`, 'success');
+        if (STATE.view === 'criar-curso') renderView();
+    };
+    reader.onerror = () => showToast('Não foi possível ler o arquivo de legenda.', 'error');
+    reader.readAsText(file, 'utf-8');
+}
 function draftLessonText(i, on) {
     STATE.courseDraft.lessons[i].text = on ? '' : null;
     renderView();
@@ -165,10 +188,14 @@ function mediaPill(media, icon, label, clearCall) {
     const info = [Regras.formatarTamanho(media.size), media.duration].filter(Boolean).join(' · ');
     return `<span class="file-pill" title="${esc(media.name)}"><i data-lucide="${icon}"></i><span class="file-pill-name">${esc(media.name)}</span><span class="text-muted">${esc(info)}</span><button type="button" class="icon-btn icon-btn-sm" aria-label="Remover ${label}" onclick="${clearCall}"><i data-lucide="x"></i></button></span>`;
 }
-function fileButton(i, kind, icon, label) {
+function fileButton(i, kind, icon, label, handler = 'draftLessonFile') {
     const regra = Regras.ARQUIVOS_AULA[kind];
     const accept = [...regra.mimes, ...regra.extensoes.map(e => `.${e}`)].join(',');
-    return `<label class="btn btn-secondary btn-sm file-btn"><input type="file" class="sr-only" accept="${accept}" aria-label="${label} da aula ${i + 1}" onchange="draftLessonFile(${i}, '${kind}', this)"><i data-lucide="${icon}"></i> ${label}</label>`;
+    const call = handler === 'draftLessonFile' ? `draftLessonFile(${i}, '${kind}', this)` : `${handler}(${i}, this)`;
+    return `<label class="btn btn-secondary btn-sm file-btn"><input type="file" class="sr-only" accept="${accept}" aria-label="${label} da aula ${i + 1}" onchange="${call}"><i data-lucide="${icon}"></i> ${label}</label>`;
+}
+function captionsPill(captions, i) {
+    return `<span class="file-pill" title="${esc(captions.name)}"><i data-lucide="captions"></i><span class="file-pill-name">${esc(captions.name)}</span><span class="text-muted">${captions.cues.length} falas</span><button type="button" class="icon-btn icon-btn-sm" aria-label="Remover legenda" onclick="draftLessonClear(${i}, 'captions')"><i data-lucide="x"></i></button></span>`;
 }
 function lessonContentFields(l, i) {
     return `
@@ -176,6 +203,7 @@ function lessonContentFields(l, i) {
                     <div class="flex flex-wrap items-center gap-2">
                         ${l.video ? mediaPill(l.video, 'film', 'vídeo', `draftLessonClear(${i}, 'video')`) : fileButton(i, 'video', 'upload', 'Enviar vídeo')}
                         ${l.pdf ? mediaPill(l.pdf, 'file-text', 'PDF', `draftLessonClear(${i}, 'pdf')`) : fileButton(i, 'pdf', 'paperclip', 'PDF de apoio')}
+                        ${l.captions ? captionsPill(l.captions, i) : fileButton(i, 'legenda', 'captions', 'Legenda', 'draftLessonCaptions')}
                         ${l.text == null ? `<button type="button" class="btn btn-secondary btn-sm" onclick="draftLessonText(${i}, true)"><i data-lucide="align-left"></i> Texto de apoio</button>` : ''}
                     </div>
                     ${l.text != null ? `
@@ -284,7 +312,7 @@ function viewCriarCurso() {
         </div>
         <div class="label-mono mt-4 mb-2">Aulas <em class="text-danger">*</em></div>
         ${d.hasStudents ? `<div class="alert alert-info mb-3"><i data-lucide="info"></i><div>Este curso já tem alunos. As aulas existentes podem ser renomeadas, mas não apagadas; você pode adicionar aulas novas.</div></div>` : ''}
-        <p class="field-hint mb-3">Cada aula tem um vídeo (${Regras.ARQUIVOS_AULA.video.formatos}, até 2 GB). PDF (até ${Regras.ARQUIVOS_AULA.pdf.maxMB} MB) e texto de apoio são opcionais. Aula sem vídeo mostra um vídeo simulado. Aula com exercício precisa de ao menos uma pergunta.</p>
+        <p class="field-hint mb-3">Cada aula tem um vídeo (${Regras.ARQUIVOS_AULA.video.formatos}, até 2 GB). PDF (até ${Regras.ARQUIVOS_AULA.pdf.maxMB} MB) e texto de apoio são opcionais. Aula sem vídeo mostra um vídeo simulado. A legenda (.vtt ou .srt) é opcional: ela aparece sobre o vídeo e vira a transcrição da aula. Aula com exercício precisa de ao menos uma pergunta.</p>
         <div class="space-y-3">
             ${d.lessons.map((l, i) => `
             <div class="lesson-edit">
@@ -305,6 +333,7 @@ function viewCriarCurso() {
         panel = `
         ${excl ? `
         <p class="text-sm mb-3">Curso da <b>${regionalName}</b>. Ele acontece em turmas; cada turma tem as suas datas e o seu limite de vagas.</p>
+        ${editing && waitlistCount(d.editingId) ? `<div class="alert alert-info mb-3"><i data-lucide="bell-ring"></i><div><b>${waitlistCount(d.editingId)} corretor(es)</b> pediram aviso quando abrir uma turma. Ao salvar uma turma com inscrições abertas e vagas, eles recebem a notificação.</div></div>` : ''}
         ${d.turmas.map((t, i) => turmaFields(t, i, d.turmas.length)).join('')}
         <button class="btn btn-secondary btn-sm" onclick="draftAddTurma()"><i data-lucide="plus"></i> Adicionar turma</button>` : `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -397,7 +426,7 @@ function saveCourse() {
         const old = editing && l.id ? editing.lessons.find(x => x.id === l.id) : null;
         const base = old ? { ...old, title: l.title.trim(), quiz: l.quiz } : L(`l${nextLesson++}`, l.title.trim(), '30min', l.quiz);
         const questions = l.quiz ? (l.questions || []).map(q => ({ q: q.q.trim(), options: q.options.map(o => String(o).trim()), answer: q.answer })) : [];
-        const content = { video: l.video || null, pdf: l.pdf || null, text: String(l.text ?? '').trim() || null, questions };
+        const content = { video: l.video || null, pdf: l.pdf || null, text: String(l.text ?? '').trim() || null, captions: l.captions || null, questions };
         // Com vídeo de verdade, a duração da aula passa a ser a do vídeo
         return { ...base, ...content, duration: (l.video && l.video.duration) || base.duration };
     });
@@ -432,7 +461,9 @@ function saveCourse() {
         showToast(`Curso "${fields.title}" criado e já aparece em Todos os Cursos.`, 'success');
     }
     STATE.courseDraft = COURSE_DRAFT_EMPTY();
+    notifyWaitlist(); // turma nova ou com mais vagas: quem pediu aviso é notificado
     switchView('catalogo');
+    salvarDados();
 }
 
 // Grava um curso novo (direto, ou quando o Regional aceita o pedido de criação)
@@ -465,7 +496,7 @@ function editCourse(courseId) {
         editingId: c.id, hasStudents: courseEnrollmentCount(c) > 0,
         title: c.title, description: c.description || '', type: c.type, category: c.category, hours: c.hours, requiresPtam: !!c.requiresPtam,
         lessons: c.lessons.filter(l => l.type !== 'presencial').map(l => ({
-            id: l.id, title: l.title, quiz: l.quiz, video: l.video || null, pdf: l.pdf || null, text: l.text || null,
+            id: l.id, title: l.title, quiz: l.quiz, video: l.video || null, pdf: l.pdf || null, text: l.text || null, captions: l.captions || null,
             questions: lessonQuestions(l).map(q => ({ q: q.q, options: [...q.options], answer: q.answer })), qOpen: false,
         })),
         scope: excl ? c.regional : c.scope, regional: excl ? c.regional : STATE.regional,

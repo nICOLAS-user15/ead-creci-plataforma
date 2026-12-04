@@ -30,13 +30,116 @@ function wasFailed(courseId) { return reprovacoes().some(m => m.courseId === cou
 
 /* Turmas (só curso Exclusivo). O aluno se inscreve em uma turma; reprovado, pode tentar outra (L-09). */
 function turmaById(course, turmaId) { return (course.turmas || []).find(t => t.id === turmaId) || null; }
-function failedTurmaIds(courseId) { return reprovacoes().filter(m => m.courseId === courseId && m.turmaId).map(m => m.turmaId); }
-function turmasForEnrollment(course) {
+function failedTurmaIds(courseId, email = aluno()) { return reprovacoes(email).filter(m => m.courseId === courseId && m.turmaId).map(m => m.turmaId); }
+function turmasForEnrollment(course, email = aluno()) {
     const turmas = (course.turmas || []).map(t => ({ id: t.id, vagas: t.seats, inscritos: t.seatsTaken, encerrada: t.closed, inscricaoDe: t.enrollFrom, inscricaoAte: t.enrollTo }));
     // só entra turma com inscrições abertas na data de hoje (simulada)
-    const r = Regras.turmasParaInscricao(turmas, failedTurmaIds(course.id), isoOfDay(SIM.day));
+    const r = Regras.turmasParaInscricao(turmas, failedTurmaIds(course.id, email), isoOfDay(SIM.day));
     return { turmas: r.turmas.map(t => turmaById(course, t.id)), motivo: r.motivo, proximaAbertura: r.proximaAbertura || null };
 }
+
+/*
+ * Avise-me quando abrir turma (ideia de outras plataformas, 03/12/2026).
+ * O corretor que não consegue se inscrever por falta de turma pede o aviso. Quando uma turma passa a aceitar
+ * a inscrição dele (turma nova, vagas a mais, período de inscrição que começou), ele é avisado e sai da lista.
+ */
+function waitlistEntry(courseId, email = aluno()) { return LISTA_ESPERA.find(e => e.courseId === courseId && e.corretor === email) || null; }
+function waitlistCount(courseId) { return LISTA_ESPERA.filter(e => e.courseId === courseId).length; }
+
+function joinWaitlist(courseId) {
+    const course = courseById(courseId);
+    if (!course || !aluno() || course.type !== 'exclusivo') return;
+    if (waitlistEntry(courseId)) return showToast('Você já está na lista. Avisaremos quando abrir uma turma.', 'info');
+    const offer = turmasForEnrollment(course);
+    if (offer.turmas.length) return enrollCourse(courseId);
+    if (!Regras.podeEntrarNaListaEspera(offer.motivo)) return showToast('Não é possível pedir aviso para este curso.', 'warning');
+    LISTA_ESPERA.push({ id: newId('w'), courseId, corretor: aluno(), since: todayStr() });
+    showToast(`Combinado! Você recebe uma notificação quando "${course.title}" abrir inscrições em uma turma.`, 'success');
+    refresh();
+}
+
+function leaveWaitlist(courseId) {
+    const i = LISTA_ESPERA.findIndex(e => e.courseId === courseId && e.corretor === aluno());
+    if (i < 0) return;
+    LISTA_ESPERA.splice(i, 1);
+    showToast('Você saiu da lista de aviso deste curso.', 'info');
+    refresh();
+}
+
+// Confere a lista: quem já pode se inscrever é avisado e sai. Chamado depois de cada ação (refresh) e ao virar o dia.
+function notifyWaitlist() {
+    let avisados = 0;
+    for (let i = LISTA_ESPERA.length - 1; i >= 0; i--) {
+        const e = LISTA_ESPERA[i];
+        const course = courseById(e.courseId);
+        // curso excluído, ou o corretor já entrou (ou já foi aprovado): sai da lista sem aviso
+        if (!course || matriculaAtiva(e.courseId, e.corretor) || matriculaAprovada(e.courseId, e.corretor)) { LISTA_ESPERA.splice(i, 1); continue; }
+        if (course.closed) continue;
+        const offer = turmasForEnrollment(course, e.corretor);
+        if (!offer.turmas.length) continue;
+        const t = offer.turmas[0];
+        pushNotif('corretor', { to: e.corretor, icon: 'bell-ring', title: 'Inscrições abertas', msg: `${course.title}: a ${t.name} está aceitando inscrições até ${isoToBr(t.enrollTo)} (${t.seats - t.seatsTaken} vaga(s)). Você pediu este aviso.` });
+        LISTA_ESPERA.splice(i, 1);
+        avisados += 1;
+    }
+    if (avisados && STATE.profile !== 'corretor') showToast(`${avisados} corretor(es) que pediram aviso foram notificados de que a turma abriu.`, 'info');
+    return avisados;
+}
+
+/*
+ * Avaliação do curso pelo aluno (ideia de outras plataformas, 03/12/2026): nota de 1 a 5 e comentário,
+ * depois da aprovação. Fica na matrícula. Os administradores veem nos relatórios, sem o nome de quem avaliou.
+ */
+function openRating(courseId) {
+    const m = matriculaAprovada(courseId);
+    const course = courseById(courseId);
+    if (!m || !course) return showToast('Só é possível avaliar um curso concluído.', 'warning');
+    const current = m.rating || { stars: 0, comment: '' };
+    STATE.ratingDraft = { courseId, stars: current.stars };
+    openModal({
+        title: m.rating ? 'Alterar avaliação' : 'Avalie o curso',
+        icon: 'star',
+        body: `
+        <p class="text-sm mb-1"><b>${esc(course.title)}</b></p>
+        <p class="text-sm text-muted mb-4">Sua opinião ajuda a Regional e o Administrador Master a melhorar os cursos. Os administradores veem a nota e o comentário, mas não o seu nome.</p>
+        <fieldset class="mb-4"><legend class="field-label">Sua nota</legend>
+            <div class="stars-input" role="radiogroup" aria-label="Nota de 1 a 5 estrelas">${[1, 2, 3, 4, 5].map(n => `
+                <button type="button" role="radio" class="star-btn ${n <= current.stars ? 'on' : ''}" aria-checked="${n === current.stars}" aria-label="${n} estrela${n > 1 ? 's' : ''}" data-star="${n}" onclick="setRatingStars(${n})"><i data-lucide="star"></i></button>`).join('')}
+                <span id="rating-label" class="text-sm text-muted ml-2">${ratingLabel(current.stars)}</span>
+            </div>
+        </fieldset>
+        <label class="field-label" for="rating-comment">Comentário (opcional)</label>
+        <textarea id="rating-comment" class="textarea" rows="3" maxlength="${Regras.AVALIACAO_COMENTARIO_MAX}" placeholder="O que foi bom? O que pode melhorar?">${esc(current.comment)}</textarea>
+        <p class="field-hint">Até ${Regras.AVALIACAO_COMENTARIO_MAX} caracteres.</p>`,
+        footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal()">Agora não</button>
+                 <button class="btn btn-primary" onclick="saveRating()"><i data-lucide="send"></i> Enviar avaliação</button>`,
+    });
+}
+function ratingLabel(n) { return ['Escolha de 1 a 5', 'Ruim', 'Regular', 'Bom', 'Muito bom', 'Excelente'][n] || ''; }
+function setRatingStars(n) {
+    if (!STATE.ratingDraft) return;
+    STATE.ratingDraft.stars = n;
+    $$('.star-btn').forEach(b => { const v = Number(b.dataset.star); b.classList.toggle('on', v <= n); b.setAttribute('aria-checked', String(v === n)); });
+    const label = $('#rating-label');
+    if (label) label.textContent = ratingLabel(n);
+}
+function saveRating() {
+    const d = STATE.ratingDraft;
+    const m = d && matriculaAprovada(d.courseId);
+    if (!m) return closeModal();
+    const comment = String(($('#rating-comment') || {}).value || '').trim();
+    const erro = Regras.validarAvaliacao({ estrelas: d.stars, comentario: comment });
+    if (erro) return showToast(erro, 'warning');
+    const changed = !!m.rating;
+    m.rating = { stars: d.stars, comment, at: todayStr() };
+    STATE.ratingDraft = null;
+    closeModal();
+    showToast(changed ? 'Avaliação alterada. Obrigado!' : 'Obrigado pela avaliação!', 'success');
+    refresh();
+}
+// Estrelas para exibir (★★★★☆) e o resumo "4,3 (12)"
+function starsText(n) { const k = Math.round(Number(n) || 0); return '★'.repeat(k) + '☆'.repeat(5 - k); }
+function fmtMedia(media) { return media == null ? '—' : Number(media).toFixed(1).replace('.', ','); }
 // Turma em que o aluno está (ou em que foi aprovado)
 function studentTurma(course) {
     const ref = matriculaAtiva(course.id) || matriculaAprovada(course.id);
@@ -211,6 +314,9 @@ function enrollCourse(courseId) {
             : 'As inscrições das turmas deste curso já foram encerradas. Aguarde a abertura de uma nova turma.', 'warning');
     }
     if (motivo) {
+        if (excl && Regras.podeEntrarNaListaEspera(motivo) && !waitlistEntry(courseId)) {
+            return showToast('Não há turma com inscrição aberta agora. Use "Avise-me" no cartão do curso para receber um aviso quando abrir.', 'warning');
+        }
         const msg = {
             'ja-aprovado': 'Você já foi aprovado neste curso. Não é possível se inscrever de novo, mas o conteúdo continua disponível para consulta.',
             'reprovado-nesta-turma': 'Você foi reprovado nesta turma e perdeu o acesso. Aguarde a abertura de uma nova turma.',
@@ -334,7 +440,7 @@ function completeCourse(m, pct = null) {
     Object.assign(m, { status: 'aprovado', pct, motivo: null, endDay: SIM.day });
     const cert = buildCert(newId('cert'), newCertCode(m.id), m.corretor, m);
     CERTS.unshift(cert);
-    pushNotif('corretor', { to: m.corretor, icon: 'award', title: 'Certificado disponível', msg: `${course.title}, ${course.hours}h. Código ${cert.code}.` });
+    pushNotif('corretor', { to: m.corretor, icon: 'award', title: 'Certificado disponível', msg: `${course.title}, ${course.hours}h. Código ${cert.code}. Conte como foi: avalie o curso em Meus Cursos.` });
 
     if (isMe(m)) showToast(`Parabéns! Você foi aprovado em "${course.title}"${pct != null ? ` com ${pct}%` : ''}. O certificado já está em Meus Certificados.`, 'success');
     else showToast(`${corretorNome(m.corretor)} foi aprovado em "${course.title}" e já pode emitir o certificado.`, 'success');

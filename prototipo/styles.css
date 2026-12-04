@@ -26,7 +26,7 @@
     --iso: var(--iso-light, none);
     --iso-opacity: .55;
     --radius: 10px;
-    --brand-gradient: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 58%, #dc2626 100%);
+    --brand-gradient: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 55%, #60a5fa 100%);
     color-scheme: light;
 }
 
@@ -487,6 +487,43 @@ button.lesson:hover { border-color: rgb(var(--c-primary) / .6); background: rgb(
 .video-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: .6rem .8rem; display: flex; align-items: center; gap: .6rem; font: 500 .7rem 'JetBrains Mono', monospace; background: linear-gradient(transparent, rgb(0 0 0 / .55)); }
 .video-bar .progress { flex: 1; background: rgb(255 255 255 / .2); }
 .lesson-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #0b1424; }
+.lesson-video::cue { font-size: 1rem; }
+
+/* Ideias de outras plataformas (03/12/2026): vídeo simulado que toca, continuar de onde parou, legendas e transcrição */
+.video-play { cursor: pointer; color: #fff; transition: transform .15s; }
+.video-play:hover { transform: scale(1.06); }
+.video-play:focus-visible, .mock-cc:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.video-caption {
+    position: absolute; left: 50%; bottom: 3.1rem; transform: translateX(-50%); max-width: 88%;
+    padding: .3rem .7rem; border-radius: 6px; background: rgb(0 0 0 / .78); color: #fff;
+    font-size: .92rem; line-height: 1.35; text-align: center;
+}
+.mock-progress { cursor: pointer; height: 6px; }
+.mock-cc { font: 700 .62rem 'JetBrains Mono', monospace; color: #fff; padding: .1rem .35rem; border: 1px solid rgb(255 255 255 / .6); border-radius: 4px; opacity: .65; }
+.mock-cc.on { opacity: 1; background: rgb(255 255 255 / .2); }
+.resume-note {
+    display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .45rem .7rem; border-radius: 8px;
+    background: rgb(var(--c-primary) / .08); border: 1px solid rgb(var(--c-primary) / .25); font-size: .85rem;
+}
+.resume-note > svg { width: 16px; height: 16px; color: rgb(var(--c-primary)); flex-shrink: 0; }
+.transcript { border: 1px solid rgb(var(--c-line)); border-radius: 10px; padding: .55rem .8rem; }
+.transcript > summary { cursor: pointer; font-weight: 700; font-size: .88rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.transcript > summary svg { width: 16px; height: 16px; color: rgb(var(--c-primary)); }
+.transcript-list { margin: .5rem 0 0; padding: 0; list-style: none; max-height: 16rem; overflow-y: auto; }
+.transcript-cue { display: flex; gap: .6rem; width: 100%; text-align: left; padding: .35rem .45rem; border-radius: 6px; font-size: .86rem; line-height: 1.45; }
+.transcript-cue:hover { background: rgb(var(--c-primary) / .07); }
+.transcript-cue.current { background: rgb(var(--c-primary) / .14); font-weight: 600; }
+.transcript-cue .font-mono { padding-top: .1rem; flex-shrink: 0; }
+
+/* Avaliação do curso: estrelas */
+.stars-input { display: flex; align-items: center; gap: .15rem; }
+.star-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; color: rgb(var(--c-muted)); }
+.star-btn svg { width: 28px; height: 28px; }
+.star-btn.on { color: rgb(var(--c-gold)); }
+.star-btn.on svg { fill: currentColor; }
+.star-btn:hover { background: rgb(var(--c-gold) / .12); }
+.star-btn:focus-visible { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
+.stars-text { color: rgb(var(--c-gold)); letter-spacing: .05em; font-size: .95rem; white-space: nowrap; }
 
 /* Conteúdo da aula: vídeo, PDF e texto de apoio (Criar/Editar curso e sala de aula) */
 .lesson-edit { border: 1px solid rgb(var(--c-line)); border-radius: 10px; padding: .6rem; }
@@ -909,6 +946,9 @@ html:not(.dark) .login {
     .regional-cta { min-width: 0; width: 100%; padding: .4rem .3rem; }
     .regional-cta svg { display: none; }
     .login-foot { flex-direction: column; align-items: center; text-align: center; padding: .75rem 1rem 1rem; }
+    /* Voltar: no celular vira um botão de verdade, com área de toque de 44 px */
+    .login-back { min-height: 44px; padding: 0 1rem 0 .8rem; gap: .45rem; margin-bottom: 1rem; border: 1px solid var(--l-line-strong); border-radius: 99px; background: var(--l-card); color: var(--l-ink); font-size: .8rem; letter-spacing: .08em; }
+    .login-back svg { width: 18px; height: 18px; }
 }
 @media (max-width: 400px) {
     .regional-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

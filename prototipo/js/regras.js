@@ -288,6 +288,7 @@
     const ARQUIVOS_AULA = {
         video: { rotulo: 'vídeo', extensoes: ['mp4', 'webm'], mimes: ['video/mp4', 'video/webm'], maxMB: 2048, formatos: 'MP4 ou WebM' },
         pdf:   { rotulo: 'PDF',   extensoes: ['pdf'],         mimes: ['application/pdf'],         maxMB: 20,   formatos: 'PDF' },
+        legenda: { rotulo: 'arquivo de legenda', extensoes: ['vtt', 'srt'], mimes: ['text/vtt'], maxMB: 1, formatos: '.vtt ou .srt' },
     };
 
     /* arquivo = { nome, tipo (MIME), tamanho (bytes) }. Devolve null (ok) ou a mensagem de erro. */
@@ -323,7 +324,142 @@
         return `${(b / 1024 / 1024 / 1024).toFixed(1).replace('.', ',')} GB`;
     }
 
+    /* ===== Ideias de outras plataformas (03/12/2026) ===== */
+
+    /* Duração escrita nas aulas ('45s', '30min', '1h05min', '3h') em segundos. null se não der para ler. */
+    function duracaoEmSegundos(texto) {
+        const m = /^\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*min)?\s*(?:(\d+)\s*s)?\s*$/i.exec(String(texto || ''));
+        if (!m || (!m[1] && !m[2] && !m[3])) return null;
+        return (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0);
+    }
+
+    /* Tempo do vídeo para exibir: '04:05' ou '1:02:03'. */
+    function formatarTempo(segundos) {
+        const s = Math.max(0, Math.floor(Number(segundos) || 0));
+        const h = Math.floor(s / 3600), min = Math.floor((s % 3600) / 60), seg = s % 60;
+        const dois = n => String(n).padStart(2, '0');
+        return h ? `${h}:${dois(min)}:${dois(seg)}` : `${dois(min)}:${dois(seg)}`;
+    }
+
+    /* Continuar o vídeo de onde parou (YouTube, Udemy, Coursera).
+       Recomeça do início se a pessoa mal começou (menos de 5 s) ou se já estava no fim (últimos 5 s). */
+    const RETOMAR_MARGEM_SEGUNDOS = 5;
+    function posicaoParaRetomar(posicao, duracao) {
+        const p = Number(posicao) || 0, d = Number(duracao) || 0;
+        if (p < RETOMAR_MARGEM_SEGUNDOS) return 0;
+        if (d > 0 && p >= d - RETOMAR_MARGEM_SEGUNDOS) return 0;
+        return Math.floor(p);
+    }
+
+    /* Legendas (acessibilidade, Lei 13.146/2015 art. 63). Lê arquivo WebVTT (.vtt) ou SubRip (.srt).
+       Devolve { legendas: [{ ini, fim, texto }] } (segundos) ou { erro }. */
+    function lerTempoLegenda(t) {
+        const m = /^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})$/.exec(String(t).trim());
+        if (!m) return null;
+        return Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4].padEnd(3, '0')) / 1000;
+    }
+    function lerLegenda(conteudo) {
+        const texto = String(conteudo || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+        const legendas = [];
+        texto.split(/\n\s*\n/).forEach(bloco => {
+            const linhas = bloco.split('\n').filter(l => l.trim() !== '');
+            const i = linhas.findIndex(l => l.includes('-->'));
+            if (i < 0) return;
+            const [ini, fim] = linhas[i].split('-->').map(p => lerTempoLegenda(p.trim().split(/\s+/)[0]));
+            const fala = linhas.slice(i + 1).join(' ').replace(/<[^>]+>/g, '').trim();
+            if (ini == null || fim == null || fim <= ini || !fala) return;
+            legendas.push({ ini, fim, texto: fala });
+        });
+        if (!legendas.length) return { erro: 'Não foi possível ler a legenda. Envie um arquivo .vtt ou .srt com os tempos e as falas.' };
+        legendas.sort((a, b) => a.ini - b.ini);
+        return { legendas };
+    }
+    /* Legendas → arquivo WebVTT, que o player do navegador mostra sobre o vídeo */
+    function gerarVtt(legendas) {
+        const tempo = s => {
+            const ms = Math.round(Number(s) * 1000);
+            const h = Math.floor(ms / 3600000), min = Math.floor(ms / 60000) % 60, seg = Math.floor(ms / 1000) % 60, resto = ms % 1000;
+            return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}:${String(seg).padStart(2, '0')}.${String(resto).padStart(3, '0')}`;
+        };
+        return `WEBVTT\n\n${(legendas || []).map(l => `${tempo(l.ini)} --> ${tempo(l.fim)}\n${l.texto}`).join('\n\n')}\n`;
+    }
+    /* Fala que aparece no tempo `segundos` (ou null) */
+    function legendaNoTempo(legendas, segundos) {
+        return (legendas || []).find(l => segundos >= l.ini && segundos < l.fim) || null;
+    }
+
+    /* Avaliação do curso pelo aluno (Udemy, Coursera, Alura): nota de 1 a 5 e comentário opcional. */
+    const AVALIACAO_COMENTARIO_MAX = 500;
+    function validarAvaliacao(a) {
+        const estrelas = Number(a && a.estrelas);
+        if (!Number.isInteger(estrelas) || estrelas < 1 || estrelas > 5) return 'Escolha uma nota de 1 a 5 estrelas.';
+        if (String((a && a.comentario) || '').trim().length > AVALIACAO_COMENTARIO_MAX) return `O comentário pode ter até ${AVALIACAO_COMENTARIO_MAX} caracteres.`;
+        return null;
+    }
+    /* notas = [1..5, ...] → { total, media (uma casa), porEstrela: { 1: n, ..., 5: n } } */
+    function resumoAvaliacoes(notas) {
+        const validas = (notas || []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 5);
+        const porEstrela = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        validas.forEach(n => { porEstrela[n] += 1; });
+        const media = validas.length ? Math.round(validas.reduce((s, n) => s + n, 0) / validas.length * 10) / 10 : null;
+        return { total: validas.length, media, porEstrela };
+    }
+
+    /* Avise-me quando abrir turma: o corretor entra na lista quando não consegue se inscrever
+       por falta de turma (lotada, fora do período, sem turma ou reprovado nas turmas abertas).
+       motivo = o de turmasParaInscricao. */
+    const MOTIVOS_LISTA_ESPERA = ['turma-lotada', 'fora-do-periodo', 'sem-turma-aberta', 'reprovado-nesta-turma'];
+    function podeEntrarNaListaEspera(motivo) { return MOTIVOS_LISTA_ESPERA.includes(motivo); }
+
+    /* Colocar a prova presencial na agenda (Google Agenda, Outlook e arquivo .ics para o celular).
+       ev = { titulo, data 'AAAA-MM-DD', hora 'HH:MM', duracaoMin, local, descricao, uid }.
+       O horário vai sem fuso: a agenda usa o horário local de quem adiciona (o corretor está na Regional da prova). */
+    function inicioFimEvento(ev) {
+        const [a, m, d] = String(ev.data).split('-').map(Number);
+        const [h, min] = String(ev.hora).split(':').map(Number);
+        const inicio = new Date(Date.UTC(a, m - 1, d, h, min));
+        const fim = new Date(inicio.getTime() + (Number(ev.duracaoMin) || 120) * 60000);
+        const fmt = dt => `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, '0')}${String(dt.getUTCDate()).padStart(2, '0')}T${String(dt.getUTCHours()).padStart(2, '0')}${String(dt.getUTCMinutes()).padStart(2, '0')}00`;
+        const iso = dt => `${fmt(dt).slice(0, 4)}-${fmt(dt).slice(4, 6)}-${fmt(dt).slice(6, 8)}T${fmt(dt).slice(9, 11)}:${fmt(dt).slice(11, 13)}:00`;
+        return { inicio: fmt(inicio), fim: fmt(fim), inicioIso: iso(inicio), fimIso: iso(fim) };
+    }
+    function textoIcs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+    function gerarIcs(ev) {
+        const t = inicioFimEvento(ev);
+        return [
+            'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EAD CRECI//Prova presencial//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+            'BEGIN:VEVENT', `UID:${textoIcs(ev.uid || `${t.inicio}@ead.creci`)}`, `DTSTAMP:${t.inicio}Z`,
+            `DTSTART:${t.inicio}`, `DTEND:${t.fim}`, `SUMMARY:${textoIcs(ev.titulo)}`, `LOCATION:${textoIcs(ev.local)}`, `DESCRIPTION:${textoIcs(ev.descricao)}`,
+            'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Lembrete da prova presencial', 'TRIGGER:-P1D', 'END:VALARM',
+            'END:VEVENT', 'END:VCALENDAR', '',
+        ].join('\r\n');
+    }
+    function linkGoogleAgenda(ev) {
+        const t = inicioFimEvento(ev);
+        const p = new URLSearchParams({ action: 'TEMPLATE', text: ev.titulo, dates: `${t.inicio}/${t.fim}`, location: ev.local || '', details: ev.descricao || '' });
+        return `https://calendar.google.com/calendar/render?${p.toString()}`;
+    }
+    function linkOutlook(ev) {
+        const t = inicioFimEvento(ev);
+        const p = new URLSearchParams({ path: '/calendar/action/compose', rru: 'addevent', subject: ev.titulo, startdt: t.inicioIso, enddt: t.fimIso, location: ev.local || '', body: ev.descricao || '' });
+        return `https://outlook.office.com/calendar/0/deeplink/compose?${p.toString()}`;
+    }
+
+    /* Compartilhar o certificado no LinkedIn (Coursera, LinkedIn Learning, Alura): abre o formulário
+       "Adicionar licença ou certificado" do perfil já preenchido. cert = { curso, organizacao, data 'DD/MM/AAAA', codigo } */
+    function linkLinkedinCertificado(cert) {
+        const [, mes, ano] = String(cert.data || '').split('/');
+        const p = new URLSearchParams({ startTask: 'CERTIFICATION_NAME', name: cert.curso, organizationName: cert.organizacao, certId: cert.codigo });
+        if (ano && mes) { p.set('issueYear', ano); p.set('issueMonth', String(Number(mes))); }
+        return `https://www.linkedin.com/profile/add?${p.toString()}`;
+    }
+
     return {
+        duracaoEmSegundos, formatarTempo, posicaoParaRetomar, RETOMAR_MARGEM_SEGUNDOS,
+        lerLegenda, gerarVtt, legendaNoTempo,
+        validarAvaliacao, resumoAvaliacoes, AVALIACAO_COMENTARIO_MAX,
+        MOTIVOS_LISTA_ESPERA, podeEntrarNaListaEspera,
+        gerarIcs, linkGoogleAgenda, linkOutlook, linkLinkedinCertificado,
         ARQUIVOS_AULA, validarArquivoAula, formatarDuracao, formatarTamanho,
         TEXTO_CERTIFICADO_PADRAO, preencherCoringas, validarCurso,
         APROVACAO_MINIMA_PCT, QUESTOES_POR_EXERCICIO, TENTATIVAS_POR_EXERCICIO,

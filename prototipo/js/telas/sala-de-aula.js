@@ -38,6 +38,7 @@ function renderClassroomList(course) {
             lesson.duration,
             lesson.quiz ? 'Exercício (conta para a nota final)' : '',
             lesson.pdf || lesson.text ? 'Material de apoio' : '',
+            lessonCues(lesson).length ? 'Legendas e transcrição' : '',
             st.score != null && lesson.type !== 'presencial' ? `Nota ${st.score}%` : '',
             st.score != null && lesson.type === 'presencial' ? `Nota ${st.score}%` : '',
         ].filter(Boolean).join(' · ');
@@ -97,13 +98,15 @@ function openLesson(idx) {
         if (st.key === 'locked') return showToast(st.reason, 'warning');
     }
     const lp = (matriculaAtiva(cr.courseId)?.lessons || {})[course.lessons[idx].id] || {};
-    Object.assign(cr, { lessonIdx: idx, watched: !!lp.done || !!lp.watched, answers: {}, result: null, retrying: false });
+    stopMockVideo();
+    Object.assign(cr, { lessonIdx: idx, watched: !!lp.done || !!lp.watched, answers: {}, result: null, retrying: false, mock: null });
     renderClassroom();
     $('#modal-body').scrollTop = 0;
 }
 
 function backToLessons() {
     if (!STATE.classroom) return;
+    stopMockVideo();
     STATE.classroom.lessonIdx = null;
     renderClassroom();
     $('#modal-body').scrollTop = 0;
@@ -124,15 +127,10 @@ function renderLesson(course, idx) {
     if (lesson.type === 'presencial') {
         content = examSection(course, st);
     } else {
-        // Vídeo enviado por quem criou o curso; sem vídeo, o protótipo mostra um vídeo simulado
         // Vídeo guardado em outro navegador (ou apagado): o aluno vê o vídeo simulado e um aviso
         if (lesson.video && lesson.video.missing) content = `<div class="alert alert-warning mb-2"><i data-lucide="triangle-alert"></i><div>O vídeo "${esc(lesson.video.name)}" não está guardado neste navegador. No sistema real ele fica no servidor.</div></div>`;
-        content += lesson.video && lesson.video.url ? `
-        <video class="lesson-video mb-4" controls preload="metadata" playsinline src="${esc(lesson.video.url)}" onended="videoEnded()" aria-label="Vídeo da aula ${esc(lesson.title)}"></video>` : `
-        <div class="video-mock mb-4">
-            <div class="video-play"><i data-lucide="play"></i></div>
-            <div class="video-bar"><span>${cr.watched || st.key === 'done' ? lesson.duration : '00:00'}</span><div class="progress"><span style="width:${cr.watched || st.key === 'done' ? 100 : 0}%;background:#fff"></span></div><span>${lesson.duration}</span></div>
-        </div>`;
+        content += lessonVideoHtml(course, lesson);
+        content += transcriptSection(lesson);
         content += supportSection(lesson);
 
         if (cr.review) {
@@ -147,7 +145,7 @@ function renderLesson(course, idx) {
         } else if (!cr.watched) {
             if (st.mustRewatch) content += `<div class="alert alert-danger mb-3"><i data-lucide="rotate-ccw"></i><div>O exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.</div></div>`;
             content += `<button class="btn btn-primary" onclick="markWatched()"><i data-lucide="circle-play"></i> Marcar vídeo como assistido</button>
-                        <p class="text-xs text-muted mt-2">${lesson.video ? 'Ao terminar o vídeo, a aula é marcada como assistida. No protótipo, o botão permite pular essa espera.' : 'No protótipo, o vídeo é simulado.'}</p>`;
+                        <p class="text-xs text-muted mt-2">${lesson.video ? 'Ao terminar o vídeo, a aula é marcada como assistida. No protótipo, o botão permite pular essa espera.' : 'No protótipo, o vídeo é simulado: aperte o play para vê-lo andar (60 vezes mais rápido) ou use o botão para pular.'}</p>`;
         } else if (!lesson.quiz) {
             content += `<button class="btn btn-success" onclick="completeLesson()"><i data-lucide="check"></i> Concluir aula</button>`;
         } else {
@@ -216,10 +214,248 @@ function markWatched() {
     renderClassroom();
 }
 
-// Fim do vídeo de verdade: conta como assistido (uma vez só, e não no modo consulta)
+// Fim do vídeo (de verdade ou simulado): conta como assistido (uma vez só, e não no modo consulta)
 function videoEnded() {
     const cr = STATE.classroom;
     if (cr && !cr.review && !cr.watched) markWatched();
+}
+
+/*
+ * Vídeo da aula, com as ideias de outras plataformas (03/12/2026):
+ * - continuar de onde parou: a posição fica guardada por pessoa, curso e aula (VIDEO_POS, em dados.js);
+ * - legendas: o arquivo enviado por quem criou o curso aparece sobre o vídeo (botão CC);
+ * - transcrição: o texto das legendas, com o tempo de cada trecho; clicar no trecho leva o vídeo até ele.
+ * Sem vídeo enviado, o protótipo mostra um vídeo simulado que "toca" 60 vezes mais rápido.
+ */
+function currentVideoKey() {
+    const cr = STATE.classroom;
+    const course = cr && courseById(cr.courseId);
+    const lesson = course && course.lessons[cr.lessonIdx];
+    return lesson ? videoPosKey(course.id, lesson.id) : null;
+}
+function lessonCues(lesson) { return (lesson && lesson.captions && lesson.captions.cues) || []; }
+function mockDuration(lesson) { return Regras.duracaoEmSegundos(lesson.duration) || 1800; }
+
+// Endereço do arquivo de legenda (WebVTT) montado a partir das falas, para o <track> do vídeo
+const captionUrls = new WeakMap();
+function captionsUrl(lesson) {
+    const cues = lessonCues(lesson);
+    const cached = captionUrls.get(lesson);
+    if (cached && cached.cues === cues) return cached.url;
+    const url = URL.createObjectURL(new Blob([Regras.gerarVtt(cues)], { type: 'text/vtt' }));
+    captionUrls.set(lesson, { cues, url });
+    return url;
+}
+
+function lessonVideoHtml(course, lesson) {
+    const cr = STATE.classroom;
+    const key = videoPosKey(course.id, lesson.id);
+    const real = !!(lesson.video && lesson.video.url);
+    const cues = lessonCues(lesson);
+    const dur = real ? null : mockDuration(lesson);
+    if (!real && (!cr.mock || cr.mock.lessonIdx !== cr.lessonIdx)) {
+        const pos = Regras.posicaoParaRetomar(VIDEO_POS[key], dur);
+        cr.mock = { lessonIdx: cr.lessonIdx, pos, resumedFrom: pos, playing: false, cc: true };
+    }
+    // aviso "Você parou em..." só ao abrir a aula; some quando o vídeo começa a tocar ou volta ao início
+    const resume = real ? Regras.posicaoParaRetomar(VIDEO_POS[key], Infinity) : cr.mock.resumedFrom;
+    const note = resume ? `
+        <div class="resume-note mb-2" id="resume-note"><i data-lucide="history"></i><span class="flex-1">Você parou em <b class="font-mono">${Regras.formatarTempo(resume)}</b>. O vídeo continua desse ponto.</span><button type="button" class="link-btn" onclick="restartVideo()">Começar do início</button></div>` : '';
+    if (real) {
+        return `${note}
+        <video id="lesson-video" class="lesson-video mb-4" controls preload="metadata" playsinline src="${esc(lesson.video.url)}" onended="videoEnded()" onloadedmetadata="videoResume(this)" ontimeupdate="videoProgress(this)" aria-label="Vídeo da aula ${esc(lesson.title)}">
+            ${cues.length ? `<track kind="subtitles" srclang="pt-BR" label="Português" src="${captionsUrl(lesson)}" default>` : ''}
+        </video>`;
+    }
+    const m = cr.mock;
+    const cue = m.cc ? Regras.legendaNoTempo(cues, m.pos) : null;
+    return `${note}
+        <div class="video-mock mb-4" id="mock-player">
+            <button type="button" class="video-play" id="mock-play" onclick="mockTogglePlay()" aria-label="${m.playing ? 'Pausar' : 'Reproduzir'} o vídeo simulado"><i data-lucide="${m.playing ? 'pause' : 'play'}"></i></button>
+            <div class="video-caption" id="mock-caption" ${cue ? '' : 'hidden'}>${cue ? esc(cue.texto) : ''}</div>
+            <div class="video-bar">
+                <span id="mock-time">${Regras.formatarTempo(m.pos)}</span>
+                <div class="progress mock-progress" onclick="mockSeek(event)" title="Clique para ir a outro ponto do vídeo"><span id="mock-bar" style="width:${Math.min(100, m.pos / dur * 100)}%;background:#fff"></span></div>
+                <span>${Regras.formatarTempo(dur)}</span>
+                ${cues.length ? `<button type="button" class="mock-cc ${m.cc ? 'on' : ''}" aria-pressed="${m.cc}" onclick="mockToggleCc()" title="Legendas">CC</button>` : ''}
+            </div>
+        </div>`;
+}
+
+// Vídeo de verdade: volta ao ponto em que a pessoa parou e guarda a posição enquanto ela assiste
+function videoResume(v) {
+    const key = currentVideoKey();
+    const pos = key ? Regras.posicaoParaRetomar(VIDEO_POS[key], v.duration) : 0;
+    if (pos) v.currentTime = pos;
+}
+function videoProgress(v) {
+    const key = currentVideoKey();
+    if (key) VIDEO_POS[key] = Math.floor(v.currentTime);
+    highlightCue(v.currentTime);
+}
+function restartVideo() {
+    const key = currentVideoKey();
+    if (key) VIDEO_POS[key] = 0;
+    const v = $('#lesson-video');
+    if (v) v.currentTime = 0;
+    if (STATE.classroom && STATE.classroom.mock) { STATE.classroom.mock.pos = 0; updateMockVideo(); }
+    hideResumeNote();
+}
+function hideResumeNote() {
+    const m = STATE.classroom && STATE.classroom.mock;
+    if (m) m.resumedFrom = 0;
+    const n = $('#resume-note');
+    if (n) n.remove();
+}
+// Clique num trecho da transcrição: o vídeo vai até ele
+function seekVideo(sec) {
+    const v = $('#lesson-video');
+    if (v) { v.currentTime = sec; v.play && v.play().catch(() => {}); return; }
+    const m = STATE.classroom && STATE.classroom.mock;
+    if (!m) return;
+    m.pos = sec;
+    const key = currentVideoKey();
+    if (key) VIDEO_POS[key] = sec;
+    updateMockVideo();
+}
+
+/* Vídeo simulado: anda 15 segundos a cada quarto de segundo (60 vezes mais rápido) */
+let mockTimer = null;
+function mockTogglePlay() {
+    const m = STATE.classroom && STATE.classroom.mock;
+    if (!m) return;
+    if (m.playing) return stopMockVideo();
+    const course = courseById(STATE.classroom.courseId);
+    const dur = mockDuration(course.lessons[STATE.classroom.lessonIdx]);
+    if (m.pos >= dur) m.pos = 0;
+    m.playing = true;
+    hideResumeNote();
+    clearInterval(mockTimer);
+    mockTimer = setInterval(mockTick, 250);
+    updateMockVideo();
+}
+function mockTick() {
+    const cr = STATE.classroom;
+    const m = cr && cr.mock;
+    if (!m || !m.playing || cr.lessonIdx !== m.lessonIdx || !$('#mock-player')) return stopMockVideo();
+    const dur = mockDuration(courseById(cr.courseId).lessons[cr.lessonIdx]);
+    m.pos = Math.min(dur, m.pos + 15);
+    const key = currentVideoKey();
+    if (key) VIDEO_POS[key] = m.pos;
+    if (m.pos >= dur) { stopMockVideo(); videoEnded(); return; }
+    updateMockVideo();
+}
+function stopMockVideo() {
+    clearInterval(mockTimer);
+    mockTimer = null;
+    const m = STATE.classroom && STATE.classroom.mock;
+    if (m && m.playing) { m.playing = false; updateMockVideo(); }
+}
+function mockSeek(event) {
+    const bar = event.currentTarget;
+    const m = STATE.classroom && STATE.classroom.mock;
+    if (!m || !bar) return;
+    const rect = bar.getBoundingClientRect();
+    const dur = mockDuration(courseById(STATE.classroom.courseId).lessons[STATE.classroom.lessonIdx]);
+    seekVideo(Math.round(Math.max(0, Math.min(1, (event.clientX - rect.left) / (rect.width || 1))) * dur));
+}
+function mockToggleCc() {
+    const m = STATE.classroom && STATE.classroom.mock;
+    if (!m) return;
+    m.cc = !m.cc;
+    updateMockVideo();
+}
+// Atualiza só o player (sem redesenhar a aula inteira)
+function updateMockVideo() {
+    const cr = STATE.classroom;
+    const m = cr && cr.mock;
+    if (!m || !$('#mock-player')) return;
+    const lesson = courseById(cr.courseId).lessons[cr.lessonIdx];
+    const dur = mockDuration(lesson);
+    const cue = m.cc ? Regras.legendaNoTempo(lessonCues(lesson), m.pos) : null;
+    $('#mock-time').textContent = Regras.formatarTempo(m.pos);
+    $('#mock-bar').style.width = `${Math.min(100, m.pos / dur * 100)}%`;
+    const cap = $('#mock-caption');
+    cap.hidden = !cue;
+    cap.textContent = cue ? cue.texto : '';
+    const play = $('#mock-play');
+    play.setAttribute('aria-label', `${m.playing ? 'Pausar' : 'Reproduzir'} o vídeo simulado`);
+    play.innerHTML = `<i data-lucide="${m.playing ? 'pause' : 'play'}"></i>`;
+    const cc = $('.mock-cc');
+    if (cc) { cc.classList.toggle('on', m.cc); cc.setAttribute('aria-pressed', String(m.cc)); }
+    highlightCue(m.pos);
+    icons();
+}
+function highlightCue(sec) {
+    $$('.transcript-cue').forEach(b => {
+        const on = sec >= Number(b.dataset.ini) && sec < Number(b.dataset.fim);
+        b.classList.toggle('current', on);
+    });
+}
+
+/* Transcrição da aula: o texto das legendas, aberto também no modo consulta */
+function transcriptSection(lesson) {
+    const cues = lessonCues(lesson);
+    if (!cues.length) return '';
+    return `
+        <details class="transcript mb-4">
+            <summary><i data-lucide="captions"></i> Transcrição da aula <span class="text-muted text-xs">(${cues.length} trechos · clique num trecho para ir até ele no vídeo)</span></summary>
+            <ol class="transcript-list">${cues.map(c => `
+                <li><button type="button" class="transcript-cue" data-ini="${c.ini}" data-fim="${c.fim}" onclick="seekVideo(${c.ini})"><span class="font-mono text-xs text-muted">${Regras.formatarTempo(c.ini)}</span> <span>${esc(c.texto)}</span></button></li>`).join('')}
+            </ol>
+        </details>`;
+}
+
+/* Colocar a prova presencial na agenda (Google Agenda, Outlook ou arquivo .ics para o celular) */
+function examEvent(course) {
+    const schedule = turmaExam(course);
+    if (!schedule) return null;
+    const turma = studentTurma(course);
+    const presencial = course.lessons.find(l => l.type === 'presencial');
+    return {
+        titulo: `Prova presencial: ${course.title}`,
+        data: schedule.date, hora: schedule.time,
+        duracaoMin: Math.round((Regras.duracaoEmSegundos(presencial && presencial.duration) || 7200) / 60),
+        local: schedule.place,
+        descricao: `Prova presencial do curso ${course.title}${turma ? `, ${turma.name}` : ''}. Leve documento com foto. EAD CRECI.`,
+        uid: `prova-${course.id}-${turma ? turma.id : 'turma'}-${schedule.date}@ead.creci`,
+    };
+}
+function calendarButtons(course) {
+    const ev = examEvent(course);
+    if (!ev) return '';
+    return `
+        <div class="flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-secondary btn-sm" href="${esc(Regras.linkGoogleAgenda(ev))}" target="_blank" rel="noopener"><i data-lucide="calendar-plus"></i> Google Agenda</a>
+            <a class="btn btn-secondary btn-sm" href="${esc(Regras.linkOutlook(ev))}" target="_blank" rel="noopener"><i data-lucide="calendar-plus"></i> Outlook</a>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="downloadExamIcs('${course.id}')"><i data-lucide="download"></i> Arquivo de agenda (.ics)</button>
+        </div>
+        <p class="field-hint">O arquivo .ics abre na agenda do celular e no Outlook do computador, com lembrete um dia antes.</p>`;
+}
+function downloadExamIcs(courseId) {
+    const course = courseById(courseId);
+    const ev = course && examEvent(course);
+    if (!ev) return showToast('A prova desta turma ainda não foi agendada.', 'warning');
+    try {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([Regras.gerarIcs(ev)], { type: 'text/calendar;charset=utf-8' }));
+        a.download = `prova-presencial-${course.id}.ics`;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        showToast('Arquivo da agenda baixado. Abra-o para adicionar a prova à sua agenda.', 'success');
+    } catch (e) { showToast('Não foi possível gerar o arquivo neste navegador.', 'error'); }
+}
+// Meus Cursos: a mesma escolha de agenda, numa janela
+function openExamCalendar(courseId) {
+    const course = courseById(courseId);
+    const schedule = course && turmaExam(course);
+    if (!schedule) return showToast('A prova desta turma ainda não foi agendada.', 'warning');
+    openModal({
+        title: 'Adicionar a prova à agenda',
+        icon: 'calendar-plus',
+        body: `<p class="text-sm"><b>${esc(course.title)}</b></p><p class="text-sm text-muted">${esc(fmtExam(schedule))} · ${esc(schedule.place)}</p>${calendarButtons(course)}`,
+        footer: `<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`,
+    });
 }
 
 /* PDF e texto de apoio da aula (L-11), opcionais. Ficam abertos também no modo consulta. */
@@ -266,8 +502,8 @@ function submitQuiz(event) {
     showToast(`Tentativa ${attempts.length} de ${Regras.TENTATIVAS_POR_EXERCICIO}: ${correct} de ${questions.length} (${score}%). Melhor nota: ${bestScore}%.`, 'info');
     if (enr) checkCompletion(enr);
 
-    // Aprovado ou reprovado encerra a inscrição: fecha a sala de aula
-    if (!isEnrolled(course.id)) { closeModal(); refresh(); return; }
+    // Aprovado ou reprovado encerra a inscrição: fecha a sala de aula. Aprovado, é convidado a avaliar o curso.
+    if (!isEnrolled(course.id)) { closeModal(); refresh(); if (isCompleted(course.id)) openRating(course.id); return; }
     renderClassroom();
     refresh();
 }
@@ -289,7 +525,7 @@ function completeLesson() {
     enr.lessons[lesson.id] = { ...(enr.lessons[lesson.id] || {}), done: true, score: null, doneDay: SIM.day };
     showToast(`Aula "${lesson.title}" concluída.`, 'success');
     checkCompletion(enr);
-    if (!isEnrolled(course.id)) { closeModal(); refresh(); return; }
+    if (!isEnrolled(course.id)) { closeModal(); refresh(); if (isCompleted(course.id)) openRating(course.id); return; }
     cr.lessonIdx = null;
     renderClassroom();
     refresh();
@@ -318,6 +554,7 @@ function examSection(course) {
             <p class="text-lg font-bold">${esc(fmtExam(schedule))}</p>
             <p class="text-sm text-muted">${esc(schedule.place)}</p>
             <p class="text-xs text-muted mt-2">Leve documento com foto. Em caso de impedimento, procure a sua Regional.</p>
+            ${calendarButtons(course)}
         </div>`;
 }
 

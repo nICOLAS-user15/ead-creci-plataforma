@@ -29,6 +29,8 @@ function reportRows() {
         from: isoOfDay(m.enrolledDay), to: m.endDay != null ? isoOfDay(m.endDay) : '',
         result: situacaoMatricula(m),
         grade: m.exam && m.exam.score != null ? m.exam.score : null,
+        // avaliação do curso pelo aluno; sai sem o nome no quadro de avaliações
+        rating: m.rating ? m.rating.stars : null, ratingComment: m.rating ? m.rating.comment : '', ratingAt: m.rating ? m.rating.at : '',
     })).reverse().filter(reportRowAllowed);
 }
 
@@ -148,7 +150,8 @@ function liveReportHtml() {
         <div class="table-wrap">
             <table class="table">${REPORT_HEAD}<tbody id="report-tbody"></tbody></table>
         </div>
-    </div>`;
+    </div>
+    <div id="report-ratings"></div>`;
 }
 
 function setReportText(key, value) { STATE.report[key] = value; updateReportTable(); }
@@ -167,6 +170,8 @@ function updateReportTable() {
     const rows = reportFiltered();
     $('#report-kpis').innerHTML = reportKpis(rows);
     tbody.innerHTML = rows.length ? rows.map(reportRowHtml).join('') : `<tr><td colspan="7">${emptyState('search-x', 'Nenhum resultado', 'Ajuste os filtros para ver mais inscrições.')}</td></tr>`;
+    const ratings = $('#report-ratings');
+    if (ratings) ratings.innerHTML = ratingsPanelHtml(rows);
     icons();
 }
 
@@ -266,10 +271,50 @@ function openSentReport(id) {
         <p class="text-sm text-muted mb-3">Enviado por <b>${esc(r.author)}</b> em ${esc(r.sentAt)} · ${esc(r.filters)}</p>
         ${r.note ? `<div class="alert alert-info mb-3"><i data-lucide="message-square"></i><div>${esc(r.note)}</div></div>` : ''}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">${reportKpis(r.rows)}</div>
-        <div class="table-wrap"><table class="table">${REPORT_HEAD}<tbody id="sent-report-rows">${r.rows.map(reportRowHtml).join('')}</tbody></table></div>`,
+        <div class="table-wrap"><table class="table">${REPORT_HEAD}<tbody id="sent-report-rows">${r.rows.map(reportRowHtml).join('')}</tbody></table></div>
+        ${ratingsPanelHtml(r.rows)}`,
         footer: `<button class="btn btn-secondary mr-auto" onclick="exportReportCsv('${r.id}')"><i data-lucide="download"></i> Exportar CSV</button>
                  <button class="btn btn-primary" onclick="closeModal()">Fechar</button>`,
     });
+}
+
+/*
+ * Avaliação dos cursos pelos alunos (ideia de outras plataformas, 03/12/2026): nota média, quantidade e comentários
+ * de cada curso, com as inscrições que estão no relatório. Os comentários aparecem sem o nome de quem avaliou.
+ */
+function ratingsPanelHtml(rows) {
+    const rated = (rows || []).filter(r => r.rating);
+    const byCourse = new Map();
+    rated.forEach(r => {
+        const title = r.courseTitle ?? (courseById(r.courseId) || {}).title ?? '—';
+        if (!byCourse.has(r.courseId)) byCourse.set(r.courseId, { title, rows: [] });
+        byCourse.get(r.courseId).rows.push(r);
+    });
+    const courses = [...byCourse.values()].map(c => ({ ...c, resumo: Regras.resumoAvaliacoes(c.rows.map(r => r.rating)) }))
+        .sort((a, b) => b.resumo.media - a.resumo.media || a.title.localeCompare(b.title));
+    const geral = Regras.resumoAvaliacoes(rated.map(r => r.rating));
+    return `
+    <div class="section-title">Avaliação dos cursos pelos alunos</div>
+    <div class="panel" id="ratings-panel">
+        <div class="panel-head">
+            <span class="panel-head-icon"><i data-lucide="star"></i></span>
+            <div><div class="panel-title">${geral.total ? `Nota média ${fmtMedia(geral.media)} de 5` : 'Nenhuma avaliação'}</div><div class="panel-sub">${geral.total} avaliação(ões) nas inscrições deste relatório · os comentários aparecem sem o nome do aluno</div></div>
+        </div>
+        ${courses.length ? `
+        <div class="table-wrap"><table class="table">
+            <thead><tr><th>Curso</th><th>Nota média</th><th>Avaliações</th><th>Comentários</th></tr></thead>
+            <tbody>${courses.map(c => {
+                const comments = c.rows.filter(r => r.ratingComment);
+                return `
+                <tr>
+                    <td class="font-semibold">${esc(c.title)}</td>
+                    <td><span class="stars-text" aria-hidden="true">${starsText(c.resumo.media)}</span> <b>${fmtMedia(c.resumo.media)}</b></td>
+                    <td>${c.resumo.total}</td>
+                    <td>${comments.length ? `<details><summary class="cursor-pointer text-sm">${comments.length} comentário(s)</summary><ul class="text-sm mt-2 space-y-2">${comments.map(r => `<li><span class="stars-text">${starsText(r.rating)}</span> <span class="text-xs text-muted font-mono">${esc(r.ratingAt)}</span><br>${esc(r.ratingComment)}</li>`).join('')}</ul></details>` : '<span class="text-xs text-muted">—</span>'}</td>
+                </tr>`;
+            }).join('')}</tbody>
+        </table></div>` : emptyState('star', 'Sem avaliações', 'Os alunos avaliam o curso depois de aprovados.')}
+    </div>`;
 }
 
 function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
