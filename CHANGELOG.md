@@ -119,6 +119,11 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - Apresentação numa página só (07/12/2026): o resumo da v2 e as ideias de outras plataformas entraram em `apresentacao/index.html`, e as duas páginas separadas (`resumo-v2.html` e `ideias-outras-plataformas.html`) foram apagadas. Elas continuam no histórico do Git. A página ganhou a lista das 12 regras novas aplicadas, as ideias em duas abas ("Já no protótipo" e "Para o sistema real") com os critérios de escolha, a seção "Regras propostas, a confirmar" e a seção "Como o projeto está organizado", com links para o repositório, o histórico, os testes, os documentos e a v1.0. Ao imprimir, sai tudo aberto. O texto deixou de citar a primeira reunião.
 - README com um bloco "Comece por aqui" (protótipo, apresentação e histórico) e um resumo do que a v2 trouxe. O login do protótipo ganhou o link "Sobre o projeto", que leva à apresentação.
 - No README, a apresentação passou a ser o primeiro link do "Comece por aqui", antes do protótipo, e a versão atual (v2.0, em desenvolvimento) ganhou link para o repositório, como a v1.0 (07/12/2026).
+- Apresentação atualizada (07/12/2026):
+  - a seção "Aulas de verdade" virou uma biblioteca: o leitor escolhe um dos 10 cursos nacionais e uma das 34 aulas, assiste ao vídeo ali mesmo e abre o PDF da aula. Cada aula mostra a duração e se tem exercício. Antes, eram só cinco vídeos fixos;
+  - os textos das aulas foram corrigidos: a narração é por voz sintética, feita para o protótipo, e os PDFs têm caso na prática, resumo e exercício resolvido;
+  - seção nova "Experimente você mesmo", com o passo a passo para entrar e um roteiro curto para cada perfil (Corretor, Administrador Regional e Administrador Master), com a conta de exemplo de cada um;
+  - a página ficou adaptada para celular: menu de seções num botão, textos e cartões em uma coluna, cursos e abas numa fila que rola para o lado, e sem o "Modo apresentação", que é feito para tela grande.
 
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.

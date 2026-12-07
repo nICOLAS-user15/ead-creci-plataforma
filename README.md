@@ -10,7 +10,7 @@ Planejamento e protótipo interativo da nova Plataforma EAD do CRECI, em substit
 
 | | |
 |--|--|
-| **▶ [Apresentação](https://nicolas-user15.github.io/ead-creci-plataforma/apresentacao/)** | O que a v2 trouxe, as ideias de outras plataformas, as regras a confirmar e o próximo passo |
+| **▶ [Apresentação](https://nicolas-user15.github.io/ead-creci-plataforma/apresentacao/)** | O que a v2 trouxe, as 34 aulas para assistir, um roteiro para testar cada perfil, as ideias de outras plataformas e o próximo passo. Abre também no celular |
 | **[Protótipo](https://nicolas-user15.github.io/ead-creci-plataforma/prototipo/)** | A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master |
 | **[Histórico de versões](CHANGELOG.md)** | Tudo o que mudou em cada versão, com datas |
 
