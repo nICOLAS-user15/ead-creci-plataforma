@@ -50,7 +50,7 @@
   .btn.ouro:hover{box-shadow:0 14px 36px -8px rgba(212,180,106,.8)}
   .btn.pequeno{padding:9px 14px;font-size:13.5px}
   .btn svg{width:18px;height:18px}
-  @media (max-width:980px){header nav{display:none}header .btn.pequeno{margin-left:auto}}
+  @media (max-width:1240px){header nav{display:none}header .btn.pequeno{margin-left:auto}}
 
   /* ---------- navegação lateral por pontos ---------- */
   .pontos{position:fixed;right:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:14px}
@@ -133,6 +133,8 @@
   .aba[aria-selected="true"]{color:#fff;background:linear-gradient(135deg,rgba(59,130,246,.45),rgba(59,130,246,.15));border-color:rgba(147,197,253,.5);box-shadow:0 10px 30px -12px rgba(59,130,246,.8)}
   .painel{padding:clamp(20px,3vw,34px)}
   .painel[hidden]{display:none}
+  .painel.sem-caixa{padding:0}
+  .painel.sem-caixa .lema{font-size:clamp(17px,1.7vw,19px);font-weight:600;color:var(--muted)}
   .painel .lema{font-size:clamp(19px,2vw,23px);font-weight:700;margin:0 0 20px}
   .itens{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));list-style:none;margin:0;padding:0}
   .itens li{display:flex;gap:13px;align-items:flex-start;padding:14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid transparent;transition:border-color .25s,transform .25s;animation:entra .5s both}
@@ -170,6 +172,43 @@
   .ideia h3{font-size:18.5px;margin-bottom:6px}
   .ideia p{margin:0;font-size:15px;color:var(--muted)}
   .ideia .de{margin-top:12px;font-size:12.5px;color:var(--soft)}
+  .ideia .nota{margin-top:8px;font-size:13.5px;color:var(--soft);font-style:italic}
+  .esforco{display:inline-block;margin-top:12px;font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid rgba(95,214,154,.45);color:var(--green)}
+  .esforco.medio{border-color:rgba(240,215,154,.45);color:var(--gold2)}
+  .ideia.depois .ic{background:linear-gradient(135deg,rgba(212,180,106,.35),rgba(255,255,255,.06))}
+  .criterios{display:flex;flex-wrap:wrap;gap:10px;margin:-14px 0 26px}
+  .criterio{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;padding:8px 14px;border-radius:999px;background:rgba(212,180,106,.1);border:1px solid rgba(212,180,106,.3);color:var(--gold2)}
+  .criterio svg{width:16px;height:16px}
+  .ja-tinha{font-size:14.5px;color:var(--soft);margin:0 0 22px}
+  .ja-tinha b{color:var(--muted)}
+
+  /* lista completa das regras aplicadas (abre com clique) */
+  .todas{margin-top:22px}
+  .todas>summary{list-style:none;display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-weight:600;font-size:15px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--glass);transition:border-color .2s,background .2s}
+  .todas>summary::-webkit-details-marker{display:none}
+  .todas>summary:hover{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08)}
+  .todas>summary svg{width:17px;height:17px;transition:transform .3s}
+  .todas[open]>summary svg{transform:rotate(180deg)}
+  .todas .quando-aberto{display:none}.todas[open] .quando-aberto{display:inline}.todas[open] .quando-fechado{display:none}
+  .lista-regras{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));list-style:none;margin:18px 0 0;padding:0}
+  .lista-regras li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(95,214,154,.06);border:1px solid rgba(95,214,154,.2);animation:entra .45s both}
+  .lista-regras li svg{flex:none;width:20px;height:20px;color:var(--green);margin-top:2px}
+  .lista-regras b{display:block;font-size:15.5px}
+  .lista-regras small{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .obs{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:16px 20px;font-size:15px;color:var(--muted)}
+  .obs svg{flex:none;width:20px;height:20px;color:var(--blue2);margin-top:2px}
+
+  /* regras propostas, a confirmar */
+  .regras-acoes{display:flex;gap:10px;flex-wrap:wrap;margin:-14px 0 22px}
+  .regras{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));align-items:start}
+  @media (max-width:520px){.regras{grid-template-columns:1fr}}
+  .regra>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;font-weight:700;font-size:16.5px}
+  .regra>summary::-webkit-details-marker{display:none}
+  .regra .num{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--gold2);background:rgba(212,180,106,.14);border:1px solid rgba(212,180,106,.3)}
+  .regra .seta{margin-left:auto;flex:none;width:18px;height:18px;color:var(--soft);transition:transform .3s}
+  .regra[open] .seta{transform:rotate(180deg)}
+  .regra[open]{border-color:rgba(212,180,106,.4)}
+  .regra p{margin:0;padding:0 18px 18px 64px;color:var(--muted);font-size:15.5px;animation:entra .35s both}
 
   /* decisão */
   .linha{position:relative;list-style:none;margin:0;padding:0 0 0 8px;counter-reset:d}
@@ -196,6 +235,11 @@
   .material .ir{margin-top:auto;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--gold2)}
   .material .ir svg{width:18px;height:18px;transition:transform .25s}
   .material:hover .ir svg{transform:translateX(6px)}
+  .materiais.projeto .material{min-height:0;padding:24px 22px}
+  .materiais.projeto .material .ic{width:48px;height:48px;margin-bottom:16px}
+  .materiais.projeto .material h3{font-size:19px}
+  .materiais.projeto .material p{font-size:15px;margin-bottom:16px}
+  .selo-testes{display:block;height:20px;margin:-6px 0 14px}
   footer{text-align:center;padding:40px 20px 60px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
 
   /* revelação ao rolar */
@@ -222,8 +266,13 @@
   /* impressão: fundo claro, tudo aberto */
   @media print{
     body{background:#fff;color:#111;font-size:12.5px}
-    #ceu,.orbes,.grade,.progresso,header.topo,.pontos,.controle,.rolar,.chave,.dica,.trocas,.acoes,video,.tela{display:none!important}
-    section{min-height:0;padding:18px 0;break-inside:avoid}
+    #ceu,.orbes,.grade,.progresso,header.topo,.pontos,.controle,.rolar,.chave,.dica,.trocas,.acoes,video,.tela,.abas,.regras-acoes,.todas>summary,.regra .seta,.selo-testes,.material .ir{display:none!important}
+    .lista-regras small,.regra p,.ideia .de,.ideia .nota,.ja-tinha,.obs{color:#333!important}
+    .criterio,.esforco,.regra .num{color:#111!important;border-color:#999!important;background:#fff!important}
+    .regra p{padding:0 14px 12px}
+    .lista-regras li,.regra,.ideia,.material{break-inside:avoid}
+    section{min-height:0;padding:18px 0}
+    h2{break-after:avoid}
     .vidro,.face{background:#fff!important;border:1px solid #ccc!important;backdrop-filter:none;color:#111}
     .degrade,.numero .valor{color:#0b5cad!important;-webkit-text-fill-color:#0b5cad;background:none}
     .intro,.face .txt,.itens li small,.ideia p,.linha span,.material p{color:#333!important}
@@ -249,8 +298,9 @@
     <a href="#perfis">Perfis</a>
     <a href="#aulas">Aulas</a>
     <a href="#ideias">Ideias</a>
+    <a href="#regras">Regras</a>
     <a href="#decisao">Próximo passo</a>
-    <a href="#materiais">Materiais</a>
+    <a href="#projeto">Projeto</a>
   </nav>
   <button class="btn pequeno" type="button" data-apresentar><i data-lucide="presentation"></i> Modo apresentação</button>
 </header>
@@ -263,7 +313,7 @@
     <div class="caixa">
       <span class="selo revela"><b>NOVO</b> Versão 2 · dezembro de 2026</span>
       <h1 class="revela" style="--atraso:.1s">A plataforma EAD do CRECI, agora <span class="giro" aria-hidden="true"><span class="on">mais completa</span><span>mais organizada</span><span>mais testada</span><span>mais próxima do real</span></span><span class="sr" style="position:absolute;left:-9999px">mais completa</span></h1>
-      <p class="intro revela" style="--atraso:.2s">As respostas da primeira reunião viraram funcionalidades. Esta página mostra o que mudou, o que já dá para testar e a decisão que vem a seguir.</p>
+      <p class="intro revela" style="--atraso:.2s">A v2 do EAD parte da v1 e a supera em todos os pontos: regras mais claras, cada corretor com o seu próprio progresso, aulas com vídeo de verdade e uma prova presencial completa. Esta página mostra o que melhorou e o que já dá para testar.</p>
       <div class="acoes revela" style="--atraso:.3s">
         <button class="btn ouro" type="button" data-apresentar><i data-lucide="play"></i> Começar a apresentação</button>
         <a class="btn" href="../prototipo/"><i data-lucide="mouse-pointer-click"></i> Abrir o protótipo</a>
@@ -277,13 +327,13 @@
   <section id="numeros" data-nome="A v2 em números">
     <div class="caixa">
       <span class="passo revela">01 · A v2 em números</span>
-      <h2 class="revela">Do primeiro retorno <span class="degrade">a um protótipo completo</span></h2>
-      <p class="intro revela">Tudo o que foi pedido na primeira reunião está aplicado, conferido por testes automáticos e pronto para ser visto no navegador.</p>
+      <h2 class="revela">Da v1 <span class="degrade">a um protótipo completo</span></h2>
+      <p class="intro revela">As regras novas estão aplicadas, conferidas por testes automáticos e prontas para serem vistas no navegador.</p>
       <div class="numeros">
-        <div class="vidro numero revela"><div class="valor" data-conta="12">0</div><h3>decisões aplicadas</h3><p>Todas as respostas da primeira reunião já funcionam no protótipo.</p></div>
+        <div class="vidro numero revela"><div class="valor" data-conta="12">0</div><h3>regras novas aplicadas</h3><p>Todas já funcionam no protótipo. A lista completa está em "Antes e depois".</p></div>
         <div class="vidro numero revela" style="--atraso:.08s"><div class="valor" data-conta="6">0</div><h3>ideias de outras plataformas</h3><p>As recomendadas já estão no protótipo.</p></div>
         <div class="vidro numero revela" style="--atraso:.16s"><div class="valor" data-conta="27">0</div><h3>Regionais com contas de exemplo</h3><p>Corretor e Administrador Regional em cada uma, para testar de qualquer lugar.</p></div>
-        <div class="vidro numero revela" style="--atraso:.24s"><div class="valor" data-conta="2">0</div><h3>aulas completas de verdade</h3><p>Vídeo narrado com cenas animadas, legendas, PDF de apoio e exercício.</p></div>
+        <div class="vidro numero revela" style="--atraso:.24s"><div class="valor" data-conta="34">0</div><h3>aulas completas de verdade</h3><p>Vídeo narrado com cenas animadas, legendas, PDF de apoio e exercício.</p></div>
         <div class="vidro numero revela" style="--atraso:.32s"><div class="valor" data-conta="268">0</div><h3>testes automáticos</h3><p>43 de regras e 225 de telas, que rodam sozinhos a cada atualização.</p></div>
         <div class="vidro numero revela" style="--atraso:.4s"><div class="valor" data-conta="3">0</div><h3>perfis com funções claras</h3><p>Corretor, Administrador Regional e Administrador Master.</p></div>
       </div>
@@ -305,6 +355,23 @@
         <span class="dica">ou clique em cada cartão</span>
       </div>
       <div class="viradas" id="viradas"></div>
+      <details class="todas revela">
+        <summary><i data-lucide="list-checks"></i> <span class="quando-fechado">Ver as 12 regras novas aplicadas</span><span class="quando-aberto">Esconder a lista</span> <i data-lucide="chevron-down"></i></summary>
+        <ul class="lista-regras">
+          <li><i data-lucide="circle-check"></i><span><b>A próxima aula abre logo após o exercício</b><small>Sem espera de 24 horas.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>3 tentativas por exercício, vale a maior nota</b><small>Botão "Refazer" enquanto houver tentativa; a nota final usa a melhor.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>Lembrete após 48 horas sem exercício</b><small>O aluno recebe um aviso e a aula fica marcada como pendente.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>Notas em porcentagem, aprovação com 60%</b><small>Vale para os exercícios e para a prova presencial.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>Certificado ao concluir a última aula</b><small>Sai na hora, com código para conferir a autenticidade.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>Sem perfil Revisor</b><small>As tarefas dele ficaram com os administradores.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>E-mail @creci.org.br obrigatório</b><small>Sem ele, não há acesso.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>A Regional agenda a prova presencial</b><small>Data, horário e local para a turma; o aluno só consulta.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>Reprovado em turma exclusiva pode fazer outra turma</b><small>Ao se inscrever de novo, aparecem só as outras turmas.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>Turma exclusiva com limite de vagas</b><small>Quem cria o curso define as vagas de cada turma.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>PTAM: Concluído, Reapresentar ou Rejeitado</b><small>Reapresentação sem limite de vezes.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>Dados do Moodle não serão migrados</b><small>Registrado; não entra no projeto.</small></span></li>
+        </ul>
+      </details>
     </div>
   </section>
 
@@ -326,7 +393,7 @@
           <li><span class="ic"><i data-lucide="history"></i></span><span><b>Continua o vídeo de onde parou<span class="novo">NOVO</span></b><small>A posição fica guardada por aula, com a opção de começar do início.</small></span></li>
           <li><span class="ic"><i data-lucide="captions"></i></span><span><b>Legendas e transcrição<span class="novo">NOVO</span></b><small>Clique num trecho da transcrição para ir àquele ponto do vídeo.</small></span></li>
           <li><span class="ic"><i data-lucide="calendar-plus"></i></span><span><b>Prova presencial na agenda<span class="novo">NOVO</span></b><small>Google Agenda, Outlook ou arquivo, com lembrete um dia antes.</small></span></li>
-          <li><span class="ic"><i data-lucide="award"></i></span><span><b>Certificado na hora, com código</b><small>Sai ao concluir e pode ir direto para o LinkedIn.</small></span></li>
+          <li><span class="ic"><i data-lucide="award"></i></span><span><b>Certificado na hora, com código</b><small>Sai ao concluir, é conferido pelo código em Meus Certificados e pode ir direto para o LinkedIn.</small></span></li>
           <li><span class="ic"><i data-lucide="bell-ring"></i></span><span><b>"Avise-me" quando abrir turma<span class="novo">NOVO</span></b><small>Recebe o aviso quando uma turma passa a aceitar a inscrição.</small></span></li>
         </ul>
       </div>
@@ -352,6 +419,7 @@
           <li><span class="ic"><i data-lucide="star"></i></span><span><b>Avaliações dos cursos<span class="novo">NOVO</span></b><small>Nota média e comentários dos alunos, sem o nome de quem avaliou.</small></span></li>
         </ul>
       </div>
+      <div class="vidro obs revela"><i data-lucide="shield-check"></i><span>Para todos os perfis: o login confere o e-mail, e só entra quem está cadastrado para o perfil e a Regional escolhidos. Curso com alunos não pode ser excluído, só encerrado, para não apagar o histórico e os certificados.</span></div>
     </div>
   </section>
 
@@ -365,18 +433,21 @@
           <div class="trocas" role="group" aria-label="Escolher aula">
             <button type="button" aria-pressed="true" data-video="../prototipo/midia/aula1-introducao-a-matematica-financeira.mp4" data-titulo="Matemática Financeira · Aula 1">Aula 1 · Introdução</button>
             <button type="button" aria-pressed="false" data-video="../prototipo/midia/aula2-juros-simples-e-compostos.mp4" data-titulo="Matemática Financeira · Aula 2">Aula 2 · Juros simples e compostos</button>
+            <button type="button" aria-pressed="false" data-video="../prototipo/midia/c2-aula1-contratos-de-compra-e-venda.mp4" data-titulo="Direito Imobiliário · Aula 1">Direito · Compra e venda</button>
+            <button type="button" aria-pressed="false" data-video="../prototipo/midia/c9-aula1-sistemas-de-financiamento.mp4" data-titulo="Financiamento Imobiliário · Aula 1">Financiamento · Sistemas</button>
+            <button type="button" aria-pressed="false" data-video="../prototipo/midia/c12-aula1-principios-da-lgpd.mp4" data-titulo="LGPD para Imobiliárias · Aula 1">LGPD · Princípios</button>
           </div>
         </div>
       </div>
       <div>
         <span class="passo revela">04 · Aulas de verdade</span>
         <h2 class="revela">O corretor assiste <span class="degrade">como no sistema real</span></h2>
-        <p class="intro revela" style="margin-bottom:24px">Na v1 a aula tinha um vídeo simulado. Agora o curso de Matemática Financeira tem duas aulas completas, feitas para a demonstração.</p>
+        <p class="intro revela" style="margin-bottom:24px">Na v1 a aula tinha um vídeo simulado. Agora os 10 cursos nacionais têm vídeo, PDF de apoio e exercício em todas as 34 aulas.</p>
         <ul class="recursos">
           <li class="revela"><span class="ic"><i data-lucide="mic"></i></span>Narração em voz natural e cenas animadas</li>
-          <li class="revela" style="--atraso:.06s"><span class="ic"><i data-lucide="captions"></i></span>78 legendas sincronizadas, com transcrição</li>
-          <li class="revela" style="--atraso:.12s"><span class="ic"><i data-lucide="file-text"></i></span>PDF de apoio com fórmulas, tabelas e HP12C</li>
-          <li class="revela" style="--atraso:.18s"><span class="ic"><i data-lucide="list-checks"></i></span>Exercício de 3 perguntas em cada aula</li>
+          <li class="revela" style="--atraso:.06s"><span class="ic"><i data-lucide="captions"></i></span>Mais de 900 legendas sincronizadas, com transcrição</li>
+          <li class="revela" style="--atraso:.12s"><span class="ic"><i data-lucide="file-text"></i></span>PDF de apoio em cada aula, com tabelas e resumos</li>
+          <li class="revela" style="--atraso:.18s"><span class="ic"><i data-lucide="list-checks"></i></span>Exercício com 3 perguntas sobre o assunto da aula</li>
           <li class="revela" style="--atraso:.24s"><span class="ic"><i data-lucide="upload"></i></span>Quem cria o curso envia o próprio vídeo, PDF e legenda</li>
         </ul>
         <a class="btn revela" href="../prototipo/midia/aula2-juros-simples-e-compostos.pdf" target="_blank" rel="noopener"><i data-lucide="file-down"></i> Ver o PDF da Aula 2</a>
@@ -389,22 +460,73 @@
     <div class="caixa">
       <span class="passo revela">05 · Ideias de outras plataformas</span>
       <h2 class="revela">O que funciona lá fora, <span class="degrade">já dentro do EAD</span></h2>
-      <p class="intro revela">Na primeira reunião, foi sugerido buscar ideias em outros sites de cursos. As seis recomendadas já entraram no protótipo.</p>
-      <div class="ideias">
-        <div class="vidro ideia revela"><div class="ic"><i data-lucide="history"></i></div><h3>Continuar de onde parou</h3><p>O vídeo volta ao ponto exato em que o corretor parou, em cada aula.</p><div class="de">Existe em: YouTube, Udemy, Coursera</div></div>
-        <div class="vidro ideia revela" style="--atraso:.06s"><div class="ic"><i data-lucide="star"></i></div><h3>Avaliação do curso</h3><p>Nota de 1 a 5 e comentário depois da aprovação, para melhorar os cursos.</p><div class="de">Existe em: Udemy, Coursera, Alura</div></div>
-        <div class="vidro ideia revela" style="--atraso:.12s"><div class="ic"><i data-lucide="bell-ring"></i></div><h3>"Avise-me" de nova turma</h3><p>O corretor não perde a próxima turma, e a Regional sabe quantos esperam.</p><div class="de">Existe em: lojas virtuais e cursos com turmas</div></div>
-        <div class="vidro ideia revela" style="--atraso:.18s"><div class="ic"><i data-lucide="calendar-plus"></i></div><h3>Prova na agenda</h3><p>Google Agenda, Outlook ou arquivo, com lembrete um dia antes.</p><div class="de">Existe em: Eventbrite, Sympla, Coursera</div></div>
-        <div class="vidro ideia revela" style="--atraso:.24s"><div class="ic"><i data-lucide="linkedin"></i></div><h3>Certificado no LinkedIn</h3><p>O formulário do perfil já abre preenchido com o curso e o código.</p><div class="de">Existe em: Coursera, LinkedIn Learning, Alura</div></div>
-        <div class="vidro ideia revela" style="--atraso:.3s"><div class="ic"><i data-lucide="captions"></i></div><h3>Legendas e transcrição</h3><p>Acessibilidade e estudo pelo texto, com clique para ir ao trecho.</p><div class="de">Existe em: Coursera, Udemy, YouTube</div></div>
+      <p class="intro revela">Olhei o que plataformas conhecidas oferecem (Udemy, Coursera, Alura, LinkedIn Learning, Duolingo, entre outras) e separei o que faz sentido para o corretor e para o CRECI, com três perguntas:</p>
+      <div class="criterios revela">
+        <span class="criterio"><i data-lucide="graduation-cap"></i> Ajuda o corretor a concluir o curso?</span>
+        <span class="criterio"><i data-lucide="piggy-bank"></i> Custa pouco para manter?</span>
+        <span class="criterio"><i data-lucide="scale"></i> Combina com as regras do EAD?</span>
+      </div>
+      <p class="ja-tinha revela"><b>O protótipo já tinha:</b> busca e filtros no catálogo, vídeo com pausa, tela cheia e velocidade, certificado em PDF com código e avisos dentro da plataforma.</p>
+      <div class="abas revela" role="tablist" aria-label="Ideias">
+        <button class="aba" role="tab" id="aba-ja" aria-controls="p-ja" aria-selected="true"><i data-lucide="circle-check"></i> Já no protótipo (6)</button>
+        <button class="aba" role="tab" id="aba-depois" aria-controls="p-depois" aria-selected="false" tabindex="-1"><i data-lucide="telescope"></i> Para o sistema real (6)</button>
+      </div>
+      <div class="painel sem-caixa" role="tabpanel" id="p-ja" aria-labelledby="aba-ja">
+        <p class="lema">Simples, o corretor entende sem explicação e não mudam as regras do curso. Todas podem ser vistas no protótipo.</p>
+        <div class="ideias">
+          <div class="vidro ideia revela"><div class="ic"><i data-lucide="history"></i></div><h3>Continuar de onde parou</h3><p>Se o corretor fechar a aula no meio do vídeo, ao voltar o vídeo continua do mesmo ponto.</p><div class="de">Existe em: YouTube, Udemy, Coursera</div><span class="esforco">Esforço pequeno</span></div>
+          <div class="vidro ideia revela" style="--atraso:.06s"><div class="ic"><i data-lucide="star"></i></div><h3>Avaliação do curso</h3><p>Ao terminar, o corretor dá uma nota de 1 a 5 e, se quiser, um comentário. A Regional e o Master veem o resultado e sabem quais cursos melhorar.</p><div class="de">Existe em: Udemy, Coursera, Alura</div><span class="esforco">Esforço pequeno</span></div>
+          <div class="vidro ideia revela" style="--atraso:.12s"><div class="ic"><i data-lucide="bell-ring"></i></div><h3>"Avise-me" de nova turma</h3><p>Com a turma lotada ou fora do período de inscrição, o corretor pede para ser avisado. A Regional sabe quantas pessoas esperam.</p><div class="de">Existe em: lojas virtuais e cursos com turmas</div><span class="esforco medio">Esforço médio</span></div>
+          <div class="vidro ideia revela" style="--atraso:.18s"><div class="ic"><i data-lucide="calendar-plus"></i></div><h3>Prova na agenda</h3><p>Data, horário e local da prova vão para o Google Agenda, o Outlook ou o celular, com lembrete um dia antes.</p><div class="de">Existe em: Eventbrite, Sympla, Coursera</div><span class="esforco">Esforço pequeno</span></div>
+          <div class="vidro ideia revela" style="--atraso:.24s"><div class="ic"><i data-lucide="linkedin"></i></div><h3>Certificado no LinkedIn</h3><p>Um botão leva o certificado ao perfil profissional do corretor. Valoriza o corretor e divulga os cursos do CRECI.</p><div class="de">Existe em: Coursera, LinkedIn Learning, Alura</div><span class="esforco">Esforço pequeno</span></div>
+          <div class="vidro ideia revela" style="--atraso:.3s"><div class="ic"><i data-lucide="captions"></i></div><h3>Legendas e transcrição</h3><p>Ajudam quem tem deficiência auditiva e quem assiste sem som. A Lei Brasileira de Inclusão (Lei 13.146/2015, art. 63) exige sites públicos acessíveis.</p><div class="de">Existe em: Coursera, Udemy, YouTube</div><span class="esforco">Esforço pequeno no sistema</span><p class="nota">O custo maior é produzir as legendas: podem ser geradas automaticamente, mas alguém precisa revisar.</p></div>
+        </div>
+      </div>
+      <div class="painel sem-caixa" role="tabpanel" id="p-depois" aria-labelledby="aba-depois" hidden>
+        <p class="lema">Boas ideias que dependem de mais cursos, de alguém para cuidar delas ou de um servidor de verdade.</p>
+        <div class="ideias">
+          <div class="vidro ideia depois revela"><div class="ic"><i data-lucide="messages-square"></i></div><h3>Dúvidas em cada aula</h3><p>O corretor pergunta na própria aula, e a resposta fica visível para os próximos alunos.</p><div class="de">Existe em: Udemy (perguntas e respostas), Alura (fórum)</div><p class="nota">Quem responde é o autor do curso.</p></div>
+          <div class="vidro ideia depois revela" style="--atraso:.06s"><div class="ic"><i data-lucide="notebook-pen"></i></div><h3>Anotações durante a aula</h3><p>O corretor escreve notas ligadas a um momento do vídeo e pode voltar a elas depois.</p><div class="de">Existe em: Udemy</div></div>
+          <div class="vidro ideia depois revela" style="--atraso:.12s"><div class="ic"><i data-lucide="route"></i></div><h3>Trilhas de cursos</h3><p>Cursos em sequência, como uma "Trilha de Avaliação Imobiliária", com certificado da trilha completa.</p><div class="de">Existe em: Alura (formações), Coursera (especializações)</div><p class="nota">Faz sentido quando houver muitos cursos no catálogo.</p></div>
+          <div class="vidro ideia depois revela" style="--atraso:.18s"><div class="ic"><i data-lucide="eye"></i></div><h3>Prévia do curso</h3><p>Antes de se inscrever, o corretor vê o programa, a carga horária e assiste à primeira aula como amostra.</p><div class="de">Existe em: Udemy, Coursera</div></div>
+          <div class="vidro ideia depois revela" style="--atraso:.24s"><div class="ic"><i data-lucide="smartphone"></i></div><h3>Instalar no celular como aplicativo</h3><p>O EAD vai para a tela inicial do celular, sem loja de aplicativos, e manda avisos no próprio celular.</p><div class="de">Existe em: vários sites; é um recurso dos navegadores</div></div>
+          <div class="vidro ideia depois revela" style="--atraso:.3s"><div class="ic"><i data-lucide="bot"></i></div><h3>Assistente com inteligência artificial</h3><p>Um chat que tira dúvidas sobre a aula. Tem custo mensal e pode errar sobre normas e legislação; vale reavaliar com o sistema em uso.</p><div class="de">Existe em: Coursera</div></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 6. Decisão -->
+  <!-- 6. Regras propostas -->
+  <section id="regras" data-nome="Regras a confirmar">
+    <div class="caixa">
+      <span class="passo revela">06 · Regras propostas, a confirmar</span>
+      <h2 class="revela">Regras que deixam o protótipo coerente <span class="degrade">e que ainda podem mudar</span></h2>
+      <p class="intro revela">Para o protótipo funcionar de ponta a ponta, estas regras foram definidas sem uma decisão formal. Todas já estão aplicadas, e qualquer uma pode ser ajustada. Clique para ler cada uma.</p>
+      <div class="regras-acoes revela">
+        <button class="btn pequeno" type="button" data-regras="abrir"><i data-lucide="chevrons-down"></i> Abrir todas</button>
+        <button class="btn pequeno" type="button" data-regras="fechar"><i data-lucide="chevrons-up"></i> Fechar todas</button>
+      </div>
+      <div class="regras">
+        <details class="vidro regra revela"><summary><span class="num">1</span>Reassistir a aula<i data-lucide="chevron-down" class="seta"></i></summary><p>Se o aluno não fizer o exercício 24 horas depois do lembrete, precisa assistir à aula de novo.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">2</span>Cadastro de corretores ativos<i data-lucide="chevron-down" class="seta"></i></summary><p>O login só aceita e-mails do cadastro oficial de corretores ativos. Isso exige que o sistema consulte esse cadastro.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">3</span>Cursos de cada Regional<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional cria e cuida dos seus cursos. O Master pode pedir mudanças, mas elas só valem com o aceite da Regional.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">4</span>Prova presencial<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional agenda e lança as notas. O Master não mexe em notas. Só recebe nota quem concluiu todas as aulas on-line.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">5</span>Relatórios<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional envia o relatório ao Master, que vê o que foi enviado, e não os dados das Regionais em tempo real.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">6</span>Conferir certificado<i data-lucide="chevron-down" class="seta"></i></summary><p>Feito pelo próprio corretor, em Meus Certificados. Não há página pública de validação.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">7</span>PTAM rejeitado<i data-lucide="chevron-down" class="seta"></i></summary><p>Encerra a matrícula do corretor naquela turma, como reprovado, e ele pode se inscrever em outra turma. Para ajustes, o Master usa "Reapresentar", e o corretor envia de novo.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">8</span>Período de inscrição<i data-lucide="chevron-down" class="seta"></i></summary><p>A turma só aceita inscrição entre as datas de abertura e de fim das inscrições. Fora disso, o corretor vê quando a próxima turma abre.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">9</span>Curso sem exercícios<i data-lucide="chevron-down" class="seta"></i></summary><p>Se o curso não tem nenhuma pergunta, só é aprovado quem assiste a todas as aulas dentro do prazo.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">10</span>Administrador que deixa o cargo<i data-lucide="chevron-down" class="seta"></i></summary><p>O Master transforma a conta em Corretor da mesma Regional, com o mesmo e-mail. No sistema real, o número do CRECI viria do cadastro de corretores.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">11</span>Nome da tela de atividades<i data-lucide="chevron-down" class="seta"></i></summary><p>A fila dos trabalhos em PDF dos cursos exclusivos se chama "Atividades dos cursos", como no slide de telas, para não confundir com o sistema PTAM.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">12</span>Perguntas dos exercícios<i data-lucide="chevron-down" class="seta"></i></summary><p>Quem cria o curso escreve as perguntas. Com o curso já tendo alunos, dá para corrigir o texto, mas não mudar a quantidade de perguntas, porque isso mudaria a nota de quem já fez.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Decisão -->
   <section id="decisao" data-nome="Próximo passo">
     <div class="caixa">
-      <span class="passo revela">06 · O próximo passo</span>
+      <span class="passo revela">07 · O próximo passo</span>
       <h2 class="revela">O protótipo mostra <em>como</em>. <span class="degrade">Falta decidir o quê.</span></h2>
       <p class="intro revela">Para virar um sistema em uso, com servidor, banco de dados, e-mail de verdade e vídeos, é preciso definir:</p>
       <ol class="linha">
@@ -418,26 +540,29 @@
     </div>
   </section>
 
-  <!-- 7. Materiais -->
-  <section id="materiais" data-nome="Materiais">
+  <!-- 8. Projeto -->
+  <section id="projeto" data-nome="Como o projeto está organizado">
     <div class="caixa">
-      <span class="passo revela">07 · Para ver com calma</span>
-      <h2 class="revela">Tudo à mão, <span class="degrade">em três links</span></h2>
-      <p class="intro revela">O protótipo funciona direto no navegador, com dados fictícios. Os outros dois documentos trazem os detalhes.</p>
-      <div class="materiais">
+      <span class="passo revela">08 · Como o projeto está organizado</span>
+      <h2 class="revela">Tudo registrado, <span class="degrade">testado e versionado</span></h2>
+      <p class="intro revela">O projeto inteiro está no GitHub: cada mudança tem histórico, cada regra está documentada com data e os testes rodam sozinhos a cada atualização. O protótipo funciona direto no navegador, com dados fictícios.</p>
+      <div class="materiais projeto">
         <a class="vidro material destaque revela" href="../prototipo/"><div class="ic"><i data-lucide="monitor-play"></i></div><h3>Abrir o protótipo</h3><p>A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master.</p><span class="ir">Abrir agora <i data-lucide="arrow-right"></i></span></a>
-        <a class="vidro material revela" style="--atraso:.08s" href="resumo-v2.html"><div class="ic"><i data-lucide="clipboard-list"></i></div><h3>Resumo da v2</h3><p>O que mudou desde a primeira reunião, os pontos para você validar e a decisão sobre o sistema real.</p><span class="ir">Ler o resumo <i data-lucide="arrow-right"></i></span></a>
-        <a class="vidro material revela" style="--atraso:.16s" href="ideias-outras-plataformas.html"><div class="ic"><i data-lucide="lightbulb"></i></div><h3>Ideias de outras plataformas</h3><p>Funcionalidades de outros sites de cursos que podem entrar no EAD, com a recomendação de cada uma.</p><span class="ir">Ver as ideias <i data-lucide="arrow-right"></i></span></a>
+        <a class="vidro material revela" style="--atraso:.06s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma" target="_blank" rel="noopener"><div class="ic"><i data-lucide="github"></i></div><h3>Repositório no GitHub</h3><p>Código, documentos e o histórico de cada mudança, com quem fez e quando.</p><span class="ir">Ver o repositório <i data-lucide="arrow-right"></i></span></a>
+        <a class="vidro material revela" style="--atraso:.12s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><div class="ic"><i data-lucide="history"></i></div><h3>Histórico de versões</h3><p>O que entrou em cada versão, com datas: da v1.0 à v2 em desenvolvimento.</p><span class="ir">Ler o histórico <i data-lucide="arrow-right"></i></span></a>
+        <a class="vidro material revela" style="--atraso:.18s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml" target="_blank" rel="noopener"><div class="ic"><i data-lucide="badge-check"></i></div><h3>Testes automáticos</h3><img class="selo-testes" src="https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml/badge.svg" alt="" onerror="this.remove()"><p>43 testes de regras e 225 verificações das telas, a cada atualização do projeto.</p><span class="ir">Ver os testes <i data-lucide="arrow-right"></i></span></a>
+        <a class="vidro material revela" style="--atraso:.24s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/main/docs" target="_blank" rel="noopener"><div class="ic"><i data-lucide="folder-open"></i></div><h3>Documentos do projeto</h3><p>Requisitos, perfis e permissões, comparativo com o Moodle e plano de etapas e tecnologias.</p><span class="ir">Ver os documentos <i data-lucide="arrow-right"></i></span></a>
+        <a class="vidro material revela" style="--atraso:.3s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/v1.0" target="_blank" rel="noopener"><div class="ic"><i data-lucide="archive"></i></div><h3>Versão 1.0 guardada</h3><p>A primeira versão continua disponível, exatamente como era, para comparar com a v2.</p><span class="ir">Abrir a v1.0 <i data-lucide="arrow-right"></i></span></a>
       </div>
     </div>
   </section>
 </main>
 
-<footer>Plataforma EAD CRECI · Versão 2 · Nicolas de Moura · dezembro de 2026</footer>
+<footer>Plataforma EAD CRECI · Versão 2 · Nicolas de Moura · dezembro de 2026 · <a href="../prototipo/manual-do-aluno.html">Manual do Aluno</a></footer>
 
 <div class="controle" role="toolbar" aria-label="Modo apresentação">
   <button type="button" data-ir="-1" aria-label="Seção anterior"><i data-lucide="chevron-left"></i></button>
-  <div class="onde" aria-live="polite"><span id="onde-nome">Início</span><small id="onde-num">1 de 8 · use as setas</small></div>
+  <div class="onde" aria-live="polite"><span id="onde-nome">Início</span><small id="onde-num">1 de 9 · use as setas</small></div>
   <button type="button" data-ir="1" aria-label="Próxima seção"><i data-lucide="chevron-right"></i></button>
   <button type="button" class="sair" data-sair><i data-lucide="x"></i> Sair</button>
 </div>
@@ -497,28 +622,46 @@
     });
   });
 
-  /* ---------- abas dos perfis ---------- */
-  var abas = Array.prototype.slice.call(document.querySelectorAll('.aba'));
-  function abrirAba(aba, focar) {
-    abas.forEach(function (a) {
-      var on = a === aba;
-      a.setAttribute('aria-selected', String(on));
-      a.tabIndex = on ? 0 : -1;
-      var p = document.getElementById(a.getAttribute('aria-controls'));
-      p.hidden = !on;
-      if (on) { p.classList.add('visto'); p.querySelectorAll('.itens li').forEach(function (li, i) { li.style.animationDelay = (i * 0.06) + 's'; li.style.animationName = 'none'; void li.offsetWidth; li.style.animationName = ''; }); }
-    });
-    if (focar) aba.focus();
-  }
-  abas.forEach(function (a, i) {
-    a.addEventListener('click', function () { abrirAba(a); });
-    a.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault(); e.stopPropagation();
-        abrirAba(abas[(i + (e.key === 'ArrowRight' ? 1 : abas.length - 1)) % abas.length], true);
-      }
+  /* ---------- abas (perfis e ideias): cada grupo funciona separado ---------- */
+  document.querySelectorAll('[role="tablist"]').forEach(function (lista) {
+    var abas = Array.prototype.slice.call(lista.querySelectorAll('[role="tab"]'));
+    function abrirAba(aba, focar) {
+      abas.forEach(function (a) {
+        var on = a === aba;
+        a.setAttribute('aria-selected', String(on));
+        a.tabIndex = on ? 0 : -1;
+        var p = document.getElementById(a.getAttribute('aria-controls'));
+        p.hidden = !on;
+        if (on) { p.classList.add('visto'); p.querySelectorAll('.itens li').forEach(function (li, i) { li.style.animationDelay = (i * 0.06) + 's'; li.style.animationName = 'none'; void li.offsetWidth; li.style.animationName = ''; }); }
+      });
+      if (focar) aba.focus();
+    }
+    abas.forEach(function (a, i) {
+      a.addEventListener('click', function () { abrirAba(a); });
+      a.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault(); e.stopPropagation();
+          abrirAba(abas[(i + (e.key === 'ArrowRight' ? 1 : abas.length - 1)) % abas.length], true);
+        }
+      });
     });
   });
+
+  /* ---------- regras propostas: abrir e fechar todas ---------- */
+  document.querySelectorAll('[data-regras]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var abrir = b.dataset.regras === 'abrir';
+      document.querySelectorAll('.regra').forEach(function (d) { d.open = abrir; });
+    });
+  });
+
+  /* ---------- impressão: tudo aberto (listas e abas), e volta como estava depois ---------- */
+  var fechadas = [];
+  window.addEventListener('beforeprint', function () {
+    fechadas = Array.prototype.filter.call(document.querySelectorAll('details'), function (d) { return !d.open; });
+    fechadas.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () { fechadas.forEach(function (d) { d.open = false; }); fechadas = []; });
 
   /* ---------- troca de vídeo ---------- */
   var video = document.getElementById('video');
@@ -625,6 +768,8 @@
     if (!raiz.classList.contains('apresentando')) return;
     if (e.target.closest && e.target.closest('video, input, textarea, [role="tablist"]')) return;
     var k = e.key;
+    // Espaço num botão ou item que abre continua fazendo o clique normal
+    if ((k === ' ' || k === 'Enter') && e.target.closest && e.target.closest('button, summary, a')) return;
     if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); irPara(indice + 1); }
     else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); irPara(indice - 1); }
     else if (k === 'Home') { e.preventDefault(); irPara(0); }

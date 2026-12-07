@@ -83,6 +83,15 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - cartões de curso sobem mais, com um reflexo passando na capa; botões principais e barras de progresso em degradê;
   - cabeçalho das telas e item ativo do menu em degradê; as partes de cada tela aparecem uma depois da outra;
   - quem desativa animações no sistema vê tudo parado.
+- Todos os cursos nacionais com aulas completas (07/12/2026):
+  - as 34 aulas dos 10 cursos nacionais têm vídeo narrado e animado, legendas com transcrição, PDF de apoio e exercício com perguntas do assunto (antes, só as Aulas 1 e 2 de Matemática Financeira);
+  - 32 vídeos novos, de 1 min 36 s a 2 min 23 s cada, cerca de 1 hora no total, com 846 legendas; 32 PDFs de 1 a 2 páginas; 90 perguntas novas, no lugar das perguntas genéricas;
+  - três vozes neurais: Francisca (Matemática Financeira), Thalita e Antonio (demais cursos). São vozes sintéticas;
+  - as aulas novas são escritas em dados (`ferramentas/midia-aulas/cursos/`, um arquivo por curso) e desenhadas por um modelo de cenas com sete tipos (abertura, cartões, passos, comparação, destaque, tabela e resumo);
+  - programas novos: `montar-tudo.js`, `montar-pdf.js`, `gerar-dados.js` (escreve `prototipo/js/dados-aulas.js`) e `conferir.js`; a narração tenta de novo sozinha quando o serviço de voz cai; as tabelas dos PDFs aceitam texto de mais de uma linha;
+  - a pasta `prototipo/midia` passou a ter cerca de 110 MB;
+  - o conteúdo é de demonstração: precisa de revisão de quem ensina cada matéria antes de virar curso de verdade;
+  - a apresentação ganhou três vídeos de outros cursos na seção "Aulas de verdade".
 - Aula 1 de Matemática Financeira completa (04/12/2026), no mesmo padrão da Aula 2:
   - vídeo de 2 min 49 s, com narração em voz neural, 7 cenas animadas e 37 legendas: porcentagem, aumentos e descontos (o fator), valor do dinheiro no tempo e diagrama de fluxo de caixa;
   - PDF de apoio de 3 páginas, com tabelas, o diagrama de fluxo de caixa, teclas da HP12C e exercício resolvido;
@@ -102,6 +111,8 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - O roteiro da demonstração saiu do GitHub e fica só no computador de quem apresenta, na pasta `material-local/` (ignorada pelo Git).
 - O resumo da v2 ganhou o administrador transformado em Corretor e o nome novo da tela "Atividades dos cursos".
 - Ideias de outras plataformas: a seção "Valem a pena mais tarde, no sistema real" passou a se chamar "Sugestões para o novo EAD" e recebeu o assistente com inteligência artificial; saíram a ideia de pontos, medalhas e ranking, a seção "Não recomendo agora" e as perguntas ao gestor (que seguem em `docs/lacunas-e-perguntas.md`).
+- Apresentação numa página só (07/12/2026): o resumo da v2 e as ideias de outras plataformas entraram em `apresentacao/index.html`, e as duas páginas separadas (`resumo-v2.html` e `ideias-outras-plataformas.html`) foram apagadas. Elas continuam no histórico do Git. A página ganhou a lista das 12 regras novas aplicadas, as ideias em duas abas ("Já no protótipo" e "Para o sistema real") com os critérios de escolha, a seção "Regras propostas, a confirmar" e a seção "Como o projeto está organizado", com links para o repositório, o histórico, os testes, os documentos e a v1.0. Ao imprimir, sai tudo aberto. O texto deixou de citar a primeira reunião.
+- README com um bloco "Comece por aqui" (protótipo, apresentação e histórico) e um resumo do que a v2 trouxe. O login do protótipo ganhou o link "Sobre o projeto", que leva à apresentação.
 
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.
