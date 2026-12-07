@@ -108,6 +108,13 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - tela Usuários: o Master pode transformar um administrador em Corretor, quando a pessoa é destituída do cargo. Pede confirmação; a conta sai da lista de administradores e passa a entrar como Corretor da mesma Regional (D-08);
   - login no celular: o botão Voltar ficou maior, com contorno e área de toque de 44 px.
   - a tela "Pareceres PTAM" do Master passou a se chamar "Atividades dos cursos", como no slide 23 de "Telas e navegação" (RF-26). É a fila dos trabalhos em PDF (PTAM) dos cursos exclusivos, e o nome antigo confundia com o sistema PTAM. Os avisos ao Master também mudaram de nome.
+- Animação da tela de login mais interativa (07/12/2026). A cena continua a mesma: prédios que sobem, janelas acesas, ícones subindo, lua ou sol, aviãozinho e estrela cadente. O que entrou:
+  - profundidade: céu, ícones e prédios se deslocam um pouco com o mouse, cada camada numa medida;
+  - uma luz suave acompanha o mouse e, no tema escuro, linhas finas ligam o mouse às estrelas próximas;
+  - os ícones perto do mouse se afastam devagar e ficam mais visíveis;
+  - com o mouse sobre um prédio, as janelas acendem de baixo para cima;
+  - clicar ou tocar no fundo solta um aviãozinho de papel daquele ponto (no máximo 3 de cada vez). Clique em botão, campo ou painel não solta avião;
+  - com "reduzir movimento" ligado no sistema, continua o quadro parado, sem interação.
 
 ### Material de apresentação
 - A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
