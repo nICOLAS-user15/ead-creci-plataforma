@@ -2,7 +2,7 @@
 
 [![Testes](https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml/badge.svg)](https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml)
 
-**Versão atual:** v2.0 em desenvolvimento · última versão fechada: [v1.0](https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/v1.0) · [histórico de versões](CHANGELOG.md)
+**Versão atual:** [v2.0](https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/main) (em desenvolvimento) · última versão fechada: [v1.0](https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/v1.0) · [histórico de versões](CHANGELOG.md)
 
 Planejamento e protótipo interativo da nova Plataforma EAD do CRECI, em substituição ao ambiente atual baseado em Moodle.
 
@@ -10,8 +10,8 @@ Planejamento e protótipo interativo da nova Plataforma EAD do CRECI, em substit
 
 | | |
 |--|--|
-| **▶ [Protótipo](https://nicolas-user15.github.io/ead-creci-plataforma/prototipo/)** | A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master |
-| **[Apresentação](https://nicolas-user15.github.io/ead-creci-plataforma/apresentacao/)** | O que a v2 trouxe, as ideias de outras plataformas, as regras a confirmar e o próximo passo |
+| **▶ [Apresentação](https://nicolas-user15.github.io/ead-creci-plataforma/apresentacao/)** | O que a v2 trouxe, as ideias de outras plataformas, as regras a confirmar e o próximo passo |
+| **[Protótipo](https://nicolas-user15.github.io/ead-creci-plataforma/prototipo/)** | A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master |
 | **[Histórico de versões](CHANGELOG.md)** | Tudo o que mudou em cada versão, com datas |
 
 **O que a v2 trouxe:** cada corretor com as suas matrículas, aulas com vídeo, legendas e PDF de verdade, prova presencial de ponta a ponta, pedidos entre o Master e as Regionais, seis ideias de outras plataformas de cursos e testes automáticos a cada atualização.
