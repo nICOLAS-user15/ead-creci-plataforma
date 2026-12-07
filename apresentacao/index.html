@@ -50,7 +50,19 @@
   .btn.ouro:hover{box-shadow:0 14px 36px -8px rgba(212,180,106,.8)}
   .btn.pequeno{padding:9px 14px;font-size:13.5px}
   .btn svg{width:18px;height:18px}
-  @media (max-width:1240px){header nav{display:none}header .btn.pequeno{margin-left:auto}}
+  .menu-btn{display:none;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer}
+  .menu-btn svg{width:20px;height:20px}
+  .menu-btn .fechar,.topo.menu-aberto .menu-btn .abrir{display:none}
+  .topo.menu-aberto .menu-btn .fechar{display:block}
+  /* telas médias e celular: o menu vira uma lista que abre pelo botão */
+  @media (max-width:1240px){
+    header .btn.pequeno{margin-left:auto}
+    .menu-btn{display:grid}
+    header nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:2px;padding:10px clamp(16px,4vw,40px) 16px;background:rgba(6,15,34,.97);border-bottom:1px solid var(--line);max-height:calc(100vh - 66px);overflow-y:auto}
+    header nav a{font-size:16px;padding:12px 14px;border-radius:12px}
+    .topo.menu-aberto{background:rgba(6,15,34,.97);border-bottom-color:var(--line)}
+    .topo.menu-aberto nav{display:flex}
+  }
 
   /* ---------- navegação lateral por pontos ---------- */
   .pontos{position:fixed;right:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:14px}
@@ -147,21 +159,66 @@
   @keyframes entra{from{opacity:0;transform:translateY(10px)}}
 
   /* aulas */
-  .aulas{display:grid;gap:28px;grid-template-columns:1.35fr 1fr;align-items:center}
-  @media (max-width:900px){.aulas{grid-template-columns:1fr}}
   .tela{padding:12px;border-radius:22px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
   .tela .barra{display:flex;align-items:center;gap:7px;padding:4px 6px 12px}
   .tela .barra i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.18)}
   .tela .barra i:nth-child(1){background:#f87171}.tela .barra i:nth-child(2){background:#fbbf24}.tela .barra i:nth-child(3){background:#34d399}
   .tela .barra span{margin-left:10px;font-size:12.5px;color:var(--soft)}
   .tela video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}
-  .trocas{display:flex;gap:8px;margin:12px 4px 2px;flex-wrap:wrap}
-  .trocas button{font:600 13.5px Inter,system-ui,sans-serif;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:8px 13px;border-radius:10px;cursor:pointer;transition:all .2s}
-  .trocas button[aria-pressed="true"]{color:#1a1405;background:var(--gold);border-color:var(--gold)}
-  .recursos{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px}
-  .recursos li{display:flex;gap:12px;align-items:center;font-size:16px}
+  .tela .barra span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .resumo-aulas{display:flex;flex-wrap:wrap;gap:8px 18px;margin:-22px 0 26px;font-size:14.5px;color:var(--soft)}
+  .resumo-aulas b{color:var(--gold2);font-weight:700}
+  /* biblioteca: cursos, aulas e o vídeo escolhido */
+  .cursos-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  .cursos-chips button{display:inline-flex;align-items:center;gap:8px;font:600 14px Inter,system-ui,sans-serif;color:var(--muted);background:var(--glass);border:1px solid var(--line);padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .2s,background .2s,border-color .2s}
+  .cursos-chips button svg{width:16px;height:16px}
+  .cursos-chips button:hover{color:var(--ink);border-color:rgba(255,255,255,.25)}
+  .cursos-chips button[aria-pressed="true"]{color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent}
+  .biblioteca{display:grid;gap:18px;grid-template-columns:1.5fr 1fr;align-items:start}
+  .tocando{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 6px 2px}
+  .tocando div{flex:1;min-width:200px}
+  .tocando b{display:block;font-size:16px;line-height:1.3}
+  .tocando small{display:block;font-size:13.5px;color:var(--soft);margin-top:2px}
+  .lista-aulas{padding:18px}
+  .lista-aulas h3{font-size:17px;line-height:1.3;margin:0 0 4px}
+  .lista-aulas .sub{margin:0 0 14px;font-size:13.5px;color:var(--soft)}
+  .lista-aulas ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .lista-aulas li button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:var(--ink);background:rgba(255,255,255,.035);border:1px solid transparent;border-radius:13px;padding:11px 12px;cursor:pointer;transition:border-color .2s,background .2s}
+  .lista-aulas li button:hover{border-color:var(--line);background:rgba(255,255,255,.06)}
+  .lista-aulas li button[aria-current="true"]{border-color:rgba(212,180,106,.55);background:rgba(212,180,106,.1)}
+  .lista-aulas .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--blue2);background:rgba(59,130,246,.18)}
+  .lista-aulas li button[aria-current="true"] .n{color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+  .lista-aulas .n svg{width:15px;height:15px}
+  .lista-aulas .t{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.3}
+  .lista-aulas .t small{display:block;font-weight:500;font-size:12.5px;color:var(--soft);margin-top:2px}
+  .lista-aulas .d{flex:none;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+  .recursos{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+  .recursos li{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+  .recursos li b{font-size:15px;line-height:1.3}
+  .recursos li small{font-size:13.5px;color:var(--muted);line-height:1.45}
   .recursos li .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(212,180,106,.16);color:var(--gold2)}
   .recursos li .ic svg{width:17px;height:17px}
+
+  /* experimente */
+  .entrada{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:-14px 0 26px;padding:0;counter-reset:e}
+  .entrada li{counter-increment:e;display:flex;align-items:center;gap:10px;font-size:14.5px;padding:9px 16px 9px 9px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--muted)}
+  .entrada li::before{content:counter(e);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+  .entrada b{color:var(--ink)}
+  .roteiros{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+  .roteiro{padding:24px;display:flex;flex-direction:column}
+  .roteiro .topo-r{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .roteiro .ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(59,130,246,.2);color:var(--blue2)}
+  .roteiro .ic svg{width:22px;height:22px}
+  .roteiro h3{font-size:19px}
+  .roteiro .conta{display:block;font-size:13px;color:var(--soft);margin-top:3px;word-break:break-all}
+  .roteiro .conta code{font:600 13px ui-monospace,Consolas,monospace;color:var(--gold2)}
+  .roteiro ol{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:10px;counter-reset:r}
+  .roteiro li{counter-increment:r;display:flex;gap:10px;font-size:15px;color:var(--muted);line-height:1.45}
+  .roteiro li::before{content:counter(r);flex:none;width:22px;height:22px;margin-top:1px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--blue2);background:rgba(59,130,246,.16)}
+  .roteiro li b{color:var(--ink);font-weight:600}
+  .roteiro .btn{margin-top:auto;align-self:flex-start}
+  .dica-junto{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:16px 20px;font-size:15px;color:var(--muted)}
+  .dica-junto svg{flex:none;width:20px;height:20px;color:var(--gold2);margin-top:2px}
 
   /* ideias */
   .ideias{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
@@ -256,6 +313,83 @@
   .controle .onde small{display:block;color:var(--soft);font-weight:500;font-size:11.5px}
   .controle .sair{width:auto;padding:0 16px;border-radius:999px;font:600 13px Inter,system-ui,sans-serif;gap:6px;display:flex}
 
+  .so-celular{display:none!important}
+
+  /* ---------- tablet ---------- */
+  @media (max-width:900px){
+    .biblioteca{grid-template-columns:1fr}
+  }
+
+  /* ---------- celular ---------- */
+  @media (max-width:640px){
+    body{font-size:16px}
+    section{min-height:0;padding:92px 18px 56px}
+    #inicio{min-height:100vh;min-height:100svh}
+    #inicio h1{font-size:clamp(34px,10.5vw,46px);margin:22px auto 18px}
+    .giro span{white-space:normal}
+    .intro{margin-bottom:28px}
+    .marca small{display:none}
+    .sem-celular{display:none!important}
+    .so-celular{display:inline-flex!important}
+    .acoes .btn{width:100%;justify-content:center}
+    .autor{margin-top:30px}
+    .rolar{display:none}
+    .passo{font-size:12px;letter-spacing:.1em}
+    .numeros{grid-template-columns:1fr 1fr;gap:10px}
+    .numero{padding:18px 16px}
+    .numero .valor{font-size:40px}
+    .numero h3{font-size:15px;margin-top:8px}
+    .numero p{font-size:13px}
+    .dica{display:block;margin:0 0 18px}
+    .chave{margin-bottom:12px}
+    .chave button{padding:10px 14px;font-size:14px}
+    .face{min-height:0}
+    .lista-regras{grid-template-columns:1fr}
+    .abas{flex-wrap:nowrap;overflow-x:auto;margin-left:-18px;margin-right:-18px;padding:2px 18px 6px;scrollbar-width:none}
+    .abas::-webkit-scrollbar{display:none}
+    .aba{flex:none;padding:10px 14px;font-size:14.5px}
+    .painel{padding:18px}
+    .itens{grid-template-columns:1fr}
+    .itens li:hover{transform:none}
+    /* cursos: uma fila que rola para o lado */
+    .cursos-chips{flex-wrap:nowrap;overflow-x:auto;margin-left:-18px;margin-right:-18px;padding:2px 18px 8px;scrollbar-width:none}
+    .cursos-chips::-webkit-scrollbar{display:none}
+    .cursos-chips button{flex:none}
+    .resumo-aulas{margin-top:-14px}
+    .tela{padding:8px;border-radius:18px}
+    .tela .barra{padding:2px 4px 8px}
+    .tocando .btn{width:100%;justify-content:center}
+    .lista-aulas{padding:14px}
+    .recursos{grid-template-columns:1fr 1fr;gap:10px}
+    .recursos li{padding:14px}
+    .entrada{flex-direction:column;align-items:stretch}
+    .entrada li{border-radius:14px}
+    .roteiro{padding:20px}
+    .roteiro .btn{align-self:stretch;justify-content:center}
+    .ideias{grid-template-columns:1fr}
+    .criterios{margin-top:-8px}
+    .criterio{font-size:13.5px}
+    .regras{grid-template-columns:1fr}
+    .regra>summary{font-size:15.5px;padding:14px}
+    .regra p{padding:0 14px 16px 60px}
+    .linha::before{left:23px}
+    .linha li{gap:14px}
+    .linha li::before{width:32px;height:32px;font-size:15px;margin-top:10px}
+    .linha li div{padding:14px 16px}
+    .linha b{font-size:16.5px}
+    .fecho{padding:18px}
+    .materiais{grid-template-columns:1fr}
+    .material:hover{transform:none}
+    .controle{bottom:12px;max-width:calc(100% - 16px)}
+    .controle .onde{min-width:0;font-size:12.5px}
+    .controle .sair{padding:0 12px}
+  }
+  @media (max-width:380px){
+    .numeros,.recursos{grid-template-columns:1fr}
+  }
+  /* no toque não há mouse: sem o brilho que segue o ponteiro */
+  @media (hover:none){.vidro::before{display:none}}
+
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .orbe,.rolar::after{animation:none}
@@ -266,16 +400,17 @@
   /* impressão: fundo claro, tudo aberto */
   @media print{
     body{background:#fff;color:#111;font-size:12.5px}
-    #ceu,.orbes,.grade,.progresso,header.topo,.pontos,.controle,.rolar,.chave,.dica,.trocas,.acoes,video,.tela,.abas,.regras-acoes,.todas>summary,.regra .seta,.selo-testes,.material .ir{display:none!important}
+    #ceu,.orbes,.grade,.progresso,header.topo,.pontos,.controle,.rolar,.chave,.dica,.cursos-chips,.biblioteca,.menu-btn,.roteiro .btn,.acoes,video,.tela,.abas,.regras-acoes,.todas>summary,.regra .seta,.selo-testes,.material .ir{display:none!important}
     .lista-regras small,.regra p,.ideia .de,.ideia .nota,.ja-tinha,.obs{color:#333!important}
     .criterio,.esforco,.regra .num{color:#111!important;border-color:#999!important;background:#fff!important}
     .regra p{padding:0 14px 12px}
-    .lista-regras li,.regra,.ideia,.material{break-inside:avoid}
+    .lista-regras li,.regra,.ideia,.material,.roteiro,.recursos li{break-inside:avoid}
     section{min-height:0;padding:18px 0}
     h2{break-after:avoid}
     .vidro,.face{background:#fff!important;border:1px solid #ccc!important;backdrop-filter:none;color:#111}
     .degrade,.numero .valor{color:#0b5cad!important;-webkit-text-fill-color:#0b5cad;background:none}
-    .intro,.face .txt,.itens li small,.ideia p,.linha span,.material p{color:#333!important}
+    .intro,.face .txt,.itens li small,.ideia p,.linha span,.material p,.recursos li small,.roteiro li,.roteiro .conta,.resumo-aulas,.entrada li,.dica-junto{color:#333!important}
+    .entrada li,.recursos li{background:#fff!important;border-color:#ccc!important}
     .revela{opacity:1;transform:none}
     .virada .miolo{transform:none!important;display:block}
     .face{position:static;transform:none!important;backface-visibility:visible;min-height:0;margin-bottom:6px}
@@ -292,17 +427,19 @@
 
 <header class="topo">
   <a class="marca" href="#inicio"><img src="../prototipo/icone.svg" alt=""><span>EAD CRECI<small>Versão 2 · protótipo</small></span></a>
-  <nav aria-label="Seções">
+  <nav id="menu-secoes" aria-label="Seções">
     <a href="#numeros">Números</a>
     <a href="#antes-depois">Antes e depois</a>
     <a href="#perfis">Perfis</a>
     <a href="#aulas">Aulas</a>
+    <a href="#experimente">Experimente</a>
     <a href="#ideias">Ideias</a>
     <a href="#regras">Regras</a>
     <a href="#decisao">Próximo passo</a>
     <a href="#projeto">Projeto</a>
   </nav>
-  <button class="btn pequeno" type="button" data-apresentar><i data-lucide="presentation"></i> Modo apresentação</button>
+  <button class="btn pequeno sem-celular" type="button" data-apresentar><i data-lucide="presentation"></i> Modo apresentação</button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-secoes" aria-label="Abrir o menu de seções"><i data-lucide="menu" class="abrir"></i><i data-lucide="x" class="fechar"></i></button>
 </header>
 
 <nav class="pontos" aria-label="Ir para a seção"></nav>
@@ -315,7 +452,8 @@
       <h1 class="revela" style="--atraso:.1s">A plataforma EAD do CRECI, agora <span class="giro" aria-hidden="true"><span class="on">mais completa</span><span>mais organizada</span><span>mais testada</span><span>mais próxima do real</span></span><span class="sr" style="position:absolute;left:-9999px">mais completa</span></h1>
       <p class="intro revela" style="--atraso:.2s">A v2 do EAD parte da v1 e a supera em todos os pontos: regras mais claras, cada corretor com o seu próprio progresso, aulas com vídeo de verdade e uma prova presencial completa. Esta página mostra o que melhorou e o que já dá para testar.</p>
       <div class="acoes revela" style="--atraso:.3s">
-        <button class="btn ouro" type="button" data-apresentar><i data-lucide="play"></i> Começar a apresentação</button>
+        <button class="btn ouro sem-celular" type="button" data-apresentar><i data-lucide="play"></i> Começar a apresentação</button>
+        <a class="btn ouro so-celular" href="#numeros"><i data-lucide="arrow-down"></i> Ver o que mudou</a>
         <a class="btn" href="../prototipo/"><i data-lucide="mouse-pointer-click"></i> Abrir o protótipo</a>
       </div>
       <p class="autor revela" style="--atraso:.4s">Nicolas de Moura · TI CRECI</p>
@@ -425,40 +563,91 @@
 
   <!-- 4. Aulas -->
   <section id="aulas" data-nome="Aulas de verdade">
-    <div class="caixa aulas">
-      <div class="revela">
+    <div class="caixa">
+      <span class="passo revela">04 · Aulas de verdade</span>
+      <h2 class="revela">Todas as aulas nacionais, <span class="degrade">prontas para assistir</span></h2>
+      <p class="intro revela">Na v1 a aula tinha um vídeo simulado. Agora os 10 cursos nacionais têm vídeo, PDF de apoio e exercício em todas as aulas. Escolha um curso e uma aula para assistir aqui mesmo.</p>
+      <p class="resumo-aulas revela"><span><b>10</b> cursos</span><span><b>34</b> aulas</span><span><b>cerca de 1 hora</b> de vídeo</span><span><b>34</b> PDFs de apoio</span></p>
+
+      <div class="cursos-chips revela" role="group" aria-label="Escolher o curso" id="cursos-chips"></div>
+      <div class="biblioteca revela">
         <div class="vidro tela">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i><span id="titulo-video">Matemática Financeira · Aula 1</span></div>
+          <div class="barra" aria-hidden="true"><i></i><i></i><i></i><span id="titulo-video">Matemática Financeira e HP12C · Aula 1</span></div>
           <video id="video" controls preload="metadata" playsinline src="../prototipo/midia/aula1-introducao-a-matematica-financeira.mp4#t=4"></video>
-          <div class="trocas" role="group" aria-label="Escolher aula">
-            <button type="button" aria-pressed="true" data-video="../prototipo/midia/aula1-introducao-a-matematica-financeira.mp4" data-titulo="Matemática Financeira · Aula 1">Aula 1 · Introdução</button>
-            <button type="button" aria-pressed="false" data-video="../prototipo/midia/aula2-juros-simples-e-compostos.mp4" data-titulo="Matemática Financeira · Aula 2">Aula 2 · Juros simples e compostos</button>
-            <button type="button" aria-pressed="false" data-video="../prototipo/midia/c2-aula1-contratos-de-compra-e-venda.mp4" data-titulo="Direito Imobiliário · Aula 1">Direito · Compra e venda</button>
-            <button type="button" aria-pressed="false" data-video="../prototipo/midia/c9-aula1-sistemas-de-financiamento.mp4" data-titulo="Financiamento Imobiliário e Crédito · Aula 1">Financiamento · Sistemas</button>
-            <button type="button" aria-pressed="false" data-video="../prototipo/midia/c12-aula1-principios-da-lgpd.mp4" data-titulo="LGPD para o Mercado Imobiliário · Aula 1">LGPD · Princípios</button>
+          <div class="tocando">
+            <div><b id="tocando-titulo">Aula 1 · Introdução à Matemática Financeira</b><small id="tocando-info">Matemática Financeira e HP12C · 2 min 45 s</small></div>
+            <a class="btn pequeno" id="pdf-aula" href="../prototipo/midia/aula1-introducao-a-matematica-financeira.pdf" target="_blank" rel="noopener"><i data-lucide="file-down"></i> PDF da aula</a>
           </div>
         </div>
+        <div class="vidro lista-aulas">
+          <h3 id="lista-curso">Matemática Financeira e HP12C</h3>
+          <p class="sub" id="lista-sub">4 aulas</p>
+          <ol id="lista-aulas" aria-label="Aulas do curso"></ol>
+        </div>
       </div>
-      <div>
-        <span class="passo revela">04 · Aulas de verdade</span>
-        <h2 class="revela">O corretor assiste <span class="degrade">como no sistema real</span></h2>
-        <p class="intro revela" style="margin-bottom:24px">Na v1 a aula tinha um vídeo simulado. Agora os 10 cursos nacionais têm vídeo, PDF de apoio e exercício em todas as 34 aulas.</p>
-        <ul class="recursos">
-          <li class="revela"><span class="ic"><i data-lucide="mic"></i></span>Narração em voz natural e cenas animadas</li>
-          <li class="revela" style="--atraso:.06s"><span class="ic"><i data-lucide="captions"></i></span>Mais de 850 legendas sincronizadas, com transcrição</li>
-          <li class="revela" style="--atraso:.12s"><span class="ic"><i data-lucide="file-text"></i></span>PDF de apoio em cada aula, com tabelas e resumos</li>
-          <li class="revela" style="--atraso:.18s"><span class="ic"><i data-lucide="list-checks"></i></span>Exercício com 3 perguntas sobre o assunto da aula</li>
-          <li class="revela" style="--atraso:.24s"><span class="ic"><i data-lucide="upload"></i></span>Quem cria o curso envia o próprio vídeo, PDF e legenda</li>
-        </ul>
-        <a class="btn revela" href="../prototipo/midia/aula2-juros-simples-e-compostos.pdf" target="_blank" rel="noopener"><i data-lucide="file-down"></i> Ver o PDF da Aula 2</a>
-      </div>
+
+      <ul class="recursos">
+        <li class="revela"><span class="ic"><i data-lucide="mic"></i></span><b>Narração e cenas animadas</b><small>Voz sintética, feita para o protótipo. No sistema real, entra o vídeo de quem cria o curso.</small></li>
+        <li class="revela" style="--atraso:.06s"><span class="ic"><i data-lucide="captions"></i></span><b>Mais de 850 legendas</b><small>Sincronizadas, com transcrição: clique num trecho para ir àquele ponto do vídeo.</small></li>
+        <li class="revela" style="--atraso:.12s"><span class="ic"><i data-lucide="file-text"></i></span><b>PDF de apoio em cada aula</b><small>Conteúdo, um caso na prática, resumo e exercício resolvido.</small></li>
+        <li class="revela" style="--atraso:.18s"><span class="ic"><i data-lucide="list-checks"></i></span><b>Exercício de 3 perguntas</b><small>3 tentativas, vale a maior nota. Só a primeira aula de dois cursos não tem.</small></li>
+        <li class="revela" style="--atraso:.24s"><span class="ic"><i data-lucide="upload"></i></span><b>Material de quem cria</b><small>Quem cria o curso envia o próprio vídeo, PDF e legenda de cada aula.</small></li>
+      </ul>
     </div>
   </section>
 
-  <!-- 5. Ideias -->
+  <!-- 5. Experimente -->
+  <section id="experimente" data-nome="Experimente você mesmo">
+    <div class="caixa">
+      <span class="passo revela">05 · Experimente você mesmo</span>
+      <h2 class="revela">Teste o protótipo <span class="degrade">em poucos minutos</span></h2>
+      <p class="intro revela">Não precisa de senha nem de instalação: funciona no navegador do computador ou do celular, com dados fictícios. Para entrar:</p>
+      <ol class="entrada revela">
+        <li>Escolha a Regional <b>CRECI-SP</b></li>
+        <li>Escolha o <b>perfil</b></li>
+        <li>O e-mail de exemplo <b>já vem preenchido</b></li>
+        <li>Clique no botão que <b>simula o link</b> do e-mail</li>
+      </ol>
+      <div class="roteiros">
+        <div class="vidro roteiro revela">
+          <div class="topo-r"><span class="ic"><i data-lucide="user-round"></i></span><div><h3>Corretor</h3><span class="conta">Conta: <code>monteiro.lobato</code></span></div></div>
+          <ol>
+            <li><span>Em <b>Meus Cursos</b>, continue a Aula 2 de Matemática Financeira: o vídeo volta de onde parou.</span></li>
+            <li><span>Faça o <b>exercício</b>. Errou? Refaça: são 3 tentativas.</span></li>
+            <li><span>Em <b>Meus Certificados</b>, confira o código do certificado de Fotografia.</span></li>
+            <li><span>Em <b>Todos os Cursos</b>, inscreva-se em outro curso nacional.</span></li>
+          </ol>
+          <a class="btn pequeno" href="../prototipo/"><i data-lucide="log-in"></i> Entrar como Corretor</a>
+        </div>
+        <div class="vidro roteiro revela" style="--atraso:.08s">
+          <div class="topo-r"><span class="ic"><i data-lucide="map-pin"></i></span><div><h3>Administrador Regional</h3><span class="conta">Conta: <code>carla.dias</code></span></div></div>
+          <ol>
+            <li><span>Em <b>Prova presencial</b>, agende data, horário e local de uma turma.</span></li>
+            <li><span>Lance as notas: a nota aprova ou reprova na hora.</span></li>
+            <li><span>Em <b>Relatórios</b>, envie o relatório da Regional ao Master.</span></li>
+            <li><span>Em <b>Criar curso</b>, monte um curso com vídeo, PDF e perguntas.</span></li>
+          </ol>
+          <a class="btn pequeno" href="../prototipo/"><i data-lucide="log-in"></i> Entrar como Regional</a>
+        </div>
+        <div class="vidro roteiro revela" style="--atraso:.16s">
+          <div class="topo-r"><span class="ic"><i data-lucide="shield-check"></i></span><div><h3>Administrador Master</h3><span class="conta">Conta: <code>ricardo.alves</code></span></div></div>
+          <ol>
+            <li><span>Em <b>Atividades dos cursos</b>, analise um PTAM em PDF.</span></li>
+            <li><span>Em <b>Relatórios</b>, veja o nacional e os enviados pelas Regionais.</span></li>
+            <li><span>Peça uma mudança num curso de Regional: ela vai para <b>Pedidos</b>.</span></li>
+            <li><span>Em <b>Usuários</b>, cadastre um administrador.</span></li>
+          </ol>
+          <a class="btn pequeno" href="../prototipo/"><i data-lucide="log-in"></i> Entrar como Master</a>
+        </div>
+      </div>
+      <div class="vidro dica-junto revela"><i data-lucide="repeat-2"></i><span>Os perfis conversam entre si: o relatório que a Regional envia aparece para o Master, e o pedido do Master aparece em Pedidos para a Regional aceitar ou recusar. Para começar do zero, use "Restaurar dados de exemplo", no rodapé da tela de entrada.</span></div>
+    </div>
+  </section>
+
+  <!-- 6. Ideias -->
   <section id="ideias" data-nome="Ideias de outras plataformas">
     <div class="caixa">
-      <span class="passo revela">05 · Ideias de outras plataformas</span>
+      <span class="passo revela">06 · Ideias de outras plataformas</span>
       <h2 class="revela">O que funciona lá fora, <span class="degrade">já dentro do EAD</span></h2>
       <p class="intro revela">Olhei o que plataformas conhecidas oferecem (Udemy, Coursera, Alura, LinkedIn Learning, Duolingo, entre outras) e separei o que faz sentido para o corretor e para o CRECI, com três perguntas:</p>
       <div class="criterios revela">
@@ -496,10 +685,10 @@
     </div>
   </section>
 
-  <!-- 6. Regras propostas -->
+  <!-- 7. Regras propostas -->
   <section id="regras" data-nome="Regras a confirmar">
     <div class="caixa">
-      <span class="passo revela">06 · Regras propostas, a confirmar</span>
+      <span class="passo revela">07 · Regras propostas, a confirmar</span>
       <h2 class="revela">Regras que deixam o protótipo coerente <span class="degrade">e que ainda podem mudar</span></h2>
       <p class="intro revela">Para o protótipo funcionar de ponta a ponta, estas regras foram definidas sem uma decisão formal. Todas já estão aplicadas, e qualquer uma pode ser ajustada. Clique para ler cada uma.</p>
       <div class="regras-acoes revela">
@@ -523,10 +712,10 @@
     </div>
   </section>
 
-  <!-- 7. Decisão -->
+  <!-- 8. Decisão -->
   <section id="decisao" data-nome="Próximo passo">
     <div class="caixa">
-      <span class="passo revela">07 · O próximo passo</span>
+      <span class="passo revela">08 · O próximo passo</span>
       <h2 class="revela">O protótipo mostra <em>como</em>. <span class="degrade">Falta decidir o quê.</span></h2>
       <p class="intro revela">Para virar um sistema em uso, com servidor, banco de dados, e-mail de verdade e vídeos, é preciso definir:</p>
       <ol class="linha">
@@ -540,10 +729,10 @@
     </div>
   </section>
 
-  <!-- 8. Projeto -->
+  <!-- 9. Projeto -->
   <section id="projeto" data-nome="Como o projeto está organizado">
     <div class="caixa">
-      <span class="passo revela">08 · Como o projeto está organizado</span>
+      <span class="passo revela">09 · Como o projeto está organizado</span>
       <h2 class="revela">Tudo registrado, <span class="degrade">testado e versionado</span></h2>
       <p class="intro revela">O projeto inteiro está no GitHub: cada mudança tem histórico, cada regra está documentada com data e os testes rodam sozinhos a cada atualização. O protótipo funciona direto no navegador, com dados fictícios.</p>
       <div class="materiais projeto">
@@ -562,7 +751,7 @@
 
 <div class="controle" role="toolbar" aria-label="Modo apresentação">
   <button type="button" data-ir="-1" aria-label="Seção anterior"><i data-lucide="chevron-left"></i></button>
-  <div class="onde" aria-live="polite"><span id="onde-nome">Início</span><small id="onde-num">1 de 9 · use as setas</small></div>
+  <div class="onde" aria-live="polite"><span id="onde-nome">Início</span><small id="onde-num">1 de 10 · use as setas</small></div>
   <button type="button" data-ir="1" aria-label="Próxima seção"><i data-lucide="chevron-right"></i></button>
   <button type="button" class="sair" data-sair><i data-lucide="x"></i> Sair</button>
 </div>
@@ -663,15 +852,76 @@
   });
   window.addEventListener('afterprint', function () { fechadas.forEach(function (d) { d.open = false; }); fechadas = []; });
 
-  /* ---------- troca de vídeo ---------- */
-  var video = document.getElementById('video');
-  document.querySelectorAll('.trocas button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      document.querySelectorAll('.trocas button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      video.src = b.dataset.video + '#t=4';
-      document.getElementById('titulo-video').textContent = b.dataset.titulo;
+  /* ---------- biblioteca de aulas: curso, aula, vídeo e PDF ---------- */
+  // Cada aula: [título, arquivo (sem extensão) na pasta prototipo/midia, duração em segundos, tem exercício (1) ou não (0)]
+  var CURSOS = [
+    { t: "Matemática Financeira e HP12C", curto: "Matemática Financeira", ic: "calculator", aulas: [["Introdução à Matemática Financeira","aula1-introducao-a-matematica-financeira",165,1], ["Juros Simples e Compostos","aula2-juros-simples-e-compostos",177,1], ["Operando a HP12C","c1-aula3-operando-a-hp12c",118,1], ["Tabela SAC vs. PRICE","c1-aula4-tabela-sac-vs-price",106,1]] },
+    { t: "Direito Imobiliário Aplicado", curto: "Direito Imobiliário", ic: "scale", aulas: [["Contratos de Compra e Venda","c2-aula1-contratos-de-compra-e-venda",122,1], ["Lei do Inquilinato","c2-aula2-lei-do-inquilinato",114,1], ["Registro de Imóveis","c2-aula3-registro-de-imoveis",95,1], ["Responsabilidade Civil do Corretor","c2-aula4-responsabilidade-civil-do-corretor",95,1]] },
+    { t: "Fotografia de Imóveis com Smartphone", curto: "Fotografia", ic: "camera", aulas: [["Fundamentos de Composição","c3-aula1-fundamentos-de-composicao",116,0], ["Iluminação Natural","c3-aula2-iluminacao-natural",111,1], ["Edição com Apps Gratuitos","c3-aula3-edicao-com-apps-gratuitos",116,1]] },
+    { t: "Marketing Digital Imobiliário", curto: "Marketing Digital", ic: "megaphone", aulas: [["Funil de Vendas Digital","c4-aula1-funil-de-vendas-digital",117,1], ["Instagram para Corretores","c4-aula2-instagram-para-corretores",114,1], ["Anúncios Pagos","c4-aula3-anuncios-pagos",113,1], ["Métricas e Conversão","c4-aula4-metricas-e-conversao",105,1]] },
+    { t: "Documentação de Loteamentos", curto: "Loteamentos", ic: "map", aulas: [["Parcelamento do Solo Urbano","c5-aula1-parcelamento-do-solo-urbano",137,1], ["Licenciamento Ambiental","c5-aula2-licenciamento-ambiental",121,1], ["Documentação para Cartório","c5-aula3-documentacao-para-cartorio",109,1]] },
+    { t: "Ética Profissional e a Lei 6.530/78", curto: "Ética Profissional", ic: "badge-check", aulas: [["A profissão regulamentada","c8-aula1-a-profissao-regulamentada",106,0], ["Código de Ética Profissional","c8-aula2-codigo-de-etica-profissional",95,1], ["Processo disciplinar","c8-aula3-processo-disciplinar",103,1]] },
+    { t: "Financiamento Imobiliário e Crédito", curto: "Financiamento", ic: "landmark", aulas: [["Sistemas de financiamento","c9-aula1-sistemas-de-financiamento",147,1], ["FGTS na compra do imóvel","c9-aula2-fgts-na-compra-do-imovel",109,1], ["Análise de crédito","c9-aula3-analise-de-credito",118,1], ["Simulações na prática","c9-aula4-simulacoes-na-pratica",127,1]] },
+    { t: "Técnicas de Negociação e Atendimento", curto: "Negociação", ic: "handshake", aulas: [["Atendimento consultivo","c10-aula1-atendimento-consultivo",106,1], ["Contornando objeções","c10-aula2-contornando-objecoes",92,1], ["Fechamento e proposta","c10-aula3-fechamento-e-proposta",93,1]] },
+    { t: "Administração de Locações", curto: "Locações", ic: "key-round", aulas: [["Captação e vistoria","c11-aula1-captacao-e-vistoria",127,1], ["Garantias locatícias","c11-aula2-garantias-locaticias",111,1], ["Reajustes e renovação","c11-aula3-reajustes-e-renovacao",125,1], ["Inadimplência e despejo","c11-aula4-inadimplencia-e-despejo",123,1]] },
+    { t: "LGPD para o Mercado Imobiliário", curto: "LGPD", ic: "shield-check", aulas: [["Princípios da LGPD","c12-aula1-principios-da-lgpd",113,1], ["Dados no dia a dia da imobiliária","c12-aula2-dados-no-dia-a-dia-da-imobiliaria",108,1]] }
+  ];
+  var MIDIA = '../prototipo/midia/';
+  var video = document.getElementById('video'), chips = document.getElementById('cursos-chips'), lista = document.getElementById('lista-aulas');
+  function duracao(s) { var m = Math.floor(s / 60), r = s % 60; return m + ' min' + (r ? ' ' + r + ' s' : ''); }
+  function relogio(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  var cursoAtual = 0;
+  function abrirAula(ci, ai, tocar) {
+    var c = CURSOS[ci], a = c.aulas[ai];
+    video.src = MIDIA + a[1] + '.mp4' + (tocar ? '' : '#t=4');
+    if (tocar) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    document.getElementById('titulo-video').textContent = c.t + ' · Aula ' + (ai + 1);
+    document.getElementById('tocando-titulo').textContent = 'Aula ' + (ai + 1) + ' · ' + a[0];
+    document.getElementById('tocando-info').textContent = c.t + ' · ' + duracao(a[2]) + (a[3] ? '' : ' · sem exercício');
+    document.getElementById('pdf-aula').href = MIDIA + a[1] + '.pdf';
+    lista.querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-current', String(j === ai)); });
+  }
+  function abrirCurso(ci) {
+    cursoAtual = ci;
+    var c = CURSOS[ci], total = c.aulas.reduce(function (s, a) { return s + a[2]; }, 0);
+    chips.querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === ci)); });
+    document.getElementById('lista-curso').textContent = c.t;
+    document.getElementById('lista-sub').textContent = c.aulas.length + ' aulas · ' + Math.round(total / 60) + ' min de vídeo';
+    lista.innerHTML = '';
+    c.aulas.forEach(function (a, ai) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<span class="n">' + (ai + 1) + '</span><span class="t"></span><span class="d">' + relogio(a[2]) + '</span>';
+      b.querySelector('.t').textContent = a[0];
+      if (!a[3]) { var sm = document.createElement('small'); sm.textContent = 'sem exercício'; b.querySelector('.t').appendChild(sm); }
+      b.setAttribute('aria-label', 'Aula ' + (ai + 1) + ', ' + a[0] + ', ' + duracao(a[2]));
+      b.addEventListener('click', function () { abrirAula(cursoAtual, ai, true); });
+      li.appendChild(b); lista.appendChild(li);
     });
+    abrirAula(ci, 0, false);
+  }
+  CURSOS.forEach(function (c, ci) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<i data-lucide="' + c.ic + '"></i>';
+    b.appendChild(document.createTextNode(c.curto));
+    b.title = c.t;
+    b.addEventListener('click', function () { abrirCurso(ci); });
+    chips.appendChild(b);
   });
+  abrirCurso(0);
+
+  /* ---------- menu de seções no celular ---------- */
+  var topoMenu = document.querySelector('header.topo'), botaoMenu = document.querySelector('.menu-btn');
+  function menu(abrir) {
+    topoMenu.classList.toggle('menu-aberto', abrir);
+    botaoMenu.setAttribute('aria-expanded', String(abrir));
+    botaoMenu.setAttribute('aria-label', abrir ? 'Fechar o menu de seções' : 'Abrir o menu de seções');
+  }
+  botaoMenu.addEventListener('click', function () { menu(!topoMenu.classList.contains('menu-aberto')); });
+  document.querySelectorAll('#menu-secoes a').forEach(function (a) { a.addEventListener('click', function () { menu(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && topoMenu.classList.contains('menu-aberto')) { menu(false); botaoMenu.focus(); } });
+  document.addEventListener('click', function (e) { if (topoMenu.classList.contains('menu-aberto') && !topoMenu.contains(e.target)) menu(false); });
 
   /* ---------- ícones ---------- */
   if (window.lucide) lucide.createIcons();
