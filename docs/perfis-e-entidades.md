@@ -260,7 +260,7 @@ Na mesma data, também a validar com o gestor:
 
 ## 11. Ideias de outras plataformas de cursos (03/12/2026, a validar com o gestor)
 
-Na primeira reunião, o gestor sugeriu buscar ideias em outros sites de cursos on-line. A lista completa, com as sugestões para o novo EAD, está em [apresentacao/ideias-outras-plataformas.html](../apresentacao/ideias-outras-plataformas.html). As seis ideias recomendadas já funcionam no protótipo:
+Na primeira reunião, o gestor sugeriu buscar ideias em outros sites de cursos on-line. A lista completa, com as sugestões para o novo EAD, está na [apresentação, seção 05 "Ideias de outras plataformas"](../apresentacao/index.html#ideias). As seis ideias recomendadas já funcionam no protótipo:
 
 1. **Continuar o vídeo de onde parou.** A posição do vídeo fica guardada por pessoa, curso e aula. Recomeça do início se a pessoa mal começou (menos de 5 segundos) ou se estava nos últimos 5 segundos. No vídeo simulado, o play faz o vídeo andar 60 vezes mais rápido.
 2. **Avaliação do curso pelo aluno.** Depois de aprovado, o corretor dá uma nota de 1 a 5 e, se quiser, um comentário (até 500 caracteres), e pode alterar depois. A avaliação fica na matrícula. Os administradores veem a nota média por curso no catálogo e, nos relatórios, as notas e os comentários **sem o nome do aluno**. O relatório enviado ao Master leva as avaliações das inscrições enviadas. O CSV do relatório não traz a avaliação, porque ele tem o nome do aluno.

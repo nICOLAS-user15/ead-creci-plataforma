@@ -6,7 +6,15 @@
 
 Planejamento e protótipo interativo da nova Plataforma EAD do CRECI, em substituição ao ambiente atual baseado em Moodle.
 
-**▶ [Abrir o protótipo](https://nicolas-user15.github.io/ead-creci-plataforma/prototipo/)** · [Apresentação](https://nicolas-user15.github.io/ead-creci-plataforma/apresentacao/)
+## Comece por aqui
+
+| | |
+|--|--|
+| **▶ [Protótipo](https://nicolas-user15.github.io/ead-creci-plataforma/prototipo/)** | A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master |
+| **[Apresentação](https://nicolas-user15.github.io/ead-creci-plataforma/apresentacao/)** | O que a v2 trouxe, as ideias de outras plataformas, as regras a confirmar e o próximo passo |
+| **[Histórico de versões](CHANGELOG.md)** | Tudo o que mudou em cada versão, com datas |
+
+**O que a v2 trouxe:** cada corretor com as suas matrículas, aulas com vídeo, legendas e PDF de verdade, prova presencial de ponta a ponta, pedidos entre o Master e as Regionais, seis ideias de outras plataformas de cursos e testes automáticos a cada atualização.
 
 > **Isto é um protótipo front-end.** Simula navegação, responsividade e regras de negócio com dados fictícios. Não há back-end nem banco de dados.
 
@@ -47,7 +55,7 @@ Todo o acesso é **exclusivo a corretores de imóveis**. Aprovação: no mínimo
 | [plano-etapas-e-tecnologias.md](docs/plano-etapas-e-tecnologias.md) | Fases, stack do protótipo e stack recomendada |
 | [auditoria-e-melhorias.md](docs/auditoria-e-melhorias.md) | O que foi corrigido no protótipo e por quê |
 
-Acompanhe o andamento em [STATUS.md](STATUS.md). O material para o gestor está em `apresentacao/`: resumo da v2 e ideias de outras plataformas. O roteiro da demonstração fica só no computador local, em `material-local/`, fora do GitHub.
+Acompanhe o andamento em [STATUS.md](STATUS.md). A apresentação do projeto está em `apresentacao/`, numa página só. O roteiro da demonstração fica só no computador local, em `material-local/`, fora do GitHub.
 
 ## Protótipo
 
@@ -73,20 +81,21 @@ EAD-CRECI/
 ├── CHANGELOG.md               histórico de versões
 ├── .github/workflows/         testes automáticos no GitHub
 ├── docs/                      requisitos, perguntas, plano, comparativo, log de prompts
-├── apresentacao/              material para o gestor: resumo da v2 e ideias de outras plataformas
-├── ferramentas/midia-aulas/   programas que geram os vídeos e os PDFs das Aulas 1 e 2 (o protótipo não depende deles)
+├── apresentacao/              apresentação do projeto (uma página só)
+├── ferramentas/midia-aulas/   programas que geram os vídeos e os PDFs das aulas dos cursos nacionais (o protótipo não depende deles)
 └── prototipo/
     ├── index.html             estrutura da página (menu, barra superior, janela modal)
     ├── manual-do-aluno.html
     ├── styles.css
     ├── icone.svg
-    ├── midia/                 vídeos e PDFs das Aulas 1 e 2 de Matemática Financeira (exemplo da demonstração)
+    ├── midia/                 vídeos e PDFs das 34 aulas dos 10 cursos nacionais (material de demonstração)
     ├── vendor/                Tailwind, ícones e fontes (cópias locais)
     ├── tests/                 testes das regras e de navegador
     └── js/                    carregados nesta ordem pelo index.html
         ├── regras.js          regras de negócio (sem tela; roda também no Node)
         ├── permissoes.js      quem pode fazer o quê (cópia da tabela de docs/perfis-e-entidades.md)
         ├── utilitarios.js     funções de apoio e datas simuladas
+        ├── dados-aulas.js     arquivo gerado: liga cada aula ao vídeo, ao PDF, às legendas e às perguntas
         ├── dados.js           dados fictícios: cursos, perguntas, matrículas, certificados, fila de PTAM (tela Atividades dos cursos)
         ├── estado.js          estado da interface, tema e fonte
         ├── persistencia.js    dados guardados no navegador (voltam ao recarregar)
