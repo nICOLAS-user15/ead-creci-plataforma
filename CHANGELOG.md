@@ -123,6 +123,8 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - o botão Imprimir saiu da página. Imprimir pelo navegador (Ctrl+P) continua saindo limpo, sem menu nem animação;
   - fundo com animação leve, só de enfeite: dois brilhos suaves (azul e dourado) que andam devagar e a grade deslizando, como na tela de acesso.
 
+- Revisão final dos textos (07/12/2026): o Manual do Aluno passou a dizer que o certificado é conferido pelo código em Meus Certificados, sem página pública, como na regra D-05 (antes dizia "qualquer pessoa"). O STATUS e o comparativo com o Moodle foram atualizados com as regras e os números atuais.
+
 ### Material de apresentação
 - A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
 - A apresentação da v1 saiu da página. Ela continua guardada na marcação `v1.0`.

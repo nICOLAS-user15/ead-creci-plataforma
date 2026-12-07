@@ -1,6 +1,6 @@
 # Painel Executivo — Status do Projeto
 
-_Atualizado em 04/12/2026_
+_Atualizado em 07/12/2026_
 
 **Versão em andamento:** v2.0 · **última versão fechada:** v1.0 (ver [CHANGELOG.md](CHANGELOG.md))
 
@@ -38,18 +38,21 @@ _Atualizado em 04/12/2026_
 - [x] Pedido de alteração do Master em curso de Regional, com aceite do Regional, 01/12/2026
 - [x] Prova presencial de ponta a ponta (agendar, lançar nota, aprovar ou reprovar, corrigir com registro), 01/12/2026
 - [x] Relatórios enviados pelo Regional e recebidos pelo Master, 01/12/2026 (fim da reestruturação pelo documento de perfis)
-- [x] Material da reunião da v2 em `apresentacao/`: resumo para o gestor e roteiro da demonstração (a apresentação da v1 foi para `apresentacao/v1/`), 01/12/2026
+- [x] Material da reunião da v2 em `apresentacao/` (a apresentação da v1 saiu da página e continua na marcação `v1.0`), 01/12/2026
 - [x] Aulas com vídeo de verdade e PDF ou texto de apoio, enviados por quem cria ou edita o curso, 01/12/2026
 - [x] Matrículas por corretor: cada corretor com os seus cursos, notas, PTAM e certificados; todas as telas leem da mesma lista, 02/12/2026
 - [x] Perguntas dos exercícios escritas por quem cria o curso; formulário do curso com descrição, categoria e exigência de PTAM, 02/12/2026
 - [x] Correções: período de inscrição da turma, PTAM rejeitado, curso sem exercícios, filtros ao sair e dados guardados ao recarregar, 02/12/2026
-- [x] Ideias de outras plataformas de cursos, pedidas pelo gestor na primeira reunião ([apresentação, seção 05](apresentacao/index.html#ideias)), 03/12/2026
+- [x] Ideias de outras plataformas de cursos, pedidas pelo gestor na primeira reunião ([apresentação, seção 06](apresentacao/index.html#ideias)), 03/12/2026
 - [x] As seis ideias recomendadas no protótipo: continuar o vídeo de onde parou, avaliação do curso, "Avise-me" quando abrir turma, prova na agenda, certificado no LinkedIn, legendas e transcrição, 03/12/2026
 - [x] Aula 2 de Matemática Financeira com vídeo animado e narrado, legendas, PDF de apoio e exercício sobre juros, para a demonstração; programas em `ferramentas/midia-aulas/`, 04/12/2026
 - [x] Todos os 10 cursos nacionais com vídeo narrado, legendas, PDF de apoio e exercício em todas as 34 aulas (cerca de 1 hora de vídeo novo); roteiros em `ferramentas/midia-aulas/cursos/`, 07/12/2026
 - [x] Aula 1 de Matemática Financeira com vídeo animado e narrado, legendas, PDF de apoio e exercício (porcentagem, aumentos e descontos, valor do dinheiro no tempo, fluxo de caixa), 04/12/2026
 - [x] Ajustes: linha do topo toda azul, administrador transformado em Corretor pelo Master, botão Voltar maior no login pelo celular, tela "Pareceres PTAM" renomeada para "Atividades dos cursos", 04/12/2026
 - [x] Página `apresentacao/` só com o que é para o gestor (protótipo, resumo da v2 e ideias). A apresentação da v1 saiu (continua na marcação `v1.0`) e o roteiro da demonstração ficou só no computador local, 04/12/2026
+- [x] Apresentação em página única (07/12/2026): números, antes e depois, perfis, biblioteca com as 34 aulas, roteiro "Experimente você mesmo", ideias, regras a confirmar, próximo passo e links do projeto; funciona também no celular
+- [x] Tela de login com animação interativa (mouse e toque) e Manual do Aluno com visual novo, busca e animações, 07/12/2026
+- [x] Testes: 43 de regras e permissões + 225 verificações de navegador (268), rodando no GitHub a cada push
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
