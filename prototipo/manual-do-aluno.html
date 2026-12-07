@@ -49,7 +49,17 @@
             transition: background-color .3s, color .3s;
         }
         /* grade de planta baixa, como na tela de acesso */
-        body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: radial-gradient(90% 70% at 50% 20%, #000 20%, transparent 85%); mask-image: radial-gradient(90% 70% at 50% 20%, #000 20%, transparent 85%); }
+        body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: radial-gradient(90% 70% at 50% 20%, #000 20%, transparent 85%); mask-image: radial-gradient(90% 70% at 50% 20%, #000 20%, transparent 85%); animation: gradeDesliza 60s linear infinite; }
+        @keyframes gradeDesliza { to { background-position: 48px 48px; } }
+        /* enfeite do fundo: dois brilhos de cor que andam bem devagar */
+        .fundo { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+        .fundo span { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+        .fundo .a { width: 46vmax; height: 46vmax; left: -14vmax; top: -12vmax; background: var(--primary2); opacity: .14; animation: deriva1 38s ease-in-out infinite alternate; }
+        .fundo .b { width: 38vmax; height: 38vmax; right: -12vmax; bottom: -14vmax; background: var(--gold2); opacity: .16; animation: deriva2 46s ease-in-out infinite alternate; }
+        .dark .fundo .a { opacity: .16; }
+        .dark .fundo .b { opacity: .08; }
+        @keyframes deriva1 { to { transform: translate(22vw, 26vh) scale(1.12); } }
+        @keyframes deriva2 { to { transform: translate(-20vw, -24vh) scale(.92); } }
         a { color: var(--primary); }
         ::selection { background: color-mix(in srgb, var(--gold2) 55%, transparent); }
         :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
@@ -264,7 +274,7 @@
             .js .revela, .js .revela ol.steps li, .js .revela ul.dots li { opacity: 1; transform: none; }
         }
         @media print {
-            header.top, nav.toc, .to-top, .busca, .resultado, .flutua, .predios, .chips { display: none !important; }
+            header.top, nav.toc, .to-top, .busca, .resultado, .flutua, .predios, .chips, .fundo { display: none !important; }
             .layout { display: block; padding: 0; }
             body { background: #fff; color: #000; }
             body::before { display: none; }
@@ -279,6 +289,7 @@
     </style>
 </head>
 <body>
+    <div class="fundo" aria-hidden="true"><span class="a"></span><span class="b"></span></div>
     <header class="top">
         <div class="top-inner">
             <a class="marca" href="#topo" aria-label="Voltar ao início do manual"><img src="icone.svg" alt=""><span><b>EAD <span>CRECI</span></b> <span class="mono hide-sm" style="margin-left:.4rem">Manual do Aluno</span></span></a>
