@@ -96,6 +96,7 @@ EAD-CRECI/
         ├── layout.js          menu, barra superior, notificações, troca de telas
         ├── cursos.js          matrículas: inscrição, progresso, aprovação e reprovação
         ├── telas/             uma tela por arquivo
+        ├── acabamento.js      brilho dos painéis que segue o mouse (só visual)
         └── inicio.js          eventos globais e inicialização (sempre por último)
 ```
 
