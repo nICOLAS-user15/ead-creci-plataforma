@@ -77,6 +77,12 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - os arquivos ficam fixos na pasta `prototipo/midia`: funcionam em qualquer computador e não somem com "Restaurar dados de exemplo";
   - o Monteiro Lobato agora parou a Aula 2 em 01:02, no começo dos juros compostos. O teste do vídeo simulado passou para a Aula 3;
   - os programas que geram o vídeo e o PDF ficam em `ferramentas/midia-aulas/` (o protótipo não depende deles).
+- Acabamento visual (07/12/2026), no mesmo nível de detalhe da página de apresentação, sem mudar telas, cores ou textos já validados pelo gestor:
+  - fundo da plataforma com duas luzes suaves que se movem devagar, e linha azul do topo em movimento;
+  - painéis com brilho que segue o mouse (`prototipo/js/acabamento.js`); indicadores com faixa de cor no topo e número em degradê;
+  - cartões de curso sobem mais, com um reflexo passando na capa; botões principais e barras de progresso em degradê;
+  - cabeçalho das telas e item ativo do menu em degradê; as partes de cada tela aparecem uma depois da outra;
+  - quem desativa animações no sistema vê tudo parado.
 - Aula 1 de Matemática Financeira completa (04/12/2026), no mesmo padrão da Aula 2:
   - vídeo de 2 min 49 s, com narração em voz neural, 7 cenas animadas e 37 legendas: porcentagem, aumentos e descontos (o fator), valor do dinheiro no tempo e diagrama de fluxo de caixa;
   - PDF de apoio de 3 páginas, com tabelas, o diagrama de fluxo de caixa, teclas da HP12C e exercício resolvido;
@@ -92,6 +98,7 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 ### Material de apresentação
 - A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
 - A apresentação da v1 saiu da página. Ela continua guardada na marcação `v1.0`.
+- A página de apresentação foi refeita para guiar o gestor pela v2 (07/12/2026). Tem fundo animado, números da v2, cartões "como era / como ficou" que viram com um clique, abas por perfil, os vídeos das Aulas 1 e 2, as seis ideias, o próximo passo e os três materiais. O "Modo apresentação" abre em tela cheia e avança pelas setas do teclado. A página funciona sem internet, com as fontes e os ícones de `prototipo/vendor`, e respeita quem desativa animações no sistema.
 - O roteiro da demonstração saiu do GitHub e fica só no computador de quem apresenta, na pasta `material-local/` (ignorada pelo Git).
 - O resumo da v2 ganhou o administrador transformado em Corretor e o nome novo da tela "Atividades dos cursos".
 - Ideias de outras plataformas: a seção "Valem a pena mais tarde, no sistema real" passou a se chamar "Sugestões para o novo EAD" e recebeu o assistente com inteligência artificial; saíram a ideia de pontos, medalhas e ranking, a seção "Não recomendo agora" e as perguntas ao gestor (que seguem em `docs/lacunas-e-perguntas.md`).
