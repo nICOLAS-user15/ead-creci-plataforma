@@ -115,6 +115,12 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - com o mouse sobre um prédio, as janelas acendem de baixo para cima;
   - clicar ou tocar no fundo solta um aviãozinho de papel daquele ponto (no máximo 3 de cada vez). Clique em botão, campo ou painel não solta avião;
   - com "reduzir movimento" ligado no sistema, continua o quadro parado, sem interação.
+- Manual do Aluno com visual novo (07/12/2026), com o mesmo texto de antes:
+  - abertura no estilo da tela de acesso, com grade, prédios com janelas acesas e ícones que flutuam e acompanham o mouse;
+  - busca no manual: mostra só os tópicos com a palavra, destaca o trecho, aceita palavra sem acento e abre a dúvida frequente que tiver a palavra. A tecla "/" leva à busca;
+  - cada tópico ganhou um ícone e entra com animação ao rolar; os passos viraram uma linha do tempo, e as dúvidas frequentes abrem com animação;
+  - sumário que marca o tópico em que a pessoa está, barra de leitura no topo e "voltar ao topo" com anel de progresso;
+  - o botão Imprimir saiu da página. Imprimir pelo navegador (Ctrl+P) continua saindo limpo, sem menu nem animação.
 
 ### Material de apresentação
 - A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
