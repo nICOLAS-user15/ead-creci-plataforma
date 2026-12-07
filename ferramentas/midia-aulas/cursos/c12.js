@@ -1,24 +1,24 @@
-// Curso c12: LGPD para Imobiliárias. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
+// Curso c12: LGPD para o Mercado Imobiliário. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
 // Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
 'use strict';
 
 module.exports = {
-    id: 'c12', curso: 'LGPD para Imobiliárias', voz: 'thalita', icone: 'shield-check', total: 2,
+    id: 'c12', curso: 'LGPD para o Mercado Imobiliário', voz: 'francisca', icone: 'shield-check', total: 2,
     aulas: [
         {
             n: 1, titulo: 'Princípios da LGPD', arquivo: 'c12-aula1-principios-da-lgpd', proxima: 'Dados no dia a dia da imobiliária',
             topicos: ['O que é dado pessoal', 'Quem é quem', 'Os princípios'],
             cenas: [
                 { tipo: 'abertura', falas: [
-                    'Olá! Boas-vindas ao curso de {LGPD|éle gê pê dê} para Imobiliárias.',
-                    'Nesta primeira aula, você vai entender o que a Lei Geral de Proteção de Dados protege, quem é quem na lei, e os princípios que orientam o uso dos dados dos seus clientes.',
+                    'Olá! Boas-vindas ao curso de {LGPD|éle gê pê dê} para o Mercado Imobiliário.',
+                    'Nesta primeira aula, você vai entender o que a Lei Geral de Proteção de Dados protege, quem é quem na lei e os princípios que orientam o uso dos dados dos seus clientes.',
                 ] },
                 { tipo: 'comparar', titulo: 'O que é dado pessoal',
                     a: { nome: 'Dado pessoal', icone: 'user', itens: ['Qualquer informação que identifica uma pessoa.', 'Exemplos: nome, CPF, telefone e e-mail.', 'Também: endereço e comprovante de renda.'] },
                     b: { nome: 'Dado sensível', icone: 'shield-alert', itens: ['Informação que pode gerar discriminação.', 'Exemplos: saúde, religião e biometria.', 'Exige cuidado redobrado.'] },
                     falas: [
                         'A lei protege os dados pessoais. Mas o que é isso?',
-                        'Dado pessoal é qualquer informação que identifica uma pessoa: nome, {CPF|cê pê éfe}, telefone, e-mail, endereço, e até o comprovante de renda.',
+                        'Dado pessoal é qualquer informação que identifica uma pessoa: nome, {CPF|cê pê éfe}, telefone, e-mail, endereço e até o comprovante de renda.',
                         'Já o dado sensível é a informação que pode gerar discriminação, como dados de saúde, religião e biometria. Ele exige cuidado redobrado.',
                     ] },
                 { tipo: 'cartoes', titulo: 'Quem é quem', itens: [
@@ -28,7 +28,7 @@ module.exports = {
                 ], falas: [
                     'A lei dá nome a cada participante.',
                     'O titular é a pessoa a quem os dados se referem. No seu dia a dia, é o cliente.',
-                    'O controlador é quem decide o que fazer com os dados: a imobiliária, ou o corretor.',
+                    'O controlador é quem decide o que fazer com os dados: a imobiliária ou o corretor.',
                     'E a {ANPD|á êne pê dê} é a autoridade nacional, que fiscaliza o cumprimento da lei.',
                 ] },
                 { tipo: 'passos', titulo: 'Os princípios', itens: [
@@ -50,8 +50,8 @@ module.exports = {
                     ['Controlador', 'Quem decide o uso dos dados.'],
                     ['Princípios', 'Finalidade, necessidade, transparência e segurança.'],
                 ], falas: [
-                    'Para resumir: dado pessoal é toda informação que identifica alguém. O cliente é o titular, e você, ou a imobiliária, é o controlador.',
-                    'Use os dados com finalidade clara, peça só o necessário, seja transparente, e cuide da segurança.',
+                    'Para resumir: dado pessoal é toda informação que identifica alguém. O cliente é o titular e você ou a imobiliária, é o controlador.',
+                    'Use os dados com finalidade clara, peça só o necessário, seja transparente e cuide da segurança.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos levar tudo isso para a rotina da imobiliária. Até lá!',
                 ] },
             ],
@@ -99,7 +99,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Esta é a última aula do curso.',
-                    'Agora, vamos levar a lei para a rotina: onde estão os dados na imobiliária, as boas práticas de cada dia, e os direitos do cliente.',
+                    'Agora, vamos levar a lei para a rotina: onde estão os dados na imobiliária, as boas práticas de cada dia e os direitos do cliente.',
                 ] },
                 { tipo: 'cartoes', titulo: 'Onde os dados estão', itens: [
                     ['clipboard-list', 'Fichas e contratos', 'Cadastros, propostas e cópias de documentos.'],
@@ -107,9 +107,9 @@ module.exports = {
                     ['table', 'Planilhas e sistemas', 'Listas de contatos interessados e de clientes.'],
                 ], falas: [
                     'Primeiro, perceba onde os dados estão.',
-                    'Nas fichas e nos contratos: cadastros, propostas, e cópias de documentos.',
+                    'Nas fichas e nos contratos: cadastros, propostas e cópias de documentos.',
                     'Nas conversas: mensagens no celular, muitas vezes com fotos de documentos.',
-                    'E nas planilhas e nos sistemas: as listas de contatos interessados, e de clientes.',
+                    'E nas planilhas e nos sistemas: as listas de contatos interessados e de clientes.',
                 ] },
                 { tipo: 'passos', titulo: 'Boas práticas', itens: [
                     ['Peça só o necessário', 'Comprovante de renda é para a locação, não para uma visita.'],
@@ -120,17 +120,17 @@ module.exports = {
                 ], falas: [
                     'Cinco boas práticas resolvem a maior parte dos problemas.',
                     'Peça só o necessário. O comprovante de renda é para a locação, não para uma simples visita.',
-                    'Explique o uso: diga para que o dado será usado, e com quem será compartilhado.',
-                    'Guarde com segurança: senha no celular e no computador, e papel em armário fechado.',
+                    'Explique o uso: diga para que o dado será usado e com quem será compartilhado.',
+                    'Guarde com segurança: senha no celular e no computador e papel em armário fechado.',
                     'Não repasse listas. Os contatos dos clientes não são para vender, nem para emprestar.',
-                    'E descarte o que não usa: apague, ou destrua, o que não é mais necessário.',
+                    'E descarte o que não usa: apague ou destrua, o que não é mais necessário.',
                 ] },
                 { tipo: 'destaque', titulo: 'Direitos do cliente', rotulo: 'O titular dos dados pode pedir', grande: 'Acesso', sub: 'correção e exclusão dos seus dados', icones: ['eye', 'pen-line', 'trash-2'],
                     itens: ['Saber quais dados a imobiliária guarda.', 'Corrigir o que estiver errado ou desatualizado.', 'Pedir a exclusão, quando a guarda não for obrigatória.'],
                     falas: [
                         'O cliente, como titular, tem direitos. E você precisa saber atender.',
                         'Ele pode pedir para saber quais dados a imobiliária guarda.',
-                        'Pode corrigir o que estiver errado, ou desatualizado.',
+                        'Pode corrigir o que estiver errado ou desatualizado.',
                         'E pode pedir a exclusão, quando a guarda não for obrigatória por lei ou por contrato.',
                     ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
@@ -139,8 +139,8 @@ module.exports = {
                     ['Direitos', 'Acesso, correção e exclusão.'],
                     ['Vazou?', 'Avise o responsável imediatamente.'],
                 ], falas: [
-                    'Para resumir: os dados estão nas fichas, nas conversas, e nas planilhas. Peça o mínimo, explique o uso, e proteja.',
-                    'Atenda aos pedidos do cliente. E, se um dado vazar, ou um aparelho for perdido, avise o responsável imediatamente.',
+                    'Para resumir: os dados estão nas fichas, nas conversas e nas planilhas. Peça o mínimo, explique o uso e proteja.',
+                    'Atenda aos pedidos do cliente. E, se um dado vazar ou um aparelho for perdido, avise o responsável imediatamente.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Parabéns por concluir o curso!',
                 ] },
             ],

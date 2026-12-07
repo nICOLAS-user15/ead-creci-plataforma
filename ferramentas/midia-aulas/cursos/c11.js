@@ -11,7 +11,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Boas-vindas ao curso de Administração de Locações.',
-                    'Nesta primeira aula, vamos ver como um imóvel entra na sua carteira, e como a vistoria protege o proprietário, o inquilino, e você.',
+                    'Nesta primeira aula, vamos ver como um imóvel entra na sua carteira e como a vistoria protege o proprietário, o inquilino e você.',
                 ] },
                 { tipo: 'passos', titulo: 'Captar o imóvel', itens: [
                     ['Conheça o imóvel', 'Visite, fotografe e anote o estado de conservação.'],
@@ -20,8 +20,8 @@ module.exports = {
                     ['Assine o contrato', 'A administração é combinada por escrito, com a sua taxa.'],
                 ], falas: [
                     'Captar é trazer o imóvel de um proprietário para a sua administração. São quatro passos.',
-                    'Conheça o imóvel: visite, fotografe, e anote o estado de conservação.',
-                    'Confira os documentos: a matrícula, o I P T U, e os documentos do proprietário.',
+                    'Conheça o imóvel: visite, fotografe e anote o estado de conservação.',
+                    'Confira os documentos: a matrícula, o I P T U e os documentos do proprietário.',
                     'Sugira o valor: compare com os aluguéis de imóveis parecidos na região.',
                     'E assine o contrato: a administração é combinada por escrito, com a sua taxa.',
                 ] },
@@ -42,7 +42,7 @@ module.exports = {
                     falas: [
                         'No fim da locação, a vistoria de saída compara o imóvel com o laudo de entrada.',
                         'O desgaste natural vem do uso normal, com o tempo. Uma pintura desbotada, por exemplo. O inquilino não paga por isso.',
-                        'Já o dano vem do mau uso, ou de um acidente, como uma porta quebrada. Esse, o inquilino deve consertar.',
+                        'Já o dano vem do mau uso ou de um acidente, como uma porta quebrada. Esse, o inquilino deve consertar.',
                     ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
                     ['Captação', 'Visita, documentos, valor e contrato.'],
@@ -50,8 +50,8 @@ module.exports = {
                     ['Saída', 'Compara com o laudo de entrada.'],
                     ['Desgaste', 'Uso normal não é dano.'],
                 ], falas: [
-                    'Para resumir: capte o imóvel com visita, documentos, valor de mercado, e contrato por escrito.',
-                    'Faça a vistoria de entrada com fotos e assinaturas. Na saída, compare, e separe o desgaste natural, do dano.',
+                    'Para resumir: capte o imóvel com visita, documentos, valor de mercado e contrato por escrito.',
+                    'Faça a vistoria de entrada com fotos e assinaturas. Na saída, compare e separe o desgaste natural, do dano.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos falar das garantias. Até lá!',
                 ] },
             ],
@@ -94,14 +94,14 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Nesta aula, vamos falar das garantias locatícias.',
-                    'Você vai ver para que serve a garantia, as quatro modalidades previstas na lei, e uma regra que não pode ser esquecida.',
+                    'Você vai ver para que serve a garantia, as quatro modalidades previstas na lei e uma regra que não pode ser esquecida.',
                 ] },
                 { tipo: 'destaque', titulo: 'Para que serve a garantia', rotulo: 'Protege o proprietário', grande: 'Garantia', sub: 'Cobre o que o inquilino deixar de pagar', icones: ['banknote', 'receipt', 'hammer'],
                     itens: ['Aluguéis em atraso.', 'Condomínio, IPTU e contas.', 'Danos ao imóvel.'],
                     falas: [
                         'A garantia protege o proprietário. Ela cobre aquilo que o inquilino deixar de pagar.',
                         'Os aluguéis em atraso.',
-                        'O condomínio, o I P T U, e as contas.',
+                        'O condomínio, o I P T U e as contas.',
                         'E os danos ao imóvel.',
                     ] },
                 { tipo: 'tabela', titulo: 'As quatro modalidades', cab: ['Garantia', 'Como funciona'], larguras: [0.3, 0.7], linhas: [
@@ -113,7 +113,7 @@ module.exports = {
                     'A Lei do Inquilinato prevê quatro modalidades.',
                     'A caução: um depósito em dinheiro, de até três meses de aluguel.',
                     'A fiança: um fiador responde pela dívida do inquilino.',
-                    'O seguro-fiança: uma seguradora cobre os valores, e o inquilino paga por esse seguro.',
+                    'O seguro-fiança: uma seguradora cobre os valores e o inquilino paga por esse seguro.',
                     'E a cessão fiduciária: cotas de um fundo de investimento ficam em garantia.',
                 ] },
                 { tipo: 'destaque', titulo: 'A regra de ouro', rotulo: 'Em cada contrato de locação', grande: 'Só uma', sub: 'modalidade de garantia', icones: ['ban', 'triangle-alert', 'piggy-bank'],
@@ -130,7 +130,7 @@ module.exports = {
                     ['Caução', 'Até 3 meses de aluguel, na poupança.'],
                     ['Regra', 'Só uma garantia por contrato.'],
                 ], falas: [
-                    'Para resumir: a garantia cobre o que o inquilino deixar de pagar. São quatro modalidades: caução, fiança, seguro-fiança, e cessão fiduciária.',
+                    'Para resumir: a garantia cobre o que o inquilino deixar de pagar. São quatro modalidades: caução, fiança, seguro-fiança e cessão fiduciária.',
                     'E a regra de ouro: só uma por contrato.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos falar de reajustes e renovação. Até lá!',
                 ] },
@@ -170,14 +170,14 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Nesta aula, vamos falar de reajustes e de renovação.',
-                    'Você vai ver como o aluguel é reajustado, o que acontece quando o prazo do contrato termina, e uma proteção especial da locação comercial.',
+                    'Você vai ver como o aluguel é reajustado, o que acontece quando o prazo do contrato termina e uma proteção especial da locação comercial.',
                 ] },
                 { tipo: 'destaque', titulo: 'O reajuste anual', rotulo: 'O aluguel só pode ser reajustado a cada', grande: '12 meses', sub: 'pelo índice escrito no contrato', icones: ['file-text', 'ban', 'calculator'],
                     itens: ['O contrato indica o índice, como o IPCA ou o IGP-M.', 'É proibido usar o salário mínimo ou moeda estrangeira.', 'Aluguel de R$ 2.000 com índice de 5%: novo valor de R$ 2.100.'],
                     falas: [
                         'O aluguel só pode ser reajustado a cada doze meses, pelo índice escrito no contrato.',
                         'O contrato indica o índice. Os mais usados são o {IPCA|ípeca} e o {IGP-M|í gê pê ême}.',
-                        'É proibido usar o salário mínimo, ou moeda estrangeira, para reajustar.',
+                        'É proibido usar o salário mínimo ou moeda estrangeira, para reajustar.',
                         'Um exemplo: aluguel de dois mil reais, com índice de cinco por cento. O novo valor é de dois mil e cem reais.',
                     ] },
                 { tipo: 'passos', titulo: 'Quando o prazo termina', itens: [
@@ -188,9 +188,9 @@ module.exports = {
                 ], falas: [
                     'E quando o prazo do contrato termina?',
                     'Na locação residencial, o prazo mais comum é de trinta meses.',
-                    'Se ninguém se manifestar, e o inquilino continuar no imóvel por mais de trinta dias,',
+                    'Se ninguém se manifestar e o inquilino continuar no imóvel por mais de trinta dias,',
                     'a locação passa a valer por prazo indeterminado, com as mesmas condições.',
-                    'A partir daí, para encerrar, o proprietário avisa, e dá trinta dias para a desocupação.',
+                    'A partir daí, para encerrar, o proprietário avisa e dá trinta dias para a desocupação.',
                 ] },
                 { tipo: 'cartoes', titulo: 'A locação comercial', itens: [
                     ['file-pen-line', 'Contrato escrito', 'Com prazo determinado.'],
@@ -253,7 +253,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Esta é a última aula do curso.',
-                    'O assunto é delicado: o atraso no aluguel. Vamos ver o que fazer antes de ir à Justiça, como funciona a ação de despejo, e o que nunca deve ser feito.',
+                    'O assunto é delicado: o atraso no aluguel. Vamos ver o que fazer antes de ir à Justiça, como funciona a ação de despejo e o que nunca deve ser feito.',
                 ] },
                 { tipo: 'passos', titulo: 'Antes da Justiça', itens: [
                     ['Contato rápido', 'Fale com o inquilino nos primeiros dias de atraso.'],
@@ -265,7 +265,7 @@ module.exports = {
                     'Contato rápido: fale com o inquilino nos primeiros dias de atraso.',
                     'Notificação: registre a cobrança por escrito.',
                     'Acordo: um parcelamento pode resolver, sem processo.',
-                    'E garantia: avise o fiador, ou acione o seguro, se houver.',
+                    'E garantia: avise o fiador ou acione o seguro, se houver.',
                 ] },
                 { tipo: 'destaque', titulo: 'A ação de despejo', rotulo: 'Depois de citado, o inquilino tem', grande: '15 dias', sub: 'para pagar tudo e manter a locação', icones: ['gavel', 'banknote', 'door-open'],
                     itens: ['O despejo é pedido ao juiz, por advogado.', 'Pagando a dívida no prazo, o contrato continua.', 'Sem pagamento, o juiz determina a desocupação.'],
@@ -282,7 +282,7 @@ module.exports = {
                 ], nota: 'Fazer justiça com as próprias mãos é crime', falas: [
                     'E atenção para o que nunca deve ser feito.',
                     'Trocar a fechadura. Impedir a entrada do inquilino é ilegal.',
-                    'Cortar a água, ou a luz. O serviço não pode ser usado como forma de pressão.',
+                    'Cortar a água ou a luz. O serviço não pode ser usado como forma de pressão.',
                     'E retirar os pertences do inquilino. Só um oficial de Justiça pode cumprir o despejo.',
                     'Fazer justiça com as próprias mãos é crime. Oriente sempre o proprietário a seguir o caminho legal.',
                 ] },
@@ -292,7 +292,7 @@ module.exports = {
                     ['15 dias', 'Para o inquilino pagar e manter o contrato.'],
                     ['Nunca', 'Trocar fechadura ou cortar serviços.'],
                 ], falas: [
-                    'Para resumir: aja rápido, registre por escrito, e tente o acordo. Sem acordo, o caminho é a ação de despejo.',
+                    'Para resumir: aja rápido, registre por escrito e tente o acordo. Sem acordo, o caminho é a ação de despejo.',
                     'O inquilino tem quinze dias para pagar. E nunca se faz justiça com as próprias mãos.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Parabéns por concluir o curso!',
                 ] },

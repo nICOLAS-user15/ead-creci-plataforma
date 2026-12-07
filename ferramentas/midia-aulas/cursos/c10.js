@@ -1,25 +1,25 @@
-// Curso c10: Técnicas de Negociação Imobiliária. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
+// Curso c10: Técnicas de Negociação e Atendimento. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
 // Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
 'use strict';
 
 module.exports = {
-    id: 'c10', curso: 'Técnicas de Negociação Imobiliária', voz: 'thalita', icone: 'handshake', total: 3,
+    id: 'c10', curso: 'Técnicas de Negociação e Atendimento', voz: 'francisca', icone: 'handshake', total: 3,
     aulas: [
         {
             n: 1, titulo: 'Atendimento consultivo', arquivo: 'c10-aula1-atendimento-consultivo', proxima: 'Contornando objeções',
             topicos: ['Vender ou orientar', 'As perguntas certas', 'Do perfil ao imóvel'],
             cenas: [
                 { tipo: 'abertura', falas: [
-                    'Olá! Boas-vindas ao curso de Técnicas de Negociação Imobiliária.',
-                    'Nesta primeira aula, vamos falar do atendimento consultivo: a diferença entre empurrar um imóvel e orientar uma escolha, as perguntas certas, e como chegar ao imóvel ideal.',
+                    'Olá! Boas-vindas ao curso de Técnicas de Negociação e Atendimento.',
+                    'Nesta primeira aula, vamos falar do atendimento consultivo: a diferença entre empurrar um imóvel e orientar uma escolha, as perguntas certas e como chegar ao imóvel ideal.',
                 ] },
                 { tipo: 'comparar', titulo: 'Vender ou orientar?',
                     a: { nome: 'Atendimento comum', icone: 'megaphone', itens: ['Começa mostrando os imóveis.', 'Fala mais do que ouve.', 'O cliente sente que está sendo pressionado.'] },
                     b: { nome: 'Atendimento consultivo', icone: 'ear', itens: ['Começa com perguntas.', 'Ouve mais do que fala.', 'O cliente sente que está sendo ajudado.'] },
                     falas: [
                         'Existem dois jeitos de atender.',
-                        'No atendimento comum, o corretor começa mostrando os imóveis, e fala mais do que ouve. O cliente sente que está sendo pressionado.',
-                        'No atendimento consultivo, o corretor começa com perguntas, e ouve mais do que fala. O cliente sente que está sendo ajudado. E quem se sente ajudado, confia.',
+                        'No atendimento comum, o corretor começa mostrando os imóveis e fala mais do que ouve. O cliente sente que está sendo pressionado.',
+                        'No atendimento consultivo, o corretor começa com perguntas e ouve mais do que fala. O cliente sente que está sendo ajudado. E quem se sente ajudado, confia.',
                     ] },
                 { tipo: 'cartoes', titulo: 'As perguntas certas', itens: [
                     ['heart', 'O motivo', 'Por que você está procurando um imóvel agora?'],
@@ -28,7 +28,7 @@ module.exports = {
                 ], nota: 'Prefira perguntas abertas: elas não se respondem com sim ou não', falas: [
                     'Três perguntas ajudam a entender o cliente.',
                     'O motivo: por que você está procurando um imóvel agora?',
-                    'O orçamento: quanto pretende investir, e como pretende pagar?',
+                    'O orçamento: quanto pretende investir e como pretende pagar?',
                     'E o prazo: para quando você precisa do imóvel?',
                     'Prefira as perguntas abertas, aquelas que não se respondem com sim ou não. Elas fazem o cliente contar a história dele.',
                 ] },
@@ -39,8 +39,8 @@ module.exports = {
                     ['Explique a escolha', 'Diga por que cada imóvel combina com o perfil.'],
                 ], falas: [
                     'Com as respostas, você chega ao imóvel em quatro passos.',
-                    'Ouça, e anote o que o cliente disse, com as palavras dele.',
-                    'Confirme: repita o que entendeu, e pergunte se está certo.',
+                    'Ouça e anote o que o cliente disse, com as palavras dele.',
+                    'Confirme: repita o que entendeu e pergunte se está certo.',
                     'Selecione poucos imóveis. Dois ou três, que atendem ao que foi pedido.',
                     'E explique a escolha: diga por que cada imóvel combina com o perfil dele.',
                 ] },
@@ -97,7 +97,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Nesta aula, vamos falar das objeções.',
-                    'Você vai ver o que é uma objeção, quais são as mais comuns, e um método simples, em quatro passos, para responder a cada uma delas.',
+                    'Você vai ver o que é uma objeção, quais são as mais comuns e um método simples, em quatro passos, para responder a cada uma delas.',
                 ] },
                 { tipo: 'destaque', titulo: 'O que é uma objeção', rotulo: 'Não é uma recusa', grande: 'Dúvida', sub: 'Uma objeção é um pedido de mais informação', icones: ['thumbs-up', 'message-circle', 'handshake'],
                     itens: ['Quem não tem interesse, nem comenta.', 'A objeção mostra o que falta esclarecer.', 'Bem respondida, aproxima o fechamento.'],
@@ -114,7 +114,7 @@ module.exports = {
                 ], falas: [
                     'Três objeções aparecem quase sempre.',
                     '"Está caro". Responda com dados: compare com imóveis parecidos, vendidos na mesma região.',
-                    '"É longe". Mostre o tempo real de deslocamento, e o que há por perto.',
+                    '"É longe". Mostre o tempo real de deslocamento e o que há por perto.',
                     'E "vou pensar". Pergunte, com calma, o que ainda gera dúvida.',
                 ] },
                 { tipo: 'passos', titulo: 'Um método em quatro passos', itens: [
@@ -134,8 +134,8 @@ module.exports = {
                     ['Comuns', 'Preço, localização e "vou pensar".'],
                     ['Método', 'Ouvir, reconhecer, perguntar e responder.'],
                 ], falas: [
-                    'Para resumir: a objeção é uma dúvida, e mostra o que falta esclarecer.',
-                    'Ouça, reconheça, pergunte, e responda com fatos.',
+                    'Para resumir: a objeção é uma dúvida e mostra o que falta esclarecer.',
+                    'Ouça, reconheça, pergunte e responda com fatos.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos falar do fechamento e da proposta. Até lá!',
                 ] },
             ],
@@ -172,7 +172,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Esta é a última aula do curso.',
-                    'Vamos falar do fechamento: como perceber que o cliente está pronto, o que colocar na proposta por escrito, e o que fazer depois do sim.',
+                    'Vamos falar do fechamento: como perceber que o cliente está pronto, o que colocar na proposta por escrito e o que fazer depois do sim.',
                 ] },
                 { tipo: 'cartoes', titulo: 'Os sinais de compra', itens: [
                     ['sofa', 'Imagina morar', 'Comenta onde ficariam os móveis ou o quarto das crianças.'],
@@ -180,9 +180,9 @@ module.exports = {
                     ['rotate-ccw', 'Volta ao imóvel', 'Pede uma segunda visita ou traz a família.'],
                 ], nota: 'Percebeu os sinais? Pergunte: "vamos fazer uma proposta?"', falas: [
                     'O cliente dá sinais de que está pronto.',
-                    'Ele se imagina morando: comenta onde ficariam os móveis, ou o quarto das crianças.',
-                    'Ele pergunta detalhes: quer saber do condomínio, da documentação, e dos prazos.',
-                    'E ele volta ao imóvel: pede uma segunda visita, ou traz a família.',
+                    'Ele se imagina morando: comenta onde ficariam os móveis ou o quarto das crianças.',
+                    'Ele pergunta detalhes: quer saber do condomínio, da documentação e dos prazos.',
+                    'E ele volta ao imóvel: pede uma segunda visita ou traz a família.',
                     'Percebeu os sinais? Pergunte, com naturalidade: vamos fazer uma proposta?',
                 ] },
                 { tipo: 'passos', titulo: 'A proposta por escrito', itens: [
@@ -192,8 +192,8 @@ module.exports = {
                     ['Validade', 'Até quando a proposta vale.'],
                 ], falas: [
                     'A proposta deve ser sempre por escrito, com quatro pontos.',
-                    'Quem, e o quê: os dados do comprador, e a identificação do imóvel.',
-                    'Valor e pagamento: quanto ele oferece, e como vai pagar.',
+                    'Quem e o quê: os dados do comprador e a identificação do imóvel.',
+                    'Valor e pagamento: quanto ele oferece e como vai pagar.',
                     'As condições: por exemplo, se a compra depende da aprovação do financiamento.',
                     'E a validade: até quando a proposta vale.',
                 ] },
@@ -210,8 +210,8 @@ module.exports = {
                     ['Proposta', 'Por escrito, com valor, condições e validade.'],
                     ['Depois', 'Acompanhe até a entrega das chaves.'],
                 ], falas: [
-                    'Para resumir: observe os sinais de compra, e convide o cliente a fazer a proposta.',
-                    'Coloque tudo por escrito, e acompanhe o negócio até o fim.',
+                    'Para resumir: observe os sinais de compra e convide o cliente a fazer a proposta.',
+                    'Coloque tudo por escrito e acompanhe o negócio até o fim.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Parabéns por concluir o curso!',
                 ] },
             ],

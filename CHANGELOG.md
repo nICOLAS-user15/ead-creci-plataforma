@@ -83,10 +83,15 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - cartões de curso sobem mais, com um reflexo passando na capa; botões principais e barras de progresso em degradê;
   - cabeçalho das telas e item ativo do menu em degradê; as partes de cada tela aparecem uma depois da outra;
   - quem desativa animações no sistema vê tudo parado.
+- Aulas dos cursos nacionais revistas (07/12/2026):
+  - narração mais natural: cada cena é lida de uma vez, sem a voz "recomeçar" a cada frase; o tempo de cada palavra, devolvido pelo serviço de voz, mantém a animação e as legendas sincronizadas (`ferramentas/midia-aulas/comum/narracao.js`). Saíram as vírgulas antes de "e" e "ou" que criavam pausas artificiais;
+  - vozes escolhidas a partir de amostras (`amostras-de-voz.js`): Francisca nos cursos com voz feminina e Antonio nos com voz masculina, no ritmo normal. As Aulas 1 e 2 de Matemática Financeira também foram narradas de novo;
+  - o nome do curso nos vídeos, na narração e nos PDFs passou a ser o mesmo do protótipo em 6 cursos que estavam diferentes (por exemplo, "Marketing Digital Imobiliário"). O `conferir.js` agora acusa nome diferente;
+  - PDFs de apoio no padrão dos de Matemática Financeira: além do conteúdo, cada um tem "Na prática" (uma situação do dia a dia e como agir), "Resumo da aula" e "Exercício resolvido", diferente das perguntas do exercício (`cursos/pdf-pratica.js`). Passaram de 1 a 2 para 2 páginas; as tabelas aceitam texto em mais de uma linha;
+  - legendas: números com ponto, como "Lei 6.766", não são mais cortados como fim de frase.
 - Todos os cursos nacionais com aulas completas (07/12/2026):
   - as 34 aulas dos 10 cursos nacionais têm vídeo narrado e animado, legendas com transcrição, PDF de apoio e exercício com perguntas do assunto (antes, só as Aulas 1 e 2 de Matemática Financeira);
-  - 32 vídeos novos, de 1 min 36 s a 2 min 23 s cada, cerca de 1 hora no total, com 846 legendas; 32 PDFs de 1 a 2 páginas; 90 perguntas novas, no lugar das perguntas genéricas;
-  - três vozes neurais: Francisca (Matemática Financeira), Thalita e Antonio (demais cursos). São vozes sintéticas;
+  - 32 vídeos novos, de 1 min 31 s a 2 min 26 s cada, cerca de 1 hora no total, com 776 legendas; 32 PDFs de 1 a 2 páginas; 90 perguntas novas, no lugar das perguntas genéricas;
   - as aulas novas são escritas em dados (`ferramentas/midia-aulas/cursos/`, um arquivo por curso) e desenhadas por um modelo de cenas com sete tipos (abertura, cartões, passos, comparação, destaque, tabela e resumo);
   - programas novos: `montar-tudo.js`, `montar-pdf.js`, `gerar-dados.js` (escreve `prototipo/js/dados-aulas.js`) e `conferir.js`; a narração tenta de novo sozinha quando o serviço de voz cai; as tabelas dos PDFs aceitam texto de mais de uma linha;
   - a pasta `prototipo/midia` passou a ter cerca de 110 MB;

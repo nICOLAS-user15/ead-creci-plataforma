@@ -1,17 +1,17 @@
-// Curso c5: Loteamentos e Incorporações. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
+// Curso c5: Documentação de Loteamentos. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
 // Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
 'use strict';
 
 module.exports = {
-    id: 'c5', curso: 'Loteamentos e Incorporações', voz: 'antonio', icone: 'map', total: 3,
+    id: 'c5', curso: 'Documentação de Loteamentos', voz: 'antonio', icone: 'map', total: 3,
     aulas: [
         {
             n: 1, titulo: 'Parcelamento do Solo Urbano', arquivo: 'c5-aula1-parcelamento-do-solo-urbano', proxima: 'Licenciamento Ambiental',
             topicos: ['Loteamento x desmembramento', 'O que o lote precisa ter', 'Do projeto à venda'],
             cenas: [
                 { tipo: 'abertura', falas: [
-                    'Olá! Boas-vindas ao curso de Loteamentos e Incorporações.',
-                    'Nesta primeira aula, vamos entender como uma área grande vira lotes. Você vai ver a diferença entre loteamento e desmembramento, o que o lote precisa ter, e o caminho do projeto até a venda.',
+                    'Olá! Boas-vindas ao curso de Documentação de Loteamentos.',
+                    'Nesta primeira aula, vamos entender como uma área grande vira lotes. Você vai ver a diferença entre loteamento e desmembramento, o que o lote precisa ter e o caminho do projeto até a venda.',
                 ] },
                 { tipo: 'comparar', titulo: 'Loteamento ou desmembramento?',
                     a: { nome: 'Loteamento', icone: 'map', itens: ['Divide a área em lotes para construção.', 'Abre ruas novas ou prolonga as que existem.', 'Reserva áreas públicas, como praças.'] },
@@ -19,7 +19,7 @@ module.exports = {
                     nota: 'As duas formas são tratadas pela Lei 6.766, de 1979',
                     falas: [
                         'A lei conhece duas formas de dividir uma área urbana.',
-                        'No loteamento, a área é dividida em lotes, e são abertas ruas novas, ou prolongadas as que existem. Também são reservadas áreas públicas, como praças.',
+                        'No loteamento, a área é dividida em lotes e são abertas ruas novas ou prolongadas as que existem. Também são reservadas áreas públicas, como praças.',
                         'No desmembramento, a área também é dividida em lotes, mas aproveitando as ruas que já existem. Nenhuma via é aberta.',
                         'As duas formas são tratadas pela {Lei 6.766, de 1979|lei seis mil setecentos e sessenta e seis, de mil novecentos e setenta e nove}.',
                     ] },
@@ -41,9 +41,9 @@ module.exports = {
                     'Veja o caminho, do projeto até a venda.',
                     'Primeiro, o loteador pede à prefeitura as diretrizes: as regras para aquela área.',
                     'Depois, faz o projeto, com o desenho dos lotes, das ruas e das áreas públicas.',
-                    'A prefeitura analisa, e aprova.',
+                    'A prefeitura analisa e aprova.',
                     'Aprovado, o loteamento é levado ao Registro de Imóveis.',
-                    'E só depois do registro, os lotes podem ser vendidos. Vender lote de loteamento não registrado é proibido, e é crime.',
+                    'E só depois do registro, os lotes podem ser vendidos. Vender lote de loteamento não registrado é proibido e é crime.',
                 ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
                     ['Loteamento', 'Divide a área e abre ruas novas.'],
@@ -51,8 +51,8 @@ module.exports = {
                     ['Infraestrutura', 'Água, esgoto, energia e ruas.'],
                     ['Registro', 'Sem registro, o lote não pode ser vendido.'],
                 ], falas: [
-                    'Para resumir: o loteamento abre ruas novas, e o desmembramento aproveita as que existem.',
-                    'O lote precisa de tamanho mínimo, e de infraestrutura. E a venda só pode começar depois do registro.',
+                    'Para resumir: o loteamento abre ruas novas e o desmembramento aproveita as que existem.',
+                    'O lote precisa de tamanho mínimo e de infraestrutura. E a venda só pode começar depois do registro.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos falar do licenciamento ambiental. Até lá!',
                 ] },
             ],
@@ -94,7 +94,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Nesta aula, o assunto é o licenciamento ambiental.',
-                    'Você vai conhecer as três licenças de um loteamento, as áreas que não podem ser ocupadas, e o que o corretor deve conferir antes de vender.',
+                    'Você vai conhecer as três licenças de um loteamento, as áreas que não podem ser ocupadas e o que o corretor deve conferir antes de vender.',
                 ] },
                 { tipo: 'passos', titulo: 'As três licenças', itens: [
                     ['Licença Prévia (LP)', 'Aprova o local e a ideia do projeto.'],
@@ -102,18 +102,18 @@ module.exports = {
                     ['Licença de Operação (LO)', 'Confirma que as exigências foram cumpridas.'],
                 ], nota: 'Cada licença tem prazo de validade e condições a cumprir', falas: [
                     'O licenciamento ambiental costuma ter três licenças, uma depois da outra.',
-                    'A licença prévia aprova o local, e a ideia do projeto.',
+                    'A licença prévia aprova o local e a ideia do projeto.',
                     'A licença de instalação autoriza o início das obras.',
                     'E a licença de operação confirma que as exigências foram cumpridas.',
-                    'Cada licença tem prazo de validade, e condições a cumprir.',
+                    'Cada licença tem prazo de validade e condições a cumprir.',
                 ] },
                 { tipo: 'cartoes', titulo: 'Áreas que pedem cuidado', itens: [
                     ['waves', 'Margens de rios', 'Faixas ao longo dos rios e ao redor das nascentes são de preservação permanente.'],
                     ['mountain', 'Terrenos muito inclinados', 'Inclinação igual ou maior que 30% não pode ser loteada, salvo exigências especiais.'],
                     ['cloud-rain', 'Áreas alagadiças', 'Só podem ser loteadas depois de garantido o escoamento da água.'],
                 ], falas: [
-                    'Algumas áreas pedem cuidado, e nem sempre podem ser ocupadas.',
-                    'As margens dos rios, e o entorno das nascentes, são áreas de preservação permanente.',
+                    'Algumas áreas pedem cuidado e nem sempre podem ser ocupadas.',
+                    'As margens dos rios e o entorno das nascentes, são áreas de preservação permanente.',
                     'Os terrenos muito inclinados, com inclinação de trinta por cento ou mais, não podem ser loteados, a não ser que o poder público faça exigências especiais.',
                     'E as áreas alagadiças só podem ser loteadas depois de garantido o escoamento da água.',
                 ] },
@@ -123,14 +123,14 @@ module.exports = {
                         'E qual é o papel do corretor? Conferir, antes de oferecer o lote.',
                         'Peça ao loteador as licenças ambientais.',
                         'Veja se o lote não fica em área de preservação.',
-                        'E informe ao comprador as restrições de uso, quando existirem. Isso protege o comprador, e protege você.',
+                        'E informe ao comprador as restrições de uso, quando existirem. Isso protege o comprador e protege você.',
                     ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
                     ['Três licenças', 'Prévia, de instalação e de operação.'],
                     ['Preservação', 'Margens de rios e nascentes são protegidas.'],
                     ['Conferir', 'Peça as licenças antes de oferecer o lote.'],
                 ], falas: [
-                    'Para resumir: o loteamento passa por três licenças. A prévia, a de instalação, e a de operação.',
+                    'Para resumir: o loteamento passa por três licenças. A prévia, a de instalação e a de operação.',
                     'Margens de rios, nascentes, terrenos muito inclinados e áreas alagadiças, pedem cuidado. E o corretor confere a documentação antes de vender.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos ver a documentação para o cartório. Até lá!',
                 ] },
@@ -172,7 +172,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Esta é a última aula do curso.',
-                    'Vamos ver como o loteamento chega ao Registro de Imóveis: o prazo, os documentos, e o que muda depois do registro.',
+                    'Vamos ver como o loteamento chega ao Registro de Imóveis: o prazo, os documentos e o que muda depois do registro.',
                 ] },
                 { tipo: 'destaque', titulo: 'O prazo do registro', rotulo: 'Depois da aprovação da prefeitura', grande: '180 dias', sub: 'para levar o loteamento ao registro', icones: ['calendar', 'triangle-alert', 'ban'],
                     itens: ['O prazo conta da data da aprovação.', 'Perdido o prazo, a aprovação perde a validade.', 'Sem registro, não há venda.'],
@@ -188,8 +188,8 @@ module.exports = {
                     ['file-pen-line', 'Da venda', 'Modelo do contrato que será assinado com os compradores.'],
                 ], nota: 'A lista completa está no artigo 18 da Lei 6.766', falas: [
                     'Os documentos se dividem em três grupos.',
-                    'Os do terreno: o título de propriedade, e as certidões do imóvel e do loteador.',
-                    'Os do projeto: o projeto aprovado pela prefeitura, e o cronograma das obras.',
+                    'Os do terreno: o título de propriedade e as certidões do imóvel e do loteador.',
+                    'Os do projeto: o projeto aprovado pela prefeitura e o cronograma das obras.',
                     'E os da venda: o modelo do contrato que será assinado com os compradores.',
                     'A lista completa está no artigo dezoito da {Lei 6.766|lei seis mil setecentos e sessenta e seis}.',
                 ] },
@@ -210,8 +210,8 @@ module.exports = {
                     ['Documentos', 'Do terreno, do projeto e da venda.'],
                     ['Registro', 'Cada lote ganha a sua matrícula.'],
                 ], falas: [
-                    'Para resumir: o loteador tem cento e oitenta dias para registrar o loteamento, com os documentos do terreno, do projeto, e da venda.',
-                    'Depois do registro, cada lote tem a sua matrícula, e pode ser vendido com segurança.',
+                    'Para resumir: o loteador tem cento e oitenta dias para registrar o loteamento, com os documentos do terreno, do projeto e da venda.',
+                    'Depois do registro, cada lote tem a sua matrícula e pode ser vendido com segurança.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Parabéns por concluir o curso!',
                 ] },
             ],

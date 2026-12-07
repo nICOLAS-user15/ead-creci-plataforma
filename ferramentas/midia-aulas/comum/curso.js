@@ -11,8 +11,8 @@ const path = require('path');
 const VOZES = {
     // vozes neurais da Microsoft, pelo "Ler em voz alta" do Edge (pacote msedge-tts). São vozes sintéticas.
     thalita: { voz: 'pt-BR-ThalitaMultilingualNeural', ritmo: '+0%' },
-    antonio: { voz: 'pt-BR-AntonioNeural', ritmo: '-3%' },
-    francisca: { voz: 'pt-BR-FranciscaNeural', ritmo: '-4%' },
+    antonio: { voz: 'pt-BR-AntonioNeural', ritmo: '+0%' },
+    francisca: { voz: 'pt-BR-FranciscaNeural', ritmo: '+0%' },
 };
 
 const falado = s => s.replace(/\{([^|}]*)\|([^}]*)\}/g, '$2');
@@ -20,7 +20,8 @@ const escrito = s => s.replace(/\{([^|}]*)\|([^}]*)\}/g, '$1');
 
 // Divide o texto da legenda em trechos de até ~90 letras, de preferência no fim das frases.
 function trechos(texto, max = 92) {
-    const frases = texto.match(/[^.!?:;]+[.!?:;]+["”)]?|[^.!?:;]+$/g).map(s => s.trim()).filter(Boolean);
+    // fim de frase: pontuação seguida de espaço ou do fim do texto (o ponto de "6.766" ou de "R$ 300.000" não conta)
+    const frases = texto.match(/.*?[.!?:;]+["”)]?(?=s|$)|.+$/g).map(s => s.trim()).filter(Boolean);
     const out = [];
     frases.forEach(f => {
         // frase comprida: corta nas vírgulas, em partes parecidas
