@@ -12,7 +12,13 @@
  * • lua com estrelas piscando (escuro) ou sol com raios girando e nuvens (claro);
  * • de tempos em tempos, um aviãozinho de papel cruza a tela deixando rastro
  * pontilhado, e no escuro passa uma estrela cadente.
- * Com "reduzir movimento" ativo, desenha um quadro estático.
+ * Interação (discreta, sem mudar a cena):
+ * • profundidade: céu, ícones e prédios se deslocam um pouco com o mouse, cada camada numa medida;
+ * • uma luz suave acompanha o mouse; no escuro, linhas finas ligam o mouse às estrelas próximas;
+ * • os ícones perto do mouse se afastam devagar e ficam mais visíveis;
+ * • com o mouse sobre um prédio, as janelas dele acendem de baixo para cima;
+ * • clicar ou tocar no fundo solta um aviãozinho de papel daquele ponto.
+ * Com "reduzir movimento" ativo, desenha um quadro estático, sem interação.
  */
 const SCENE_ICONS = {
     house: 'M3 11 L12 4 L21 11 M5 9.5 V20 H19 V9.5 M10 20 V14 H14 V20',
@@ -32,12 +38,14 @@ const SCENE_PALETTE = {
         bFill: 'rgba(5,16,40,0.55)', bStroke: 'rgba(140,175,230,0.20)',
         winLit: a => `rgba(242,207,115,${a})`, winOff: a => `rgba(165,198,245,${a})`,
         ground: 'rgba(212,180,106,0.25)', trail: 'rgba(212,180,106,0.35)', plane: 'rgba(230,237,247,0.45)',
+        glow: a => `rgba(120,165,240,${a})`, link: a => `rgba(200,218,248,${a})`, ring: a => `rgba(212,180,106,${a})`,
     },
     light: {
         icon: a => `rgba(29,78,160,${a * 1.15})`, gold: a => `rgba(154,116,32,${a + 0.06})`,
         bFill: 'rgba(255,255,255,0.7)', bStroke: 'rgba(29,78,160,0.22)',
         winLit: a => `rgba(217,150,30,${a * 0.85})`, winOff: a => `rgba(29,78,160,${a * 1.4})`,
         ground: 'rgba(154,116,32,0.32)', trail: 'rgba(29,78,160,0.3)', plane: 'rgba(29,78,160,0.5)',
+        glow: a => `rgba(59,130,246,${a * 0.8})`, link: a => `rgba(29,78,160,${a})`, ring: a => `rgba(154,116,32,${a})`,
     },
 };
 
@@ -45,6 +53,8 @@ const Scene = {
     canvas: null, ctx: null, raf: 0, last: 0, t: 0, intro: 0, w: 0, h: 0, dark: true,
     paths: {}, plane: null, buildings: [], windows: [], floaters: [], stars: [], clouds: [],
     flight: null, nextFlight: 4, meteor: null, nextMeteor: 6,
+    // interação: mouse (alvo e posição suavizada), profundidade, aviões soltos com clique e ondas do clique
+    ptr: { x: 0, y: 0, on: false }, soft: { x: 0, y: 0, a: 0 }, par: { x: 0, y: 0 }, launched: [], rings: [],
 
     init() {
         this.canvas = $('#login-scene');
@@ -56,6 +66,34 @@ const Scene = {
         this.dark = document.documentElement.classList.contains('dark');
         this.resize();
         window.addEventListener('resize', () => this.resize());
+        this.listen();
+    },
+
+    // Mouse e toque sobre a tela de login. Clique em botão, campo ou painel não solta avião.
+    listen() {
+        const area = $('#app-login');
+        if (!area || REDUCED_MOTION) return;
+        const move = e => {
+            this.ptr.x = e.clientX; this.ptr.y = e.clientY;
+            if (!this.ptr.on) { this.ptr.on = true; if (this.soft.a < 0.05) { this.soft.x = e.clientX; this.soft.y = e.clientY; } }
+        };
+        area.addEventListener('pointermove', move, { passive: true });
+        area.addEventListener('pointerdown', move, { passive: true });
+        area.addEventListener('pointerleave', () => { this.ptr.on = false; });
+        area.addEventListener('pointerup', e => { if (e.pointerType === 'touch') this.ptr.on = false; });
+        area.addEventListener('click', e => {
+            if (!this.raf || e.target.closest('button, a, input, label, select, textarea, .login-panel, .login-topbar, .login-foot')) return;
+            this.launch(e.clientX, e.clientY);
+        });
+    },
+
+    // Aviãozinho que sai do ponto clicado e sobe para a direita (no máximo 3 ao mesmo tempo)
+    launch(x, y) {
+        const { w, h } = this;
+        this.rings.push({ x, y, p: 0 });
+        if (this.launched.length >= 3) return;
+        const right = x < w * 0.7;
+        this.launched.push({ p: 0, dur: 3.2 + Math.random() * 1.2, x0: x, y0: y, x1: right ? w + 40 : -40, y1: Math.max(-40, y - h * (0.25 + Math.random() * 0.2)), arc: 30 + Math.random() * 40 });
     },
 
     onTheme() {
@@ -214,22 +252,88 @@ const Scene = {
         return { x: f.x0 + (f.x1 - f.x0) * p, y: f.y0 + (f.y1 - f.y0) * p - Math.sin(p * Math.PI) * f.arc };
     },
 
+    // Aviãozinho de papel com rastro pontilhado (o que passa sozinho e os soltos com clique)
+    drawFlight(f, pal, fade) {
+        const { ctx } = this;
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.setLineDash([3, 6]);
+        ctx.strokeStyle = pal.trail; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        const start = Math.max(0, f.p - 0.35);
+        for (let q = start; q <= f.p; q += 0.01) { const pt = this.flightPoint(f, q); if (q === start) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const pt = this.flightPoint(f, f.p), nx = this.flightPoint(f, Math.min(1, f.p + 0.01));
+        ctx.translate(pt.x, pt.y);
+        const ang = Math.atan2(nx.y - pt.y, nx.x - pt.x);
+        ctx.rotate(ang + 0.38);
+        // indo para a esquerda, espelha para o avião não voar de cabeça para baixo
+        if (Math.abs(ang) > Math.PI / 2) { ctx.rotate(-0.76); ctx.scale(1, -1); }
+        ctx.scale(1.3, 1.3);
+        ctx.translate(-12, -12);
+        ctx.lineWidth = 1.2; ctx.strokeStyle = pal.plane;
+        ctx.stroke(this.plane);
+        ctx.restore();
+    },
+
+    // Atualiza mouse suavizado, profundidade, aviões soltos e ondas do clique
+    updatePointer(dt) {
+        const k = Math.min(1, dt * 6), kp = Math.min(1, dt * 2.5);
+        const s = this.soft, p = this.ptr;
+        if (p.on) { s.x += (p.x - s.x) * k; s.y += (p.y - s.y) * k; }
+        s.a += ((p.on ? 1 : 0) - s.a) * Math.min(1, dt * 3);
+        const tx = p.on ? p.x / this.w - 0.5 : 0, ty = p.on ? p.y / this.h - 0.5 : 0;
+        this.par.x += (tx - this.par.x) * kp; this.par.y += (ty - this.par.y) * kp;
+        this.launched.forEach(f => { f.p += dt / f.dur; });
+        this.launched = this.launched.filter(f => f.p < 1);
+        this.rings.forEach(r => { r.p += dt / 0.7; });
+        this.rings = this.rings.filter(r => r.p < 1);
+    },
+
     draw(dt) {
         const { ctx, w, h } = this;
         if (!ctx || !w) return;
         const pal = this.dark ? SCENE_PALETTE.dark : SCENE_PALETTE.light;
-        if (dt) this.updateEvents(dt);
+        if (dt) { this.updateEvents(dt); this.updatePointer(dt); }
         ctx.clearRect(0, 0, w, h);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
+        const soft = this.soft, par = this.par;
 
-        // Céu: estrelas (escuro) ou nuvens (claro), e lua/sol
+        // Luz suave que acompanha o mouse
+        if (soft.a > 0.01) {
+            const R = Math.min(320, Math.max(w, h) * 0.28);
+            const g = ctx.createRadialGradient(soft.x, soft.y, 0, soft.x, soft.y, R);
+            g.addColorStop(0, pal.glow(0.10 * soft.a));
+            g.addColorStop(1, pal.glow(0));
+            ctx.fillStyle = g;
+            ctx.fillRect(soft.x - R, soft.y - R, R * 2, R * 2);
+        }
+
+        // Céu (camada mais distante: mexe pouco com o mouse)
+        ctx.save();
+        ctx.translate(-par.x * 14, -par.y * 10);
         if (this.dark) {
             this.stars.forEach(s => {
                 const a = 0.12 + 0.38 * (0.5 + 0.5 * Math.sin(this.t * s.speed + s.phase));
                 ctx.fillStyle = `rgba(226,234,248,${a})`;
                 ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
             });
+            // Constelação: linhas finas do mouse às estrelas próximas
+            if (soft.a > 0.01) {
+                const mx = soft.x + par.x * 14, my = soft.y + par.y * 10, R = 170;
+                ctx.lineWidth = 0.8;
+                this.stars.forEach(s => {
+                    const d = Math.hypot(s.x - mx, s.y - my);
+                    if (d > R) return;
+                    const a = (1 - d / R) * soft.a;
+                    ctx.strokeStyle = pal.link(0.22 * a);
+                    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(s.x, s.y); ctx.stroke();
+                    ctx.fillStyle = `rgba(226,234,248,${0.5 * a})`;
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r + 0.8 * a, 0, Math.PI * 2); ctx.fill();
+                });
+            }
         } else {
             this.clouds.forEach(c => {
                 if (dt) { c.x += c.speed * dt; if (c.x > w + 80) c.x = -80; }
@@ -247,48 +351,57 @@ const Scene = {
             ctx.strokeStyle = g; ctx.lineWidth = 1.4;
             ctx.beginPath(); ctx.moveTo(hx - m.len * 0.8, hy - m.len * 0.3); ctx.lineTo(hx, hy); ctx.stroke();
         }
+        ctx.restore();
 
-        // Ícones de estudo e imóveis
+        // Ícones de estudo e imóveis (camada do meio: mexem mais com o mouse e se afastam dele)
+        const fx = -par.x * 34, fy = -par.y * 22;
         this.floaters.forEach((f, i) => {
             if (dt) { f.y -= f.speed * dt; f.rot += f.vr * dt; }
             if (f.y < -50) { this.floaters[i] = this.spawn(false); return; }
-            const x = f.x + Math.sin(this.t * 0.35 + f.sway) * 14;
-            const s = f.size / 24;
+            f.ox = f.ox || 0; f.oy = f.oy || 0; f.hl = f.hl || 0;
+            let x = f.x + Math.sin(this.t * 0.35 + f.sway) * 14 + fx + f.ox;
+            const y = f.y + fy + f.oy;
+            if (dt) {
+                const dx = x - soft.x, dy = y - soft.y, d = Math.hypot(dx, dy) || 1, R = 140;
+                const near = soft.a > 0.01 && d < R ? (1 - d / R) * soft.a : 0;
+                f.ox += (dx / d) * near * 70 * dt; f.oy += (dy / d) * near * 70 * dt;
+                f.ox *= 1 - Math.min(1, dt * 1.2); f.oy *= 1 - Math.min(1, dt * 1.2);
+                f.hl += (near - f.hl) * Math.min(1, dt * 4);
+            }
+            const s = (f.size / 24) * (1 + f.hl * 0.12);
             ctx.save();
-            ctx.translate(x, f.y);
+            ctx.translate(x, y);
             ctx.rotate(f.rot);
             ctx.scale(s, s);
             ctx.translate(-12, -12);
             ctx.lineWidth = 1.4 / s;
-            ctx.strokeStyle = f.gold ? pal.gold(f.alpha) : pal.icon(f.alpha);
+            const alpha = f.alpha + f.hl * 0.22;
+            ctx.strokeStyle = f.gold ? pal.gold(alpha) : pal.icon(alpha);
             ctx.stroke(this.paths[f.icon]);
             ctx.restore();
         });
 
-        // Aviãozinho de papel com rastro pontilhado
-        if (this.flight) {
-            const f = this.flight;
-            ctx.save();
-            ctx.setLineDash([3, 6]);
-            ctx.strokeStyle = pal.trail; ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            const start = Math.max(0, f.p - 0.35);
-            for (let q = start; q <= f.p; q += 0.01) { const pt = this.flightPoint(f, q); if (q === start) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); }
-            ctx.stroke();
-            ctx.restore();
-            const pt = this.flightPoint(f, f.p), nx = this.flightPoint(f, Math.min(1, f.p + 0.01));
-            ctx.save();
-            ctx.translate(pt.x, pt.y);
-            ctx.rotate(Math.atan2(nx.y - pt.y, nx.x - pt.x) + 0.38);
-            ctx.scale(1.3, 1.3);
-            ctx.translate(-12, -12);
-            ctx.lineWidth = 1.2; ctx.strokeStyle = pal.plane;
-            ctx.stroke(this.plane);
-            ctx.restore();
-        }
+        // Aviãozinho de papel com rastro pontilhado, e os soltos com clique
+        if (this.flight) this.drawFlight(this.flight, pal, 1);
+        this.launched.forEach(f => this.drawFlight(f, pal, Math.min(1, f.p * 6, (1 - f.p) * 4)));
 
-        // Skyline sobe ao abrir (intro), depois fica parado
+        // Onda que marca o ponto do clique
+        this.rings.forEach(r => {
+            const e = 1 - Math.pow(1 - r.p, 3);
+            ctx.strokeStyle = pal.ring(0.45 * (1 - r.p)); ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(r.x, r.y, 6 + e * 34, 0, Math.PI * 2); ctx.stroke();
+        });
+
+        // Skyline sobe ao abrir (intro), depois fica parado (camada da frente: mexe só para os lados)
+        ctx.save();
+        ctx.translate(-par.x * 10, 0);
         ctx.lineWidth = 1;
+        // Prédio sob o mouse: as janelas acendem de baixo para cima
+        const hx = soft.x + par.x * 10;
+        this.buildings.forEach(b => {
+            const over = this.ptr.on && !b.house && hx >= b.x && hx <= b.x + b.bw && soft.y >= h - b.bh - 40;
+            b.hover = (b.hover || 0) + ((over ? 1 : 0) - (b.hover || 0)) * Math.min(1, (dt || 0) * (over ? 3 : 1.2));
+        });
         const grow = this.buildings.map((b, i) => {
             const k = Math.min(1, Math.max(0, (this.intro - i * 0.035) / 0.9));
             return 1 - Math.pow(1 - k, 3);
@@ -316,9 +429,16 @@ const Scene = {
             if (grow[win.bi] < 1) return;
             const b = this.buildings[win.bi];
             const a = win.lit ? 0.10 + 0.32 * (0.5 + 0.5 * Math.sin(this.t * win.speed + win.phase)) : 0.035;
-            ctx.fillStyle = win.lit ? pal.winLit(a) : pal.winOff(a);
+            const on = Math.min(1, Math.max(0, (b.hover || 0) * 1.8 - (1 - win.dy / b.bh) * 0.8));
+            if (on > 0.02) {
+                ctx.fillStyle = pal.winLit(Math.max(win.lit ? a : 0, 0.5 * on));
+            } else {
+                ctx.fillStyle = win.lit ? pal.winLit(a) : pal.winOff(a);
+            }
             ctx.fillRect(b.x + win.dx, h - b.bh + win.dy, 5, 7);
         });
+
+        ctx.restore();
 
         ctx.strokeStyle = pal.ground;
         ctx.beginPath(); ctx.moveTo(0, h - 0.5); ctx.lineTo(w, h - 0.5); ctx.stroke();
@@ -336,6 +456,7 @@ const Scene = {
     start() {
         if (!this.ctx) return;
         this.stop();
+        this.launched = []; this.rings = [];
         this.dark = document.documentElement.classList.contains('dark');
         this.intro = REDUCED_MOTION ? 99 : 0;
         this.resize();
