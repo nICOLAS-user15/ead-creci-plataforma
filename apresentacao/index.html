@@ -5,26 +5,688 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EAD CRECI · Versão 2</title>
 <link rel="icon" href="../prototipo/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../prototipo/vendor/fonts.css">
 <style>
-  :root{--bg:#f6f7f9;--card:#fff;--ink:#14213d;--muted:#5b6578;--brand:#0b5cad;--line:#dde2ea}
-  @media (prefers-color-scheme:dark){:root{--bg:#10151f;--card:#1a2230;--ink:#eaf0fa;--muted:#9aa7bd;--brand:#6ab0ff;--line:#2c3649}}
+  :root{
+    --bg:#060f22; --bg2:#0a1a36;
+    --ink:#eaf0fc; --muted:#a3b3d1; --soft:#7d8fb3;
+    --blue:#3b82f6; --blue2:#93c5fd; --gold:#d4b46a; --gold2:#f0d79a;
+    --green:#5fd69a; --line:rgba(255,255,255,.10); --glass:rgba(255,255,255,.045);
+    --radius:18px;
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  main{max-width:760px;margin:0 auto;padding:40px 16px}
-  h1{font-size:clamp(24px,4vw,32px);margin:0 0 6px}
-  p{margin:0 0 18px;color:var(--muted)}
-  a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0;color:inherit;text-decoration:none}
-  a.card:hover,a.card:focus-visible{border-color:var(--brand)}
-  a.card b{display:block;color:var(--brand);font-size:18px;margin-bottom:2px}
+  html{scroll-behavior:smooth}
+  html.apresentando{scroll-snap-type:y mandatory}
+  body{margin:0;background:radial-gradient(1200px 800px at 80% -10%,#12306a 0,transparent 60%),linear-gradient(180deg,var(--bg) 0,var(--bg2) 100%) fixed;color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  ::selection{background:var(--gold);color:#111}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+  /* ---------- fundo animado ---------- */
+  #ceu{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+  .orbes{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+  .orbe{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;will-change:transform}
+  .orbe.a{width:46vw;height:46vw;left:-12vw;top:10vh;background:#1d4ed8;animation:deriva1 26s ease-in-out infinite alternate}
+  .orbe.b{width:34vw;height:34vw;right:-8vw;top:45vh;background:#0e7490;opacity:.3;animation:deriva2 32s ease-in-out infinite alternate}
+  .orbe.c{width:26vw;height:26vw;left:40vw;top:-8vh;background:#a8842f;opacity:.22;animation:deriva3 22s ease-in-out infinite alternate}
+  @keyframes deriva1{to{transform:translate(18vw,22vh) scale(1.15)}}
+  @keyframes deriva2{to{transform:translate(-22vw,-18vh) scale(.9)}}
+  @keyframes deriva3{to{transform:translate(-14vw,30vh) scale(1.2)}}
+  .grade{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%)}
+
+  /* ---------- barra do topo ---------- */
+  .progresso{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--gold));z-index:60;box-shadow:0 0 12px rgba(212,180,106,.6)}
+  header.topo{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,40px);transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
+  header.topo.rolou{background:rgba(6,15,34,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;letter-spacing:.01em}
+  .marca img{width:32px;height:32px;filter:drop-shadow(0 4px 12px rgba(59,130,246,.45))}
+  .marca small{display:block;font-weight:500;font-size:12px;color:var(--soft);line-height:1.1}
+  header nav{margin-left:auto;display:flex;gap:4px}
+  header nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:7px 11px;border-radius:999px;transition:color .2s,background .2s}
+  header nav a:hover,header nav a.ativo{color:var(--ink);background:rgba(255,255,255,.07)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 Inter,system-ui,sans-serif;padding:13px 20px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);text-decoration:none;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+  .btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08)}
+  .btn.ouro{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405;border-color:transparent;box-shadow:0 10px 30px -8px rgba(212,180,106,.6)}
+  .btn.ouro:hover{box-shadow:0 14px 36px -8px rgba(212,180,106,.8)}
+  .btn.pequeno{padding:9px 14px;font-size:13.5px}
+  .btn svg{width:18px;height:18px}
+  @media (max-width:980px){header nav{display:none}header .btn.pequeno{margin-left:auto}}
+
+  /* ---------- navegação lateral por pontos ---------- */
+  .pontos{position:fixed;right:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:14px}
+  .pontos a{position:relative;display:block;width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .25s,transform .25s}
+  .pontos a:hover{transform:scale(1.3)}
+  .pontos a.ativo{background:var(--gold);box-shadow:0 0 0 4px rgba(212,180,106,.2)}
+  .pontos a span{position:absolute;right:22px;top:50%;transform:translateY(-50%) translateX(6px);white-space:nowrap;font-size:12.5px;font-weight:600;background:rgba(6,15,34,.9);border:1px solid var(--line);padding:4px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .pontos a:hover span,.pontos a:focus-visible span{opacity:1;transform:translateY(-50%)}
+  @media (max-width:760px){.pontos{display:none}}
+
+  /* ---------- seções ---------- */
+  section{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:110px clamp(18px,6vw,80px) 80px;scroll-snap-align:start}
+  .caixa{width:100%;max-width:1120px;margin:0 auto}
+  .passo{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .passo::before{content:"";width:28px;height:2px;background:var(--gold);border-radius:2px}
+  h1,h2,h3{letter-spacing:-.02em;line-height:1.12;margin:0}
+  h2{font-size:clamp(30px,4.6vw,50px);margin:14px 0 14px;font-weight:800}
+  .intro{font-size:clamp(17px,1.6vw,19.5px);color:var(--muted);max-width:760px;margin:0 0 40px}
+  .degrade{background:linear-gradient(100deg,var(--blue2) 0%,#fff 45%,var(--gold2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* hero */
+  #inicio{text-align:center;align-items:center}
+  .selo{display:inline-flex;align-items:center;gap:9px;padding:7px 15px 7px 9px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-size:14px;color:var(--muted);backdrop-filter:blur(8px)}
+  .selo b{background:var(--green);color:#05301b;font-size:11.5px;padding:3px 9px;border-radius:999px;letter-spacing:.04em}
+  #inicio h1{font-size:clamp(40px,7.4vw,92px);font-weight:800;margin:26px auto 22px;max-width:1000px}
+  .giro{display:inline-grid;vertical-align:bottom}
+  .giro span{grid-area:1/1;opacity:0;transform:translateY(40%);transition:opacity .55s,transform .55s;color:var(--gold2);white-space:nowrap}
+  .giro span.on{opacity:1;transform:none}
+  .giro span.sai{opacity:0;transform:translateY(-40%)}
+  #inicio .intro{margin:0 auto 38px;max-width:720px}
+  .acoes{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .autor{margin-top:44px;font-size:14px;color:var(--soft)}
+  .rolar{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.3);border-radius:14px}
+  .rolar::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--gold);animation:rola 1.8s ease-in-out infinite}
+  @keyframes rola{0%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+
+  /* cartões de vidro com brilho que segue o mouse */
+  .vidro{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden;transition:transform .3s,border-color .3s}
+  .vidro::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(147,197,253,.13),transparent 45%);opacity:0;transition:opacity .3s;pointer-events:none}
+  .vidro:hover::before{opacity:1}
+  .vidro:hover{border-color:rgba(255,255,255,.2)}
+
+  /* números */
+  .numeros{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .numero{padding:26px 24px}
+  .numero .valor{font-size:clamp(46px,5.4vw,64px);font-weight:800;line-height:1;letter-spacing:-.03em;background:linear-gradient(135deg,#fff,var(--blue2));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+  .numero:nth-child(3n+2) .valor{background-image:linear-gradient(135deg,#fff,var(--gold2))}
+  .numero h3{font-size:17px;margin:12px 0 4px}
+  .numero p{margin:0;font-size:14.5px;color:var(--muted)}
+
+  /* antes e depois */
+  .chave{display:inline-flex;padding:5px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);margin-bottom:26px;position:relative}
+  .chave button{position:relative;z-index:1;font:600 14.5px Inter,system-ui,sans-serif;color:var(--muted);background:none;border:0;padding:10px 20px;border-radius:999px;cursor:pointer;transition:color .3s}
+  .chave button[aria-pressed="true"]{color:#1a1405}
+  .chave .trilho{position:absolute;top:5px;bottom:5px;left:5px;border-radius:999px;background:linear-gradient(135deg,var(--gold2),var(--gold));transition:left .35s cubic-bezier(.6,.1,.2,1),width .35s cubic-bezier(.6,.1,.2,1)}
+  .dica{font-size:14px;color:var(--soft);margin-left:14px}
+  .viradas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .virada{perspective:1200px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .virada .miolo{display:grid;transition:transform .7s cubic-bezier(.5,.1,.2,1);transform-style:preserve-3d;height:100%}
+  .virada.virou .miolo{transform:rotateY(180deg)}
+  .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:20px 20px 22px;border-radius:var(--radius);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-height:190px}
+  .face.v1{background:rgba(255,255,255,.035)}
+  .face.v2{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(59,130,246,.22),rgba(212,180,106,.12));border-color:rgba(212,180,106,.35)}
+  .face .rotulo{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);display:flex;align-items:center;gap:8px}
+  .face.v2 .rotulo{color:var(--gold2)}
+  .face .tit{font-size:18px;font-weight:700;letter-spacing:-.01em}
+  .face .txt{font-size:15px;line-height:1.5;color:var(--muted)}
+  .face.v2 .txt{color:#dbe6fb}
+  .face .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.07);margin-bottom:4px}
+  .face.v2 .ic{background:rgba(212,180,106,.2);color:var(--gold2)}
+  .face .ic svg{width:20px;height:20px}
+  .face .virar{margin-top:auto;font-size:12.5px;color:var(--soft);display:flex;align-items:center;gap:6px}
+  .face .virar svg{width:14px;height:14px}
+
+  /* abas dos perfis */
+  .abas{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .aba{display:flex;align-items:center;gap:10px;font:600 15.5px Inter,system-ui,sans-serif;color:var(--muted);background:var(--glass);border:1px solid var(--line);padding:12px 18px;border-radius:14px;cursor:pointer;transition:all .25s}
+  .aba svg{width:19px;height:19px}
+  .aba:hover{color:var(--ink);border-color:rgba(255,255,255,.22)}
+  .aba[aria-selected="true"]{color:#fff;background:linear-gradient(135deg,rgba(59,130,246,.45),rgba(59,130,246,.15));border-color:rgba(147,197,253,.5);box-shadow:0 10px 30px -12px rgba(59,130,246,.8)}
+  .painel{padding:clamp(20px,3vw,34px)}
+  .painel[hidden]{display:none}
+  .painel .lema{font-size:clamp(19px,2vw,23px);font-weight:700;margin:0 0 20px}
+  .itens{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));list-style:none;margin:0;padding:0}
+  .itens li{display:flex;gap:13px;align-items:flex-start;padding:14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid transparent;transition:border-color .25s,transform .25s;animation:entra .5s both}
+  .itens li:hover{border-color:var(--line);transform:translateX(4px)}
+  .itens li .ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(59,130,246,.18);color:var(--blue2)}
+  .itens li .ic svg{width:18px;height:18px}
+  .itens li b{display:block;font-size:15.5px}
+  .itens li small{display:block;font-size:14px;color:var(--muted);line-height:1.45;margin-top:2px}
+  .novo{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#05301b;background:var(--green);padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:2px}
+  @keyframes entra{from{opacity:0;transform:translateY(10px)}}
+
+  /* aulas */
+  .aulas{display:grid;gap:28px;grid-template-columns:1.35fr 1fr;align-items:center}
+  @media (max-width:900px){.aulas{grid-template-columns:1fr}}
+  .tela{padding:12px;border-radius:22px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
+  .tela .barra{display:flex;align-items:center;gap:7px;padding:4px 6px 12px}
+  .tela .barra i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.18)}
+  .tela .barra i:nth-child(1){background:#f87171}.tela .barra i:nth-child(2){background:#fbbf24}.tela .barra i:nth-child(3){background:#34d399}
+  .tela .barra span{margin-left:10px;font-size:12.5px;color:var(--soft)}
+  .tela video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}
+  .trocas{display:flex;gap:8px;margin:12px 4px 2px;flex-wrap:wrap}
+  .trocas button{font:600 13.5px Inter,system-ui,sans-serif;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:8px 13px;border-radius:10px;cursor:pointer;transition:all .2s}
+  .trocas button[aria-pressed="true"]{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+  .recursos{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px}
+  .recursos li{display:flex;gap:12px;align-items:center;font-size:16px}
+  .recursos li .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(212,180,106,.16);color:var(--gold2)}
+  .recursos li .ic svg{width:17px;height:17px}
+
+  /* ideias */
+  .ideias{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .ideia{padding:24px}
+  .ideia .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(59,130,246,.35),rgba(212,180,106,.25));margin-bottom:14px;transition:transform .4s}
+  .ideia:hover .ic{transform:rotate(-8deg) scale(1.08)}
+  .ideia .ic svg{width:23px;height:23px}
+  .ideia h3{font-size:18.5px;margin-bottom:6px}
+  .ideia p{margin:0;font-size:15px;color:var(--muted)}
+  .ideia .de{margin-top:12px;font-size:12.5px;color:var(--soft)}
+
+  /* decisão */
+  .linha{position:relative;list-style:none;margin:0;padding:0 0 0 8px;counter-reset:d}
+  .linha::before{content:"";position:absolute;left:31px;top:20px;bottom:20px;width:2px;background:linear-gradient(var(--gold),var(--blue),transparent)}
+  .linha li{position:relative;display:flex;gap:22px;align-items:flex-start;padding:12px 0;counter-increment:d}
+  .linha li::before{content:counter(d);flex:none;position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 0 0 6px rgba(6,15,34,.9),0 0 26px rgba(212,180,106,.4)}
+  .linha li div{padding:16px 20px;flex:1}
+  .linha b{display:block;font-size:18px;margin-bottom:3px}
+  .linha span{color:var(--muted);font-size:15.5px}
+  .fecho{margin-top:30px;padding:22px 26px;display:flex;gap:16px;align-items:center;border-color:rgba(95,214,154,.35)}
+  .fecho svg{flex:none;width:28px;height:28px;color:var(--green)}
+  .fecho p{margin:0;font-size:16.5px}
+
+  /* materiais */
+  .materiais{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .material{display:flex;flex-direction:column;padding:30px 26px;text-decoration:none;min-height:260px}
+  .material:hover{transform:translateY(-6px)}
+  .material .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:rgba(59,130,246,.2);color:var(--blue2);margin-bottom:20px}
+  .material.destaque{background:linear-gradient(160deg,rgba(212,180,106,.2),rgba(59,130,246,.12));border-color:rgba(212,180,106,.45)}
+  .material.destaque .ic{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405}
+  .material .ic svg{width:26px;height:26px}
+  .material h3{font-size:22px;margin-bottom:8px}
+  .material p{margin:0 0 20px;color:var(--muted);font-size:15.5px}
+  .material .ir{margin-top:auto;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--gold2)}
+  .material .ir svg{width:18px;height:18px;transition:transform .25s}
+  .material:hover .ir svg{transform:translateX(6px)}
+  footer{text-align:center;padding:40px 20px 60px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+
+  /* revelação ao rolar */
+  .revela{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--atraso,0s)}
+  .revela.visto{opacity:1;transform:none}
+
+  /* controle do modo apresentação */
+  .controle{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:70;display:flex;align-items:center;gap:6px;padding:7px;border-radius:999px;background:rgba(6,15,34,.88);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 20px 50px -15px rgba(0,0,0,.8);transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+  html.apresentando .controle{transform:translate(-50%,0)}
+  .controle button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer;transition:background .2s}
+  .controle button:hover{background:rgba(255,255,255,.16)}
+  .controle button svg{width:19px;height:19px}
+  .controle .onde{min-width:150px;text-align:center;font-size:13.5px;font-weight:600;padding:0 8px}
+  .controle .onde small{display:block;color:var(--soft);font-weight:500;font-size:11.5px}
+  .controle .sair{width:auto;padding:0 16px;border-radius:999px;font:600 13px Inter,system-ui,sans-serif;gap:6px;display:flex}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .orbe,.rolar::after{animation:none}
+    .revela{opacity:1;transform:none;transition:none}
+    .virada .miolo,.giro span,.itens li{transition:none;animation:none}
+  }
+
+  /* impressão: fundo claro, tudo aberto */
+  @media print{
+    body{background:#fff;color:#111;font-size:12.5px}
+    #ceu,.orbes,.grade,.progresso,header.topo,.pontos,.controle,.rolar,.chave,.dica,.trocas,.acoes,video,.tela{display:none!important}
+    section{min-height:0;padding:18px 0;break-inside:avoid}
+    .vidro,.face{background:#fff!important;border:1px solid #ccc!important;backdrop-filter:none;color:#111}
+    .degrade,.numero .valor{color:#0b5cad!important;-webkit-text-fill-color:#0b5cad;background:none}
+    .intro,.face .txt,.itens li small,.ideia p,.linha span,.material p{color:#333!important}
+    .revela{opacity:1;transform:none}
+    .virada .miolo{transform:none!important;display:block}
+    .face{position:static;transform:none!important;backface-visibility:visible;min-height:0;margin-bottom:6px}
+    .painel[hidden]{display:block}
+    .giro span{position:static;opacity:1;transform:none}.giro span:not(:first-child){display:none}
+  }
 </style>
 </head>
 <body>
+<canvas id="ceu" aria-hidden="true"></canvas>
+<div class="orbes" aria-hidden="true"><div class="orbe a"></div><div class="orbe b"></div><div class="orbe c"></div></div>
+<div class="grade" aria-hidden="true"></div>
+<div class="progresso" aria-hidden="true"></div>
+
+<header class="topo">
+  <a class="marca" href="#inicio"><img src="../prototipo/icone.svg" alt=""><span>EAD CRECI<small>Versão 2 · protótipo</small></span></a>
+  <nav aria-label="Seções">
+    <a href="#numeros">Números</a>
+    <a href="#antes-depois">Antes e depois</a>
+    <a href="#perfis">Perfis</a>
+    <a href="#aulas">Aulas</a>
+    <a href="#ideias">Ideias</a>
+    <a href="#decisao">Próximo passo</a>
+    <a href="#materiais">Materiais</a>
+  </nav>
+  <button class="btn pequeno" type="button" data-apresentar><i data-lucide="presentation"></i> Modo apresentação</button>
+</header>
+
+<nav class="pontos" aria-label="Ir para a seção"></nav>
+
 <main>
-  <h1>Plataforma EAD CRECI · Versão 2</h1>
-  <p>Segunda versão do protótipo da plataforma de cursos, com novas funcionalidades, atualizações e melhorias.</p>
-  <a class="card" href="../prototipo/"><b>ABRIR PROTÓTIPO</b>A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master.</a>
-  <a class="card" href="resumo-v2.html"><b>RESUMO DA V2</b>O que mudou desde a primeira reunião, o que precisa ser validado e a decisão sobre o sistema real.</a>
-  <a class="card" href="ideias-outras-plataformas.html"><b>IDEIAS DE OUTRAS PLATAFORMAS</b>Funcionalidades de outros sites de cursos que podem entrar no EAD, com a recomendação de cada uma.</a>
+  <!-- 0. Abertura -->
+  <section id="inicio" data-nome="Início">
+    <div class="caixa">
+      <span class="selo revela"><b>NOVO</b> Versão 2 · dezembro de 2026</span>
+      <h1 class="revela" style="--atraso:.1s">A plataforma EAD do CRECI, agora <span class="giro" aria-hidden="true"><span class="on">mais completa</span><span>mais organizada</span><span>mais testada</span><span>mais próxima do real</span></span><span class="sr" style="position:absolute;left:-9999px">mais completa</span></h1>
+      <p class="intro revela" style="--atraso:.2s">As respostas da primeira reunião viraram funcionalidades. Esta página mostra o que mudou, o que já dá para testar e a decisão que vem a seguir.</p>
+      <div class="acoes revela" style="--atraso:.3s">
+        <button class="btn ouro" type="button" data-apresentar><i data-lucide="play"></i> Começar a apresentação</button>
+        <a class="btn" href="../prototipo/"><i data-lucide="mouse-pointer-click"></i> Abrir o protótipo</a>
+      </div>
+      <p class="autor revela" style="--atraso:.4s">Nicolas de Moura · TI CRECI</p>
+    </div>
+    <span class="rolar" aria-hidden="true"></span>
+  </section>
+
+  <!-- 1. Números -->
+  <section id="numeros" data-nome="A v2 em números">
+    <div class="caixa">
+      <span class="passo revela">01 · A v2 em números</span>
+      <h2 class="revela">Do primeiro retorno <span class="degrade">a um protótipo completo</span></h2>
+      <p class="intro revela">Tudo o que foi pedido na primeira reunião está aplicado, conferido por testes automáticos e pronto para ser visto no navegador.</p>
+      <div class="numeros">
+        <div class="vidro numero revela"><div class="valor" data-conta="12">0</div><h3>decisões aplicadas</h3><p>Todas as respostas da primeira reunião já funcionam no protótipo.</p></div>
+        <div class="vidro numero revela" style="--atraso:.08s"><div class="valor" data-conta="6">0</div><h3>ideias de outras plataformas</h3><p>As recomendadas já estão no protótipo.</p></div>
+        <div class="vidro numero revela" style="--atraso:.16s"><div class="valor" data-conta="27">0</div><h3>Regionais com contas de exemplo</h3><p>Corretor e Administrador Regional em cada uma, para testar de qualquer lugar.</p></div>
+        <div class="vidro numero revela" style="--atraso:.24s"><div class="valor" data-conta="2">0</div><h3>aulas completas de verdade</h3><p>Vídeo narrado com cenas animadas, legendas, PDF de apoio e exercício.</p></div>
+        <div class="vidro numero revela" style="--atraso:.32s"><div class="valor" data-conta="268">0</div><h3>testes automáticos</h3><p>43 de regras e 225 de telas, que rodam sozinhos a cada atualização.</p></div>
+        <div class="vidro numero revela" style="--atraso:.4s"><div class="valor" data-conta="3">0</div><h3>perfis com funções claras</h3><p>Corretor, Administrador Regional e Administrador Master.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Antes e depois -->
+  <section id="antes-depois" data-nome="Antes e depois">
+    <div class="caixa">
+      <span class="passo revela">02 · Antes e depois</span>
+      <h2 class="revela">Como era na v1, <span class="degrade">como ficou na v2</span></h2>
+      <p class="intro revela">Clique em um cartão para ver a mudança, ou use a chave para virar todos de uma vez.</p>
+      <div class="revela" style="display:flex;align-items:center;flex-wrap:wrap">
+        <div class="chave" role="group" aria-label="Versão mostrada">
+          <span class="trilho" aria-hidden="true"></span>
+          <button type="button" data-versao="v1" aria-pressed="true">Como era (v1)</button>
+          <button type="button" data-versao="v2" aria-pressed="false">Como ficou (v2)</button>
+        </div>
+        <span class="dica">ou clique em cada cartão</span>
+      </div>
+      <div class="viradas" id="viradas"></div>
+    </div>
+  </section>
+
+  <!-- 3. Perfis -->
+  <section id="perfis" data-nome="Perfis">
+    <div class="caixa">
+      <span class="passo revela">03 · O que cada perfil faz</span>
+      <h2 class="revela">Cada pessoa vê <span class="degrade">só o que é dela</span></h2>
+      <p class="intro revela">As permissões ficaram reunidas num só lugar e seguem o documento de perfis. Escolha um perfil para ver o que ele faz na v2.</p>
+      <div class="abas revela" role="tablist" aria-label="Perfis">
+        <button class="aba" role="tab" id="aba-corretor" aria-controls="p-corretor" aria-selected="true"><i data-lucide="user-round"></i> Corretor</button>
+        <button class="aba" role="tab" id="aba-regional" aria-controls="p-regional" aria-selected="false" tabindex="-1"><i data-lucide="map-pin"></i> Administrador Regional</button>
+        <button class="aba" role="tab" id="aba-master" aria-controls="p-master" aria-selected="false" tabindex="-1"><i data-lucide="shield-check"></i> Administrador Master</button>
+      </div>
+      <div class="vidro painel revela" role="tabpanel" id="p-corretor" aria-labelledby="aba-corretor">
+        <p class="lema">Estuda no seu ritmo e tem tudo do curso num só lugar.</p>
+        <ul class="itens">
+          <li><span class="ic"><i data-lucide="library"></i></span><span><b>Cursos nacionais e da sua Regional</b><small>Nos cursos exclusivos, escolhe a turma na inscrição.</small></span></li>
+          <li><span class="ic"><i data-lucide="history"></i></span><span><b>Continua o vídeo de onde parou<span class="novo">NOVO</span></b><small>A posição fica guardada por aula, com a opção de começar do início.</small></span></li>
+          <li><span class="ic"><i data-lucide="captions"></i></span><span><b>Legendas e transcrição<span class="novo">NOVO</span></b><small>Clique num trecho da transcrição para ir àquele ponto do vídeo.</small></span></li>
+          <li><span class="ic"><i data-lucide="calendar-plus"></i></span><span><b>Prova presencial na agenda<span class="novo">NOVO</span></b><small>Google Agenda, Outlook ou arquivo, com lembrete um dia antes.</small></span></li>
+          <li><span class="ic"><i data-lucide="award"></i></span><span><b>Certificado na hora, com código</b><small>Sai ao concluir e pode ir direto para o LinkedIn.</small></span></li>
+          <li><span class="ic"><i data-lucide="bell-ring"></i></span><span><b>"Avise-me" quando abrir turma<span class="novo">NOVO</span></b><small>Recebe o aviso quando uma turma passa a aceitar a inscrição.</small></span></li>
+        </ul>
+      </div>
+      <div class="vidro painel" role="tabpanel" id="p-regional" aria-labelledby="aba-regional" hidden>
+        <p class="lema">Cuida dos cursos e das provas da sua Regional, de ponta a ponta.</p>
+        <ul class="itens">
+          <li><span class="ic"><i data-lucide="book-plus"></i></span><span><b>Cria e cuida dos cursos da Regional</b><small>Edita, encerra e reabre, com vídeo, PDF, legenda e perguntas de cada aula.</small></span></li>
+          <li><span class="ic"><i data-lucide="calendar-check"></i></span><span><b>Agenda a prova presencial</b><small>Data, horário e local por turma. O aluno só consulta.</small></span></li>
+          <li><span class="ic"><i data-lucide="sheet"></i></span><span><b>Lança as notas</b><small>Uma a uma ou por planilha. A nota aprova ou reprova na hora.</small></span></li>
+          <li><span class="ic"><i data-lucide="file-pen-line"></i></span><span><b>Corrige notas com motivo</b><small>Toda correção fica registrada.</small></span></li>
+          <li><span class="ic"><i data-lucide="send"></i></span><span><b>Envia o relatório ao Master</b><small>Uma fotografia do relatório da Regional, com observação.</small></span></li>
+          <li><span class="ic"><i data-lucide="git-pull-request-arrow"></i></span><span><b>Aceita ou recusa pedidos do Master</b><small>Nada muda num curso da Regional sem o aceite dela.</small></span></li>
+        </ul>
+      </div>
+      <div class="vidro painel" role="tabpanel" id="p-master" aria-labelledby="aba-master" hidden>
+        <p class="lema">Tem a visão nacional, sem passar por cima das Regionais.</p>
+        <ul class="itens">
+          <li><span class="ic"><i data-lucide="globe"></i></span><span><b>Cuida dos cursos nacionais</b><small>E vê todos os cursos, organizados em pastas por Regional.</small></span></li>
+          <li><span class="ic"><i data-lucide="message-square-diff"></i></span><span><b>Pedidos de alteração</b><small>Mudanças em curso de Regional viram pedido, e a Regional decide.</small></span></li>
+          <li><span class="ic"><i data-lucide="file-search"></i></span><span><b>Atividades dos cursos</b><small>Analisa os trabalhos de PTAM em PDF: concluído, reapresentar ou rejeitado.</small></span></li>
+          <li><span class="ic"><i data-lucide="inbox"></i></span><span><b>Recebe os relatórios das Regionais</b><small>Numa aba própria, ao lado do relatório nacional.</small></span></li>
+          <li><span class="ic"><i data-lucide="users-round"></i></span><span><b>Cadastra os administradores</b><small>E transforma em Corretor quem deixa o cargo, com o mesmo e-mail.</small></span></li>
+          <li><span class="ic"><i data-lucide="star"></i></span><span><b>Avaliações dos cursos<span class="novo">NOVO</span></b><small>Nota média e comentários dos alunos, sem o nome de quem avaliou.</small></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Aulas -->
+  <section id="aulas" data-nome="Aulas de verdade">
+    <div class="caixa aulas">
+      <div class="revela">
+        <div class="vidro tela">
+          <div class="barra" aria-hidden="true"><i></i><i></i><i></i><span id="titulo-video">Matemática Financeira · Aula 1</span></div>
+          <video id="video" controls preload="metadata" playsinline src="../prototipo/midia/aula1-introducao-a-matematica-financeira.mp4#t=4"></video>
+          <div class="trocas" role="group" aria-label="Escolher aula">
+            <button type="button" aria-pressed="true" data-video="../prototipo/midia/aula1-introducao-a-matematica-financeira.mp4" data-titulo="Matemática Financeira · Aula 1">Aula 1 · Introdução</button>
+            <button type="button" aria-pressed="false" data-video="../prototipo/midia/aula2-juros-simples-e-compostos.mp4" data-titulo="Matemática Financeira · Aula 2">Aula 2 · Juros simples e compostos</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span class="passo revela">04 · Aulas de verdade</span>
+        <h2 class="revela">O corretor assiste <span class="degrade">como no sistema real</span></h2>
+        <p class="intro revela" style="margin-bottom:24px">Na v1 a aula tinha um vídeo simulado. Agora o curso de Matemática Financeira tem duas aulas completas, feitas para a demonstração.</p>
+        <ul class="recursos">
+          <li class="revela"><span class="ic"><i data-lucide="mic"></i></span>Narração em voz natural e cenas animadas</li>
+          <li class="revela" style="--atraso:.06s"><span class="ic"><i data-lucide="captions"></i></span>78 legendas sincronizadas, com transcrição</li>
+          <li class="revela" style="--atraso:.12s"><span class="ic"><i data-lucide="file-text"></i></span>PDF de apoio com fórmulas, tabelas e HP12C</li>
+          <li class="revela" style="--atraso:.18s"><span class="ic"><i data-lucide="list-checks"></i></span>Exercício de 3 perguntas em cada aula</li>
+          <li class="revela" style="--atraso:.24s"><span class="ic"><i data-lucide="upload"></i></span>Quem cria o curso envia o próprio vídeo, PDF e legenda</li>
+        </ul>
+        <a class="btn revela" href="../prototipo/midia/aula2-juros-simples-e-compostos.pdf" target="_blank" rel="noopener"><i data-lucide="file-down"></i> Ver o PDF da Aula 2</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Ideias -->
+  <section id="ideias" data-nome="Ideias de outras plataformas">
+    <div class="caixa">
+      <span class="passo revela">05 · Ideias de outras plataformas</span>
+      <h2 class="revela">O que funciona lá fora, <span class="degrade">já dentro do EAD</span></h2>
+      <p class="intro revela">Na primeira reunião, foi sugerido buscar ideias em outros sites de cursos. As seis recomendadas já entraram no protótipo.</p>
+      <div class="ideias">
+        <div class="vidro ideia revela"><div class="ic"><i data-lucide="history"></i></div><h3>Continuar de onde parou</h3><p>O vídeo volta ao ponto exato em que o corretor parou, em cada aula.</p><div class="de">Existe em: YouTube, Udemy, Coursera</div></div>
+        <div class="vidro ideia revela" style="--atraso:.06s"><div class="ic"><i data-lucide="star"></i></div><h3>Avaliação do curso</h3><p>Nota de 1 a 5 e comentário depois da aprovação, para melhorar os cursos.</p><div class="de">Existe em: Udemy, Coursera, Alura</div></div>
+        <div class="vidro ideia revela" style="--atraso:.12s"><div class="ic"><i data-lucide="bell-ring"></i></div><h3>"Avise-me" de nova turma</h3><p>O corretor não perde a próxima turma, e a Regional sabe quantos esperam.</p><div class="de">Existe em: lojas virtuais e cursos com turmas</div></div>
+        <div class="vidro ideia revela" style="--atraso:.18s"><div class="ic"><i data-lucide="calendar-plus"></i></div><h3>Prova na agenda</h3><p>Google Agenda, Outlook ou arquivo, com lembrete um dia antes.</p><div class="de">Existe em: Eventbrite, Sympla, Coursera</div></div>
+        <div class="vidro ideia revela" style="--atraso:.24s"><div class="ic"><i data-lucide="linkedin"></i></div><h3>Certificado no LinkedIn</h3><p>O formulário do perfil já abre preenchido com o curso e o código.</p><div class="de">Existe em: Coursera, LinkedIn Learning, Alura</div></div>
+        <div class="vidro ideia revela" style="--atraso:.3s"><div class="ic"><i data-lucide="captions"></i></div><h3>Legendas e transcrição</h3><p>Acessibilidade e estudo pelo texto, com clique para ir ao trecho.</p><div class="de">Existe em: Coursera, Udemy, YouTube</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Decisão -->
+  <section id="decisao" data-nome="Próximo passo">
+    <div class="caixa">
+      <span class="passo revela">06 · O próximo passo</span>
+      <h2 class="revela">O protótipo mostra <em>como</em>. <span class="degrade">Falta decidir o quê.</span></h2>
+      <p class="intro revela">Para virar um sistema em uso, com servidor, banco de dados, e-mail de verdade e vídeos, é preciso definir:</p>
+      <ol class="linha">
+        <li class="revela"><div class="vidro"><b>Aprovação</b><span>Construir um sistema próprio no lugar do Moodle atual.</span></div></li>
+        <li class="revela" style="--atraso:.06s"><div class="vidro"><b>Quem vai manter</b><span>Correções, novas versões e suporte depois de pronto.</span></div></li>
+        <li class="revela" style="--atraso:.12s"><div class="vidro"><b>Tecnologia e hospedagem</b><span>Definidas junto com a TI do CRECI.</span></div></li>
+        <li class="revela" style="--atraso:.18s"><div class="vidro"><b>Custo dos vídeos</b><span>Armazenamento e transmissão são o principal custo da plataforma.</span></div></li>
+        <li class="revela" style="--atraso:.24s"><div class="vidro"><b>Dados do Moodle atual</b><span>Uso e custos, para fechar a comparação entre manter e construir.</span></div></li>
+      </ol>
+      <div class="vidro fecho revela"><i data-lucide="rocket"></i><p>Com a aprovação, a construção seria feita <b>em partes pequenas</b>, começando por login, perfis e catálogo.</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Materiais -->
+  <section id="materiais" data-nome="Materiais">
+    <div class="caixa">
+      <span class="passo revela">07 · Para ver com calma</span>
+      <h2 class="revela">Tudo à mão, <span class="degrade">em três links</span></h2>
+      <p class="intro revela">O protótipo funciona direto no navegador, com dados fictícios. Os outros dois documentos trazem os detalhes.</p>
+      <div class="materiais">
+        <a class="vidro material destaque revela" href="../prototipo/"><div class="ic"><i data-lucide="monitor-play"></i></div><h3>Abrir o protótipo</h3><p>A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master.</p><span class="ir">Abrir agora <i data-lucide="arrow-right"></i></span></a>
+        <a class="vidro material revela" style="--atraso:.08s" href="resumo-v2.html"><div class="ic"><i data-lucide="clipboard-list"></i></div><h3>Resumo da v2</h3><p>O que mudou desde a primeira reunião, os pontos para você validar e a decisão sobre o sistema real.</p><span class="ir">Ler o resumo <i data-lucide="arrow-right"></i></span></a>
+        <a class="vidro material revela" style="--atraso:.16s" href="ideias-outras-plataformas.html"><div class="ic"><i data-lucide="lightbulb"></i></div><h3>Ideias de outras plataformas</h3><p>Funcionalidades de outros sites de cursos que podem entrar no EAD, com a recomendação de cada uma.</p><span class="ir">Ver as ideias <i data-lucide="arrow-right"></i></span></a>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>Plataforma EAD CRECI · Versão 2 · Nicolas de Moura · dezembro de 2026</footer>
+
+<div class="controle" role="toolbar" aria-label="Modo apresentação">
+  <button type="button" data-ir="-1" aria-label="Seção anterior"><i data-lucide="chevron-left"></i></button>
+  <div class="onde" aria-live="polite"><span id="onde-nome">Início</span><small id="onde-num">1 de 8 · use as setas</small></div>
+  <button type="button" data-ir="1" aria-label="Próxima seção"><i data-lucide="chevron-right"></i></button>
+  <button type="button" class="sair" data-sair><i data-lucide="x"></i> Sair</button>
+</div>
+
+<script src="../prototipo/vendor/lucide-0.469.0.min.js"></script>
+<script>
+(function () {
+  var semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var raiz = document.documentElement;
+
+  /* ---------- cartões "antes e depois" ---------- */
+  var mudancas = [
+    ['timer-reset', 'Próxima aula', 'Abria 24 horas depois do exercício.', 'Abre logo após o exercício, sem espera.'],
+    ['repeat', 'Exercícios', '1 tentativa por exercício.', '3 tentativas, vale a maior nota.'],
+    ['percent', 'Prova presencial', 'Nota de 0 a 10, mínimo 6,0. O aluno escolhia a data.', 'Nota em porcentagem, aprova com 60%. A Regional agenda data, horário e local.'],
+    ['lock-keyhole', 'Login', 'Qualquer e-mail entrava.', 'Só entra quem está cadastrado para o perfil e a Regional escolhidos.'],
+    ['users', 'Progresso dos alunos', 'Um progresso único, usado por qualquer corretor que entrasse.', 'Cada corretor tem as suas matrículas, notas, PTAM e certificados.'],
+    ['clapperboard', 'Aulas', 'Vídeo simulado e perguntas genéricas.', 'Vídeo de verdade, legendas, PDF de apoio e perguntas escritas por quem cria o curso.'],
+    ['folder-tree', 'Organização do código', 'Um arquivo único com 2.800 linhas.', '18 arquivos por assunto, mais fáceis de manter.'],
+    ['badge-check', 'Testes', 'Regras testadas, rodadas à mão.', '268 testes que rodam sozinhos no GitHub a cada atualização.']
+  ];
+  var grade = document.getElementById('viradas');
+  mudancas.forEach(function (m, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'virada revela';
+    b.style.setProperty('--atraso', (i % 4) * 0.07 + 's');
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', m[1] + '. Antes: ' + m[2] + ' Agora: ' + m[3]);
+    b.innerHTML =
+      '<span class="miolo">' +
+        '<span class="face v1" aria-hidden="true"><span class="ic"><i data-lucide="' + m[0] + '"></i></span><span class="rotulo">Como era · v1</span><span class="tit">' + m[1] + '</span><span class="txt">' + m[2] + '</span><span class="virar"><i data-lucide="refresh-cw"></i> clique para ver a v2</span></span>' +
+        '<span class="face v2" aria-hidden="true"><span class="ic"><i data-lucide="' + m[0] + '"></i></span><span class="rotulo"><i data-lucide="sparkles" style="width:13px;height:13px"></i> Como ficou · v2</span><span class="tit">' + m[1] + '</span><span class="txt">' + m[3] + '</span><span class="virar"><i data-lucide="refresh-cw"></i> clique para voltar</span></span>' +
+      '</span>';
+    b.addEventListener('click', function () { virar(b, !b.classList.contains('virou')); atualizarChave(); });
+    grade.appendChild(b);
+  });
+  function virar(b, sim) { b.classList.toggle('virou', sim); b.setAttribute('aria-pressed', String(sim)); }
+
+  var chave = document.querySelector('.chave'), trilho = chave.querySelector('.trilho');
+  var botoesChave = chave.querySelectorAll('button');
+  function moverTrilho(btn) { trilho.style.left = btn.offsetLeft + 'px'; trilho.style.width = btn.offsetWidth + 'px'; }
+  function marcarChave(v) {
+    botoesChave.forEach(function (x) { var on = x.dataset.versao === v; x.setAttribute('aria-pressed', String(on)); if (on) moverTrilho(x); });
+  }
+  function atualizarChave() {
+    var cartoes = grade.querySelectorAll('.virada'), viradas = grade.querySelectorAll('.virada.virou').length;
+    if (viradas === cartoes.length) marcarChave('v2'); else if (viradas === 0) marcarChave('v1');
+  }
+  botoesChave.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var v2 = btn.dataset.versao === 'v2';
+      marcarChave(btn.dataset.versao);
+      grade.querySelectorAll('.virada').forEach(function (c, i) {
+        setTimeout(function () { virar(c, v2); }, semMovimento ? 0 : i * 70);
+      });
+    });
+  });
+
+  /* ---------- abas dos perfis ---------- */
+  var abas = Array.prototype.slice.call(document.querySelectorAll('.aba'));
+  function abrirAba(aba, focar) {
+    abas.forEach(function (a) {
+      var on = a === aba;
+      a.setAttribute('aria-selected', String(on));
+      a.tabIndex = on ? 0 : -1;
+      var p = document.getElementById(a.getAttribute('aria-controls'));
+      p.hidden = !on;
+      if (on) { p.classList.add('visto'); p.querySelectorAll('.itens li').forEach(function (li, i) { li.style.animationDelay = (i * 0.06) + 's'; li.style.animationName = 'none'; void li.offsetWidth; li.style.animationName = ''; }); }
+    });
+    if (focar) aba.focus();
+  }
+  abas.forEach(function (a, i) {
+    a.addEventListener('click', function () { abrirAba(a); });
+    a.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault(); e.stopPropagation();
+        abrirAba(abas[(i + (e.key === 'ArrowRight' ? 1 : abas.length - 1)) % abas.length], true);
+      }
+    });
+  });
+
+  /* ---------- troca de vídeo ---------- */
+  var video = document.getElementById('video');
+  document.querySelectorAll('.trocas button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.trocas button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      video.src = b.dataset.video + '#t=4';
+      document.getElementById('titulo-video').textContent = b.dataset.titulo;
+    });
+  });
+
+  /* ---------- ícones ---------- */
+  if (window.lucide) lucide.createIcons();
+  marcarChave('v1');
+  window.addEventListener('resize', function () { var on = chave.querySelector('[aria-pressed="true"]'); if (on) moverTrilho(on); });
+
+  /* ---------- palavra que gira no título ---------- */
+  var palavras = document.querySelectorAll('.giro span'), atual = 0;
+  if (!semMovimento) setInterval(function () {
+    var velha = palavras[atual]; velha.classList.remove('on'); velha.classList.add('sai');
+    setTimeout(function () { velha.classList.remove('sai'); }, 600);
+    atual = (atual + 1) % palavras.length; palavras[atual].classList.add('on');
+  }, 2600);
+
+  /* ---------- revelação ao rolar e números que contam ---------- */
+  function contar(el) {
+    var alvo = +el.dataset.conta, t0 = null, dur = 1400;
+    if (semMovimento) { el.textContent = alvo; return; }
+    function passo(t) {
+      if (!t0) t0 = t;
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(alvo * e);
+      if (p < 1) requestAnimationFrame(passo);
+    }
+    requestAnimationFrame(passo);
+  }
+  var olho = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('visto');
+      var n = e.target.querySelector('[data-conta]'); if (n) contar(n);
+      olho.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.revela').forEach(function (el) { olho.observe(el); });
+
+  /* ---------- brilho que segue o mouse nos cartões ---------- */
+  document.addEventListener('pointermove', function (e) {
+    var c = e.target.closest && e.target.closest('.vidro');
+    if (!c) return;
+    var r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+
+  /* ---------- seções: pontos laterais, menu, barra de progresso ---------- */
+  var secoes = Array.prototype.slice.call(document.querySelectorAll('main section'));
+  var pontos = document.querySelector('.pontos');
+  secoes.forEach(function (s) {
+    var a = document.createElement('a');
+    a.href = '#' + s.id; a.innerHTML = '<span>' + s.dataset.nome + '</span>';
+    a.setAttribute('aria-label', s.dataset.nome);
+    pontos.appendChild(a);
+  });
+  var indice = 0, topo = document.querySelector('header.topo'), barra = document.querySelector('.progresso');
+  function marcarSecao(i) {
+    indice = i;
+    pontos.querySelectorAll('a').forEach(function (a, j) { a.classList.toggle('ativo', j === i); });
+    document.querySelectorAll('header nav a').forEach(function (a) { a.classList.toggle('ativo', a.getAttribute('href') === '#' + secoes[i].id); });
+    document.getElementById('onde-nome').textContent = secoes[i].dataset.nome;
+    document.getElementById('onde-num').textContent = (i + 1) + ' de ' + secoes.length + ' · use as setas';
+  }
+  function aoRolar() {
+    var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    barra.style.width = (h > 0 ? y / h * 100 : 0) + '%';
+    topo.classList.toggle('rolou', y > 20);
+    var meio = y + innerHeight * 0.45, achou = 0;
+    secoes.forEach(function (s, i) { if (s.offsetTop <= meio) achou = i; });
+    if (achou !== indice) marcarSecao(achou);
+  }
+  window.addEventListener('scroll', aoRolar, { passive: true });
+  marcarSecao(0); aoRolar();
+
+  /* ---------- modo apresentação ---------- */
+  function irPara(i) {
+    i = Math.max(0, Math.min(secoes.length - 1, i));
+    secoes[i].scrollIntoView({ behavior: semMovimento ? 'auto' : 'smooth' });
+    marcarSecao(i);
+  }
+  function entrar() {
+    raiz.classList.add('apresentando');
+    if (raiz.requestFullscreen) raiz.requestFullscreen().catch(function () {});
+    irPara(indice === 0 ? 1 : indice);
+  }
+  function sair() {
+    raiz.classList.remove('apresentando');
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+  }
+  document.querySelectorAll('[data-apresentar]').forEach(function (b) { b.addEventListener('click', entrar); });
+  document.querySelector('[data-sair]').addEventListener('click', sair);
+  document.querySelectorAll('[data-ir]').forEach(function (b) { b.addEventListener('click', function () { irPara(indice + +b.dataset.ir); }); });
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) raiz.classList.remove('apresentando'); });
+  document.addEventListener('keydown', function (e) {
+    if (!raiz.classList.contains('apresentando')) return;
+    if (e.target.closest && e.target.closest('video, input, textarea, [role="tablist"]')) return;
+    var k = e.key;
+    if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); irPara(indice + 1); }
+    else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); irPara(indice - 1); }
+    else if (k === 'Home') { e.preventDefault(); irPara(0); }
+    else if (k === 'End') { e.preventDefault(); irPara(secoes.length - 1); }
+    else if (k === 'Escape') sair();
+  });
+
+  /* ---------- fundo: constelação que reage ao mouse ---------- */
+  var tela = document.getElementById('ceu'), ctx = tela.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), W, H, pts = [], mouse = { x: -9999, y: -9999 }, rodando = true;
+  function montar() {
+    W = innerWidth; H = innerHeight;
+    tela.width = W * dpr; tela.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.min(110, Math.round(W * H / 14000));
+    pts = [];
+    for (var i = 0; i < n; i++) pts.push({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+      r: Math.random() * 1.6 + .6, ouro: Math.random() < .14, fase: Math.random() * 6.28
+    });
+  }
+  function desenhar(t) {
+    ctx.clearRect(0, 0, W, H);
+    var lim = 140, lim2 = lim * lim;
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (!semMovimento) {
+        p.x += p.vx; p.y += p.vy;
+        var dxm = p.x - mouse.x, dym = p.y - mouse.y, dm = dxm * dxm + dym * dym;
+        if (dm < 32000) { p.x += dxm * .006; p.y += dym * .006; }
+        if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
+        if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
+      }
+      for (var j = i + 1; j < pts.length; j++) {
+        var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
+        if (d < lim2) {
+          ctx.strokeStyle = 'rgba(147,197,253,' + (1 - d / lim2) * .22 + ')';
+          ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        }
+      }
+      var dxp = p.x - mouse.x, dyp = p.y - mouse.y, dmp = dxp * dxp + dyp * dyp;
+      if (dmp < 40000) {
+        ctx.strokeStyle = 'rgba(240,215,154,' + (1 - dmp / 40000) * .45 + ')';
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+      }
+      var brilho = .55 + .45 * Math.sin(t / 900 + p.fase);
+      ctx.fillStyle = p.ouro ? 'rgba(240,215,154,' + brilho + ')' : 'rgba(191,219,254,' + (brilho * .85) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.ouro ? p.r + .6 : p.r, 0, 6.283); ctx.fill();
+    }
+    if (rodando && !semMovimento) requestAnimationFrame(desenhar);
+  }
+  montar();
+  requestAnimationFrame(desenhar);
+  var espera;
+  window.addEventListener('resize', function () { clearTimeout(espera); espera = setTimeout(function () { montar(); if (semMovimento) desenhar(0); }, 150); });
+  window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', function () { mouse.x = mouse.y = -9999; });
+  document.addEventListener('visibilitychange', function () {
+    var antes = rodando; rodando = !document.hidden;
+    if (rodando && !antes && !semMovimento) requestAnimationFrame(desenhar);
+  });
+})();
+</script>
 </body>
 </html>
