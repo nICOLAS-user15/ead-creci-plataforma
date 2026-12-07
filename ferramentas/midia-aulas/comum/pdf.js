@@ -10,10 +10,10 @@ const brl = v => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, m
 
 /*
  * Abre o PDF em prototipo/midia/<nome>.pdf e desenha a faixa do topo.
- * o = { nome, titulo, subtitulo, assunto, rodape }
+ * o = { nome, titulo, subtitulo, assunto, rodape, curso }  (curso = nome do curso na faixa do topo; padrão: Matemática Financeira e HP12C)
  */
 function novoPdf(o) {
-    const doc = new PDFDocument({ bufferPages: true, size: 'A4', margins: { top: 56, bottom: 60, left: 60, right: 60 }, info: { Title: `${o.titulo} (material de apoio)`, Author: 'EAD CRECI (protótipo)', Subject: o.assunto || 'Matemática Financeira e HP12C' } });
+    const doc = new PDFDocument({ bufferPages: true, size: 'A4', margins: { top: 56, bottom: 60, left: 60, right: 60 }, info: { Title: `${o.titulo} (material de apoio)`, Author: 'EAD CRECI (protótipo)', Subject: o.assunto || o.curso || 'Matemática Financeira e HP12C' } });
     doc.pipe(fs.createWriteStream(path.join(__dirname, '..', '..', '..', 'prototipo', 'midia', `${o.nome}.pdf`)));
     const W = doc.page.width - 120;
     const L = 60;
@@ -39,14 +39,28 @@ function novoPdf(o) {
         if (resto) doc.text(resto, x, ty, { lineBreak: false });
         doc.x = L; doc.y = y + h + 12;
     }
+    // Caixa de destaque com texto corrido (uma regra ou um lembrete importante)
+    function destaque(texto) {
+        doc.font('Helvetica-Bold').fontSize(11.5);
+        const h = doc.heightOfString(texto, { width: W - 40, lineGap: 2.5 }) + 22;
+        if (doc.y + h > doc.page.height - 75) doc.addPage();
+        const y = doc.y;
+        doc.rect(L, y, W, h).fill(SOFT);
+        doc.rect(L, y, 4, h).fill(GOLD);
+        doc.fillColor(NAVY).text(texto, L + 22, y + 11, { width: W - 40, lineGap: 2.5 });
+        doc.x = L; doc.y = y + h + 12;
+    }
     function tabela(cab, linhas, larguras, destacarUltima = false) {
         let y = doc.y;
+        // A linha cresce quando o texto de uma célula não cabe em uma linha só
         const linha = (cels, bold, fundo) => {
-            const h = 22;
+            const fonte = i => bold || (destacarUltima && i === cels.length - 1) ? 'Helvetica-Bold' : 'Helvetica';
+            const alturas = cels.map((c, i) => doc.font(fonte(i)).fontSize(10).heightOfString(String(c || ' '), { width: larguras[i] - 12, lineGap: 1.5 }));
+            const h = Math.max(22, Math.max(...alturas) + 11);
             if (y + h > doc.page.height - 75) { doc.addPage(); y = doc.page.margins.top; }
             if (fundo) doc.rect(L, y, W, h).fill(fundo);
             let x = L + 8;
-            cels.forEach((c, i) => { doc.font(bold || (destacarUltima && i === cels.length - 1) ? 'Helvetica-Bold' : 'Helvetica').fontSize(10).fillColor(bold ? NAVY : INK).text(c, x, y + 6.5, { width: larguras[i] - 10, lineBreak: false }); x += larguras[i]; });
+            cels.forEach((c, i) => { doc.font(fonte(i)).fontSize(10).fillColor(bold ? NAVY : INK).text(String(c), x, y + 6.5, { width: larguras[i] - 12, lineGap: 1.5 }); x += larguras[i]; });
             y += h;
             doc.moveTo(L, y).lineTo(L + W, y).lineWidth(0.6).strokeColor(LINE).stroke();
         };
@@ -74,7 +88,7 @@ function novoPdf(o) {
     // Faixa do topo da primeira página
     doc.rect(0, 0, doc.page.width, 118).fill(NAVY);
     doc.rect(0, 118, doc.page.width, 4).fill(GOLD);
-    doc.font('Helvetica-Bold').fontSize(9).fillColor('#d9b85c').text('EAD CRECI · MATEMÁTICA FINANCEIRA E HP12C · MATERIAL DE APOIO', L, 34);
+    doc.font('Helvetica-Bold').fontSize(9).fillColor('#d9b85c').text(`EAD CRECI · ${(o.curso || 'Matemática Financeira e HP12C').toUpperCase()} · MATERIAL DE APOIO`, L, 34);
     // título numa linha só: diminui a letra se não couber
     let tam = 24;
     doc.font('Helvetica-Bold').fontSize(tam);
@@ -83,7 +97,7 @@ function novoPdf(o) {
     doc.font('Helvetica').fontSize(11).fillColor('#c9d6ea').text(o.subtitulo, L, 86);
     doc.x = L; doc.y = 146;
 
-    return { doc, W, L, titulo, par, itens, formula, tabela, espaco, fechar, cores: { NAVY, GOLD, INK, MUTED, LINE, SOFT } };
+    return { doc, W, L, titulo, par, itens, formula, destaque, tabela, espaco, fechar, cores: { NAVY, GOLD, INK, MUTED, LINE, SOFT } };
 }
 
 module.exports = { novoPdf, brl };

@@ -1,0 +1,336 @@
+// Curso c11: Administração de Locações. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
+// Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
+'use strict';
+
+module.exports = {
+    id: 'c11', curso: 'Administração de Locações', voz: 'antonio', icone: 'key-round', total: 4,
+    aulas: [
+        {
+            n: 1, titulo: 'Captação e vistoria', arquivo: 'c11-aula1-captacao-e-vistoria', proxima: 'Garantias locatícias',
+            topicos: ['Captar o imóvel', 'A vistoria de entrada', 'A vistoria de saída'],
+            cenas: [
+                { tipo: 'abertura', falas: [
+                    'Olá! Boas-vindas ao curso de Administração de Locações.',
+                    'Nesta primeira aula, vamos ver como um imóvel entra na sua carteira, e como a vistoria protege o proprietário, o inquilino, e você.',
+                ] },
+                { tipo: 'passos', titulo: 'Captar o imóvel', itens: [
+                    ['Conheça o imóvel', 'Visite, fotografe e anote o estado de conservação.'],
+                    ['Confira os documentos', 'Matrícula, IPTU e documentos do proprietário.'],
+                    ['Sugira o valor', 'Compare com aluguéis de imóveis parecidos na região.'],
+                    ['Assine o contrato', 'A administração é combinada por escrito, com a sua taxa.'],
+                ], falas: [
+                    'Captar é trazer o imóvel de um proprietário para a sua administração. São quatro passos.',
+                    'Conheça o imóvel: visite, fotografe, e anote o estado de conservação.',
+                    'Confira os documentos: a matrícula, o I P T U, e os documentos do proprietário.',
+                    'Sugira o valor: compare com os aluguéis de imóveis parecidos na região.',
+                    'E assine o contrato: a administração é combinada por escrito, com a sua taxa.',
+                ] },
+                { tipo: 'cartoes', titulo: 'A vistoria de entrada', itens: [
+                    ['clipboard-list', 'Cômodo por cômodo', 'Descreva piso, paredes, portas, janelas e instalações.'],
+                    ['camera', 'Com fotos', 'Fotografe cada detalhe, principalmente os defeitos que já existem.'],
+                    ['pen-line', 'Assinada', 'Proprietário e inquilino assinam o laudo.'],
+                ], nota: 'O laudo de vistoria faz parte do contrato de locação', falas: [
+                    'Antes de entregar as chaves, faça a vistoria de entrada.',
+                    'Ela é feita cômodo por cômodo: descreva o piso, as paredes, as portas, as janelas e as instalações.',
+                    'Com fotos: fotografe cada detalhe, principalmente os defeitos que já existem.',
+                    'E assinada: o proprietário e o inquilino assinam o laudo.',
+                    'O laudo de vistoria faz parte do contrato de locação.',
+                ] },
+                { tipo: 'comparar', titulo: 'A vistoria de saída',
+                    a: { nome: 'Desgaste natural', icone: 'clock', itens: ['Vem do uso normal, com o tempo.', 'Exemplo: pintura desbotada.', 'O inquilino não paga por isso.'] },
+                    b: { nome: 'Dano', icone: 'hammer', itens: ['Vem do mau uso ou de um acidente.', 'Exemplo: porta quebrada.', 'O inquilino deve consertar.'] },
+                    falas: [
+                        'No fim da locação, a vistoria de saída compara o imóvel com o laudo de entrada.',
+                        'O desgaste natural vem do uso normal, com o tempo. Uma pintura desbotada, por exemplo. O inquilino não paga por isso.',
+                        'Já o dano vem do mau uso, ou de um acidente, como uma porta quebrada. Esse, o inquilino deve consertar.',
+                    ] },
+                { tipo: 'resumo', titulo: 'Para resumir', itens: [
+                    ['Captação', 'Visita, documentos, valor e contrato.'],
+                    ['Entrada', 'Laudo com fotos, assinado pelos dois.'],
+                    ['Saída', 'Compara com o laudo de entrada.'],
+                    ['Desgaste', 'Uso normal não é dano.'],
+                ], falas: [
+                    'Para resumir: capte o imóvel com visita, documentos, valor de mercado, e contrato por escrito.',
+                    'Faça a vistoria de entrada com fotos e assinaturas. Na saída, compare, e separe o desgaste natural, do dano.',
+                    'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos falar das garantias. Até lá!',
+                ] },
+            ],
+            pdf: [
+                ['h', '1. Captação'],
+                ['p', 'Captar é trazer o imóvel de um proprietário para a carteira de locação da imobiliária ou do corretor. Uma boa captação começa com informação correta: sobre o imóvel, sobre o dono e sobre o valor de mercado.'],
+                ['l', [
+                    'Visite o imóvel, fotografe e anote o estado de conservação.',
+                    'Peça a matrícula atualizada, o carnê do IPTU e os documentos do proprietário.',
+                    'Confira se quem assina é o dono, ou tem procuração.',
+                    'Sugira o valor do aluguel com base em imóveis parecidos na região.',
+                    'Assine o contrato de administração, com os serviços incluídos e a taxa cobrada.',
+                ]],
+                ['h', '2. Vistoria de entrada'],
+                ['p', 'É o registro do estado do imóvel no dia em que o inquilino recebe as chaves. A Lei 8.245/91 dá ao inquilino o direito de receber a descrição minuciosa do estado do imóvel (art. 22, V).'],
+                ['t', ['O que registrar', 'Como'], [
+                    ['Cada cômodo', 'Piso, paredes, teto, portas, janelas, armários.'],
+                    ['Instalações', 'Torneiras, descargas, tomadas, interruptores, chuveiros.'],
+                    ['Defeitos que já existem', 'Descrição por escrito e fotos de perto.'],
+                    ['Medidores', 'Leitura da água, da luz e do gás na data da entrega.'],
+                ], [0.34, 0.66]],
+                ['d', 'O laudo deve ser assinado pelo proprietário (ou pela administradora) e pelo inquilino, e faz parte do contrato.'],
+                ['h', '3. Vistoria de saída'],
+                ['p', 'O inquilino deve devolver o imóvel no estado em que recebeu, salvo as deteriorações decorrentes do uso normal (Lei 8.245/91, art. 23, III).'],
+                ['t', ['', 'Desgaste natural', 'Dano'], [
+                    ['Origem', 'Uso normal e passagem do tempo', 'Mau uso ou acidente'],
+                    ['Exemplo', 'Pintura desbotada, piso gasto', 'Porta quebrada, parede furada sem reparo'],
+                    ['Quem paga', 'O proprietário', 'O inquilino'],
+                ], [0.2, 0.4, 0.4]],
+            ],
+            perguntas: [
+                ['Para que serve o laudo de vistoria de entrada?', ['Para registrar o estado do imóvel na entrega das chaves', 'Para definir o valor do IPTU', 'Para substituir o contrato de locação'], 0],
+                ['Quem deve assinar o laudo de vistoria?', ['Apenas o corretor', 'O proprietário (ou a administradora) e o inquilino', 'Apenas o fiador'], 1],
+                ['Na saída, a pintura está desbotada pelo tempo. Quem arca com isso?', ['O inquilino, sempre', 'O fiador', 'O proprietário, porque é desgaste do uso normal'], 2],
+            ],
+        },
+        {
+            n: 2, titulo: 'Garantias locatícias', arquivo: 'c11-aula2-garantias-locaticias', proxima: 'Reajustes e renovação',
+            topicos: ['Para que serve a garantia', 'As quatro modalidades', 'A regra de ouro'],
+            cenas: [
+                { tipo: 'abertura', falas: [
+                    'Olá! Nesta aula, vamos falar das garantias locatícias.',
+                    'Você vai ver para que serve a garantia, as quatro modalidades previstas na lei, e uma regra que não pode ser esquecida.',
+                ] },
+                { tipo: 'destaque', titulo: 'Para que serve a garantia', rotulo: 'Protege o proprietário', grande: 'Garantia', sub: 'Cobre o que o inquilino deixar de pagar', icones: ['banknote', 'receipt', 'hammer'],
+                    itens: ['Aluguéis em atraso.', 'Condomínio, IPTU e contas.', 'Danos ao imóvel.'],
+                    falas: [
+                        'A garantia protege o proprietário. Ela cobre aquilo que o inquilino deixar de pagar.',
+                        'Os aluguéis em atraso.',
+                        'O condomínio, o I P T U, e as contas.',
+                        'E os danos ao imóvel.',
+                    ] },
+                { tipo: 'tabela', titulo: 'As quatro modalidades', cab: ['Garantia', 'Como funciona'], larguras: [0.3, 0.7], linhas: [
+                    ['Caução', 'Depósito em dinheiro, de até 3 meses de aluguel'],
+                    ['Fiança', 'Um fiador responde pela dívida do inquilino'],
+                    ['Seguro-fiança', 'Uma seguradora cobre os valores, mediante pagamento'],
+                    ['Cessão fiduciária', 'Cotas de fundo de investimento ficam em garantia'],
+                ], falas: [
+                    'A Lei do Inquilinato prevê quatro modalidades.',
+                    'A caução: um depósito em dinheiro, de até três meses de aluguel.',
+                    'A fiança: um fiador responde pela dívida do inquilino.',
+                    'O seguro-fiança: uma seguradora cobre os valores, e o inquilino paga por esse seguro.',
+                    'E a cessão fiduciária: cotas de um fundo de investimento ficam em garantia.',
+                ] },
+                { tipo: 'destaque', titulo: 'A regra de ouro', rotulo: 'Em cada contrato de locação', grande: 'Só uma', sub: 'modalidade de garantia', icones: ['ban', 'triangle-alert', 'piggy-bank'],
+                    itens: ['É proibido exigir duas garantias no mesmo contrato.', 'Exigir mais de uma é contravenção penal.', 'A caução em dinheiro vai para a poupança.'],
+                    falas: [
+                        'Agora, a regra de ouro: em cada contrato, só uma modalidade de garantia.',
+                        'É proibido exigir duas garantias no mesmo contrato. Fiador e caução juntos, por exemplo.',
+                        'Exigir mais de uma é contravenção penal.',
+                        'E um detalhe: a caução em dinheiro deve ser depositada em poupança. No fim da locação, o rendimento é do inquilino.',
+                    ] },
+                { tipo: 'resumo', titulo: 'Para resumir', itens: [
+                    ['Garantia', 'Cobre aluguéis, encargos e danos.'],
+                    ['Modalidades', 'Caução, fiança, seguro e cessão.'],
+                    ['Caução', 'Até 3 meses de aluguel, na poupança.'],
+                    ['Regra', 'Só uma garantia por contrato.'],
+                ], falas: [
+                    'Para resumir: a garantia cobre o que o inquilino deixar de pagar. São quatro modalidades: caução, fiança, seguro-fiança, e cessão fiduciária.',
+                    'E a regra de ouro: só uma por contrato.',
+                    'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos falar de reajustes e renovação. Até lá!',
+                ] },
+            ],
+            pdf: [
+                ['h', '1. Para que serve a garantia'],
+                ['p', 'A garantia locatícia assegura ao proprietário o recebimento do que o inquilino deixar de pagar: aluguéis, condomínio, IPTU, contas de consumo e os reparos de danos causados ao imóvel.'],
+                ['h', '2. As quatro modalidades'],
+                ['p', 'Estão no art. 37 da Lei 8.245/91 (Lei do Inquilinato):'],
+                ['t', ['Garantia', 'Como funciona', 'Ponto de atenção'], [
+                    ['Caução', 'Depósito em dinheiro ou bens dados em garantia.', 'Em dinheiro: até 3 meses de aluguel, em poupança (art. 38, § 2º).'],
+                    ['Fiança', 'Um fiador responde pela dívida com o seu patrimônio.', 'Analise a renda e os bens do fiador. Cônjuge assina junto.'],
+                    ['Seguro de fiança locatícia', 'Uma seguradora cobre os valores previstos na apólice.', 'O inquilino paga o seguro, que deve ser renovado.'],
+                    ['Cessão fiduciária de cotas de fundo', 'Cotas de fundo de investimento ficam vinculadas ao contrato.', 'Menos comum no dia a dia.'],
+                ], [0.24, 0.38, 0.38]],
+                ['h', '3. A regra de ouro'],
+                ['d', 'É proibido exigir mais de uma modalidade de garantia no mesmo contrato de locação (art. 37, parágrafo único). Exigir mais de uma é contravenção penal (art. 43, II).'],
+                ['h', '4. Locação sem garantia'],
+                ['p', 'O contrato pode ser feito sem garantia. Nesse caso, a lei permite cobrar o aluguel adiantado, até o sexto dia útil do mês que está começando (art. 42), e, no despejo por falta de pagamento, o juiz pode conceder liminar para desocupação (art. 59, § 1º, IX).'],
+                ['h', '5. O papel de quem administra'],
+                ['l', [
+                    'Explicar as opções ao proprietário e ao inquilino.',
+                    'Conferir os documentos da garantia escolhida.',
+                    'Acompanhar os vencimentos (por exemplo, a renovação do seguro).',
+                    'Devolver a caução no fim da locação, com os rendimentos, descontados os débitos comprovados.',
+                ]],
+            ],
+            perguntas: [
+                ['Qual é o limite da caução em dinheiro?', ['Um mês de aluguel', 'Três meses de aluguel', 'Doze meses de aluguel'], 1],
+                ['Quantas modalidades de garantia podem ser exigidas no mesmo contrato?', ['Quantas o proprietário quiser', 'Duas, no máximo', 'Apenas uma'], 2],
+                ['Na fiança, quem responde pela dívida do inquilino?', ['O fiador', 'A seguradora', 'O corretor'], 0],
+            ],
+        },
+        {
+            n: 3, titulo: 'Reajustes e renovação', arquivo: 'c11-aula3-reajustes-e-renovacao', proxima: 'Inadimplência e despejo',
+            topicos: ['O reajuste anual', 'Quando o prazo termina', 'A locação comercial'],
+            cenas: [
+                { tipo: 'abertura', falas: [
+                    'Olá! Nesta aula, vamos falar de reajustes e de renovação.',
+                    'Você vai ver como o aluguel é reajustado, o que acontece quando o prazo do contrato termina, e uma proteção especial da locação comercial.',
+                ] },
+                { tipo: 'destaque', titulo: 'O reajuste anual', rotulo: 'O aluguel só pode ser reajustado a cada', grande: '12 meses', sub: 'pelo índice escrito no contrato', icones: ['file-text', 'ban', 'calculator'],
+                    itens: ['O contrato indica o índice, como o IPCA ou o IGP-M.', 'É proibido usar o salário mínimo ou moeda estrangeira.', 'Aluguel de R$ 2.000 com índice de 5%: novo valor de R$ 2.100.'],
+                    falas: [
+                        'O aluguel só pode ser reajustado a cada doze meses, pelo índice escrito no contrato.',
+                        'O contrato indica o índice. Os mais usados são o {IPCA|ípeca} e o {IGP-M|í gê pê ême}.',
+                        'É proibido usar o salário mínimo, ou moeda estrangeira, para reajustar.',
+                        'Um exemplo: aluguel de dois mil reais, com índice de cinco por cento. O novo valor é de dois mil e cem reais.',
+                    ] },
+                { tipo: 'passos', titulo: 'Quando o prazo termina', itens: [
+                    ['O contrato chega ao fim', 'Na locação residencial, o prazo mais comum é de 30 meses.'],
+                    ['Ninguém se manifesta', 'O inquilino continua no imóvel por mais de 30 dias.'],
+                    ['Prazo indeterminado', 'A locação continua, com as mesmas condições.'],
+                    ['Para encerrar', 'O proprietário avisa e dá 30 dias para a desocupação.'],
+                ], falas: [
+                    'E quando o prazo do contrato termina?',
+                    'Na locação residencial, o prazo mais comum é de trinta meses.',
+                    'Se ninguém se manifestar, e o inquilino continuar no imóvel por mais de trinta dias,',
+                    'a locação passa a valer por prazo indeterminado, com as mesmas condições.',
+                    'A partir daí, para encerrar, o proprietário avisa, e dá trinta dias para a desocupação.',
+                ] },
+                { tipo: 'cartoes', titulo: 'A locação comercial', itens: [
+                    ['file-pen-line', 'Contrato escrito', 'Com prazo determinado.'],
+                    ['calendar', 'Cinco anos', 'De contrato, somando os prazos seguidos.'],
+                    ['store', 'Três anos', 'No mesmo ramo de atividade.'],
+                ], nota: 'Com os três requisitos, o inquilino pode pedir a renovação na Justiça', falas: [
+                    'A locação comercial tem uma proteção especial: o direito à renovação. Para isso, são três requisitos.',
+                    'Contrato escrito, com prazo determinado.',
+                    'Cinco anos de contrato, somando os prazos seguidos.',
+                    'E três anos no mesmo ramo de atividade.',
+                    'Com os três requisitos, o inquilino pode pedir a renovação na Justiça. É a ação renovatória.',
+                ] },
+                { tipo: 'resumo', titulo: 'Para resumir', itens: [
+                    ['Reajuste', 'Uma vez por ano, pelo índice do contrato.'],
+                    ['Fim do prazo', 'Sem aviso, vira prazo indeterminado.'],
+                    ['Comercial', 'Direito à renovação, com três requisitos.'],
+                ], falas: [
+                    'Para resumir: o reajuste é anual, pelo índice do contrato. Terminado o prazo, sem manifestação, a locação continua por prazo indeterminado.',
+                    'E o inquilino comercial pode ter direito à renovação.',
+                    'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos falar de inadimplência e despejo. Até lá!',
+                ] },
+            ],
+            pdf: [
+                ['h', '1. O reajuste do aluguel'],
+                ['l', [
+                    'O reajuste só pode ser feito a cada 12 meses (Lei 10.192/2001).',
+                    'O índice é o que está escrito no contrato. Os mais usados são o IPCA e o IGP-M.',
+                    'É proibido vincular o aluguel ao salário mínimo ou à variação de moeda estrangeira (Lei 8.245/91, art. 17).',
+                ]],
+                ['t', ['Aluguel atual', 'Índice acumulado em 12 meses', 'Novo aluguel'], [
+                    ['R$ 2.000,00', '5%', 'R$ 2.100,00'],
+                    ['R$ 1.500,00', '4%', 'R$ 1.560,00'],
+                ], [0.3, 0.4, 0.3]],
+                ['p', 'Reajuste é diferente de revisão. Depois de três anos de contrato ou do último acordo, qualquer das partes pode pedir na Justiça a revisão do aluguel, para ajustá-lo ao preço de mercado (art. 19).'],
+                ['h', '2. Quando o prazo termina (locação residencial)'],
+                ['l', [
+                    'Contrato por escrito, com prazo de 30 meses ou mais: no fim do prazo, o proprietário pode pedir o imóvel sem precisar justificar (art. 46).',
+                    'Se o inquilino continuar no imóvel por mais de 30 dias sem oposição do proprietário, a locação fica prorrogada por prazo indeterminado, com as mesmas condições.',
+                    'Na locação por prazo indeterminado, o proprietário pode pedir o imóvel a qualquer momento, dando 30 dias para a desocupação.',
+                    'O inquilino pode sair da locação por prazo indeterminado avisando por escrito, com 30 dias de antecedência (art. 6º).',
+                ]],
+                ['h', '3. A renovação na locação comercial'],
+                ['p', 'O inquilino de imóvel comercial tem direito à renovação do contrato, por igual prazo, quando cumpre três requisitos ao mesmo tempo (art. 51):'],
+                ['l', [
+                    'Contrato escrito e com prazo determinado.',
+                    'Prazo mínimo de cinco anos, no contrato ou na soma dos contratos escritos seguidos.',
+                    'Exploração do mesmo ramo de atividade há pelo menos três anos seguidos.',
+                ]],
+                ['d', 'A ação renovatória tem prazo certo: deve ser proposta entre um ano e seis meses antes do fim do contrato. Quem administra a locação deve avisar o cliente com antecedência.'],
+            ],
+            perguntas: [
+                ['De quanto em quanto tempo o aluguel pode ser reajustado?', ['A cada 12 meses', 'A cada 3 meses', 'Sempre que o proprietário quiser'], 0],
+                ['O contrato residencial terminou e o inquilino continuou no imóvel por mais de 30 dias, sem oposição. O que acontece?', ['O contrato é cancelado automaticamente', 'O aluguel dobra de valor', 'A locação continua por prazo indeterminado'], 2],
+                ['Qual destes é requisito para a renovação da locação comercial?', ['Ter fiador com dois imóveis', 'Contrato escrito, com prazo determinado', 'Pagar o aluguel adiantado'], 1],
+            ],
+        },
+        {
+            n: 4, titulo: 'Inadimplência e despejo', arquivo: 'c11-aula4-inadimplencia-e-despejo', proxima: null,
+            topicos: ['Antes da Justiça', 'A ação de despejo', 'O que nunca fazer'],
+            cenas: [
+                { tipo: 'abertura', falas: [
+                    'Olá! Esta é a última aula do curso.',
+                    'O assunto é delicado: o atraso no aluguel. Vamos ver o que fazer antes de ir à Justiça, como funciona a ação de despejo, e o que nunca deve ser feito.',
+                ] },
+                { tipo: 'passos', titulo: 'Antes da Justiça', itens: [
+                    ['Contato rápido', 'Fale com o inquilino nos primeiros dias de atraso.'],
+                    ['Notificação', 'Registre a cobrança por escrito.'],
+                    ['Acordo', 'Um parcelamento pode resolver sem processo.'],
+                    ['Garantia', 'Avise o fiador ou acione o seguro, se houver.'],
+                ], falas: [
+                    'A maior parte dos atrasos se resolve sem processo. Siga quatro passos.',
+                    'Contato rápido: fale com o inquilino nos primeiros dias de atraso.',
+                    'Notificação: registre a cobrança por escrito.',
+                    'Acordo: um parcelamento pode resolver, sem processo.',
+                    'E garantia: avise o fiador, ou acione o seguro, se houver.',
+                ] },
+                { tipo: 'destaque', titulo: 'A ação de despejo', rotulo: 'Depois de citado, o inquilino tem', grande: '15 dias', sub: 'para pagar tudo e manter a locação', icones: ['gavel', 'banknote', 'door-open'],
+                    itens: ['O despejo é pedido ao juiz, por advogado.', 'Pagando a dívida no prazo, o contrato continua.', 'Sem pagamento, o juiz determina a desocupação.'],
+                    falas: [
+                        'Se não houver acordo, o caminho é a ação de despejo por falta de pagamento.',
+                        'O despejo é pedido ao juiz, por um advogado.',
+                        'Depois de citado, o inquilino tem quinze dias para pagar toda a dívida. Pagando no prazo, o contrato continua.',
+                        'Sem pagamento, o juiz determina a desocupação do imóvel.',
+                    ] },
+                { tipo: 'cartoes', titulo: 'O que nunca fazer', itens: [
+                    ['lock', 'Trocar a fechadura', 'Impedir a entrada do inquilino é ilegal.'],
+                    ['zap-off', 'Cortar água ou luz', 'O serviço não pode ser usado como forma de pressão.'],
+                    ['package-x', 'Retirar os pertences', 'Só um oficial de Justiça pode cumprir o despejo.'],
+                ], nota: 'Fazer justiça com as próprias mãos é crime', falas: [
+                    'E atenção para o que nunca deve ser feito.',
+                    'Trocar a fechadura. Impedir a entrada do inquilino é ilegal.',
+                    'Cortar a água, ou a luz. O serviço não pode ser usado como forma de pressão.',
+                    'E retirar os pertences do inquilino. Só um oficial de Justiça pode cumprir o despejo.',
+                    'Fazer justiça com as próprias mãos é crime. Oriente sempre o proprietário a seguir o caminho legal.',
+                ] },
+                { tipo: 'resumo', titulo: 'Para resumir', itens: [
+                    ['Primeiro', 'Contato, notificação e acordo.'],
+                    ['Despejo', 'Pedido ao juiz, por advogado.'],
+                    ['15 dias', 'Para o inquilino pagar e manter o contrato.'],
+                    ['Nunca', 'Trocar fechadura ou cortar serviços.'],
+                ], falas: [
+                    'Para resumir: aja rápido, registre por escrito, e tente o acordo. Sem acordo, o caminho é a ação de despejo.',
+                    'O inquilino tem quinze dias para pagar. E nunca se faz justiça com as próprias mãos.',
+                    'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Parabéns por concluir o curso!',
+                ] },
+            ],
+            pdf: [
+                ['h', '1. Antes da Justiça'],
+                ['p', 'Quanto mais cedo a cobrança começa, maior a chance de acordo. Quem administra a locação deve ter uma rotina para os atrasos:'],
+                ['l', [
+                    'Contato com o inquilino nos primeiros dias de atraso.',
+                    'Notificação por escrito, com o valor atualizado e o prazo para pagamento.',
+                    'Proposta de acordo, registrada por escrito e assinada.',
+                    'Aviso ao fiador ou à seguradora, conforme a garantia do contrato.',
+                ]],
+                ['p', 'A multa e os juros pelo atraso são os previstos no contrato.'],
+                ['h', '2. A ação de despejo por falta de pagamento'],
+                ['t', ['Etapa', 'O que acontece'], [
+                    ['Pedido', 'O proprietário, por advogado, pede ao juiz o despejo e a cobrança dos valores (Lei 8.245/91, arts. 9º, III, e 62).'],
+                    ['Citação', 'O inquilino é chamado ao processo.'],
+                    ['15 dias', 'O inquilino pode pagar toda a dívida atualizada e evitar a rescisão do contrato (art. 62, II).'],
+                    ['Sentença', 'Sem pagamento, o juiz decreta o despejo e fixa o prazo para a desocupação.'],
+                    ['Desocupação', 'Se o inquilino não sair, o despejo é cumprido por oficial de Justiça.'],
+                ], [0.2, 0.8]],
+                ['p', 'O pagamento em 15 dias para manter a locação não é admitido se o inquilino já usou esse direito nos 24 meses anteriores (art. 62, parágrafo único).'],
+                ['p', 'Quando o contrato não tem nenhuma garantia, a lei permite pedir uma liminar para desocupação em 15 dias, mediante caução de três meses de aluguel (art. 59, § 1º, IX).'],
+                ['h', '3. O que nunca fazer'],
+                ['l', [
+                    'Trocar a fechadura ou impedir a entrada do inquilino.',
+                    'Cortar a água, a luz ou o gás.',
+                    'Retirar os pertences do inquilino do imóvel.',
+                    'Expor o inquilino a constrangimento na cobrança.',
+                ]],
+                ['d', 'Retomar o imóvel por conta própria é fazer justiça com as próprias mãos, o que é crime (Código Penal, art. 345). O despejo só pode ser cumprido por ordem do juiz.'],
+            ],
+            perguntas: [
+                ['Qual é o primeiro passo diante de um atraso no aluguel?', ['Trocar a fechadura do imóvel', 'Entrar em contato com o inquilino e registrar a cobrança', 'Cortar a água e a luz'], 1],
+                ['Na ação de despejo por falta de pagamento, qual é o prazo para o inquilino pagar a dívida e manter a locação?', ['15 dias, contados da citação', '6 meses', '1 dia'], 0],
+                ['Quem pode cumprir o despejo, se o inquilino não sair do imóvel?', ['O proprietário, com um chaveiro', 'O corretor responsável', 'O oficial de Justiça, por ordem do juiz'], 2],
+            ],
+        },
+    ],
+};

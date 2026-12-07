@@ -15,7 +15,7 @@
 
 const DADOS_CHAVE = 'ead-dados';
 // Muda quando os dados de exemplo ou o formato mudam: dados guardados de outra versão são descartados.
-const DADOS_VERSAO = 'v2-2026-12-04d';
+const DADOS_VERSAO = 'v2-2026-12-07a';
 const SESSAO_CHAVE = 'ead-sessao';
 
 // Listas e objetos guardados. Os nomes são os de dados.js e utilitarios.js; o conteúdo é trocado no lugar
