@@ -1,24 +1,24 @@
-// Curso c4: Marketing Digital para Corretores. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
+// Curso c4: Marketing Digital Imobiliário. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
 // Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
 'use strict';
 
 module.exports = {
-    id: 'c4', curso: 'Marketing Digital para Corretores', voz: 'thalita', icone: 'megaphone', total: 4,
+    id: 'c4', curso: 'Marketing Digital Imobiliário', voz: 'francisca', icone: 'megaphone', total: 4,
     aulas: [
         {
             n: 1, titulo: 'Funil de Vendas Digital', arquivo: 'c4-aula1-funil-de-vendas-digital', proxima: 'Instagram para Corretores',
             topicos: ['O que é o funil', 'As três etapas', 'O caminho de um contato'],
             cenas: [
                 { tipo: 'abertura', falas: [
-                    'Olá! Boas-vindas ao curso de Marketing Digital para Corretores.',
+                    'Olá! Boas-vindas ao curso de Marketing Digital Imobiliário.',
                     'Nesta primeira aula, você vai conhecer o funil de vendas: o caminho que uma pessoa percorre, desde o primeiro contato com o seu anúncio, até a assinatura do contrato.',
                 ] },
                 { tipo: 'destaque', titulo: 'O que é o funil', rotulo: 'Muitos entram, poucos chegam ao fim', grande: 'Funil', sub: 'O caminho do interessado até a compra', icones: ['users', 'message-circle', 'handshake'],
                     itens: ['Muita gente vê o seu anúncio.', 'Uma parte entra em contato e conversa com você.', 'Poucos fecham negócio. E isso é normal.'],
                     falas: [
-                        'Imagine um funil de cozinha: largo em cima, e estreito embaixo.',
+                        'Imagine um funil de cozinha: largo em cima e estreito embaixo.',
                         'Em cima, entra muita gente: são as pessoas que viram o seu anúncio.',
-                        'No meio, fica uma parte delas: quem entrou em contato, e está conversando com você.',
+                        'No meio, fica uma parte delas: quem entrou em contato e está conversando com você.',
                         'E embaixo, saem poucos: os que fecham negócio. Isso é normal. O seu trabalho é cuidar bem de cada etapa.',
                     ] },
                 { tipo: 'cartoes', titulo: 'As três etapas', itens: [
@@ -28,7 +28,7 @@ module.exports = {
                 ], nota: 'Quem pede informação é chamado de lead: um contato interessado', falas: [
                     'O funil tem três etapas.',
                     'No topo, o objetivo é atrair. Anúncios, redes sociais e portais fazem as pessoas conhecerem o imóvel.',
-                    'No meio, o objetivo é conversar. Você responde rápido, entende o que a pessoa procura, e agenda a visita.',
+                    'No meio, o objetivo é conversar. Você responde rápido, entende o que a pessoa procura e agenda a visita.',
                     'E no fundo, o objetivo é fechar: visita, proposta e negociação, até a assinatura.',
                     'Um detalhe: a pessoa que pede informação é chamada de lead. É um contato interessado.',
                 ] },
@@ -89,7 +89,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Nesta aula, vamos falar do Instagram.',
-                    'Você vai ver como montar um perfil profissional, o que vale a pena publicar, e por que a constância importa mais do que a perfeição.',
+                    'Você vai ver como montar um perfil profissional, o que vale a pena publicar e por que a constância importa mais do que a perfeição.',
                 ] },
                 { tipo: 'passos', titulo: 'O perfil profissional', itens: [
                     ['Foto e nome claros', 'Seu rosto, seu nome e a palavra "corretor" ajudam a ser encontrado.'],
@@ -99,9 +99,9 @@ module.exports = {
                 ], falas: [
                     'O perfil é o seu cartão de visita. Veja o que não pode faltar.',
                     'Primeiro: foto e nome claros. O seu rosto, o seu nome e a palavra "corretor", ajudam as pessoas a encontrar você.',
-                    'Segundo: uma bio que explica. Diga a região, e o tipo de imóvel com que você trabalha.',
-                    'Terceiro: o número do CRECI. Ele passa confiança, e deve aparecer na sua publicidade.',
-                    'E quarto: um botão de contato. Com um toque, a pessoa chama no WhatsApp, ou liga.',
+                    'Segundo: uma bio que explica. Diga a região e o tipo de imóvel com que você trabalha.',
+                    'Terceiro: o número do CRECI. Ele passa confiança e deve aparecer na sua publicidade.',
+                    'E quarto: um botão de contato. Com um toque, a pessoa chama no WhatsApp ou liga.',
                 ] },
                 { tipo: 'cartoes', titulo: 'O que publicar', itens: [
                     ['clapperboard', 'Vídeos curtos', 'Um passeio de um minuto pelo imóvel alcança quem ainda não segue você.'],
@@ -111,13 +111,13 @@ module.exports = {
                     'E o que publicar? Três formatos funcionam bem.',
                     'Os vídeos curtos: um passeio de um minuto pelo imóvel, alcança quem ainda não segue você.',
                     'O carrossel: várias fotos em sequência. Fachada, sala, cozinha, quartos e área externa.',
-                    'E os stories: o seu dia a dia, as visitas, e as respostas às dúvidas mais comuns.',
-                    'Mas nem tudo precisa ser imóvel. Dicas sobre o bairro, e sobre a compra, também atraem.',
+                    'E os stories: o seu dia a dia, as visitas e as respostas às dúvidas mais comuns.',
+                    'Mas nem tudo precisa ser imóvel. Dicas sobre o bairro e sobre a compra, também atraem.',
                 ] },
                 { tipo: 'destaque', titulo: 'Constância', rotulo: 'Melhor pouco e sempre', grande: '3x', sub: 'publicações por semana já fazem diferença',
                     itens: ['Escolha dias fixos para publicar.', 'Responda os comentários e as mensagens.', 'Só divulgue imóvel com autorização do proprietário.'],
                     falas: [
-                        'Agora, a constância. É melhor publicar pouco e sempre, do que muito de uma vez, e depois sumir.',
+                        'Agora, a constância. É melhor publicar pouco e sempre, do que muito de uma vez e depois sumir.',
                         'Escolha dias fixos. Três publicações por semana já fazem diferença.',
                         'Responda os comentários e as mensagens. É ali que a conversa começa.',
                         'E um cuidado importante: só divulgue um imóvel com a autorização do proprietário.',
@@ -171,7 +171,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Nesta aula, vamos falar dos anúncios pagos.',
-                    'Você vai ver onde anunciar, como montar um anúncio passo a passo, e os cuidados para não jogar dinheiro fora.',
+                    'Você vai ver onde anunciar, como montar um anúncio passo a passo e os cuidados para não jogar dinheiro fora.',
                 ] },
                 { tipo: 'comparar', titulo: 'Onde anunciar',
                     a: { nome: 'Redes sociais', icone: 'smartphone', itens: ['O anúncio aparece enquanto a pessoa navega.', 'Você escolhe o público: região, idade e interesses.', 'Bom para apresentar o imóvel a quem ainda não procurava.'] },
@@ -189,11 +189,11 @@ module.exports = {
                     ['Acompanhe', 'Veja o resultado e ajuste o que não funcionou.'],
                 ], falas: [
                     'Montar um anúncio tem cinco passos.',
-                    'Um: defina o objetivo. Para imóveis, o mais comum é receber mensagens, ou cadastros.',
-                    'Dois: escolha o público. A região onde a pessoa mora, ou quer morar, e a faixa de idade.',
-                    'Três: defina o orçamento. Comece com pouco por dia, e por poucos dias.',
-                    'Quatro: capriche na imagem. Uma boa foto, ou um vídeo, e um texto curto, com o principal.',
-                    'E cinco: acompanhe. Veja o resultado, e ajuste o que não funcionou.',
+                    'Um: defina o objetivo. Para imóveis, o mais comum é receber mensagens ou cadastros.',
+                    'Dois: escolha o público. A região onde a pessoa mora ou quer morar e a faixa de idade.',
+                    'Três: defina o orçamento. Comece com pouco por dia e por poucos dias.',
+                    'Quatro: capriche na imagem. Uma boa foto ou um vídeo e um texto curto, com o principal.',
+                    'E cinco: acompanhe. Veja o resultado e ajuste o que não funcionou.',
                 ] },
                 { tipo: 'cartoes', titulo: 'Cuidados', itens: [
                     ['file-check', 'Autorização', 'Só anuncie imóvel com autorização por escrito do proprietário.'],
@@ -202,7 +202,7 @@ module.exports = {
                 ], falas: [
                     'Antes de publicar, três cuidados.',
                     'Autorização: só anuncie um imóvel com a autorização por escrito do proprietário.',
-                    'Identificação: o anúncio deve trazer o seu nome, e o número do CRECI.',
+                    'Identificação: o anúncio deve trazer o seu nome e o número do CRECI.',
                     'E verdade: preço, metragem e fotos devem corresponder ao imóvel real.',
                 ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
@@ -211,8 +211,8 @@ module.exports = {
                     ['Cinco passos', 'Objetivo, público, orçamento, imagem e ajuste.'],
                     ['Cuidados', 'Autorização, CRECI e informação verdadeira.'],
                 ], falas: [
-                    'Para resumir: as redes sociais apresentam o imóvel, e os buscadores alcançam quem já procura.',
-                    'Comece com pouco, acompanhe, e ajuste. E anuncie sempre com autorização, com o seu CRECI, e com informação verdadeira.',
+                    'Para resumir: as redes sociais apresentam o imóvel e os buscadores alcançam quem já procura.',
+                    'Comece com pouco, acompanhe e ajuste. E anuncie sempre com autorização, com o seu CRECI e com informação verdadeira.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos aprender a medir os resultados. Até lá!',
                 ] },
             ],
@@ -254,7 +254,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Esta é a última aula do curso.',
-                    'Agora que você já sabe atrair contatos, vamos aprender a medir o resultado: quais números acompanhar, como fazer as contas, e o que fazer para melhorar.',
+                    'Agora que você já sabe atrair contatos, vamos aprender a medir o resultado: quais números acompanhar, como fazer as contas e o que fazer para melhorar.',
                 ] },
                 { tipo: 'tabela', titulo: 'Os números que importam', cab: ['Número', 'O que mostra'], larguras: [0.3, 0.7], linhas: [
                     ['Alcance', 'Quantas pessoas viram o anúncio'],
@@ -265,7 +265,7 @@ module.exports = {
                 ], falas: [
                     'São cinco números para acompanhar.',
                     'O alcance: quantas pessoas viram o anúncio.',
-                    'Os cliques: quantas se interessaram, e tocaram no anúncio.',
+                    'Os cliques: quantas se interessaram e tocaram no anúncio.',
                     'Os leads: quantas entraram em contato.',
                     'O custo por lead: quanto você gastou, dividido pelo número de leads.',
                     'E a conversão: de cada cem leads, quantos avançaram para a etapa seguinte.',
@@ -288,9 +288,9 @@ module.exports = {
                     ['calendar-check', 'Poucas visitas?', 'Responda mais rápido e ofereça horários.'],
                 ], falas: [
                     'Os números também mostram onde melhorar.',
-                    'Poucos cliques? O anúncio não está chamando atenção. Troque a foto, ou o texto.',
-                    'Muitos cliques, e poucos leads? Facilite o contato, e revise o público.',
-                    'Muitos leads, e poucas visitas? Responda mais rápido, e ofereça horários.',
+                    'Poucos cliques? O anúncio não está chamando atenção. Troque a foto ou o texto.',
+                    'Muitos cliques e poucos leads? Facilite o contato e revise o público.',
+                    'Muitos leads e poucas visitas? Responda mais rápido e ofereça horários.',
                 ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
                     ['Medir', 'Alcance, cliques, leads e vendas.'],
@@ -299,7 +299,7 @@ module.exports = {
                     ['Ajustar', 'Os números mostram onde melhorar.'],
                 ], falas: [
                     'Para resumir: o que não se mede, não se melhora. Acompanhe o alcance, os cliques, os leads e as vendas.',
-                    'Calcule o custo por lead, e a conversão de cada etapa. E use os números para ajustar.',
+                    'Calcule o custo por lead e a conversão de cada etapa. E use os números para ajustar.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Parabéns por concluir o curso!',
                 ] },
             ],

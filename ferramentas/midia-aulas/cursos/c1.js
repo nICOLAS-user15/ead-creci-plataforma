@@ -11,15 +11,15 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Bem-vindo à terceira aula.',
-                    'Hoje você vai perder o medo da {HP12C|HP doze cê}. Vamos ver como ela faz as contas, quais são as cinco teclas financeiras, e resolver um exemplo completo.',
+                    'Hoje você vai perder o medo da {HP12C|HP doze cê}. Vamos ver como ela faz as contas, quais são as cinco teclas financeiras e resolver um exemplo completo.',
                 ] },
                 { tipo: 'comparar', titulo: 'Um jeito diferente de calcular',
                     a: { nome: 'Calculadora comum', icone: 'calculator', itens: ['Você digita a conta na ordem em que fala.', 'Exemplo: 2 + 3 =', 'O resultado aparece ao apertar o igual.'] },
                     b: { nome: 'HP12C', icone: 'keyboard', itens: ['Primeiro os números, depois a operação.', 'Exemplo: 2 ENTER 3 +', 'Não existe tecla de igual.'] },
                     falas: [
                         'A primeira surpresa é o jeito de calcular.',
-                        'Na calculadora comum, você digita dois, mais, três, e aperta o igual.',
-                        'Na {HP12C|HP doze cê}, você digita primeiro os números, e só depois a operação: dois, {ENTER|ênter}, três, e mais. Ela não tem tecla de igual. Com um pouco de prática, fica até mais rápido.',
+                        'Na calculadora comum, você digita dois, mais, três e aperta o igual.',
+                        'Na {HP12C|HP doze cê}, você digita primeiro os números e só depois a operação: dois, {ENTER|ênter}, três e mais. Ela não tem tecla de igual. Com um pouco de prática, fica até mais rápido.',
                     ] },
                 { tipo: 'tabela', titulo: 'As cinco teclas financeiras', cab: ['Tecla', 'O que guarda', 'Exemplo'], larguras: [0.16, 0.44, 0.4], linhas: [
                     ['n', 'Número de períodos', '12 meses'],
@@ -33,7 +33,7 @@ module.exports = {
                     'A tecla {i|í} guarda a taxa de juros de cada período.',
                     '{PV|Pê vê} é o valor presente: quanto o dinheiro vale hoje.',
                     '{PMT|Pê eme tê} é o valor de cada parcela.',
-                    'E {FV|éfe vê} é o valor futuro. Você informa o que sabe, e a calculadora descobre o que falta.',
+                    'E {FV|éfe vê} é o valor futuro. Você informa o que sabe e a calculadora descobre o que falta.',
                 ] },
                 { tipo: 'passos', titulo: 'Exemplo: R$ 10.000 a 1% ao mês, por 12 meses', itens: [
                     ['f  CLX', 'Limpa a memória antes de começar.'],
@@ -43,10 +43,10 @@ module.exports = {
                     ['FV', 'O visor mostra 11.268,25.'],
                 ], falas: [
                     'Vamos ao exemplo. Você aplica dez mil reais, a um por cento ao mês, por doze meses. Quanto terá no final?',
-                    'Primeiro, limpe a memória: aperte {f|éfe}, e depois {CLX|cê éle xis}.',
-                    'Digite dez mil, aperte {CHS|cê agá ésse} para trocar o sinal, e depois {PV|pê vê}. O sinal fica negativo, porque o dinheiro está saindo do seu bolso.',
-                    'Digite um, e aperte {i|í}.',
-                    'Digite doze, e aperte {n|ene}.',
+                    'Primeiro, limpe a memória: aperte {f|éfe} e depois {CLX|cê éle xis}.',
+                    'Digite dez mil, aperte {CHS|cê agá ésse} para trocar o sinal e depois {PV|pê vê}. O sinal fica negativo, porque o dinheiro está saindo do seu bolso.',
+                    'Digite um e aperte {i|í}.',
+                    'Digite doze e aperte {n|ene}.',
                     'Agora, aperte {FV|éfe vê}. O visor mostra onze mil, duzentos e sessenta e oito reais e vinte e cinco centavos.',
                 ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
@@ -108,14 +108,14 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Esta é a última aula do curso.',
-                    'Todo cliente que financia um imóvel pergunta: tabela {SAC|sáqui} ou tabela {PRICE|práice}? Hoje você vai aprender a diferença, ver um exemplo com números, e saber orientar a escolha.',
+                    'Todo cliente que financia um imóvel pergunta: tabela {SAC|sáqui} ou tabela {PRICE|práice}? Hoje você vai aprender a diferença, ver um exemplo com números e saber orientar a escolha.',
                 ] },
                 { tipo: 'comparar', titulo: 'Como cada tabela funciona',
                     a: { nome: 'SAC', icone: 'trending-down', itens: ['A amortização é igual todo mês.', 'A parcela começa mais alta e vai caindo.', 'No total, paga-se menos juros.'] },
                     b: { nome: 'PRICE', icone: 'equal', itens: ['A parcela é igual todo mês.', 'Começa mais baixa que a do SAC.', 'No total, paga-se mais juros.'] },
                     falas: [
-                        'Toda parcela tem duas partes: os juros, e a amortização, que é o que realmente abate a dívida.',
-                        'No {SAC|sáqui}, a amortização é igual todo mês. Como a dívida cai mais rápido, os juros diminuem, e a parcela vai ficando menor.',
+                        'Toda parcela tem duas partes: os juros e a amortização, que é o que realmente abate a dívida.',
+                        'No {SAC|sáqui}, a amortização é igual todo mês. Como a dívida cai mais rápido, os juros diminuem e a parcela vai ficando menor.',
                         'Na {PRICE|práice}, a parcela é que é igual todo mês. Ela começa mais baixa, mas, no começo, quase tudo é juro. No total, paga-se mais.',
                     ] },
                 { tipo: 'tabela', titulo: 'R$ 120 mil em 120 meses, a 1% ao mês', cab: ['', 'SAC', 'PRICE'], larguras: [0.36, 0.32, 0.32], linhas: [
@@ -136,9 +136,9 @@ module.exports = {
                     ['search-check', 'Compare sempre', 'Peça as duas simulações ao banco e olhe o custo total.'],
                 ], falas: [
                     'E qual é a melhor? Depende do cliente.',
-                    'O {SAC|sáqui} serve para quem consegue pagar mais no começo, e quer gastar menos no total.',
-                    'A {PRICE|práice} serve para quem precisa de uma parcela menor agora, ou prefere parcelas sempre iguais.',
-                    'Em qualquer caso, peça ao banco as duas simulações, e compare o custo total.',
+                    'O {SAC|sáqui} serve para quem consegue pagar mais no começo e quer gastar menos no total.',
+                    'A {PRICE|práice} serve para quem precisa de uma parcela menor agora ou prefere parcelas sempre iguais.',
+                    'Em qualquer caso, peça ao banco as duas simulações e compare o custo total.',
                 ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
                     ['SAC', 'Amortização constante e parcelas que diminuem.'],
@@ -147,7 +147,7 @@ module.exports = {
                 ], falas: [
                     'Para resumir: no {SAC|sáqui}, a parcela começa maior e diminui. Na {PRICE|práice}, ela é sempre igual.',
                     'No mesmo prazo e na mesma taxa, o {SAC|sáqui} paga menos juros.',
-                    'Responda o exercício desta aula, e consulte o material de apoio, logo abaixo do vídeo. Esta foi a última aula do curso. Parabéns por chegar até aqui!',
+                    'Responda o exercício desta aula e consulte o material de apoio, logo abaixo do vídeo. Esta foi a última aula do curso. Parabéns por chegar até aqui!',
                 ] },
             ],
             pdf: [

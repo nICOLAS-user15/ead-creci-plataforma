@@ -11,7 +11,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Seja bem-vindo ao curso de Fotografia de Imóveis com Smartphone.',
-                    'Uma boa foto faz o cliente parar no seu anúncio. Nesta aula, você vai aprender a preparar o ambiente, a posicionar o celular, e a usar a regra dos terços.',
+                    'Uma boa foto faz o cliente parar no seu anúncio. Nesta aula, você vai aprender a preparar o ambiente, a posicionar o celular e a usar a regra dos terços.',
                 ] },
                 { tipo: 'passos', titulo: 'Antes de fotografar', itens: [
                     ['Arrume o ambiente', 'Tire objetos pessoais, fios e o que estiver sobrando.'],
@@ -19,7 +19,7 @@ module.exports = {
                     ['Ligue a grade da câmera', 'Ela ajuda a alinhar a foto.'],
                 ], falas: [
                     'Antes de tirar a primeira foto, faça três coisas.',
-                    'Arrume o ambiente: tire objetos pessoais, fios, e tudo o que estiver sobrando.',
+                    'Arrume o ambiente: tire objetos pessoais, fios e tudo o que estiver sobrando.',
                     'Limpe a lente do celular. Parece bobagem, mas é a causa mais comum de foto embaçada.',
                     'E ligue a grade da câmera, nas configurações. Ela vai ajudar você a alinhar a foto.',
                 ] },
@@ -39,16 +39,16 @@ module.exports = {
                     itens: ['A grade tem duas linhas na horizontal e duas na vertical.', 'Ponha o destaque do ambiente sobre uma das linhas.', 'A foto fica mais equilibrada do que com tudo no centro.'],
                     falas: [
                         'Lembra da grade que você ligou? Ela divide a tela em nove partes.',
-                        'São duas linhas na horizontal, e duas na vertical.',
+                        'São duas linhas na horizontal e duas na vertical.',
                         'Coloque o que mais importa no ambiente, como a janela ou a bancada, sobre uma dessas linhas.',
-                        'A foto fica mais equilibrada, e mais agradável do que com tudo no centro.',
+                        'A foto fica mais equilibrada e mais agradável do que com tudo no centro.',
                     ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
                     ['Prepare', 'Ambiente arrumado e lente limpa.'],
                     ['Posicione', 'Celular deitado, reto e na altura do peito.'],
                     ['Componha', 'Use a grade e a regra dos terços.'],
                 ], falas: [
-                    'Para resumir: prepare o ambiente e limpe a lente. Fotografe com o celular deitado, reto, e na altura do peito.',
+                    'Para resumir: prepare o ambiente e limpe a lente. Fotografe com o celular deitado, reto e na altura do peito.',
                     'E use a grade para compor a foto.',
                     'O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos falar de iluminação natural. Até lá!',
                 ] },
@@ -89,7 +89,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Vamos para a segunda aula.',
-                    'A luz é o que mais muda uma foto. Hoje você vai ver qual é a melhor hora para fotografar, como usar a luz da janela, e os erros mais comuns.',
+                    'A luz é o que mais muda uma foto. Hoje você vai ver qual é a melhor hora para fotografar, como usar a luz da janela e os erros mais comuns.',
                 ] },
                 { tipo: 'cartoes', titulo: 'A melhor hora', itens: [
                     ['sun', 'De dia', 'Prefira o meio da manhã ou o meio da tarde.'],
@@ -106,8 +106,8 @@ module.exports = {
                     b: { nome: 'Evite', icone: 'thumbs-down', itens: ['Fotografar de frente para a janela: o cômodo fica escuro.', 'Usar o flash: ele achata a foto e cria reflexos.'] },
                     falas: [
                         'A posição da janela faz toda a diferença.',
-                        'Fique de costas, ou de lado, para a janela. Assim, a luz ilumina o ambiente à sua frente. Se a janela precisar aparecer, ligue o modo {HDR|agá dê érre}, que equilibra o claro e o escuro.',
-                        'Evite fotografar de frente para a janela, porque o cômodo fica escuro. E não use o flash: ele achata a foto, e cria reflexos.',
+                        'Fique de costas ou de lado, para a janela. Assim, a luz ilumina o ambiente à sua frente. Se a janela precisar aparecer, ligue o modo {HDR|agá dê érre}, que equilibra o claro e o escuro.',
+                        'Evite fotografar de frente para a janela, porque o cômodo fica escuro. E não use o flash: ele achata a foto e cria reflexos.',
                     ] },
                 { tipo: 'passos', titulo: 'Se a foto ficou escura', itens: [
                     ['Toque na parte escura da tela', 'O celular ajusta a luz para aquele ponto.'],
@@ -116,8 +116,8 @@ module.exports = {
                 ], falas: [
                     'E se, mesmo assim, a foto ficar escura?',
                     'Toque na parte escura da tela. O celular ajusta a luz para aquele ponto.',
-                    'Depois, deslize o dedo para cima, e a foto vai clareando.',
-                    'E apoie o celular num móvel, ou use um tripé. Com pouca luz, qualquer tremida borra a foto.',
+                    'Depois, deslize o dedo para cima e a foto vai clareando.',
+                    'E apoie o celular num móvel ou use um tripé. Com pouca luz, qualquer tremida borra a foto.',
                 ] },
                 { tipo: 'resumo', titulo: 'Para resumir', itens: [
                     ['Hora', 'De dia, com tudo aberto e as luzes acesas.'],
@@ -125,7 +125,7 @@ module.exports = {
                     ['Sem flash', 'Use o HDR e ajuste a luz na tela.'],
                 ], falas: [
                     'Para resumir: fotografe de dia, com tudo aberto. Fique de costas ou de lado para a janela.',
-                    'Esqueça o flash, e ajuste a luz tocando na tela.',
+                    'Esqueça o flash e ajuste a luz tocando na tela.',
                     'Agora é com você: responda o exercício desta aula. O material de apoio está logo abaixo do vídeo. Na próxima aula: edição com aplicativos gratuitos. Até lá!',
                 ] },
             ],
@@ -170,7 +170,7 @@ module.exports = {
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Esta é a última aula do curso.',
-                    'A edição dá o acabamento na foto. Hoje você vai ver os ajustes que valem a pena, o limite entre melhorar e enganar, e o que conferir antes de publicar.',
+                    'A edição dá o acabamento na foto. Hoje você vai ver os ajustes que valem a pena, o limite entre melhorar e enganar e o que conferir antes de publicar.',
                 ] },
                 { tipo: 'passos', titulo: 'Quatro ajustes que resolvem', itens: [
                     ['Endireitar', 'Deixe as paredes e o horizonte retos.'],
@@ -182,19 +182,19 @@ module.exports = {
                         'Quatro ajustes resolvem quase todas as fotos.',
                         'Endireitar: deixe as paredes e o horizonte retos.',
                         'Cortar: tire as sobras das bordas.',
-                        'Clarear: aumente um pouco o brilho, e levante as sombras.',
+                        'Clarear: aumente um pouco o brilho e levante as sombras.',
                         'E ajustar a cor, para corrigir aquele tom amarelado ou azulado.',
-                        'Tudo isso dá para fazer no editor do próprio celular, ou em aplicativos gratuitos, como o {Snapseed|isnépi síd}.',
+                        'Tudo isso dá para fazer no editor do próprio celular ou em aplicativos gratuitos, como o {Snapseed|isnépi síd}.',
                     ] },
                 { tipo: 'comparar', titulo: 'Melhorar não é enganar',
                     a: { nome: 'Pode', icone: 'check', itens: ['Corrigir a luz e a cor.', 'Endireitar e cortar a foto.', 'Deixar a foto parecida com o que o olho vê.'] },
                     b: { nome: 'Não pode', icone: 'x', itens: ['Apagar defeitos do imóvel, como rachaduras e infiltrações.', 'Mudar a vista da janela ou aumentar os cômodos.'] },
                     nota: 'A foto precisa mostrar o imóvel como ele é',
                     falas: [
-                        'Mas existe um limite, e ele é importante.',
+                        'Mas existe um limite e ele é importante.',
                         'Você pode corrigir a luz e a cor, endireitar e cortar. O objetivo é deixar a foto parecida com o que o olho vê.',
                         'O que não pode é apagar defeitos do imóvel, como rachaduras e infiltrações, nem mudar a vista da janela.',
-                        'A foto precisa mostrar o imóvel como ele é. Anúncio que engana gera reclamação, e pode virar problema com o cliente e com o {CRECI|créci}.',
+                        'A foto precisa mostrar o imóvel como ele é. Anúncio que engana gera reclamação e pode virar problema com o cliente e com o {CRECI|créci}.',
                     ] },
                 { tipo: 'cartoes', titulo: 'Antes de publicar', itens: [
                     ['list-ordered', 'Ordem', 'Comece pela melhor foto: fachada ou sala.'],
@@ -213,7 +213,7 @@ module.exports = {
                 ], falas: [
                     'Para resumir: quatro ajustes simples dão o acabamento. Melhore a foto, mas nunca esconda os defeitos do imóvel.',
                     'E confira tudo antes de publicar.',
-                    'Responda o exercício desta aula, e consulte o material de apoio, logo abaixo do vídeo. Esta foi a última aula do curso. Parabéns, e boas fotos!',
+                    'Responda o exercício desta aula e consulte o material de apoio, logo abaixo do vídeo. Esta foi a última aula do curso. Parabéns e boas fotos!',
                 ] },
             ],
             pdf: [

@@ -564,14 +564,17 @@
         check('transcrição da Aula 2 com os 41 trechos do vídeo', $$('.transcript-cue').length === 41 && /juros sobre juros/.test($('.transcript').textContent));
         check('PDF de apoio da Aula 2 abre a partir da pasta midia', !!$('a.file-pill[href="midia/aula2-juros-simples-e-compostos.pdf"]'));
         check('exercício da Aula 2 pergunta sobre juros', aula2.questions.length === 3 && aula2.questions.every(q => /juros/i.test(q.q)), JSON.stringify(aula2.questions.map(q => q.q)));
-        videoProgress({ currentTime: 93.4 });
-        check('assistir guarda a posição e destaca o trecho da transcrição', VIDEO_POS[videoPosKey('c1', 'l2')] === 93 && /6 meses/.test($('.transcript-cue.current')?.textContent || ''), $('.transcript-cue.current')?.textContent);
+        videoProgress({ currentTime: 91.4 });
+        check('assistir guarda a posição e destaca o trecho da transcrição', VIDEO_POS[videoPosKey('c1', 'l2')] === 91 && /6 meses/.test($('.transcript-cue.current')?.textContent || ''), $('.transcript-cue.current')?.textContent);
         restartVideo();
         check('"Começar do início" no vídeo de verdade zera a posição', VIDEO_POS[videoPosKey('c1', 'l2')] === 0 && !$('#resume-note'));
         closeModal();
         check('a posição do vídeo é de cada pessoa', videoPosKey('c1', 'l2') === 'monteiro.lobato|c1|l2' && VIDEO_POS['ana.costa|c1|l2'] === undefined);
 
-        // Vídeo simulado (aula sem vídeo enviado): toca, continua de onde parou e mostra legendas. Aula 3 de Matemática Financeira.
+        // Vídeo simulado (aula sem vídeo enviado): toca, continua de onde parou e mostra legendas.
+        // Todas as aulas dos cursos nacionais têm vídeo de verdade: o da Aula 3 de Matemática Financeira é tirado só durante este teste.
+        const aula3 = courseById('c1').lessons[2], aula3Real = { video: aula3.video, duration: aula3.duration, captions: aula3.captions };
+        delete aula3.video; aula3.duration = '35min';
         courseById('c1').lessons[2].captions = { name: 'teste.vtt', cues: [{ ini: 0, fim: 300, texto: 'Conhecendo a HP12C' }, { ini: 300, fim: 600, texto: 'A tecla CHS troca o sinal' }, { ini: 600, fim: 2100, texto: 'A tecla FV calcula o valor futuro' }] };
         VIDEO_POS[videoPosKey('c1', 'l3')] = 720;
         openClassroom('c1', true); openLesson(2);
@@ -593,7 +596,8 @@
         restartVideo();
         check('"Começar do início" zera a posição', VIDEO_POS[videoPosKey('c1', 'l3')] === 0 && !$('#resume-note') && $('#mock-time').textContent === '00:00');
         closeModal();
-        courseById('c1').lessons[2].captions = null;
+        Object.assign(aula3, aula3Real);
+        delete VIDEO_POS[videoPosKey('c1', 'l3')];
 
         // Avaliação do curso pelo aluno
         switchView('meus-cursos');
