@@ -1,0 +1,341 @@
+// Curso c4: Marketing Digital para Corretores. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
+// Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
+'use strict';
+
+module.exports = {
+    id: 'c4', curso: 'Marketing Digital para Corretores', voz: 'thalita', icone: 'megaphone', total: 4,
+    aulas: [
+        {
+            n: 1, titulo: 'Funil de Vendas Digital', arquivo: 'c4-aula1-funil-de-vendas-digital', proxima: 'Instagram para Corretores',
+            topicos: ['O que é o funil', 'As três etapas', 'O caminho de um contato'],
+            cenas: [
+                { tipo: 'abertura', falas: [
+                    'Olá! Boas-vindas ao curso de Marketing Digital para Corretores.',
+                    'Nesta primeira aula, você vai conhecer o funil de vendas: o caminho que uma pessoa percorre, desde o primeiro contato com o seu anúncio, até a assinatura do contrato.',
+                ] },
+                { tipo: 'destaque', titulo: 'O que é o funil', rotulo: 'Muitos entram, poucos chegam ao fim', grande: 'Funil', sub: 'O caminho do interessado até a compra', icones: ['users', 'message-circle', 'handshake'],
+                    itens: ['Muita gente vê o seu anúncio.', 'Uma parte entra em contato e conversa com você.', 'Poucos fecham negócio. E isso é normal.'],
+                    falas: [
+                        'Imagine um funil de cozinha: largo em cima, e estreito embaixo.',
+                        'Em cima, entra muita gente: são as pessoas que viram o seu anúncio.',
+                        'No meio, fica uma parte delas: quem entrou em contato, e está conversando com você.',
+                        'E embaixo, saem poucos: os que fecham negócio. Isso é normal. O seu trabalho é cuidar bem de cada etapa.',
+                    ] },
+                { tipo: 'cartoes', titulo: 'As três etapas', itens: [
+                    ['megaphone', 'Topo: atrair', 'Anúncios, redes sociais e portais fazem as pessoas conhecerem o imóvel.'],
+                    ['message-circle', 'Meio: conversar', 'Você responde rápido, entende o que a pessoa procura e agenda a visita.'],
+                    ['handshake', 'Fundo: fechar', 'Visita, proposta e negociação, até a assinatura do contrato.'],
+                ], nota: 'Quem pede informação é chamado de lead: um contato interessado', falas: [
+                    'O funil tem três etapas.',
+                    'No topo, o objetivo é atrair. Anúncios, redes sociais e portais fazem as pessoas conhecerem o imóvel.',
+                    'No meio, o objetivo é conversar. Você responde rápido, entende o que a pessoa procura, e agenda a visita.',
+                    'E no fundo, o objetivo é fechar: visita, proposta e negociação, até a assinatura.',
+                    'Um detalhe: a pessoa que pede informação é chamada de lead. É um contato interessado.',
+                ] },
+                { tipo: 'passos', titulo: 'O caminho de um contato', itens: [
+                    ['Viu o anúncio', 'A pessoa encontra o imóvel na rede social ou no portal.'],
+                    ['Pediu informação', 'Ela manda mensagem. Agora, é um lead.'],
+                    ['Recebeu resposta rápida', 'Quanto antes você responde, maior a chance de conversa.'],
+                    ['Visitou o imóvel', 'A visita é o momento de tirar as dúvidas.'],
+                    ['Fez a proposta', 'Com tudo claro, a negociação começa.'],
+                ], falas: [
+                    'Veja o caminho de um contato, do começo ao fim.',
+                    'Primeiro, a pessoa vê o anúncio, na rede social ou no portal.',
+                    'Depois, ela pede informação. A partir daí, é um lead.',
+                    'Em seguida, vem a sua resposta. E quanto mais rápida, maior a chance de a conversa continuar.',
+                    'Aí vem a visita, que é o momento de tirar as dúvidas.',
+                    'E, por fim, a proposta. Com tudo claro, a negociação começa.',
+                ] },
+                { tipo: 'resumo', titulo: 'Para resumir', itens: [
+                    ['Funil', 'Muitos entram, poucos fecham.'],
+                    ['Topo', 'Atrair com anúncios e conteúdo.'],
+                    ['Meio', 'Responder rápido e agendar a visita.'],
+                    ['Fundo', 'Visita, proposta e contrato.'],
+                ], falas: [
+                    'Para resumir: o funil mostra o caminho do interessado. No topo, você atrai. No meio, conversa. E no fundo, fecha.',
+                    'Saber em que etapa cada contato está, ajuda a decidir o próximo passo.',
+                    'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos falar do Instagram. Até lá!',
+                ] },
+            ],
+            pdf: [
+                ['h', '1. O que é o funil de vendas'],
+                ['p', 'O funil de vendas é uma forma de enxergar o caminho que uma pessoa percorre desde o primeiro contato com o seu anúncio até o fechamento do negócio. Ele tem o formato de um funil porque muitas pessoas entram no começo e poucas chegam ao fim.'],
+                ['h', '2. As três etapas'],
+                ['t', ['Etapa', 'Objetivo', 'O que você faz'], [
+                    ['Topo', 'Atrair', 'Anúncios, publicações nas redes sociais e imóveis nos portais.'],
+                    ['Meio', 'Conversar', 'Responder rápido, entender o que a pessoa procura e agendar a visita.'],
+                    ['Fundo', 'Fechar', 'Visita, proposta, negociação e contrato.'],
+                ], [0.16, 0.2, 0.64]],
+                ['d', 'Lead é a pessoa que demonstrou interesse e deixou um contato: mandou mensagem, preencheu um formulário ou ligou.'],
+                ['h', '3. O caminho de um contato'],
+                ['l', ['Vê o anúncio na rede social ou no portal.', 'Pede informação e se torna um lead.', 'Recebe a sua resposta.', 'Visita o imóvel.', 'Faz a proposta.']],
+                ['h', '4. Boas práticas'],
+                ['l', [
+                    'Responda o quanto antes: o interesse esfria rápido.',
+                    'Anote em que etapa cada contato está (uma planilha simples já resolve).',
+                    'Não desista no primeiro silêncio: volte a falar com o contato alguns dias depois.',
+                    'Perder contatos pelo caminho é normal. O importante é saber em qual etapa você mais perde.',
+                ]],
+            ],
+            perguntas: [
+                ['Por que o caminho do cliente é comparado a um funil?', ['Porque muitas pessoas entram no começo e poucas chegam ao fim', 'Porque todos os contatos fecham negócio', 'Porque o anúncio só aparece para poucas pessoas'], 0],
+                ['O que é um lead?', ['Um imóvel anunciado no portal', 'Uma pessoa que demonstrou interesse e deixou um contato', 'Um contrato já assinado'], 1],
+                ['Qual é o objetivo da etapa do meio do funil?', ['Publicar o anúncio', 'Assinar o contrato', 'Conversar, entender o que a pessoa procura e agendar a visita'], 2],
+            ],
+        },
+        {
+            n: 2, titulo: 'Instagram para Corretores', arquivo: 'c4-aula2-instagram-para-corretores', proxima: 'Anúncios Pagos',
+            topicos: ['O perfil profissional', 'O que publicar', 'Constância'],
+            cenas: [
+                { tipo: 'abertura', falas: [
+                    'Olá! Nesta aula, vamos falar do Instagram.',
+                    'Você vai ver como montar um perfil profissional, o que vale a pena publicar, e por que a constância importa mais do que a perfeição.',
+                ] },
+                { tipo: 'passos', titulo: 'O perfil profissional', itens: [
+                    ['Foto e nome claros', 'Seu rosto, seu nome e a palavra "corretor" ajudam a ser encontrado.'],
+                    ['Bio que explica', 'Diga a região e o tipo de imóvel com que você trabalha.'],
+                    ['Número do CRECI', 'Mostre a sua inscrição: ela passa confiança e é exigida na publicidade.'],
+                    ['Botão de contato', 'Um toque para chamar no WhatsApp ou ligar.'],
+                ], falas: [
+                    'O perfil é o seu cartão de visita. Veja o que não pode faltar.',
+                    'Primeiro: foto e nome claros. O seu rosto, o seu nome e a palavra "corretor", ajudam as pessoas a encontrar você.',
+                    'Segundo: uma bio que explica. Diga a região, e o tipo de imóvel com que você trabalha.',
+                    'Terceiro: o número do CRECI. Ele passa confiança, e deve aparecer na sua publicidade.',
+                    'E quarto: um botão de contato. Com um toque, a pessoa chama no WhatsApp, ou liga.',
+                ] },
+                { tipo: 'cartoes', titulo: 'O que publicar', itens: [
+                    ['clapperboard', 'Vídeos curtos', 'Um passeio de um minuto pelo imóvel alcança quem ainda não segue você.'],
+                    ['images', 'Carrossel', 'Várias fotos em sequência: fachada, sala, cozinha, quartos e área externa.'],
+                    ['circle-play', 'Stories', 'O dia a dia: visitas, bastidores e respostas às dúvidas mais comuns.'],
+                ], nota: 'Nem tudo é imóvel: dicas sobre o bairro e sobre a compra também atraem', falas: [
+                    'E o que publicar? Três formatos funcionam bem.',
+                    'Os vídeos curtos: um passeio de um minuto pelo imóvel, alcança quem ainda não segue você.',
+                    'O carrossel: várias fotos em sequência. Fachada, sala, cozinha, quartos e área externa.',
+                    'E os stories: o seu dia a dia, as visitas, e as respostas às dúvidas mais comuns.',
+                    'Mas nem tudo precisa ser imóvel. Dicas sobre o bairro, e sobre a compra, também atraem.',
+                ] },
+                { tipo: 'destaque', titulo: 'Constância', rotulo: 'Melhor pouco e sempre', grande: '3x', sub: 'publicações por semana já fazem diferença',
+                    itens: ['Escolha dias fixos para publicar.', 'Responda os comentários e as mensagens.', 'Só divulgue imóvel com autorização do proprietário.'],
+                    falas: [
+                        'Agora, a constância. É melhor publicar pouco e sempre, do que muito de uma vez, e depois sumir.',
+                        'Escolha dias fixos. Três publicações por semana já fazem diferença.',
+                        'Responda os comentários e as mensagens. É ali que a conversa começa.',
+                        'E um cuidado importante: só divulgue um imóvel com a autorização do proprietário.',
+                    ] },
+                { tipo: 'resumo', titulo: 'Para resumir', itens: [
+                    ['Perfil', 'Foto, bio, CRECI e botão de contato.'],
+                    ['Conteúdo', 'Vídeos curtos, carrossel e stories.'],
+                    ['Constância', 'Pouco e sempre, em dias fixos.'],
+                ], falas: [
+                    'Para resumir: um perfil claro, com o seu CRECI e um botão de contato. Conteúdo variado, em vídeos, fotos e stories.',
+                    'E constância: pouco e sempre.',
+                    'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, o assunto são os anúncios pagos. Até lá!',
+                ] },
+            ],
+            pdf: [
+                ['h', '1. Por que o Instagram'],
+                ['p', 'Imóvel é um produto visual, e o Instagram é uma rede feita de fotos e vídeos. Um perfil bem cuidado funciona como uma vitrine aberta o dia todo, e as mensagens diretas aproximam você de quem tem interesse.'],
+                ['h', '2. Lista de conferência do perfil'],
+                ['l', [
+                    'Conta profissional (permite botão de contato e mostra os números das publicações).',
+                    'Foto do seu rosto, bem iluminada.',
+                    'Nome com a palavra "corretor" e a cidade ou a região.',
+                    'Bio dizendo com que tipo de imóvel você trabalha.',
+                    'Número de inscrição no CRECI.',
+                    'Botão ou link para o WhatsApp.',
+                ]],
+                ['h', '3. O que publicar'],
+                ['t', ['Formato', 'Para que serve', 'Exemplo'], [
+                    ['Vídeo curto', 'Alcançar pessoas novas', 'Passeio de um minuto pelo imóvel.'],
+                    ['Carrossel', 'Mostrar o imóvel com calma', 'Fotos da fachada, da sala, da cozinha e dos quartos.'],
+                    ['Stories', 'Criar proximidade', 'Bastidores de uma visita, dúvidas respondidas.'],
+                ], [0.2, 0.32, 0.48]],
+                ['p', 'Alterne os imóveis com conteúdo útil: como funciona o financiamento, quais documentos separar, o que há de bom em cada bairro.'],
+                ['h', '4. Cuidados'],
+                ['l', [
+                    'Divulgue apenas imóveis com autorização por escrito do proprietário.',
+                    'Informe o seu nome e o número do CRECI na publicidade.',
+                    'Não exponha moradores, placas de carros ou objetos pessoais nas fotos.',
+                ]],
+                ['d', 'Constância vale mais do que perfeição: publicar três vezes por semana, em dias fixos, traz mais resultado do que publicar muito de uma vez e sumir.'],
+            ],
+            perguntas: [
+                ['O que não pode faltar no perfil profissional do corretor?', ['O preço de todos os imóveis na bio', 'O número de inscrição no CRECI e uma forma de contato', 'Apenas fotos pessoais'], 1],
+                ['Qual formato costuma alcançar mais pessoas que ainda não seguem o perfil?', ['Vídeos curtos', 'Mensagens diretas', 'A foto do perfil'], 0],
+                ['Sobre a frequência das publicações, o que a aula recomenda?', ['Publicar muito em um dia e parar por um mês', 'Publicar só quando fechar uma venda', 'Publicar pouco e sempre, em dias fixos'], 2],
+            ],
+        },
+        {
+            n: 3, titulo: 'Anúncios Pagos', arquivo: 'c4-aula3-anuncios-pagos', proxima: 'Métricas e Conversão',
+            topicos: ['Onde anunciar', 'Como montar um anúncio', 'Cuidados'],
+            cenas: [
+                { tipo: 'abertura', falas: [
+                    'Olá! Nesta aula, vamos falar dos anúncios pagos.',
+                    'Você vai ver onde anunciar, como montar um anúncio passo a passo, e os cuidados para não jogar dinheiro fora.',
+                ] },
+                { tipo: 'comparar', titulo: 'Onde anunciar',
+                    a: { nome: 'Redes sociais', icone: 'smartphone', itens: ['O anúncio aparece enquanto a pessoa navega.', 'Você escolhe o público: região, idade e interesses.', 'Bom para apresentar o imóvel a quem ainda não procurava.'] },
+                    b: { nome: 'Buscadores', icone: 'search', itens: ['O anúncio aparece quando a pessoa pesquisa.', 'Você escolhe as palavras: "apartamento à venda no centro".', 'Bom para alcançar quem já está procurando.'] },
+                    falas: [
+                        'Existem dois lugares principais para anunciar.',
+                        'Nas redes sociais, o anúncio aparece enquanto a pessoa navega. Você escolhe o público pela região, pela idade e pelos interesses. É bom para apresentar o imóvel a quem ainda não estava procurando.',
+                        'Nos buscadores, o anúncio aparece quando a pessoa pesquisa. Você escolhe as palavras, como "apartamento à venda no centro". É bom para alcançar quem já está procurando.',
+                    ] },
+                { tipo: 'passos', titulo: 'Como montar um anúncio', itens: [
+                    ['Defina o objetivo', 'Para imóveis, o mais comum é receber mensagens ou cadastros.'],
+                    ['Escolha o público', 'Região onde a pessoa mora ou quer morar, e faixa de idade.'],
+                    ['Defina o orçamento', 'Comece com pouco por dia e por poucos dias.'],
+                    ['Capriche na imagem', 'Boa foto ou vídeo, e um texto curto com o principal.'],
+                    ['Acompanhe', 'Veja o resultado e ajuste o que não funcionou.'],
+                ], falas: [
+                    'Montar um anúncio tem cinco passos.',
+                    'Um: defina o objetivo. Para imóveis, o mais comum é receber mensagens, ou cadastros.',
+                    'Dois: escolha o público. A região onde a pessoa mora, ou quer morar, e a faixa de idade.',
+                    'Três: defina o orçamento. Comece com pouco por dia, e por poucos dias.',
+                    'Quatro: capriche na imagem. Uma boa foto, ou um vídeo, e um texto curto, com o principal.',
+                    'E cinco: acompanhe. Veja o resultado, e ajuste o que não funcionou.',
+                ] },
+                { tipo: 'cartoes', titulo: 'Cuidados', itens: [
+                    ['file-check', 'Autorização', 'Só anuncie imóvel com autorização por escrito do proprietário.'],
+                    ['badge-check', 'Identificação', 'O anúncio deve trazer o seu nome e o número do CRECI.'],
+                    ['circle-check', 'Verdade', 'Preço, metragem e fotos devem corresponder ao imóvel real.'],
+                ], falas: [
+                    'Antes de publicar, três cuidados.',
+                    'Autorização: só anuncie um imóvel com a autorização por escrito do proprietário.',
+                    'Identificação: o anúncio deve trazer o seu nome, e o número do CRECI.',
+                    'E verdade: preço, metragem e fotos devem corresponder ao imóvel real.',
+                ] },
+                { tipo: 'resumo', titulo: 'Para resumir', itens: [
+                    ['Redes sociais', 'Apresentam o imóvel a um público escolhido.'],
+                    ['Buscadores', 'Alcançam quem já está procurando.'],
+                    ['Cinco passos', 'Objetivo, público, orçamento, imagem e ajuste.'],
+                    ['Cuidados', 'Autorização, CRECI e informação verdadeira.'],
+                ], falas: [
+                    'Para resumir: as redes sociais apresentam o imóvel, e os buscadores alcançam quem já procura.',
+                    'Comece com pouco, acompanhe, e ajuste. E anuncie sempre com autorização, com o seu CRECI, e com informação verdadeira.',
+                    'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Na próxima aula, vamos aprender a medir os resultados. Até lá!',
+                ] },
+            ],
+            pdf: [
+                ['h', '1. O que é um anúncio pago'],
+                ['p', 'É uma publicação que você paga para ser mostrada a mais pessoas, ou a pessoas escolhidas. Diferente da publicação comum, o anúncio chega a quem ainda não segue o seu perfil.'],
+                ['h', '2. Onde anunciar'],
+                ['t', ['', 'Redes sociais', 'Buscadores'], [
+                    ['Quando aparece', 'Enquanto a pessoa navega', 'Quando a pessoa pesquisa'],
+                    ['Como escolher o público', 'Região, idade e interesses', 'Palavras pesquisadas'],
+                    ['Indicado para', 'Apresentar o imóvel', 'Alcançar quem já procura'],
+                ], [0.3, 0.35, 0.35]],
+                ['h', '3. Passo a passo'],
+                ['l', [
+                    'Defina o objetivo (mensagens ou cadastros).',
+                    'Escolha o público: região e faixa de idade.',
+                    'Defina o orçamento: comece com pouco por dia, por poucos dias.',
+                    'Use uma boa foto ou um vídeo, com texto curto: tipo do imóvel, bairro e um diferencial.',
+                    'Acompanhe o resultado e ajuste.',
+                ]],
+                ['h', '4. Cuidados'],
+                ['l', [
+                    'A Lei 6.530/78 proíbe anunciar proposta de negócio sem autorização por escrito (art. 20, III).',
+                    'Informe o seu nome e o número de inscrição no CRECI.',
+                    'Preço, metragem e fotos devem corresponder ao imóvel real.',
+                    'Combine com o proprietário quem paga o anúncio, antes de publicar.',
+                ]],
+                ['d', 'Comece pequeno. Um anúncio simples, com orçamento baixo, ensina mais sobre o seu público do que um investimento alto feito sem teste.'],
+            ],
+            perguntas: [
+                ['Qual é a principal característica do anúncio em buscadores?', ['Aparece quando a pessoa pesquisa pelo assunto', 'Aparece apenas para quem já segue o perfil', 'Não permite escolher palavras'], 0],
+                ['O que a aula recomenda sobre o orçamento do primeiro anúncio?', ['Investir o máximo possível logo no início', 'Não definir limite de gasto', 'Começar com pouco, acompanhar e ajustar'], 2],
+                ['O que é preciso ter antes de anunciar um imóvel?', ['Apenas as fotos do imóvel', 'Autorização por escrito do proprietário', 'A escritura em nome do corretor'], 1],
+            ],
+        },
+        {
+            n: 4, titulo: 'Métricas e Conversão', arquivo: 'c4-aula4-metricas-e-conversao', proxima: null,
+            topicos: ['Os números que importam', 'Um exemplo com contas', 'Como melhorar'],
+            cenas: [
+                { tipo: 'abertura', falas: [
+                    'Olá! Esta é a última aula do curso.',
+                    'Agora que você já sabe atrair contatos, vamos aprender a medir o resultado: quais números acompanhar, como fazer as contas, e o que fazer para melhorar.',
+                ] },
+                { tipo: 'tabela', titulo: 'Os números que importam', cab: ['Número', 'O que mostra'], larguras: [0.3, 0.7], linhas: [
+                    ['Alcance', 'Quantas pessoas viram o anúncio'],
+                    ['Cliques', 'Quantas se interessaram e tocaram no anúncio'],
+                    ['Leads', 'Quantas entraram em contato'],
+                    ['Custo por lead', 'Quanto você gastou, dividido pelos leads'],
+                    ['Conversão', 'De cada 100 leads, quantos avançaram'],
+                ], falas: [
+                    'São cinco números para acompanhar.',
+                    'O alcance: quantas pessoas viram o anúncio.',
+                    'Os cliques: quantas se interessaram, e tocaram no anúncio.',
+                    'Os leads: quantas entraram em contato.',
+                    'O custo por lead: quanto você gastou, dividido pelo número de leads.',
+                    'E a conversão: de cada cem leads, quantos avançaram para a etapa seguinte.',
+                ] },
+                { tipo: 'passos', titulo: 'Um exemplo com contas', itens: [
+                    ['Investimento: R$ 300,00', 'Valor gasto no anúncio durante o mês.'],
+                    ['Leads: 20', 'Custo por lead: 300 dividido por 20 = R$ 15,00.'],
+                    ['Visitas: 4', 'Conversão de lead em visita: 4 de 20 = 20%.'],
+                    ['Vendas: 1', 'Uma venda a cada 20 leads: conversão de 5%.'],
+                ], falas: [
+                    'Vamos a um exemplo. Em um mês, você investiu {R$ 300|trezentos reais} em anúncios.',
+                    'Chegaram vinte leads. Trezentos, dividido por vinte, dá quinze reais por lead.',
+                    'Desses vinte, quatro visitaram o imóvel. Quatro em vinte, é uma conversão de vinte por cento.',
+                    'E um deles comprou. Uma venda a cada vinte leads: conversão de cinco por cento.',
+                    'Com esses números, você sabe quanto custa, em anúncios, chegar a uma venda.',
+                ] },
+                { tipo: 'cartoes', titulo: 'Como melhorar', itens: [
+                    ['mouse-pointer-click', 'Poucos cliques?', 'Troque a foto ou o texto. O anúncio não está chamando atenção.'],
+                    ['message-circle', 'Poucos leads?', 'Facilite o contato e revise o público escolhido.'],
+                    ['calendar-check', 'Poucas visitas?', 'Responda mais rápido e ofereça horários.'],
+                ], falas: [
+                    'Os números também mostram onde melhorar.',
+                    'Poucos cliques? O anúncio não está chamando atenção. Troque a foto, ou o texto.',
+                    'Muitos cliques, e poucos leads? Facilite o contato, e revise o público.',
+                    'Muitos leads, e poucas visitas? Responda mais rápido, e ofereça horários.',
+                ] },
+                { tipo: 'resumo', titulo: 'Para resumir', itens: [
+                    ['Medir', 'Alcance, cliques, leads e vendas.'],
+                    ['Custo por lead', 'Valor gasto dividido pelos leads.'],
+                    ['Conversão', 'Quantos avançam de uma etapa para a outra.'],
+                    ['Ajustar', 'Os números mostram onde melhorar.'],
+                ], falas: [
+                    'Para resumir: o que não se mede, não se melhora. Acompanhe o alcance, os cliques, os leads e as vendas.',
+                    'Calcule o custo por lead, e a conversão de cada etapa. E use os números para ajustar.',
+                    'Agora é com você: responda o exercício desta aula. O material de apoio, em PDF, está logo abaixo do vídeo. Parabéns por concluir o curso!',
+                ] },
+            ],
+            pdf: [
+                ['h', '1. Por que medir'],
+                ['p', 'Medir os resultados mostra se o dinheiro e o tempo investidos em divulgação estão trazendo negócios. Com poucos números, anotados todo mês, você descobre o que funciona e o que precisa mudar.'],
+                ['h', '2. Os números que importam'],
+                ['t', ['Número', 'O que mostra', 'Como calcular'], [
+                    ['Alcance', 'Pessoas que viram o anúncio', 'Informado pela plataforma'],
+                    ['Cliques', 'Pessoas que tocaram no anúncio', 'Informado pela plataforma'],
+                    ['Leads', 'Pessoas que entraram em contato', 'Conte as mensagens e os cadastros'],
+                    ['Custo por lead', 'Quanto custa cada contato', 'Valor gasto dividido pelos leads'],
+                    ['Conversão', 'Quantos avançam de etapa', 'Resultado dividido pelo total, vezes 100'],
+                ], [0.22, 0.38, 0.4]],
+                ['h', '3. Exemplo'],
+                ['t', ['Etapa', 'Quantidade', 'Conta'], [
+                    ['Investimento', 'R$ 300,00', 'Valor gasto no mês'],
+                    ['Leads', '20', 'Custo por lead: 300 / 20 = R$ 15,00'],
+                    ['Visitas', '4', 'Conversão: 4 / 20 = 20%'],
+                    ['Vendas', '1', 'Conversão: 1 / 20 = 5%'],
+                ], [0.26, 0.24, 0.5]],
+                ['p', 'Neste exemplo, cada venda custou R$ 300,00 em anúncios. Comparar esse valor com a comissão recebida mostra se o investimento compensa.'],
+                ['h', '4. Onde melhorar'],
+                ['l', [
+                    'Poucos cliques: troque a foto ou o texto do anúncio.',
+                    'Muitos cliques e poucos leads: facilite o contato e revise o público.',
+                    'Muitos leads e poucas visitas: responda mais rápido e ofereça horários.',
+                    'Muitas visitas e poucas propostas: reveja se o imóvel combina com o que o cliente procura.',
+                ]],
+                ['d', 'Mude uma coisa de cada vez. Assim, você sabe qual mudança trouxe o resultado.'],
+            ],
+            perguntas: [
+                ['Você investiu R$ 300,00 e recebeu 20 leads. Qual é o custo por lead?', ['R$ 6,00', 'R$ 15,00', 'R$ 60,00'], 1],
+                ['De 20 leads, 4 visitaram o imóvel. Qual é a conversão de lead em visita?', ['20%', '4%', '80%'], 0],
+                ['O anúncio tem muitos leads, mas poucas visitas agendadas. O que fazer primeiro?', ['Aumentar o orçamento do anúncio', 'Trocar a foto do anúncio', 'Responder mais rápido e oferecer horários de visita'], 2],
+            ],
+        },
+    ],
+};

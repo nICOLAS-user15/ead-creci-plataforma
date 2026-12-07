@@ -1,6 +1,10 @@
-// Monta o vídeo de uma aula: narração (voz neural) + cenas animadas (cenas.js da aula) + legendas sincronizadas.
+// Monta o vídeo de uma aula: narração (voz neural) + cenas animadas + legendas sincronizadas.
+// Há dois jeitos de escrever uma aula:
+//   - em pasta própria (aula1, aula2), com as cenas desenhadas à mão em cenas.js;
+//   - em dados (cursos/c2.js), desenhada pelo modelo de cenas. A aula 1 do curso c2 se chama "c2-1".
 // Uso:  node montar-video.js aula1             gera o vídeo em prototipo/midia e as legendas em aula1/legendas.json
-//       node montar-video.js aula1 --quadros  só salva imagens de conferência (aula1/quadros/), sem gerar o vídeo
+//       node montar-video.js c2-1              o mesmo, para uma aula em dados (legendas em legendas/c2-1.json)
+//       node montar-video.js aula1 --quadros  só salva imagens de conferência, sem gerar o vídeo
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -9,22 +13,29 @@ const { spawn, execFileSync } = require('child_process');
 const ffmpeg = require('ffmpeg-static');
 const { createCanvas, GlobalFonts } = require('@napi-rs/canvas');
 const AULA = process.argv[2];
-if (!AULA || !fs.existsSync(path.join(__dirname, AULA, 'conteudo.js'))) {
-    console.error('Diga qual aula montar, por exemplo: node montar-video.js aula1');
+const EM_DADOS = /^c\d+-\d+$/.test(AULA || '');
+if (!AULA || (!EM_DADOS && !fs.existsSync(path.join(__dirname, AULA, 'conteudo.js')))) {
+    console.error('Diga qual aula montar, por exemplo: node montar-video.js aula1   ou   node montar-video.js c2-1');
     process.exit(1);
 }
-const { nome: NOME, cenas: roteiro } = require(`./${AULA}/conteudo.js`);
-const { W, H, desenhar } = require(`./${AULA}/cenas.js`);
-
-const AQUI = __dirname, PASTA = path.join(AQUI, AULA);
+const AQUI = __dirname;
 const MIDIA = path.join(AQUI, '..', '..', 'prototipo', 'midia');
 const FONTES = path.join(AQUI, '..', '..', 'prototipo', 'vendor', 'fonts');
-const VOZ = 'pt-BR-FranciscaNeural'; // voz neural da Microsoft (a mesma do "Ler em voz alta" do Edge); precisa de internet
-const RITMO = '-4%';                  // um pouco mais devagar, em tom de aula
+fs.readdirSync(FONTES).forEach(f => GlobalFonts.registerFromPath(path.join(FONTES, f)));
+
+// Aula em dados: tudo vem de comum/curso.js. Aula em pasta: conteudo.js e cenas.js da pasta.
+const A = EM_DADOS ? require('./comum/curso.js').carregarAula(AULA) : {
+    nome: require(`./${AULA}/conteudo.js`).nome, roteiro: require(`./${AULA}/conteudo.js`).cenas, ...require(`./${AULA}/cenas.js`),
+    voz: 'pt-BR-FranciscaNeural', ritmo: '-4%', // um pouco mais devagar, em tom de aula
+    legendas: path.join(AQUI, AULA, 'legendas.json'), quadros: path.join(AQUI, AULA, 'quadros'),
+};
+const { nome: NOME, roteiro, W, H, desenhar } = A;
+const VOZ = A.voz, RITMO = A.ritmo; // voz neural da Microsoft (a do "Ler em voz alta" do Edge); precisa de internet
+// As aulas em dados são mais curtas e simples: som e imagem um pouco mais leves, para o arquivo ficar pequeno
+const CRF = EM_DADOS ? '25' : '23', SOM = EM_DADOS ? '80k' : '128k';
 const FPS = 30, SR = 24000;
 const INICIO = 0.7, PAUSA = 0.38, FIM = 1.0; // silêncio no começo da cena, entre as falas e no fim da cena (s)
 
-fs.readdirSync(FONTES).forEach(f => GlobalFonts.registerFromPath(path.join(FONTES, f)));
 fs.mkdirSync(path.join(AQUI, 'audio'), { recursive: true });
 
 /* ---------- narração ---------- */
@@ -34,14 +45,24 @@ async function narrar(fala) {
     const mp3 = path.join(AQUI, 'audio', `${chave}.mp3`), wav = path.join(AQUI, 'audio', `${chave}.wav`);
     if (!fs.existsSync(mp3)) {
         const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
-        const tts = new MsEdgeTTS();
-        await tts.setMetadata(VOZ, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
         const tmp = path.join(AQUI, 'audio', `tmp-${chave}`);
-        fs.mkdirSync(tmp, { recursive: true });
-        const { audioFilePath } = await tts.toFile(tmp, fala, { rate: RITMO });
-        fs.renameSync(audioFilePath, mp3);
-        fs.rmdirSync(tmp);
-        tts.close();
+        // o serviço de voz às vezes derruba a conexão: tenta de novo algumas vezes antes de desistir
+        for (let vez = 1; ; vez++) {
+            const tts = new MsEdgeTTS();
+            try {
+                fs.rmSync(tmp, { recursive: true, force: true });
+                fs.mkdirSync(tmp, { recursive: true });
+                await tts.setMetadata(VOZ, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+                const { audioFilePath } = await tts.toFile(tmp, fala, { rate: RITMO });
+                fs.renameSync(audioFilePath, mp3);
+                fs.rmSync(tmp, { recursive: true, force: true });
+                break;
+            } catch (e) {
+                fs.rmSync(tmp, { recursive: true, force: true });
+                if (vez >= 8) throw new Error(`a narração falhou na fala "${fala.slice(0, 70)}...": ${e.message}`);
+                await new Promise(ok => setTimeout(ok, 2000 * vez + Math.random() * 2000));
+            } finally { try { tts.close(); } catch (e) { /* já fechada */ } }
+        }
     }
     if (!fs.existsSync(wav)) {
         // tira o silêncio do começo e do fim: as pausas são as definidas aqui em cima
@@ -94,12 +115,12 @@ const silencio = seg => Buffer.alloc(Math.round(seg * SR) * 2);
 
     if (process.argv.includes('--quadros')) {
         // imagens de conferência: o meio e o fim de cada cena
-        fs.mkdirSync(path.join(PASTA, 'quadros'), { recursive: true });
+        fs.mkdirSync(A.quadros, { recursive: true });
         cenas.forEach((c, i) => [0.5, 0.97].forEach((f, k) => {
             quadro(c.ini + c.dur * f);
-            fs.writeFileSync(path.join(PASTA, 'quadros', `cena${i + 1}-${k ? 'fim' : 'meio'}.png`), canvas.toBuffer('image/png'));
+            fs.writeFileSync(path.join(A.quadros, `cena${i + 1}-${k ? 'fim' : 'meio'}.png`), canvas.toBuffer('image/png'));
         }));
-        return console.log(`quadros salvos em ${AULA}/quadros/`);
+        return console.log(`quadros salvos em ${path.relative(AQUI, A.quadros)}`);
     }
 
     /* ---------- áudio ---------- */
@@ -117,8 +138,8 @@ const silencio = seg => Buffer.alloc(Math.round(seg * SR) * 2);
     const ff = spawn(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y',
         '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-',
         '-i', narracao,
-        '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p', '-g', String(FPS * 4),
-        '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '1',
+        '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF, '-pix_fmt', 'yuv420p', '-g', String(FPS * 4),
+        '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', SOM, '-ar', '48000', '-ac', '1',
         '-movflags', '+faststart', saida], { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.ceil(total * FPS);
     for (let f = 0; f < n; f++) {
@@ -129,7 +150,8 @@ const silencio = seg => Buffer.alloc(Math.round(seg * SR) * 2);
     ff.stdin.end();
     await new Promise((ok, erro) => ff.on('close', cod => cod ? erro(new Error(`ffmpeg saiu com ${cod}`)) : ok()));
 
-    fs.writeFileSync(path.join(PASTA, 'legendas.json'), JSON.stringify(legendas, null, 1));
+    fs.mkdirSync(path.dirname(A.legendas), { recursive: true });
+    fs.writeFileSync(A.legendas, JSON.stringify(legendas, null, 1));
     console.log(`\rvídeo: ${saida} (${(fs.statSync(saida).size / 1024 / 1024).toFixed(2)} MB)`);
-    console.log(`legendas: ${AULA}/legendas.json (rode "node atualizar-dados.js ${AULA}" para levar ao protótipo)`);
+    console.log(`legendas: ${path.relative(AQUI, A.legendas)} (rode "node ${EM_DADOS ? 'gerar-dados.js' : 'atualizar-dados.js ' + AULA}" para levar ao protótipo)`);
 })().catch(e => { console.error('ERRO:', e && e.message || e); process.exit(1); });

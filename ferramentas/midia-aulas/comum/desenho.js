@@ -109,7 +109,7 @@ function criarDesenho(CENAS, rotulo) {
         ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(fundo(), 0, 0);
         const a = {
-            t,
+            t, F: cena.F, D: cena.D, dur: cena.dur,
             on: (k, atraso = 0, d = 0.6) => suave((t - cena.F[k] - atraso) / d),              // entra "atraso" segundos depois de a fala k começar
             em: (k, frac, d = 0.6) => suave((t - cena.F[k] - frac * cena.D[k]) / d),          // entra quando a fala k chega a essa fração
             linear: (k, de, ate) => lim((t - cena.F[k] - de * cena.D[k]) / ((ate - de) * cena.D[k])), // avanço dentro de um trecho da fala k
