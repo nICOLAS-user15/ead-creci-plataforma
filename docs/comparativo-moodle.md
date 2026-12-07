@@ -14,13 +14,13 @@ Legenda: **N** = nativo · **C** = configuração ou plugin de terceiros · **D*
 | 2 | Interface minimalista com 3 abas, mobile-first | RF-07, RNF-01, RNF-02 | **D** | Exige tema próprio. O Moodle é responsivo, mas a navegação padrão é densa |
 | 3 | Cursos Padrão × Exclusivo (turmas com datas) | RN-01 a RN-03 | **C** | Datas de inscrição e grupos existem; o modelo "turma por Regional" pede configuração cuidadosa |
 | 4 | Acesso por Regional e perfis Administrador/Regional | RF-20, RF-29, RN-15 | **C** | Funções e categorias por Regional são possíveis |
-| 5 | Liberação sequencial (aula 1 no dia seguinte; demais 24 h após exercício) | RN-04 | **C** | Restrição por conclusão existe; atraso relativo à conclusão tende a exigir plugin (a validar) |
+| 5 | Liberação sequencial (aula 1 no dia seguinte; demais assim que o exercício da anterior é concluído, desde a resposta do gestor de 30/11/2026) | RN-04 | **C** | Restrição por conclusão existe no Moodle; o atraso de 24 h, que exigiria plugin, deixou de ser regra (a validar) |
 | 6 | Exercícios de múltipla escolha | RF-15 | **N** | Atividade Questionário |
 | 7 | Envio de PDF dissertativo | RF-16 | **N** | Atividade Tarefa |
 | 8 | Resultado final e aprovação ≥ 60 % | RN-09, RN-10 | **N** | Livro de notas. Fórmulas distintas por tipo de curso pedem configuração |
 | 9 | Edição manual de nota | RF-25 | **N** | Livro de notas |
 | 10 | Certificado com texto dinâmico | RF-18, RF-23 | **C** | Plugin de certificado de terceiros |
-| 11 | Validação pública de certificado | RF-19 | **C** | Comum em plugins de certificado (a validar) |
+| 11 | Conferência do certificado por código (feita pelo corretor, em Meus Certificados; sem página pública, D-05) | RF-19 | **C** | Comum em plugins de certificado (a validar) |
 | 12 | Importar lista XLSX e gerar certificados | RF-24 | **D** | Importação de notas existe, mas em outro formato e sem gerar certificado |
 | 13 | Fila de PTAM com status Concluído / Reapresentar / Rejeitado | RF-26 | **C** | Tarefa com estados de avaliação |
 | 14 | Relatórios por aluno/curso/Regional com filtros | RF-27, RF-28 | **C** | Construtor de relatórios cobre parte |
