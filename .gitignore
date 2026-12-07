@@ -1,5 +1,6 @@
-# VS Code
+# VS Code e Visual Studio (configurações locais de cada computador)
 .vscode/
+.vs/
 *.code-workspace
 
 # Sistema operacional
