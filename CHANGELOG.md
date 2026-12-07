@@ -120,7 +120,8 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - busca no manual: mostra só os tópicos com a palavra, destaca o trecho, aceita palavra sem acento e abre a dúvida frequente que tiver a palavra. A tecla "/" leva à busca;
   - cada tópico ganhou um ícone e entra com animação ao rolar; os passos viraram uma linha do tempo, e as dúvidas frequentes abrem com animação;
   - sumário que marca o tópico em que a pessoa está, barra de leitura no topo e "voltar ao topo" com anel de progresso;
-  - o botão Imprimir saiu da página. Imprimir pelo navegador (Ctrl+P) continua saindo limpo, sem menu nem animação.
+  - o botão Imprimir saiu da página. Imprimir pelo navegador (Ctrl+P) continua saindo limpo, sem menu nem animação;
+  - fundo com animação leve, só de enfeite: dois brilhos suaves (azul e dourado) que andam devagar e a grade deslizando, como na tela de acesso.
 
 ### Material de apresentação
 - A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
