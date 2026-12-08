@@ -10,7 +10,7 @@ Planejamento e protótipo interativo da nova Plataforma EAD do CRECI, em substit
 
 | | |
 |--|--|
-| **▶ [Apresentação](https://nicolas-user15.github.io/ead-creci-plataforma/apresentacao/)** | O que a v2 trouxe, as 34 aulas para assistir, um roteiro para testar cada perfil, as ideias de outras plataformas e o próximo passo. Abre também no celular |
+| **▶ [Apresentação](https://nicolas-user15.github.io/ead-creci-plataforma/apresentacao/)** | O que a v2 trouxe, as 37 aulas para assistir, um roteiro para testar cada perfil e as ideias de outras plataformas. Abre também no celular |
 | **[Protótipo](https://nicolas-user15.github.io/ead-creci-plataforma/prototipo/)** | A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master |
 | **[Histórico de versões](CHANGELOG.md)** | Tudo o que mudou em cada versão, com datas |
 
@@ -66,8 +66,8 @@ As regras de negócio (60 %, liberação de aulas, prazo, reprovação) ficam em
 ### Testes
 
 ```
-node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 45 testes: regras e permissões
-node prototipo/tests/rodar-smoke.js                                              # 244 verificações no navegador (Chrome/Edge)
+node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 50 testes: regras e permissões
+node prototipo/tests/rodar-smoke.js                                              # 266 verificações no navegador (Chrome/Edge)
 ```
 
 Os dois rodam sozinhos no GitHub a cada push (aba **Actions**). O selo no topo desta página mostra o resultado do último push.
@@ -88,7 +88,7 @@ EAD-CRECI/
     ├── manual-do-aluno.html
     ├── styles.css
     ├── icone.svg
-    ├── midia/                 vídeos e PDFs das 34 aulas dos 10 cursos nacionais (material de demonstração)
+    ├── midia/                 vídeos e PDFs de 37 aulas: os 10 cursos nacionais e 1 curso exclusivo (material de demonstração)
     ├── vendor/                Tailwind, ícones e fontes (cópias locais)
     ├── tests/                 testes das regras e de navegador
     └── js/                    carregados nesta ordem pelo index.html

@@ -434,7 +434,6 @@
     <a href="#experimente">Experimente</a>
     <a href="#ideias">Ideias</a>
     <a href="#regras">Regras</a>
-    <a href="#decisao">Próximo passo</a>
     <a href="#projeto">Projeto</a>
   </nav>
   <button class="btn pequeno sem-celular" type="button" data-apresentar><i data-lucide="presentation"></i> Modo apresentação</button>
@@ -470,8 +469,8 @@
         <div class="vidro numero revela"><div class="valor" data-conta="12">0</div><h3>regras novas aplicadas</h3><p>Todas já funcionam no protótipo. A lista completa está em "Antes e depois".</p></div>
         <div class="vidro numero revela" style="--atraso:.08s"><div class="valor" data-conta="6">0</div><h3>ideias de outras plataformas</h3><p>As recomendadas já estão no protótipo.</p></div>
         <div class="vidro numero revela" style="--atraso:.16s"><div class="valor" data-conta="27">0</div><h3>Regionais com contas de exemplo</h3><p>Corretor e Administrador Regional em cada uma, para testar de qualquer lugar.</p></div>
-        <div class="vidro numero revela" style="--atraso:.24s"><div class="valor" data-conta="34">0</div><h3>aulas completas de verdade</h3><p>Vídeo narrado com cenas animadas, legendas, PDF de apoio e exercício.</p></div>
-        <div class="vidro numero revela" style="--atraso:.32s"><div class="valor" data-conta="289">0</div><h3>testes automáticos</h3><p>45 de regras e 244 de telas, que rodam sozinhos a cada atualização.</p></div>
+        <div class="vidro numero revela" style="--atraso:.24s"><div class="valor" data-conta="37">0</div><h3>aulas completas de verdade</h3><p>Vídeo narrado com cenas animadas, legendas, PDF de apoio e exercício.</p></div>
+        <div class="vidro numero revela" style="--atraso:.32s"><div class="valor" data-conta="316">0</div><h3>testes automáticos</h3><p>50 de regras e 266 de telas, que rodam sozinhos a cada atualização.</p></div>
         <div class="vidro numero revela" style="--atraso:.4s"><div class="valor" data-conta="3">0</div><h3>perfis com funções claras</h3><p>Corretor, Administrador Regional e Administrador Master.</p></div>
       </div>
     </div>
@@ -496,7 +495,7 @@
         <summary><i data-lucide="list-checks"></i> <span class="quando-fechado">Ver as 12 regras novas aplicadas</span><span class="quando-aberto">Esconder a lista</span> <i data-lucide="chevron-down"></i></summary>
         <ul class="lista-regras">
           <li><i data-lucide="circle-check"></i><span><b>A próxima aula abre logo após o exercício</b><small>Sem espera de 24 horas.</small></span></li>
-          <li><i data-lucide="circle-check"></i><span><b>3 tentativas por exercício, vale a maior nota</b><small>Botão "Refazer" enquanto houver tentativa; a nota final usa a melhor.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>3 tentativas por exercício, vale a maior nota</b><small>A próxima aula abre com 60% no exercício. Sem 60% nas 3 tentativas, o aluno reassiste a aula e ganha 3 novas.</small></span></li>
           <li><i data-lucide="circle-check"></i><span><b>Lembrete após 48 horas sem exercício</b><small>O aluno recebe um aviso e a aula fica marcada como pendente.</small></span></li>
           <li><i data-lucide="circle-check"></i><span><b>Notas em porcentagem, aprovação com 60%</b><small>Vale para os exercícios e para a prova presencial.</small></span></li>
           <li><i data-lucide="circle-check"></i><span><b>Certificado ao concluir a última aula</b><small>Sai na hora, com código para conferir a autenticidade.</small></span></li>
@@ -564,9 +563,9 @@
   <section id="aulas" data-nome="Aulas de verdade">
     <div class="caixa">
       <span class="passo revela">04 · Aulas de verdade</span>
-      <h2 class="revela">Todas as aulas nacionais, <span class="degrade">prontas para assistir</span></h2>
-      <p class="intro revela">Na v1 a aula tinha um vídeo simulado. Agora os 10 cursos nacionais têm vídeo, PDF de apoio e exercício em todas as aulas. Escolha um curso e uma aula para assistir aqui mesmo.</p>
-      <p class="resumo-aulas revela"><span><b>10</b> cursos</span><span><b>34</b> aulas</span><span><b>cerca de 1 hora</b> de vídeo</span><span><b>34</b> PDFs de apoio</span></p>
+      <h2 class="revela">Aulas nacionais e de um curso exclusivo, <span class="degrade">prontas para assistir</span></h2>
+      <p class="intro revela">Na v1 a aula tinha um vídeo simulado. Agora os 10 cursos nacionais e um curso exclusivo (Avaliação Imobiliária) têm vídeo, PDF de apoio e exercício nas aulas. Escolha um curso e uma aula para assistir aqui mesmo.</p>
+      <p class="resumo-aulas revela"><span><b>11</b> cursos</span><span><b>37</b> aulas</span><span><b>mais de 1 hora</b> de vídeo</span><span><b>37</b> PDFs de apoio</span></p>
 
       <div class="cursos-chips revela" role="group" aria-label="Escolher o curso" id="cursos-chips"></div>
       <div class="biblioteca revela">
@@ -612,7 +611,7 @@
           <div class="topo-r"><span class="ic"><i data-lucide="user-round"></i></span><div><h3>Corretor</h3><span class="conta">Conta: <code>monteiro.lobato</code></span></div></div>
           <ol>
             <li><span>Em <b>Meus Cursos</b>, continue a Aula 2 de Matemática Financeira: o vídeo volta de onde parou.</span></li>
-            <li><span>Faça o <b>exercício</b>. Errou? Refaça: são 3 tentativas.</span></li>
+            <li><span>Faça o <b>exercício</b>. A próxima aula abre com 60%. Errou? Refaça: são 3 tentativas.</span></li>
             <li><span>Em <b>Meus Certificados</b>, confira o código do certificado de Fotografia.</span></li>
             <li><span>Em <b>Todos os Cursos</b>, inscreva-se em outro curso nacional.</span></li>
           </ol>
@@ -707,38 +706,23 @@
         <details class="vidro regra revela"><summary><span class="num">10</span>Administrador que deixa o cargo<i data-lucide="chevron-down" class="seta"></i></summary><p>O Master transforma a conta em Corretor da mesma Regional, com o mesmo e-mail. No sistema real, o número do CRECI viria do cadastro de corretores.</p></details>
         <details class="vidro regra revela"><summary><span class="num">11</span>Trabalho do curso em PDF<i data-lucide="chevron-down" class="seta"></i></summary><p>Alguns cursos exclusivos pedem um trabalho em PDF, que conta para a aprovação. A fila desses trabalhos se chama "Atividades dos cursos", como no slide de telas. As telas dizem "trabalho do curso", e não "PTAM", para não confundir com o sistema PTAM.</p></details>
         <details class="vidro regra revela"><summary><span class="num">12</span>Perguntas dos exercícios<i data-lucide="chevron-down" class="seta"></i></summary><p>Quem cria o curso escreve as perguntas. Com o curso já tendo alunos, dá para corrigir o texto, mas não mudar a quantidade de perguntas, porque isso mudaria a nota de quem já fez.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">13</span>Mínimo de 60% em cada exercício<i data-lucide="chevron-down" class="seta"></i></summary><p>A próxima aula só abre quando o aluno acerta pelo menos 60% do exercício. Quem não chega a 60% nas 3 tentativas assiste à aula de novo e ganha 3 novas tentativas. Com isso, no curso Padrão ninguém reprova por nota: só por prazo.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">14</span>Pedidos dos corretores<i data-lucide="chevron-down" class="seta"></i></summary><p>O corretor abre pedidos em "Meus Pedidos". Mudança de Regional e correção de e-mail são respondidas pelo Master; revisão de nota, remarcação de prova e outros assuntos, pela Regional. Falta confirmar quais pedidos existem e quem responde cada um.</p></details>
       </div>
     </div>
   </section>
 
-  <!-- 8. Decisão -->
-  <section id="decisao" data-nome="Próximo passo">
-    <div class="caixa">
-      <span class="passo revela">08 · O próximo passo</span>
-      <h2 class="revela">O protótipo mostra <em>como</em>. <span class="degrade">Falta decidir o quê.</span></h2>
-      <p class="intro revela">Para virar um sistema em uso, com servidor, banco de dados, e-mail de verdade e vídeos, é preciso definir:</p>
-      <ol class="linha">
-        <li class="revela"><div class="vidro"><b>Aprovação</b><span>Construir um sistema próprio no lugar do Moodle atual.</span></div></li>
-        <li class="revela" style="--atraso:.06s"><div class="vidro"><b>Quem vai manter</b><span>Correções, novas versões e suporte depois de pronto.</span></div></li>
-        <li class="revela" style="--atraso:.12s"><div class="vidro"><b>Tecnologia e hospedagem</b><span>Definidas junto com a TI do CRECI.</span></div></li>
-        <li class="revela" style="--atraso:.18s"><div class="vidro"><b>Custo dos vídeos</b><span>Armazenamento e transmissão são o principal custo da plataforma.</span></div></li>
-        <li class="revela" style="--atraso:.24s"><div class="vidro"><b>Dados do Moodle atual</b><span>Uso e custos, para fechar a comparação entre manter e construir.</span></div></li>
-      </ol>
-      <div class="vidro fecho revela"><i data-lucide="rocket"></i><p>Com a aprovação, a construção seria feita <b>em partes pequenas</b>, começando por login, perfis e catálogo.</p></div>
-    </div>
-  </section>
-
-  <!-- 9. Projeto -->
+  <!-- 8. Projeto -->
   <section id="projeto" data-nome="Como o projeto está organizado">
     <div class="caixa">
-      <span class="passo revela">09 · Como o projeto está organizado</span>
+      <span class="passo revela">08 · Como o projeto está organizado</span>
       <h2 class="revela">Tudo registrado, <span class="degrade">testado e versionado</span></h2>
       <p class="intro revela">O projeto inteiro está no GitHub: cada mudança tem histórico, cada regra está documentada com data e os testes rodam sozinhos a cada atualização. O protótipo funciona direto no navegador, com dados fictícios.</p>
       <div class="materiais projeto">
         <a class="vidro material destaque revela" href="../prototipo/"><div class="ic"><i data-lucide="monitor-play"></i></div><h3>Abrir o protótipo</h3><p>A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master.</p><span class="ir">Abrir agora <i data-lucide="arrow-right"></i></span></a>
         <a class="vidro material revela" style="--atraso:.06s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma" target="_blank" rel="noopener"><div class="ic"><i data-lucide="github"></i></div><h3>Repositório no GitHub</h3><p>Código, documentos e o histórico de cada mudança, com quem fez e quando.</p><span class="ir">Ver o repositório <i data-lucide="arrow-right"></i></span></a>
         <a class="vidro material revela" style="--atraso:.12s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><div class="ic"><i data-lucide="history"></i></div><h3>Histórico de versões</h3><p>O que entrou em cada versão, com datas: da v1.0 à v2 em desenvolvimento.</p><span class="ir">Ler o histórico <i data-lucide="arrow-right"></i></span></a>
-        <a class="vidro material revela" style="--atraso:.18s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml" target="_blank" rel="noopener"><div class="ic"><i data-lucide="badge-check"></i></div><h3>Testes automáticos</h3><p>45 testes de regras e 244 verificações das telas, a cada atualização do projeto.</p><span class="ir">Ver os testes <i data-lucide="arrow-right"></i></span></a>
+        <a class="vidro material revela" style="--atraso:.18s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml" target="_blank" rel="noopener"><div class="ic"><i data-lucide="badge-check"></i></div><h3>Testes automáticos</h3><p>50 testes de regras e 266 verificações das telas, a cada atualização do projeto.</p><span class="ir">Ver os testes <i data-lucide="arrow-right"></i></span></a>
         <a class="vidro material revela" style="--atraso:.24s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/main/docs" target="_blank" rel="noopener"><div class="ic"><i data-lucide="folder-open"></i></div><h3>Documentos do projeto</h3><p>Requisitos, perfis e permissões, comparativo com o Moodle e plano de etapas e tecnologias.</p><span class="ir">Ver os documentos <i data-lucide="arrow-right"></i></span></a>
         <a class="vidro material revela" style="--atraso:.3s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/v1.0" target="_blank" rel="noopener"><div class="ic"><i data-lucide="archive"></i></div><h3>Versão 1.0 guardada</h3><p>A primeira versão continua disponível, exatamente como era, para comparar com a v2.</p><span class="ir">Abrir a v1.0 <i data-lucide="arrow-right"></i></span></a>
       </div>
@@ -770,7 +754,7 @@
     ['users', 'Progresso dos alunos', 'Um progresso único, usado por qualquer corretor que entrasse.', 'Cada corretor tem as suas matrículas, notas, trabalhos e certificados.'],
     ['clapperboard', 'Aulas', 'Vídeo simulado e perguntas genéricas.', 'Vídeo de verdade, legendas, PDF de apoio e perguntas escritas por quem cria o curso.'],
     ['folder-tree', 'Organização do código', 'Um arquivo único com 2.800 linhas.', '18 arquivos por assunto, mais fáceis de manter.'],
-    ['badge-check', 'Testes', 'Regras testadas, rodadas à mão.', '289 testes que rodam sozinhos no GitHub a cada atualização.']
+    ['badge-check', 'Testes', 'Regras testadas, rodadas à mão.', '316 testes que rodam sozinhos no GitHub a cada atualização.']
   ];
   var grade = document.getElementById('viradas');
   mudancas.forEach(function (m, i) {
@@ -863,7 +847,8 @@
     { t: "Financiamento Imobiliário e Crédito", curto: "Financiamento", ic: "landmark", aulas: [["Sistemas de financiamento","c9-aula1-sistemas-de-financiamento",147,1], ["FGTS na compra do imóvel","c9-aula2-fgts-na-compra-do-imovel",109,1], ["Análise de crédito","c9-aula3-analise-de-credito",118,1], ["Simulações na prática","c9-aula4-simulacoes-na-pratica",127,1]] },
     { t: "Técnicas de Negociação e Atendimento", curto: "Negociação", ic: "handshake", aulas: [["Atendimento consultivo","c10-aula1-atendimento-consultivo",106,1], ["Contornando objeções","c10-aula2-contornando-objecoes",92,1], ["Fechamento e proposta","c10-aula3-fechamento-e-proposta",93,1]] },
     { t: "Administração de Locações", curto: "Locações", ic: "key-round", aulas: [["Captação e vistoria","c11-aula1-captacao-e-vistoria",127,1], ["Garantias locatícias","c11-aula2-garantias-locaticias",111,1], ["Reajustes e renovação","c11-aula3-reajustes-e-renovacao",125,1], ["Inadimplência e despejo","c11-aula4-inadimplencia-e-despejo",123,1]] },
-    { t: "LGPD para o Mercado Imobiliário", curto: "LGPD", ic: "shield-check", aulas: [["Princípios da LGPD","c12-aula1-principios-da-lgpd",113,1], ["Dados no dia a dia da imobiliária","c12-aula2-dados-no-dia-a-dia-da-imobiliaria",108,1]] }
+    { t: "LGPD para o Mercado Imobiliário", curto: "LGPD", ic: "shield-check", aulas: [["Princípios da LGPD","c12-aula1-principios-da-lgpd",113,1], ["Dados no dia a dia da imobiliária","c12-aula2-dados-no-dia-a-dia-da-imobiliaria",108,1]] },
+    { t: "Avaliação Imobiliária e PTAM (curso exclusivo)", curto: "Avaliação (exclusivo)", ic: "file-check-2", aulas: [["Normas ABNT para Avaliação","x1-aula1-normas-abnt-para-avaliacao",113,1], ["Métodos de Avaliação","x1-aula2-metodos-de-avaliacao",133,1], ["Elaboração do Parecer","x1-aula3-elaboracao-do-parecer",119,1]] }
   ];
   var MIDIA = '../prototipo/midia/';
   var video = document.getElementById('video'), chips = document.getElementById('cursos-chips'), lista = document.getElementById('lista-aulas');

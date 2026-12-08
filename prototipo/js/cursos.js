@@ -242,7 +242,7 @@ function checkActivityDeadlines(m) {
             m.lessons[l.id] = { ...lp, reminded: true };
             pushNotif('corretor', { to: m.corretor, icon: 'alarm-clock', title: 'Lembrete: exercício pendente', msg: `${course.title}, ${l.title}: faça o exercício em até 24 horas para não precisar reassistir a aula.` });
         } else if (situacao === 'reassistir') {
-            m.lessons[l.id] = { ...lp, watched: false, mustRewatch: true, reminded: false };
+            m.lessons[l.id] = { ...lp, watched: false, mustRewatch: true, rewatchWhy: 'prazo', reminded: false };
             pushNotif('corretor', { to: m.corretor, icon: 'rotate-ccw', title: 'Reassista a aula', msg: `${course.title}, ${l.title}: o exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.` });
         }
     });
@@ -280,7 +280,8 @@ function lessonState(course, idx) {
         if (schedule) return { key: 'scheduled', reason: `Prova ${provaRemarcada(m) ? 'remarcada' : 'agendada'}: ${fmtExam(schedule)}` };
         return { key: 'available', reason: 'Aguardando a Regional agendar a prova' };
     }
-    if (lp.mustRewatch) return { key: 'available', reason: 'Reassista a aula para liberar o exercício', mustRewatch: true };
+    // reassistir: por prazo (L-03) ou por 3 tentativas abaixo de 60% (L-26)
+    if (lp.mustRewatch) return { key: 'available', reason: lp.rewatchWhy === 'nota' ? 'Reassista a aula para refazer o exercício' : 'Reassista a aula para liberar o exercício', mustRewatch: true, porNota: lp.rewatchWhy === 'nota', score: lp.score };
     if (lp.reminded) return { key: 'available', reason: 'Exercício pendente: faça hoje para não reassistir a aula', reminded: true };
     return { key: 'available', score: lp.score };
 }
@@ -340,14 +341,16 @@ function openTermsModal(courseId) {
     const excl = course.type === 'exclusivo';
     const n = course.lessons.filter(l => l.type !== 'presencial').length;
     const desc = excl
-        ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte.${course.requiresPtam ? ' O curso exige a entrega de um trabalho em PDF, que precisa ser aprovado para o certificado sair.' : ''}`
-        : `O curso é composto por ${n} aulas. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte, que é liberada assim que o exercício é concluído. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição.`;
+        ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. Cada aula contém um exercício, e a aula seguinte é liberada quando o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>; sem atingir 60%, o aluno assiste à aula de novo e ganha novas tentativas.${course.requiresPtam ? ' O curso exige a entrega de um trabalho em PDF, que precisa ser aprovado para o certificado sair.' : ''}`
+        : `O curso é composto por ${n} aulas. Cada aula contém um exercício, e a aula seguinte é liberada assim que o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição.`;
     const terms = excl
-        ? [`A PROVA FINAL será realizada na sede da CRECI-${esc(course.regional)}, em data e local a serem definidos pela Regional.`,
+        ? ['Quem não atinge 60% em um exercício nas 3 tentativas precisa assistir à aula de novo, e ganha 3 novas tentativas.',
+           `A PROVA FINAL será realizada na sede da CRECI-${esc(course.regional)}, em data e local a serem definidos pela Regional.`,
            'Quem não comparece à prova final é reprovado na turma. Com falta justificada, a Regional pode remarcar a prova uma vez.',
            'Se reprovado, o aluno perde o acesso ao conteúdo do curso nesta turma e pode se inscrever em outra turma.',
            'Se aprovado, o certificado é disponibilizado após o lançamento da nota e o aluno continua com acesso ao conteúdo.']
-        : ['O exercício de cada aula deve ser feito em até 48 horas. Depois disso o aluno recebe um lembrete e, se não fizer o exercício em mais 24 horas, precisa assistir à aula de novo.',
+        : ['Quem não atinge 60% em um exercício nas 3 tentativas precisa assistir à aula de novo, e ganha 3 novas tentativas.',
+           'O exercício de cada aula deve ser feito em até 48 horas. Depois disso o aluno recebe um lembrete e, se não fizer o exercício em mais 24 horas, precisa assistir à aula de novo.',
            'Ao concluir a última aula com 60% ou mais de aproveitamento, o aluno é aprovado. Se o prazo do curso encerrar antes, o sistema analisa o aproveitamento e determina a aprovação ou reprovação (mínimo de 60%).',
            'Se reprovado, o aluno perde o acesso ao conteúdo do curso e poderá realizar nova inscrição.',
            'Se aprovado, o certificado é disponibilizado e o aluno continua tendo acesso ao conteúdo do curso.'];

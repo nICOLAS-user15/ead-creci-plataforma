@@ -489,6 +489,20 @@ const SENT_REPORTS = [];
 const PEDIDOS = [];
 
 /*
+ * Pedidos dos corretores (L-27, proposta a validar). O corretor abre em Meus Pedidos (telas/solicitacoes.js).
+ * destino 'master' = cadastro (mudar de Regional, corrigir e-mail); destino 'regional' = curso (nota, prova, outros).
+ * Três exemplos: um pendente para o Master e dois já respondidos pela Regional de SP.
+ */
+const SOLICITACOES = [
+    { id: 'sol-ex1', tipo: 'regional', destino: 'master', corretor: 'gustavo.pires', name: 'Gustavo Pires', creci: '206044-F', regional: 'SP', novaRegional: 'RJ', novoEmail: null, courseId: null,
+      texto: 'Mudei para o Rio de Janeiro e passei a atuar lá.', status: 'pendente', createdAt: fmtDay(SIM_DAY_START - 2), answeredBy: null, answeredAt: null, resposta: '' },
+    { id: 'sol-ex2', tipo: 'nota', destino: 'regional', corretor: 'igor.fontana', name: 'Igor Fontana', creci: '201544-F', regional: 'SP', novaRegional: null, novoEmail: null, courseId: 'x1',
+      texto: 'Gostaria que a correção da minha prova fosse conferida.', status: 'recusado', createdAt: fmtDay(SIM_DAY_START - 6), answeredBy: 'Carla Dias', answeredAt: fmtDay(SIM_DAY_START - 5), resposta: 'A prova foi conferida com a folha de respostas, e a nota está correta.' },
+    { id: 'sol-ex3', tipo: 'outro', destino: 'regional', corretor: 'monteiro.lobato', name: 'Monteiro Lobato', creci: '123456-F', regional: 'SP', novaRegional: null, novoEmail: null, courseId: null,
+      texto: 'O curso de Fotografia vai ter uma nova edição com aula prática?', status: 'aceito', createdAt: fmtDay(SIM_DAY_START - 9), answeredBy: 'Carla Dias', answeredAt: fmtDay(SIM_DAY_START - 8), resposta: 'Ainda não há data. Quando houver, o curso aparece em Todos os Cursos.' },
+];
+
+/*
  * Avise-me quando abrir turma: corretores que pediram aviso porque não havia turma com inscrição aberta e vaga.
  * Quando uma turma passa a aceitar a inscrição deles, recebem a notificação e saem da lista (cursos.js).
  * Exemplo: três corretores de SP esperando nova turma de "Vendas de Alto Padrão" (turma lotada).

@@ -8,6 +8,7 @@ const { carregarAula, todasAsChaves } = require('./comum/curso.js');
 
 const PROTO = path.join(__dirname, '..', '..', 'prototipo');
 const cursos = {};
+const iguais = {}; // curso que repete as aulas de outro: { x3: 'x1' }
 let n = 0;
 const faltam = [];
 todasAsChaves().forEach(chave => {
@@ -24,6 +25,8 @@ todasAsChaves().forEach(chave => {
     };
     if (aula.perguntas && aula.perguntas.length) item.questions = aula.perguntas.map(([q, options, answer]) => ({ q, options, answer }));
     (cursos[curso.id] = cursos[curso.id] || []).push(item);
+    // o mesmo curso oferecido por outras Regionais usa as mesmas aulas (ex.: x1 em SP, x3 no RJ e x4 em MG)
+    (curso.tambem || []).forEach(outro => { iguais[outro] = curso.id; });
     n++;
 });
 if (faltam.length) console.log(`Ficaram de fora (falta vídeo, PDF ou legenda): ${faltam.join(', ')}`);
@@ -39,6 +42,8 @@ const saida = `/* ============================================================
 const AULAS_COM_MIDIA = {
 ${linhas}
 };
+// Cursos iguais oferecidos por outras Regionais usam as mesmas aulas.
+Object.entries(${JSON.stringify(iguais)}).forEach(([outro, origem]) => { AULAS_COM_MIDIA[outro] = JSON.parse(JSON.stringify(AULAS_COM_MIDIA[origem])); });
 Object.entries(AULAS_COM_MIDIA).forEach(([cursoId, aulas]) => aulas.forEach(({ n, captions, questions, ...resto }) => {
     const aula = courseById(cursoId).lessons[n - 1];
     Object.assign(aula, resto, { captions: { name: captions.name, cues: captions.cues.map(([ini, fim, texto]) => ({ ini, fim, texto })) } });

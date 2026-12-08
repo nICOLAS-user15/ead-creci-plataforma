@@ -233,7 +233,7 @@
                         <button class="nav-link" data-view="criar-curso" data-perm="curso.gerenciar" onclick="switchView('criar-curso')"><i data-lucide="plus-circle"></i> Criar curso</button>
                         <button class="nav-link" data-view="catalogo" onclick="switchView('catalogo')"><i data-lucide="library"></i> Catálogo de cursos</button>
                         <button class="nav-link" data-view="usuarios" data-perm="usuarios.gerenciar" onclick="switchView('usuarios')"><i data-lucide="users"></i> Usuários</button>
-                        <button class="nav-link" data-view="pedidos" data-perm="pedido.responder|curso.pedir" onclick="switchView('pedidos')"><i data-lucide="git-pull-request"></i> Pedidos <span class="nav-count" id="nav-count-pedidos" hidden></span></button>
+                        <button class="nav-link" data-view="pedidos" data-perm="pedido.responder|curso.pedir|solicitacao.cadastro|solicitacao.curso" onclick="switchView('pedidos')"><i data-lucide="git-pull-request"></i> Pedidos <span class="nav-count" id="nav-count-pedidos" hidden></span></button>
                     </div>
                 </div>
 
@@ -241,6 +241,7 @@
                     <button class="nav-section-title" onclick="toggleNavSection(this)" aria-expanded="true">Conta <i data-lucide="chevron-down"></i></button>
                     <div class="nav-items">
                         <button class="nav-link" onclick="openProfile()"><i data-lucide="user-round-cog"></i> Meu Perfil</button>
+                        <button class="nav-link" data-view="meus-pedidos" data-perm="solicitacao.criar" onclick="switchView('meus-pedidos')"><i data-lucide="message-square-plus"></i> Meus Pedidos</button>
                         <a class="nav-link" href="manual-do-aluno.html" target="_blank" rel="noopener" data-manual><i data-lucide="life-buoy"></i> Ajuda <i data-lucide="external-link" class="ml-auto" style="width:13px;height:13px"></i></a>
                         <button class="nav-link" onclick="logout()"><i data-lucide="log-out"></i> Sair</button>
                     </div>
@@ -380,6 +381,7 @@
     <script src="js/telas/criar-curso.js"></script>
     <script src="js/telas/usuarios.js"></script>
     <script src="js/telas/pedidos.js"></script>
+    <script src="js/telas/solicitacoes.js"></script>
     <script src="js/telas/perfil.js"></script>
     <script src="js/acabamento.js"></script>
     <script src="js/inicio.js"></script>

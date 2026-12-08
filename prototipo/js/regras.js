@@ -63,6 +63,16 @@
         return Math.max(0, TENTATIVAS_POR_EXERCICIO - (tentativas || []).length);
     }
 
+    /* L-26 (proposta do Nicolas, 08/12/2026, a validar com o gestor): a aula só é concluída, e a próxima
+       só abre, quando o exercício atinge 60%. Abaixo disso, o aluno refaz enquanto tiver tentativas;
+       usadas as 3 sem atingir 60%, precisa reassistir a aula e ganha 3 novas tentativas.
+       `tentativas` = as da rodada atual. Devolve 'atingiu' | 'refazer' | 'reassistir'. */
+    function situacaoExercicio(tentativas, totalQuestoes) {
+        const melhor = melhorTentativa(tentativas);
+        if (melhor && aprovadoPadrao(melhor.acertos, totalQuestoes)) return 'atingiu';
+        return tentativasRestantes(tentativas) > 0 ? 'refazer' : 'reassistir';
+    }
+
     /* RN-06 / L-03: situação do prazo de um exercício ainda não feito.
        `inicioDia` = dia em que o prazo começou a contar (liberação da aula, ou o dia
        em que o aluno reassistiu a aula). Dias simulados inteiros: 48 h = 2 dias.
@@ -299,6 +309,40 @@
         return null;
     }
 
+    /* L-27 (proposta do Nicolas, 08/12/2026, a validar com o gestor): pedidos dos corretores.
+       Quem responde depende do assunto: cadastro (Regional, e-mail) é com o Master; curso (nota, prova, outros) é com a Regional. */
+    const DESTINO_SOLICITACAO = { regional: 'master', email: 'master', nota: 'regional', remarcar: 'regional', outro: 'regional' };
+    function destinoSolicitacao(tipo) { return DESTINO_SOLICITACAO[tipo] || null; }
+
+    /* f = { tipo, regionalAtual, novaRegional, emailAtual, novoEmail, emailsEmUso, courseId, texto };
+       `doCorretor` = pedidos que ele já fez. Devolve a lista de erros (vazia = pode enviar). */
+    function validarSolicitacao(f, doCorretor) {
+        if (!destinoSolicitacao(f.tipo)) return ['Escolha o tipo do pedido.'];
+        const erros = [];
+        const comCurso = f.tipo === 'nota' || f.tipo === 'remarcar';
+        if (f.tipo === 'regional') {
+            if (!f.novaRegional) erros.push('Escolha a nova Regional.');
+            else if (f.novaRegional === f.regionalAtual) erros.push('A nova Regional é a mesma do seu cadastro.');
+        }
+        if (f.tipo === 'email') {
+            const email = String(f.novoEmail || '').toLowerCase();
+            if (!/^[a-z0-9]+([._][a-z0-9]+)*$/.test(email)) erros.push('E-mail inválido. Use só a parte antes de @creci.org.br, com letras, números, ponto ou sublinhado.');
+            else if (email === f.emailAtual) erros.push('O e-mail informado é o mesmo do seu cadastro.');
+            else if ((f.emailsEmUso || []).includes(email)) erros.push('Este e-mail já é usado por outra pessoa.');
+        }
+        if (comCurso && !f.courseId) erros.push('Escolha o curso.');
+        if (!String(f.texto || '').trim()) erros.push('Explique o motivo do pedido.');
+        const repetido = (doCorretor || []).some(p => p.status === 'pendente' && p.tipo === f.tipo && (!comCurso || p.courseId === f.courseId));
+        if (!erros.length && repetido && f.tipo !== 'outro') erros.push('Você já tem um pedido igual aguardando resposta.');
+        return erros;
+    }
+
+    function validarRespostaSolicitacao(solicitacao, aceitar, resposta) {
+        if (!solicitacao || solicitacao.status !== 'pendente') return 'Este pedido já foi respondido.';
+        if (!aceitar && !String(resposta || '').trim()) return 'Informe o motivo da recusa.';
+        return null;
+    }
+
     /* L-11 / L-16: conteúdo da aula. O vídeo fica na própria plataforma; PDF e texto de apoio são opcionais.
        Formatos que os navegadores tocam sem instalar nada. Os limites de tamanho são proposta do protótipo (a validar). */
     const ARQUIVOS_AULA = {
@@ -482,9 +526,10 @@
         PRAZO_ATIVIDADE_HORAS, PRAZO_APOS_LEMBRETE_HORAS, ATRASO_PRIMEIRA_AULA_DIAS,
         percentual, aprovadoPadrao, aprovadoExclusivo,
         diaLiberacaoAula, diaLimiteCurso,
-        melhorTentativa, tentativasRestantes, situacaoPrazoAtividade,
+        melhorTentativa, tentativasRestantes, situacaoExercicio, situacaoPrazoAtividade,
         avaliarPadrao, avaliarExclusivo, podeInscrever, turmasParaInscricao, podeExcluirCurso,
         podeCriarPedido, validarRespostaPedido,
+        destinoSolicitacao, validarSolicitacao, validarRespostaSolicitacao,
         validarAgendamentoProva, habilitadoParaProva, notaValida, podeCorrigirNota,
         REMARCACOES_POR_FALTA, podeRemarcarProvaPorFalta, validarAusencia,
         resumoRelatorio, validarEnvioRelatorio,

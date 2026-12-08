@@ -394,8 +394,8 @@
                 <div class="card-head"><span class="card-ic" aria-hidden="true"><i data-lucide="circle-play"></i></span><div><div class="mono">Tópico 04</div><h2>Aulas diárias e exercícios</h2></div></div>
                 <ul class="dots">
                     <li>A <strong>Aula 1</strong> é liberada no <strong>dia seguinte</strong> à inscrição. As demais abrem <strong>assim que você conclui</strong> o exercício da aula anterior.</li>
-                    <li>Para abrir a próxima aula, você precisa concluir a anterior.</li>
-                    <li>A maioria das aulas tem um <strong>exercício</strong>. Você tem <strong>3 tentativas</strong> em cada um, e vale a <strong>maior nota</strong>. Os acertos de todos os exercícios formam a sua nota final, e é preciso <strong>pelo menos 60%</strong> para ser aprovado.</li>
+                    <li>Para abrir a próxima aula, você precisa concluir a anterior. A aula é concluída quando você acerta <strong>pelo menos 60%</strong> do exercício dela.</li>
+                    <li>A maioria das aulas tem um <strong>exercício</strong>. Você tem <strong>3 tentativas</strong> em cada um, e vale a <strong>maior nota</strong>. Se não chegar a 60% nas 3 tentativas, você precisa <strong>assistir à aula de novo</strong> e ganha <strong>3 novas tentativas</strong>. Os acertos de todos os exercícios formam a sua nota final, e é preciso <strong>pelo menos 60%</strong> para ser aprovado.</li>
                     <li>Faça cada exercício em até <strong>48 horas</strong> depois que a aula abrir. Passado esse prazo, você recebe um <strong>lembrete</strong>. Se não fizer o exercício em mais <strong>24 horas</strong>, precisará <strong>assistir à aula de novo</strong> para liberar o exercício.</li>
                     <li>Aulas trancadas mostram um cadeado e o motivo: <em>Libera amanhã</em> ou <em>Conclua a aula anterior</em>.</li>
                 </ul>
@@ -403,7 +403,7 @@
                 <ol class="steps">
                     <li><span>Em <strong>Meus Cursos</strong>, clique em <strong>Continuar</strong> no curso.</span></li>
                     <li><span>Escolha a aula liberada e assista ao vídeo até o fim. Se parar no meio, na próxima vez o vídeo <strong>continua de onde você parou</strong> (ou clique em <strong>Começar do início</strong>). Quando a aula tem legenda, use o botão <strong>CC</strong> e abra <strong>Transcrição da aula</strong> para ler o texto; clicar num trecho leva o vídeo até ele.</span></li>
-                    <li><span>Responda o exercício e clique em <strong>Enviar respostas</strong>. Você vê na hora quantas acertou. Se quiser melhorar a nota, clique em <strong>Refazer</strong>. As respostas certas aparecem depois da última tentativa ou quando você acerta tudo.</span></li>
+                    <li><span>Responda o exercício e clique em <strong>Enviar respostas</strong>. Você vê na hora quantas acertou. Com 60% ou mais, a próxima aula abre. Abaixo disso, ou se quiser melhorar a nota, clique em <strong>Refazer</strong>. As respostas certas aparecem quando você acerta tudo ou depois da última tentativa de uma aula já concluída.</span></li>
                 </ol>
                 <div class="note warn"><strong>Protótipo</strong><span>O botão <strong>+1 dia</strong> simula a passagem do tempo, para testar a liberação diária das aulas.</span></div>
             </section>
@@ -419,7 +419,7 @@
                     <li><span>Depois da prova, a Regional lança a nota. É preciso tirar <strong>60% ou mais</strong>.</span></li>
                 </ol>
                 <p><strong>Se você faltar à prova:</strong> sem justificativa, você é reprovado naquela turma e pode se inscrever em outra. Com justificativa (um atestado, por exemplo), procure a sua Regional: ela pode remarcar a sua prova <strong>uma vez</strong>, e você recebe a nova data por notificação.</p>
-                <p>Curso <strong>Padrão</strong>: ao concluir a última aula com 60% ou mais, você é aprovado na hora e recebe o certificado. Se ficar abaixo de 60%, pode refazer exercícios (enquanto tiver tentativas) até o fim do prazo do curso. Quando o prazo termina abaixo de 60%, você perde o acesso e pode se inscrever de novo. Curso <strong>Exclusivo</strong>: vale a nota da prova presencial (mínimo 60%) e, quando o curso exigir, o trabalho em PDF aprovado. Reprovado, você perde o acesso àquela turma, mas pode se inscrever em outra turma do mesmo curso quando houver.</p>
+                <p>Curso <strong>Padrão</strong>: ao concluir a última aula, você é aprovado na hora e recebe o certificado (cada aula só é concluída com 60% ou mais no exercício). Se o prazo do curso terminar antes de você concluir as aulas, com menos de 60% no total, você perde o acesso e pode se inscrever de novo. Curso <strong>Exclusivo</strong>: vale a nota da prova presencial (mínimo 60%) e, quando o curso exigir, o trabalho em PDF aprovado. Reprovado, você perde o acesso àquela turma, mas pode se inscrever em outra turma do mesmo curso quando houver.</p>
             </section>
 
             <section class="card" id="ptam">
@@ -476,8 +476,10 @@
             <section class="card" id="faq">
                 <div class="card-head"><span class="card-ic" aria-hidden="true"><i data-lucide="circle-help"></i></span><div><div class="mono">Tópico 10</div><h2>Dúvidas frequentes</h2></div></div>
                 <details><summary>O link de acesso expirou. E agora?</summary><p>Volte à tela de acesso e peça um novo link. Cada link vale por 20 minutos.</p></details>
-                <details><summary>Por que não consigo abrir a próxima aula?</summary><p>A Aula 1 abre no dia seguinte à inscrição. As demais abrem assim que você conclui o exercício da aula anterior.</p></details>
+                <details><summary>Por que não consigo abrir a próxima aula?</summary><p>A Aula 1 abre no dia seguinte à inscrição. As demais abrem assim que você acerta pelo menos 60% do exercício da aula anterior.</p></details>
                 <details><summary>Posso refazer um exercício?</summary><p>Sim. Cada exercício tem 3 tentativas, e vale a maior nota.</p></details>
+                <details><summary>Usei as 3 tentativas e não cheguei a 60%. E agora?</summary><p>Assista à aula de novo. Ao terminar o vídeo, o exercício volta com 3 novas tentativas. A próxima aula abre quando você acertar pelo menos 60%.</p></details>
+                <details><summary>Como peço para mudar de Regional, corrigir meu e-mail, rever uma nota ou remarcar a prova?</summary><p>No menu, em <strong>Conta</strong>, abra <strong>Meus Pedidos</strong> e clique em <strong>Novo pedido</strong>. Escolha o assunto, explique o motivo e envie. Mudança de Regional e correção de e-mail são respondidas pelo Administrador Master; revisão de nota, remarcação de prova e outros assuntos, pela sua Regional. A resposta aparece em Meus Pedidos e nas notificações.</p></details>
                 <details><summary>Não encontro um curso exclusivo no catálogo.</summary><p>As turmas exclusivas aparecem apenas para corretores da Regional da turma. Confira se entrou com a Regional certa.</p></details>
                 <details><summary>Posso refazer um curso que já concluí?</summary><p>Não é possível se inscrever de novo, mas você pode consultar o conteúdo quando quiser.</p></details>
                 <details><summary>Meu trabalho do curso voltou como "Reapresentar".</summary><p>Leia o comentário do avaliador no curso, corrija o documento e envie o novo PDF pelo mesmo lugar.</p></details>

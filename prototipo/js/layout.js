@@ -135,6 +135,7 @@ function renderView() {
         'criar-curso': viewCriarCurso,
         usuarios: viewUsuarios,
         pedidos: viewPedidos,
+        'meus-pedidos': viewMeusPedidos,
     };
     try {
         root.innerHTML = `<div class="animate-in">${(renderers[STATE.view] || viewMeusCursos)()}</div>`;
