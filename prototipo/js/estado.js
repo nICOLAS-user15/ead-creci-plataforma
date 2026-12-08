@@ -15,7 +15,7 @@ function estadoDaSessao() {
         importPreview: null,
         examTurma: null,
         reportTab: null,
-        report: { q: '', from: '', to: '', courses: [], results: [], regionals: [] },
+        report: { q: '', from: '', to: '', courses: [], results: [], regionals: [], origins: [] },
         courseDraft: null,
         adminDraft: null,
         ratingDraft: null,

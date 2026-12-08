@@ -36,14 +36,14 @@ function renderClassroomList(course) {
         const meta = [
             lesson.type === 'presencial' ? 'Presencial' : 'Vídeo',
             lesson.duration,
-            lesson.quiz ? 'Exercício (conta para a nota final)' : '',
+            lesson.quiz ? (cr.review && isCompleted(course.id) ? 'Exercício com as respostas certas' : 'Exercício (conta para a nota final)') : '',
             lesson.pdf || lesson.text ? 'Material de apoio' : '',
             lessonCues(lesson).length ? 'Legendas e transcrição' : '',
             st.score != null && lesson.type !== 'presencial' ? `Nota ${st.score}%` : '',
             st.score != null && lesson.type === 'presencial' ? `Nota ${st.score}%` : '',
         ].filter(Boolean).join(' · ');
         const right = st.key === 'locked' ? `<span class="text-[11px] text-muted text-right">${esc(st.reason)}</span>`
-            : st.key === 'scheduled' ? `<span class="badge badge-gold">${esc(st.reason.replace('Prova agendada: ', ''))}</span>`
+            : st.key === 'scheduled' ? `<span class="badge badge-gold">${esc(st.reason.replace(/^Prova (agendada|remarcada): /, ''))}</span>`
             : st.key === 'failed' ? `<span class="badge badge-danger">Reprovado</span>`
             : st.key === 'done' ? `<span class="badge badge-success">Concluída</span>`
             : st.key === 'available' && st.mustRewatch ? `<span class="badge badge-danger">Reassistir</span>`
@@ -135,6 +135,7 @@ function renderLesson(course, idx) {
 
         if (cr.review) {
             content += `<div class="alert alert-success"><i data-lucide="eye"></i><div>Conteúdo aberto para consulta.</div></div>`;
+            content += answerKeySection(course, idx);
         } else if (cr.result && lesson.quiz) {
             content += quizSection(course, idx); // mostra o gabarito logo após o envio
         } else if (st.key === 'done' && !cr.retrying) {
@@ -165,6 +166,25 @@ function renderLesson(course, idx) {
             ${content}`,
         footer: `<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`,
     });
+}
+
+/* Gabarito do exercício, no modo consulta: só para o corretor que já concluiu o curso (08/12/2026).
+   Mostra as perguntas com a alternativa certa marcada e a nota que ele tirou. Não aceita resposta. */
+function answerKeySection(course, idx) {
+    const m = matriculaAprovada(course.id);
+    const questions = quizFor(course.id, idx);
+    if (!m || !questions.length) return '';
+    const lp = m.lessons[course.lessons[idx].id] || {};
+    return `
+    <div class="section-title">Exercício da aula · respostas certas</div>
+    <p class="text-xs text-muted mb-3">${lp.score != null ? `Sua nota neste exercício: <b>${lp.score}%</b>${lp.total ? ` (${lp.correct} de ${lp.total})` : ''}. ` : ''}A alternativa certa de cada pergunta está destacada. Aqui é só consulta: não muda a sua nota.</p>
+    <div class="space-y-3 answer-key" id="answer-key">
+        ${questions.map((q, qi) => `
+        <fieldset class="quiz-q">
+            <legend class="text-sm font-semibold mb-2">${qi + 1}. ${esc(q.q)}</legend>
+            ${q.options.map((opt, oi) => `<div class="quiz-opt ${oi === q.answer ? 'correct' : ''}"><i data-lucide="${oi === q.answer ? 'circle-check' : 'circle'}" style="width:16px;height:16px;flex:none"></i> ${esc(opt)}${oi === q.answer ? ' <span class="sr-only">(resposta certa)</span>' : ''}</div>`).join('')}
+        </fieldset>`).join('')}
+    </div>`;
 }
 
 function quizSection(course, idx) {
@@ -502,8 +522,8 @@ function submitQuiz(event) {
     showToast(`Tentativa ${attempts.length} de ${Regras.TENTATIVAS_POR_EXERCICIO}: ${correct} de ${questions.length} (${score}%). Melhor nota: ${bestScore}%.`, 'info');
     if (enr) checkCompletion(enr);
 
-    // Aprovado ou reprovado encerra a inscrição: fecha a sala de aula. Aprovado, é convidado a avaliar o curso.
-    if (!isEnrolled(course.id)) { closeModal(); refresh(); if (isCompleted(course.id)) openRating(course.id); return; }
+    // Aprovado ou reprovado encerra a inscrição: fecha a sala de aula. Aprovado, vê a comemoração, com o certificado e a avaliação.
+    if (!isEnrolled(course.id)) { closeModal(); refresh(); showPendingCelebration(); return; }
     renderClassroom();
     refresh();
 }
@@ -525,7 +545,7 @@ function completeLesson() {
     enr.lessons[lesson.id] = { ...(enr.lessons[lesson.id] || {}), done: true, score: null, doneDay: SIM.day };
     showToast(`Aula "${lesson.title}" concluída.`, 'success');
     checkCompletion(enr);
-    if (!isEnrolled(course.id)) { closeModal(); refresh(); if (isCompleted(course.id)) openRating(course.id); return; }
+    if (!isEnrolled(course.id)) { closeModal(); refresh(); showPendingCelebration(); return; }
     cr.lessonIdx = null;
     renderClassroom();
     refresh();

@@ -119,6 +119,7 @@ function switchView(view) {
     renderView();
     const main = $('#main');
     if (main) main.scrollTop = 0;
+    showPendingCelebration(); // corretor aprovado enquanto estava fora (nota ou trabalho) vê a comemoração ao entrar
 }
 
 function renderView() {

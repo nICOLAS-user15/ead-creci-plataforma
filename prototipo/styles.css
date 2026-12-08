@@ -555,6 +555,33 @@ a.file-pill:hover { background: rgb(var(--c-primary) / .12); }
 .quiz-opt input { accent-color: rgb(var(--c-primary)); width: 16px; height: 16px; }
 .quiz-opt.correct { background: rgb(var(--c-success) / .1); color: rgb(var(--c-success)); }
 .quiz-opt.wrong { background: rgb(var(--c-danger) / .1); color: rgb(var(--c-danger)); }
+/* Gabarito no modo consulta (curso concluído): só leitura */
+.answer-key .quiz-opt { cursor: default; }
+.answer-key .quiz-opt:hover { background: transparent; }
+.answer-key .quiz-opt.correct, .answer-key .quiz-opt.correct:hover { background: rgb(var(--c-success) / .1); font-weight: 600; }
+
+/* Comemoração ao concluir um curso: troféu, confete e atalho para o certificado */
+.celebra { position: relative; text-align: center; overflow: hidden; padding: 1.25rem .5rem .25rem; }
+.celebra-confete { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.celebra-confete i { position: absolute; top: -16px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: confete-cai var(--d, 2.8s) cubic-bezier(.25, .6, .45, 1) var(--a, 0s) 2 both; }
+@keyframes confete-cai {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    80%  { opacity: 1; }
+    100% { transform: translateY(460px) rotate(600deg); opacity: 0; }
+}
+.celebra-trofeu { position: relative; width: 88px; height: 88px; margin: 0 auto .9rem; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, #e3c26a, #b8953b 55%, #8f7022); box-shadow: 0 10px 30px rgb(184 149 59 / .45), inset 0 2px 0 rgb(255 255 255 / .35);
+    animation: celebra-pop .7s cubic-bezier(.2, 1.5, .4, 1) both; }
+.celebra-trofeu svg { width: 42px; height: 42px; }
+.celebra-trofeu::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgb(184 149 59 / .5); animation: celebra-anel 1.6s ease-out .3s 2 both; }
+@keyframes celebra-pop { from { transform: scale(.3) rotate(-18deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes celebra-anel { from { transform: scale(.8); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+.celebra-titulo { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.55rem; font-weight: 600; line-height: 1.2; }
+.celebra-codigo { display: inline-flex; flex-direction: column; gap: .15rem; margin-top: 1rem; padding: .6rem 1.1rem; border: 1px dashed rgb(var(--c-gold) / .7); border-radius: 10px; background: rgb(var(--c-gold) / .08); }
+.celebra > :not(.celebra-confete) { position: relative; animation: fade-up-celebra .5s ease both; }
+.celebra > :nth-child(3) { animation-delay: .15s; } .celebra > :nth-child(4) { animation-delay: .25s; } .celebra > :nth-child(5) { animation-delay: .35s; }
+@keyframes fade-up-celebra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .celebra-confete, .celebra-trofeu::after { display: none; } }
 
 .slot { display: flex; align-items: center; gap: .75rem; padding: .75rem .9rem; border: 1px solid rgb(var(--c-line)); border-radius: 8px; cursor: pointer; font-size: .84rem; }
 .slot:hover { border-color: rgb(var(--c-primary) / .6); }

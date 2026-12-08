@@ -445,13 +445,58 @@ function isMe(m) { return aluno() === m.corretor; }
 function completeCourse(m, pct = null) {
     const course = courseById(m.courseId);
     if (!course || m.status === 'aprovado') return;
-    Object.assign(m, { status: 'aprovado', pct, motivo: null, endDay: SIM.day });
+    Object.assign(m, { status: 'aprovado', pct, motivo: null, endDay: SIM.day, celebrar: true });
     const cert = buildCert(newId('cert'), newCertCode(m.id), m.corretor, m);
     CERTS.unshift(cert);
     pushNotif('corretor', { to: m.corretor, icon: 'award', title: 'Certificado disponível', msg: `${course.title}, ${course.hours}h. Código ${cert.code}. Conte como foi: avalie o curso em Meus Cursos.` });
 
     if (isMe(m)) showToast(`Parabéns! Você foi aprovado em "${course.title}"${pct != null ? ` com ${pct}%` : ''}. O certificado já está em Meus Certificados.`, 'success');
     else showToast(`${corretorNome(m.corretor)} foi aprovado em "${course.title}" e já pode emitir o certificado.`, 'success');
+}
+
+/*
+ * Comemoração da aprovação (08/12/2026): janela com troféu, confete e atalho para o certificado.
+ * A matrícula aprovada fica marcada (m.celebrar) até o corretor ver a janela. Assim, quem é aprovado
+ * enquanto está fora (nota da prova ou trabalho aprovado por um administrador) vê a comemoração ao entrar.
+ */
+function showPendingCelebration() {
+    if (!aluno()) return false;
+    const m = matriculasDe().find(x => x.status === 'aprovado' && x.celebrar);
+    if (!m) return false;
+    // enquanto outra janela está aberta (sala de aula, termos), a comemoração espera
+    if ($('#modal')?.classList.contains('active')) return false;
+    delete m.celebrar;
+    const course = courseById(m.courseId);
+    const cert = CERTS.find(c => c.matriculaId === m.id);
+    if (!course || !cert) return false;
+    const cores = ['#b8953b', '#1d4ed8', '#16a34a', '#f59e0b', '#3b82f6', '#e3c26a'];
+    const confete = Array.from({ length: 44 }, (_, i) =>
+        `<i style="left:${(i * 37 + 11) % 100}%;background:${cores[i % cores.length]};--a:${((i * 7) % 20) / 10}s;--d:${2.2 + ((i * 13) % 14) / 10}s;${i % 3 === 0 ? 'width:6px;height:6px;border-radius:50%' : ''}"></i>`).join('');
+    openModal({
+        title: 'Curso concluído',
+        icon: 'party-popper',
+        body: `
+        <div class="celebra" id="celebra">
+            <div class="celebra-confete" aria-hidden="true">${confete}</div>
+            <div class="celebra-trofeu"><i data-lucide="trophy"></i></div>
+            <div class="celebra-titulo">Parabéns, ${esc(cert.name.split(' ')[0])}!</div>
+            <p class="text-sm mt-2">Você foi aprovado em <b>${esc(course.title)}</b>${m.pct != null ? `, com <b>${m.pct}%</b>` : ''}.</p>
+            <div class="celebra-codigo"><span class="label-mono">Certificado · ${course.hours}h</span><span class="font-mono font-bold">${esc(cert.code)}</span></div>
+            <p class="text-xs text-muted mt-3">O seu certificado já está pronto em Meus Certificados.</p>
+        </div>`,
+        footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal()">Agora não</button>
+                 ${m.rating ? '' : `<button class="btn btn-secondary" onclick="openRating('${course.id}')"><i data-lucide="star"></i> Avaliar o curso</button>`}
+                 <button class="btn btn-primary" id="celebra-cert" onclick="goToCertificate('${cert.id}')"><i data-lucide="award"></i> Ver meu certificado</button>`,
+    });
+    salvarDados();
+    return true;
+}
+
+// Leva o corretor a Meus Certificados e já abre o certificado, pronto para imprimir ou salvar em PDF
+function goToCertificate(certId) {
+    closeModal();
+    switchView('certificados');
+    openCertificate(certId);
 }
 
 /* RN-13: reprovado perde o acesso e (Padrão) pode se inscrever de novo.

@@ -430,6 +430,19 @@
         // Regional de SP responde os pedidos de SP: recusa um (com motivo) e aceita outro
         await loginAs('admin_regional', 'SP', 'carla.dias');
         check('Regional de SP não vê o relatório enviado por MG', !SENT_REPORTS.some(r => canOn('relatorio.enviar', r.regional)));
+
+        // Relatório do Regional: filtro por cursos da Regional ou cursos nacionais
+        switchView('relatorios');
+        const todasSP = reportFiltered().length;
+        check('a tela separa os cursos da Regional dos cursos nacionais', /Cursos da CRECI-SP/.test($('#view-root').textContent) && /Cursos nacionais/.test($('#view-root').textContent));
+        toggleReportFilter('origins', 'nacional', true);
+        const nacSP = reportFiltered();
+        check('Regional filtra só os cursos nacionais e vê neles só os corretores da sua Regional', nacSP.length > 0 && nacSP.every(r => courseOrigin(r.courseId) === 'nacional' && r.regional === 'SP'), JSON.stringify(nacSP.map(r => [r.courseId, r.regional])));
+        toggleReportFilter('origins', 'nacional', false); toggleReportFilter('origins', 'regional', true);
+        const regSP = reportFiltered();
+        check('Regional filtra só os cursos da sua Regional', regSP.length > 0 && regSP.every(r => courseById(r.courseId).regional === 'SP') && regSP.length + nacSP.length === todasSP, `${regSP.length}+${nacSP.length} de ${todasSP}`);
+        clearReportFilters();
+        check('limpar filtros tira o tipo de curso', STATE.report.origins.length === 0 && reportFiltered().length === todasSP);
         check('Regional de SP vê os pedidos pendentes no menu', $('#nav-count-pedidos').textContent === '2' && !$('#nav-count-pedidos').hidden, $('#nav-count-pedidos').textContent);
         const pedidoEditar = pendingRequest('x1');
         answerRequest(pedidoEditar.id, false, '   ');
@@ -567,8 +580,17 @@
         /* ===== Ideias de outras plataformas (03/12/2026) ===== */
         await loginAs('corretor');
 
+        // Comemoração da aprovação: o Monteiro foi aprovado em x1 pelo Master enquanto estava fora
+        check('aprovado enquanto estava fora vê a comemoração ao entrar', $('#modal').classList.contains('active') && !!$('#celebra') && /Parabéns, Monteiro/.test($('#modal-body').textContent) && /Avaliação Imobiliária/.test($('#modal-body').textContent) && !matriculaAprovada('x1').celebrar, $('#modal-body').textContent.slice(0, 120));
+        check('a comemoração oferece o certificado e a avaliação do curso', !!$('#celebra-cert') && /Avaliar o curso/.test($('#modal-footer').textContent) && $$('#celebra .celebra-confete i').length > 20);
+        $('#celebra-cert').click();
+        check('o atalho leva a Meus Certificados e abre o certificado do curso', STATE.view === 'certificados' && /CERTIFICADO DE CONCLUSÃO/.test($('#modal-body').textContent) && /Avaliação Imobiliária/.test($('#modal-body').textContent));
+        closeModal();
+        check('a comemoração aparece uma vez só', (switchView('meus-cursos'), !$('#modal').classList.contains('active')));
+
         // Aula 1 de Matemática Financeira: vídeo de verdade, PDF de apoio, legendas e exercício sobre porcentagem e fluxo de caixa
         openClassroom('c1', true); openLesson(0);
+        check('curso concluído: a consulta mostra o exercício com as respostas certas, sem aceitar resposta', $$('#answer-key .quiz-q').length === quizFor('c1', 0).length && $$('#answer-key .quiz-opt.correct').length === quizFor('c1', 0).length && !$('#answer-key input') && /Sua nota neste exercício: 100%/.test($('#modal-body').textContent), $('#answer-key')?.textContent.slice(0, 120));
         const aula1 = courseById('c1').lessons[0];
         check('Aula 1 toca o vídeo da pasta midia', $('#lesson-video')?.getAttribute('src') === 'midia/aula1-introducao-a-matematica-financeira.mp4' && !$('#mock-player'), $('#lesson-video')?.getAttribute('src'));
         check('transcrição da Aula 1 com os 37 trechos do vídeo', $$('.transcript-cue').length === 37 && /fluxo de caixa/.test($('.transcript').textContent));
