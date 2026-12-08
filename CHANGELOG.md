@@ -141,6 +141,7 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - relatório do Administrador Regional: filtro novo "Tipo de curso" (cursos da Regional ou cursos nacionais), e a lista de cursos aparece separada nesses dois grupos. Nos cursos nacionais, o Regional continua vendo só as inscrições dos corretores da sua Regional, agora com teste que garante isso;
   - exercícios com as respostas certas: no curso que o corretor já concluiu, a consulta de cada aula mostra as perguntas do exercício com a alternativa certa destacada e a nota que ele tirou. É só leitura e não muda a nota. O protótipo guarda quantas questões o aluno acertou, não quais alternativas marcou;
   - comemoração ao concluir o curso: janela com troféu, confete, o código do certificado e os botões "Ver meu certificado" (leva a Meus Certificados e abre o certificado, pronto para imprimir) e "Avaliar o curso". Quem é aprovado enquanto está fora, pela nota da prova ou pelo trabalho, vê a comemoração na próxima vez que entra. Quem desativa animações no sistema vê a janela sem o confete.
+- Ajuda em outra guia (08/12/2026): os quatro links do Manual do Aluno (tela de acesso, janela de ajuda, menu lateral e menu do usuário) já pediam nova guia, mas houve relato de o manual abrir na mesma guia no Chrome. Agora a guia é aberta também pelo programa (`abrirManual`, em `prototipo/js/inicio.js`); se o navegador não deixar, o link segue o caminho normal.
 
 ### Material de apresentação
 - A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
@@ -174,6 +175,7 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - Testes novos para a Aula 1 com vídeo, PDF, legendas e exercício: 4 verificações de navegador (225 no total). O teste de reprovação do curso de Matemática Financeira passou de 33% para 50%, porque a Aula 1 agora tem exercício.
 - Testes novos para a falta na prova presencial (08/12/2026): 2 de regras (45 no total) e 9 verificações de navegador (234 no total; 279 somando os dois).
 - Testes novos para o filtro do relatório, o gabarito na consulta e a comemoração da aprovação (08/12/2026): 9 verificações de navegador (243 no total; 288 somando os dois).
+- Teste novo para os links de Ajuda (08/12/2026): 1 verificação de navegador (244 no total; 289 somando os dois).
 
 ### Documentação
 - Plano de etapas e tecnologias atualizado (dependências locais e fontes).

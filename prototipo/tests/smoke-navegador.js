@@ -162,6 +162,13 @@
         // Admin master
         await loginAs('admin_master');
         check('home do admin é Gestão (PTAM)', STATE.view === 'admin', STATE.view);
+
+        // Ajuda: o Manual do Aluno abre em outra guia, e a plataforma continua na guia atual
+        const guias = []; const abrirDeVerdade = window.open;
+        window.open = (url, alvo) => { guias.push([String(url), alvo]); return {}; };
+        $$('a[data-manual]').forEach(a => a.click());
+        window.open = abrirDeVerdade;
+        check('os 4 links de Ajuda abrem o Manual do Aluno em outra guia', guias.length === 4 && guias.every(g => /manual-do-aluno\.html$/.test(g[0]) && g[1] === '_blank') && STATE.loggedIn, JSON.stringify(guias));
         check('menu tem Relatórios e Criar curso', !!$('[data-view="relatorios"]:not([hidden])') && !!$('[data-view="criar-curso"]:not([hidden])'));
         switchView('relatorios');
         check('Master abre Relatórios na aba de recebidos (D-04)', !$('#report-tbody') && /Nenhum relatório recebido/.test($('#view-root').textContent));

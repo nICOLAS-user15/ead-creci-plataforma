@@ -4,7 +4,20 @@
  */
 'use strict';
 
+// Manual do Aluno sempre em outra guia, para a pessoa não sair da plataforma (links com data-manual).
+// O link já pede nova guia (target="_blank"); aqui a guia é aberta também pelo programa, para os navegadores
+// que ignoram esse pedido. Se o navegador não deixar, o link segue o caminho normal.
+function abrirManual(link) {
+    let guia = null;
+    try { guia = window.open(link.href, '_blank'); } catch (err) { guia = null; }
+    if (!guia) return false;
+    try { guia.opener = null; } catch (err) { /* outra origem */ }
+    return true;
+}
+
 document.addEventListener('click', (e) => {
+    const manual = e.target.closest('a[data-manual]');
+    if (manual && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0 && abrirManual(manual)) e.preventDefault();
     if (!e.target.closest('[data-dropdown]')) closeDropdowns();
     if (e.target.id === 'modal') closeModal();
 });

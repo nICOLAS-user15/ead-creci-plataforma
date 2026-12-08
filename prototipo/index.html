@@ -85,7 +85,7 @@
                 <button class="login-theme theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" title="Alternar tema">
                     <i data-lucide="moon" class="icon-moon"></i><i data-lucide="sun" class="icon-sun"></i>
                 </button>
-                <a class="login-help" href="manual-do-aluno.html" target="_blank" rel="noopener" title="Abrir o Manual do Aluno em nova aba">
+                <a class="login-help" href="manual-do-aluno.html" target="_blank" rel="noopener" data-manual title="Abrir o Manual do Aluno em nova aba">
                     <i data-lucide="life-buoy"></i> Ajuda<span class="help-long">&nbsp;· Manual do Aluno</span>
                 </a>
             </div>
@@ -186,7 +186,7 @@
 
                 <div class="login-panel-foot">
                     <span>Primeiro acesso ou dúvidas?</span>
-                    <a href="manual-do-aluno.html" target="_blank" rel="noopener"><i data-lucide="book-open"></i> Ler o Manual do Aluno</a>
+                    <a href="manual-do-aluno.html" target="_blank" rel="noopener" data-manual><i data-lucide="book-open"></i> Ler o Manual do Aluno</a>
                 </div>
             </section>
         </main>
@@ -241,7 +241,7 @@
                     <button class="nav-section-title" onclick="toggleNavSection(this)" aria-expanded="true">Conta <i data-lucide="chevron-down"></i></button>
                     <div class="nav-items">
                         <button class="nav-link" onclick="openProfile()"><i data-lucide="user-round-cog"></i> Meu Perfil</button>
-                        <a class="nav-link" href="manual-do-aluno.html" target="_blank" rel="noopener"><i data-lucide="life-buoy"></i> Ajuda <i data-lucide="external-link" class="ml-auto" style="width:13px;height:13px"></i></a>
+                        <a class="nav-link" href="manual-do-aluno.html" target="_blank" rel="noopener" data-manual><i data-lucide="life-buoy"></i> Ajuda <i data-lucide="external-link" class="ml-auto" style="width:13px;height:13px"></i></a>
                         <button class="nav-link" onclick="logout()"><i data-lucide="log-out"></i> Sair</button>
                     </div>
                 </div>
@@ -311,7 +311,7 @@
                                 <div class="py-1">
                                     <button class="dropdown-item" onclick="closeDropdowns(); openProfile()"><i data-lucide="user-round-cog"></i> Meu perfil</button>
                                     <button class="dropdown-item sm:hidden" onclick="cycleFontScale()"><i data-lucide="type"></i> Tamanho do texto</button>
-                                    <a class="dropdown-item" href="manual-do-aluno.html" target="_blank" rel="noopener" onclick="closeDropdowns()">
+                                    <a class="dropdown-item" href="manual-do-aluno.html" target="_blank" rel="noopener" data-manual onclick="closeDropdowns()">
                                         <i data-lucide="life-buoy"></i> Ajuda · Manual do Aluno <i data-lucide="external-link" class="ml-auto" style="width:13px;height:13px"></i>
                                     </a>
                                     <button class="dropdown-item" onclick="closeDropdowns(); restaurarDadosExemplo()"><i data-lucide="rotate-ccw"></i> Restaurar dados de exemplo</button>
