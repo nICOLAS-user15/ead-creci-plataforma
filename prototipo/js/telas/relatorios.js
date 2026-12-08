@@ -42,11 +42,18 @@ function reportRowAllowed(r) {
     return canOn('relatorio.gerar', r.regional);
 }
 
+// De quem é o curso: 'nacional' (do Master, vale para todas as Regionais) ou 'regional' (de uma Regional)
+function courseOrigin(courseId) {
+    const c = courseById(courseId);
+    return c && Permissoes.donoDoCurso(c) === Permissoes.NACIONAL ? 'nacional' : 'regional';
+}
+
 function reportFiltered() {
     const f = STATE.report;
     const q = normalize(f.q.trim());
     return reportRows().filter(r =>
         (!f.courses.length || f.courses.includes(r.courseId)) &&
+        (!(f.origins || []).length || f.origins.includes(courseOrigin(r.courseId))) &&
         (!f.results.length || f.results.includes(r.result)) &&
         (!f.regionals.length || f.regionals.includes(r.regional)) &&
         (!f.from || r.from >= f.from) && (!f.to || r.from <= f.to) &&
@@ -119,6 +126,15 @@ function liveReportHtml() {
     const nacional = scopeOf('relatorio.gerar') === 'nacional';
     const rows = reportRows();
     const courseOptions = COURSES.filter(c => rows.some(r => r.courseId === c.id)).map(c => [c.id, `${c.title}${c.type === 'exclusivo' ? ` · CRECI-${c.regional}` : ''}`]);
+    // Administrador Regional: os cursos aparecem em dois grupos, os da Regional e os nacionais.
+    // Nos nacionais, ele vê só as inscrições dos corretores da sua Regional (reportRowAllowed).
+    const optionsOf = origin => courseOptions.filter(([id]) => courseOrigin(id) === origin);
+    const courseFilters = nacional
+        ? `<div><div class="label-mono mb-1">Curso</div>${checkGroup('courses', courseOptions, f.courses)}</div>`
+        : `<div><div class="label-mono mb-1">Tipo de curso</div>${checkGroup('origins', [['regional', `Cursos da CRECI-${STATE.regional}`], ['nacional', 'Cursos nacionais']], f.origins || [])}
+               <p class="field-hint">Nos cursos nacionais, aparecem só os corretores da CRECI-${esc(STATE.regional)}.</p></div>
+           ${optionsOf('regional').length ? `<div><div class="label-mono mb-1">Cursos da CRECI-${esc(STATE.regional)}</div>${checkGroup('courses', optionsOf('regional'), f.courses)}</div>` : ''}
+           ${optionsOf('nacional').length ? `<div><div class="label-mono mb-1">Cursos nacionais</div>${checkGroup('courses', optionsOf('nacional'), f.courses)}</div>` : ''}`;
     const regionalOptions = [...new Set(rows.map(r => r.regional))].sort().map(r => [r, `CRECI-${r}`]);
     return `
     <div id="report-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -143,7 +159,7 @@ function liveReportHtml() {
             <div class="px-4 pb-4 space-y-3">
                 <div><div class="label-mono mb-1">Resultado</div>${checkGroup('results', Object.entries(REPORT_RESULT).map(([k, v]) => [k, v.label]), f.results)}</div>
                 ${nacional ? `<div><div class="label-mono mb-1">Regional</div>${checkGroup('regionals', regionalOptions, f.regionals)}</div>` : ''}
-                <div><div class="label-mono mb-1">Curso</div>${checkGroup('courses', courseOptions, f.courses)}</div>
+                ${courseFilters}
                 <button class="btn btn-ghost btn-sm" onclick="clearReportFilters()"><i data-lucide="x"></i> Limpar filtros</button>
             </div>
         </details>
@@ -156,13 +172,13 @@ function liveReportHtml() {
 
 function setReportText(key, value) { STATE.report[key] = value; updateReportTable(); }
 function toggleReportFilter(group, value, on) {
-    const list = STATE.report[group];
+    const list = STATE.report[group] || (STATE.report[group] = []);
     const i = list.indexOf(value);
     if (on && i < 0) list.push(value);
     if (!on && i >= 0) list.splice(i, 1);
     updateReportTable();
 }
-function clearReportFilters() { STATE.report = { q: '', from: '', to: '', courses: [], results: [], regionals: [] }; renderView(); }
+function clearReportFilters() { STATE.report = { q: '', from: '', to: '', courses: [], results: [], regionals: [], origins: [] }; renderView(); }
 
 function updateReportTable() {
     const tbody = $('#report-tbody');
@@ -181,6 +197,7 @@ function reportFilterSummary() {
     const parts = [];
     if (f.from || f.to) parts.push(`inscrições de ${f.from ? isoToBr(f.from) : 'início'} até ${f.to ? isoToBr(f.to) : 'hoje'}`);
     if (f.results.length) parts.push(`resultado: ${f.results.map(r => REPORT_RESULT[r].label).join(', ')}`);
+    if ((f.origins || []).length === 1) parts.push(f.origins[0] === 'nacional' ? 'só cursos nacionais' : 'só cursos da Regional');
     if (f.courses.length) parts.push(`${f.courses.length} curso(s) selecionado(s)`);
     if (f.q.trim()) parts.push(`aluno: "${f.q.trim()}"`);
     return parts.length ? parts.join(' · ') : 'Todos os alunos da Regional';

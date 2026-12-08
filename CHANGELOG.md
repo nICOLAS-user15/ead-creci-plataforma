@@ -137,6 +137,10 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - a tela "Atividades dos cursos" do Master, os avisos, o Manual do Aluno e a apresentação seguem o mesmo nome;
   - o nome PTAM continua só onde é o assunto: o curso "Avaliação Imobiliária e PTAM", em que o trabalho é um parecer de avaliação;
   - no Manual do Aluno, o trabalho rejeitado deixou de dizer "procure a sua Regional": a matrícula na turma é encerrada e o aluno pode entrar em outra, como na regra de 02/12.
+- Três melhorias pedidas em 08/12/2026:
+  - relatório do Administrador Regional: filtro novo "Tipo de curso" (cursos da Regional ou cursos nacionais), e a lista de cursos aparece separada nesses dois grupos. Nos cursos nacionais, o Regional continua vendo só as inscrições dos corretores da sua Regional, agora com teste que garante isso;
+  - exercícios com as respostas certas: no curso que o corretor já concluiu, a consulta de cada aula mostra as perguntas do exercício com a alternativa certa destacada e a nota que ele tirou. É só leitura e não muda a nota. O protótipo guarda quantas questões o aluno acertou, não quais alternativas marcou;
+  - comemoração ao concluir o curso: janela com troféu, confete, o código do certificado e os botões "Ver meu certificado" (leva a Meus Certificados e abre o certificado, pronto para imprimir) e "Avaliar o curso". Quem é aprovado enquanto está fora, pela nota da prova ou pelo trabalho, vê a comemoração na próxima vez que entra. Quem desativa animações no sistema vê a janela sem o confete.
 
 ### Material de apresentação
 - A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
@@ -169,6 +173,7 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - Testes novos para o administrador transformado em Corretor: 5 verificações de navegador (221 no total).
 - Testes novos para a Aula 1 com vídeo, PDF, legendas e exercício: 4 verificações de navegador (225 no total). O teste de reprovação do curso de Matemática Financeira passou de 33% para 50%, porque a Aula 1 agora tem exercício.
 - Testes novos para a falta na prova presencial (08/12/2026): 2 de regras (45 no total) e 9 verificações de navegador (234 no total; 279 somando os dois).
+- Testes novos para o filtro do relatório, o gabarito na consulta e a comemoração da aprovação (08/12/2026): 9 verificações de navegador (243 no total; 288 somando os dois).
 
 ### Documentação
 - Plano de etapas e tecnologias atualizado (dependências locais e fontes).
