@@ -201,7 +201,7 @@ function courseCard(c) {
                 ${excl ? `<span><i data-lucide="users"></i> ${seatsTaken}/${seats} vagas</span>` : ''}
                 ${!student ? adminCourseExtras(c) : ''}
             </div>
-            ${excl ? `<div class="text-[11px] text-muted mb-3 flex items-center gap-1.5"><i data-lucide="info" style="width:13px;height:13px"></i> Prova presencial${c.requiresPtam ? ' + envio do PTAM em PDF' : ''}</div>` : ''}
+            ${excl ? `<div class="text-[11px] text-muted mb-3 flex items-center gap-1.5"><i data-lucide="info" style="width:13px;height:13px"></i> Prova presencial${c.requiresPtam ? ' + trabalho em PDF' : ''}</div>` : ''}
             <div class="mt-auto pt-3 border-t border-line flex items-center justify-between gap-2">
                 <span class="text-[11px] text-muted font-mono">${esc(student && excl && shown[0] ? shown[0].name : courseEdition(c))}</span>
                 <span class="flex items-center gap-1">${action}</span>

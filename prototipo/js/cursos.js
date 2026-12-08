@@ -146,7 +146,14 @@ function studentTurma(course) {
     return ref && ref.turmaId ? turmaById(course, ref.turmaId) : null;
 }
 // Prova presencial da turma do aluno (agendada pela Regional, D-03) e como mostrar a data
-function turmaExam(course) { const t = studentTurma(course); return t ? t.exam : null; }
+// Quem faltou com justificativa tem data própria, remarcada pela Regional (L-25)
+function provaRemarcada(m) { return (m && m.ausencia && m.ausencia.prova) || null; }
+function turmaExam(course) {
+    const own = provaRemarcada(matriculaAtiva(course.id));
+    if (own) return own;
+    const t = studentTurma(course);
+    return t ? t.exam : null;
+}
 function fmtExam(exam) { return `${isoToBr(exam.date)}, ${exam.time}`; }
 
 // Texto curto que identifica a edição: no Padrão, a edição; no Exclusivo, a turma
@@ -270,7 +277,7 @@ function lessonState(course, idx) {
         const exam = m.exam;
         if (exam && exam.score != null) return Regras.aprovadoExclusivo(exam.score) ? { key: 'done', score: exam.score } : { key: 'failed', reason: `Nota ${exam.score}%: abaixo de 60%` };
         const schedule = turmaExam(course);
-        if (schedule) return { key: 'scheduled', reason: `Prova agendada: ${fmtExam(schedule)}` };
+        if (schedule) return { key: 'scheduled', reason: `Prova ${provaRemarcada(m) ? 'remarcada' : 'agendada'}: ${fmtExam(schedule)}` };
         return { key: 'available', reason: 'Aguardando a Regional agendar a prova' };
     }
     if (lp.mustRewatch) return { key: 'available', reason: 'Reassista a aula para liberar o exercício', mustRewatch: true };
@@ -333,10 +340,11 @@ function openTermsModal(courseId) {
     const excl = course.type === 'exclusivo';
     const n = course.lessons.filter(l => l.type !== 'presencial').length;
     const desc = excl
-        ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte.${course.requiresPtam ? ' O curso exige o envio do PTAM em PDF, que precisa ser aprovado para o certificado sair.' : ''}`
+        ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte.${course.requiresPtam ? ' O curso exige a entrega de um trabalho em PDF, que precisa ser aprovado para o certificado sair.' : ''}`
         : `O curso é composto por ${n} aulas. Cada aula contém um exercício que deve ser realizado para ter acesso à aula seguinte, que é liberada assim que o exercício é concluído. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição.`;
     const terms = excl
         ? [`A PROVA FINAL será realizada na sede da CRECI-${esc(course.regional)}, em data e local a serem definidos pela Regional.`,
+           'Quem não comparece à prova final é reprovado na turma. Com falta justificada, a Regional pode remarcar a prova uma vez.',
            'Se reprovado, o aluno perde o acesso ao conteúdo do curso nesta turma e pode se inscrever em outra turma.',
            'Se aprovado, o certificado é disponibilizado após o lançamento da nota e o aluno continua com acesso ao conteúdo.']
         : ['O exercício de cada aula deve ser feito em até 48 horas. Depois disso o aluno recebe um lembrete e, se não fizer o exercício em mais 24 horas, precisa assistir à aula de novo.',
@@ -457,7 +465,8 @@ function failCourse(m, motivo, pct) {
     const why = {
         'prazo-encerrado': 'o prazo do curso terminou',
         'prova-presencial': 'a nota da prova ficou abaixo de 60%',
-        'ptam-rejeitado': 'o PTAM foi rejeitado pelo Administrador Master',
+        'ptam-rejeitado': 'o trabalho do curso foi rejeitado pelo Administrador Master',
+        'ausente-prova': 'a Regional registrou a sua ausência na prova presencial',
     }[motivo] || 'o aproveitamento ficou abaixo de 60%';
     const next = course.type === 'padrao' ? 'Você pode se inscrever de novo.' : 'O acesso a esta turma foi encerrado. Você pode se inscrever em outra turma do curso.';
     pushNotif('corretor', { to: m.corretor, icon: 'circle-x', title: 'Resultado do curso: reprovado', msg: `${course.title}: ${why}${pct != null ? ` (${pct}%)` : ''}. ${next}` });

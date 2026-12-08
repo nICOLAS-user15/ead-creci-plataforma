@@ -6,6 +6,8 @@ Este documento é a **regra do protótipo**: o que cada perfil pode fazer, quais
 
 Base: respostas do gestor na 1ª reunião e decisões D-01 a D-07 em [lacunas-e-perguntas.md](lacunas-e-perguntas.md).
 
+**Sobre o nome "PTAM":** neste documento, PTAM é o trabalho em PDF que alguns cursos exclusivos pedem como parte da avaliação (RF-16; o parecer de avaliação é o exemplo dos slides). Não é o sistema PTAM do CRECI. Desde 08/12/2026, as telas do protótipo chamam essa entrega de **"trabalho do curso"**; as chaves do código (`ptam.enviar`, `ptam.analisar`) não mudaram.
+
 Todos os detalhes que não tinham sido discutidos foram propostos neste documento e aprovados pelo Nicolas em 01/12/2026 (ver seção 9).
 
 ---
@@ -110,7 +112,7 @@ Quando um administrador é destituído do cargo, o Master escolhe **Corretor de 
 | **Turma** | Uma edição de curso Exclusivo. Pertence ao curso, que é de uma Regional | curso, nome, período de inscrição, período do curso, vagas (L-24), situação (aberta ou encerrada), data e local da prova |
 | **Matrícula** | A inscrição de um corretor em um curso (ou turma) | corretor, curso, turma (se Exclusivo), data da inscrição, data do resultado, situação (em andamento, aprovado, reprovado), motivo da reprovação, resultado em % |
 | **Progresso da aula** | Como o corretor está em cada aula | assistiu?, tentativas do exercício (até 3), maior nota, lembrete enviado?, precisa reassistir? |
-| **Nota presencial** | Nota da prova de um aluno do Exclusivo | matrícula, nota em %, quem lançou, quando |
+| **Nota presencial** | Nota da prova de um aluno do Exclusivo | matrícula, nota em %, quem lançou, quando; falta na prova: ausente?, justificativa, nova data (se remarcada), quem registrou |
 | **Entrega de PTAM** | Cada envio de PDF | matrícula, arquivo, data, situação (Em análise, Concluído, Reapresentar, Rejeitado), parecer, quem analisou, histórico de envios e análises |
 | **Certificado** | Comprovante de aprovação | matrícula, código de validação, data de emissão, nome do corretor, datas e texto como estavam na emissão |
 | **Pedido de alteração** | Pedido do Master para mexer em curso de uma Regional | curso, Regional, tipo (criar, editar, encerrar, reabrir, excluir), mudanças pedidas, situação (pendente, aceito, recusado), motivo da recusa, quem pediu e quem respondeu, datas |
@@ -178,6 +180,11 @@ Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional co
 5. O sistema decide sozinho: **60 % ou mais**, aprovado (com PTAM aprovado, quando o curso exigir) e certificado emitido; **abaixo**, reprovado e perde o acesso à turma, podendo se inscrever em outra. Com 60 % ou mais e PTAM ainda não aprovado, o aluno fica **Aguardando PTAM**, e o certificado sai quando o Master aprovar o PTAM.
 6. O Regional pode corrigir a nota, sempre com motivo. A correção fica registrada (quem, quando, nota antiga, nota nova e motivo) (RNF-06). Uma correção pode aprovar quem tinha reprovado; mas a nota de quem já foi aprovado (certificado emitido) não pode cair abaixo de 60 %.
 7. O Master não lança nem corrige notas; acompanha os resultados pelos relatórios enviados.
+8. **Falta na prova (L-25, 08/12/2026, a validar com o gestor).** A presença é conferida no local pela Regional (documento e lista de presença). No sistema, o Regional marca o aluno habilitado como **Ausente**, a partir do dia da prova:
+   - **sem justificativa:** o aluno é reprovado na turma (motivo: ausência) e pode se inscrever em outra, como quem tira menos de 60 %;
+   - **com justificativa:** a Regional remarca a prova só para esse aluno (justificativa, nova data, horário e local). Vale **uma vez**; uma nova falta reprova. O aluno é avisado e vê a nova data;
+   - se a justificativa chegar depois da reprovação por falta, a Regional ainda pode remarcar, enquanto o aluno não entrou em outra turma do curso;
+   - fica registrado quem marcou, quando e a justificativa (RNF-06).
 
 ### PTAM
 1. O corretor envia o PDF; a entrega fica "Em análise".
@@ -222,7 +229,7 @@ Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional co
 | Catálogo do Master numa lista só | Pastas: Nacional + uma por Regional |
 | Notas presenciais com o Master, sem ligação com a matrícula | Regional agenda a prova e lança notas; a nota aprova ou reprova o aluno |
 | Relatórios ao vivo para os dois administradores | Regional gera e envia; Master lê os recebidos |
-| "Validar certificado" no menu dos administradores | Página pública, a partir da tela de login |
+| "Validar certificado" no menu dos administradores | Conferência por código só em Meus Certificados, do corretor (D-05) |
 | Cada turma Exclusiva é um curso separado | Curso Exclusivo com turmas, dentro da Regional dona do curso |
 | Curso só podia ser criado | Curso pode ser editado, encerrado, reaberto e excluído (excluir só sem alunos) |
 | Aula só com vídeo | Vídeo + PDF ou texto de apoio opcional |

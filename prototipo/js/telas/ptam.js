@@ -19,7 +19,7 @@ function viewAdmin() {
         icon: 'inbox',
         crumb: 'Gestão / Atividades',
         title: 'Atividades dos cursos',
-        subtitle: 'Trabalhos em PDF (PTAM) enviados pelos alunos dos cursos exclusivos, de todas as Regionais. Só o Administrador Master analisa.',
+        subtitle: 'Trabalhos em PDF entregues pelos alunos dos cursos exclusivos que exigem essa atividade, de todas as Regionais. Contam para a aprovação no curso. Só o Administrador Master analisa.',
     })}
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -100,7 +100,7 @@ function openPtamReview(id) {
     const final = p.status === 'completed' || p.status === 'rejected';
     const reabrir = podeReabrirPtam(p);
     openModal({
-        title: 'Avaliar atividade (PTAM)',
+        title: 'Avaliar trabalho do curso',
         icon: 'clipboard-check',
         size: 'lg',
         body: `
@@ -114,7 +114,7 @@ function openPtamReview(id) {
             <div class="md:col-span-2">
                 <div class="label-mono mb-2">Pré-visualização</div>
                 <div class="doc-mock">
-                    <div style="font:700 .6rem 'JetBrains Mono',monospace;letter-spacing:.12em;color:#64748b">PARECER TÉCNICO DE AVALIAÇÃO MERCADOLÓGICA</div>
+                    <div style="font:700 .6rem 'JetBrains Mono',monospace;letter-spacing:.12em;color:#64748b">TRABALHO DO CURSO · PDF</div>
                     <div style="font-weight:700;font-size:.8rem;margin:.4rem 0 .6rem">${esc(p.document)}</div>
                     ${[90, 70, 85, 60, 95, 40, 80, 65].map(w => `<div class="ln" style="width:${w}%"></div>`).join('')}
                 </div>
@@ -154,7 +154,7 @@ function podeReabrirPtam(p) {
         && MATRICULAS.some(o => o !== m && o.corretor === m.corretor && o.courseId === m.courseId && o.status !== 'reprovado')) {
         return { ok: false, motivo: 'O corretor já está em outra turma deste curso; a análise não pode ser reaberta.' };
     }
-    if (m.status === 'reprovado' && m.motivo !== 'ptam-rejeitado') return { ok: false, motivo: 'A matrícula deste PTAM já foi encerrada pela nota da prova.' };
+    if (m.status === 'reprovado' && m.motivo !== 'ptam-rejeitado') return { ok: false, motivo: 'A matrícula deste trabalho já foi encerrada pela prova presencial.' };
     return { ok: true, motivo: null };
 }
 
@@ -186,7 +186,7 @@ function setPtamStatus(id, status) {
     showToast(`Atividade de ${p.corretor}: ${PTAM_STATUS[status].label}.`, status === 'rejected' ? 'warning' : 'success');
 
     // o dono do PTAM é avisado; se a nota da prova já aprovava, o PTAM concluído libera o certificado
-    pushNotif('corretor', { to: p.corretorEmail, icon: PTAM_STATUS[status].icon, title: `PTAM: ${PTAM_STATUS[status].label}`, msg: note || p.document });
+    pushNotif('corretor', { to: p.corretorEmail, icon: PTAM_STATUS[status].icon, title: `Trabalho do curso: ${PTAM_STATUS[status].label}`, msg: note || p.document });
     // Concluído pode aprovar (se a nota já aprovava); Rejeitado encerra a matrícula como reprovada
     if (status === 'completed' || status === 'rejected') checkCompletion(m);
     refresh();

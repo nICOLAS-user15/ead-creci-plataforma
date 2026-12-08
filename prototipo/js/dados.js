@@ -18,7 +18,7 @@ const regionalInfo = sigla => REGIONAIS.find(r => r.sigla === sigla) || { sigla,
 const PROFILES = {
     corretor: {
         label: 'Corretor de Imóveis', short: 'corretor', icon: 'user-round',
-        desc: 'Cursos, aulas diárias, envio de PTAM e certificados',
+        desc: 'Cursos, aulas diárias, trabalhos em PDF e certificados',
         home: 'catalogo',
     },
     admin_regional: {
@@ -28,7 +28,7 @@ const PROFILES = {
     },
     admin_master: {
         label: 'Administrador Master', short: 'administrador master', icon: 'shield-check',
-        desc: 'Cursos nacionais, PTAM e relatórios das Regionais',
+        desc: 'Cursos nacionais, atividades dos cursos e relatórios das Regionais',
         home: 'admin',
     },
 };
@@ -141,7 +141,7 @@ const COURSES = [
     { id: 'x1', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'SP', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
       turmas: [T('t1', 'Turma SP 2026.2', 40, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18'), T('t2', 'Turma SP 2027.1', 40, '2026-11-01', '2027-01-31', '2027-02-01', '2027-04-30')],
       requiresExam: true, requiresPtam: true,
-      description: 'Elaboração do Parecer Técnico de Avaliação Mercadológica, com envio do PTAM em PDF e prova presencial.',
+      description: 'Como elaborar o Parecer Técnico de Avaliação Mercadológica (PTAM). O trabalho do curso é um parecer entregue em PDF, e há prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
     { id: 'x2', title: 'Vendas de Alto Padrão', type: 'exclusivo', regional: 'SP', category: 'Vendas', icon: 'gem', hours: 40, modality: 'EAD + Presencial',
       turmas: [T('t1', 'Turma SP 2026.2', 5, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
@@ -151,12 +151,12 @@ const COURSES = [
     { id: 'x3', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'RJ', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
       turmas: [T('t1', 'Turma RJ 2026.2', 35, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
       requiresExam: true, requiresPtam: true,
-      description: 'Elaboração do Parecer Técnico de Avaliação Mercadológica, com envio do PTAM em PDF e prova presencial.',
+      description: 'Como elaborar o Parecer Técnico de Avaliação Mercadológica (PTAM). O trabalho do curso é um parecer entregue em PDF, e há prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
     { id: 'x4', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'MG', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
       turmas: [T('t1', 'Turma MG 2026.2', 35, '2026-09-01', '2026-11-30', '2026-10-01', '2026-12-18')],
       requiresExam: true, requiresPtam: true,
-      description: 'Elaboração do Parecer Técnico de Avaliação Mercadológica, com envio do PTAM em PDF e prova presencial.',
+      description: 'Como elaborar o Parecer Técnico de Avaliação Mercadológica (PTAM). O trabalho do curso é um parecer entregue em PDF, e há prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
     { id: 'x5', title: 'Perícia Judicial Imobiliária', type: 'exclusivo', regional: 'PR', category: 'Avaliação', icon: 'gavel', hours: 32, modality: 'EAD + Presencial',
       turmas: [T('t1', 'Turma PR 2026.1', 25, '2026-03-01', '2026-11-30', '2026-04-01', '2026-12-18')],
@@ -325,6 +325,7 @@ function videoPosKey(courseId, lessonId, email = STATE.emailLocal) { return `${e
  *   enrolledDay  dia da inscrição; endDay = dia em que foi aprovado ou reprovado (null enquanto em andamento)
  *   lessons      progresso por aula: assistiu, tentativas do exercício, maior nota, lembrete, reassistir
  *   exam         nota da prova presencial: { score, log: [quem, quando, nota, motivo] } (só Exclusivo)
+ *   ausencia     falta na prova (L-25): { remarcacoes, prova: nova data só deste aluno ou null, log: [quando, quem, o quê] }
  *   pct, motivo  resultado final em % e o porquê da reprovação
  * Um corretor pode ter várias matrículas no mesmo curso ao longo do tempo (depois de reprovar),
  * mas só uma em andamento e nenhuma nova depois de aprovado (RN-12, RN-13).
@@ -505,6 +506,6 @@ const NOTIFS = {
         { id: 'n3', icon: 'bar-chart-3', title: 'Novas inscrições', msg: '3 corretores da sua Regional se inscreveram esta semana.', time: 'Hoje, 08:12', read: false },
     ],
     admin_master: [
-        { id: 'n4', icon: 'inbox', title: 'Atividades aguardando análise', msg: 'Há trabalhos de PTAM de SP e MG esperando análise.', time: 'Ontem, 17:40', read: false },
+        { id: 'n4', icon: 'inbox', title: 'Atividades aguardando análise', msg: 'Há trabalhos em PDF de SP e MG esperando análise.', time: 'Ontem, 17:40', read: false },
     ],
 };

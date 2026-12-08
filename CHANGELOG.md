@@ -125,6 +125,19 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 
 - Revisão final dos textos (07/12/2026): o Manual do Aluno passou a dizer que o certificado é conferido pelo código em Meus Certificados, sem página pública, como na regra D-05 (antes dizia "qualquer pessoa"). O STATUS e o comparativo com o Moodle foram atualizados com as regras e os números atuais.
 
+- Falta na prova presencial (08/12/2026, pergunta L-25). Os slides não diziam o que acontece com quem não comparece, e o aluno habilitado ficava sem nota para sempre. Agora, na tela Prova presencial, o Administrador Regional marca o aluno como **Ausente** (a presença é conferida no local, com documento e lista de presença):
+  - falta sem justificativa: o aluno é reprovado naquela turma e pode se inscrever em outra, como quem tira menos de 60%;
+  - falta justificada: a Regional remarca a prova só para esse aluno, com justificativa, nova data, horário e local. Vale uma vez; uma nova falta reprova;
+  - se a justificativa chegar depois, a Regional ainda pode remarcar, enquanto o aluno não entrou em outra turma do curso;
+  - a ausência só pode ser registrada a partir do dia da prova, e fica registrado quem marcou, quando e a justificativa;
+  - o aluno é avisado e vê a nova data na aula da prova, em Meus Cursos e na agenda. O Manual do Aluno e os termos de participação explicam a regra;
+  - regra proposta pelo Nicolas, a validar com o gestor.
+- "PTAM" virou "trabalho do curso" nas telas (08/12/2026). O trabalho em PDF que alguns cursos exclusivos pedem é uma atividade de avaliação do curso, e o nome PTAM confundia com o sistema PTAM do CRECI:
+  - a situação "Aguardando PTAM" passou a ser "Aguardando trabalho"; "Envio do PTAM (PDF)" virou "Trabalho do curso (PDF)", com uma frase que explica para que serve; "Exige envio do PTAM" virou "Exige trabalho em PDF";
+  - a tela "Atividades dos cursos" do Master, os avisos, o Manual do Aluno e a apresentação seguem o mesmo nome;
+  - o nome PTAM continua só onde é o assunto: o curso "Avaliação Imobiliária e PTAM", em que o trabalho é um parecer de avaliação;
+  - no Manual do Aluno, o trabalho rejeitado deixou de dizer "procure a sua Regional": a matrícula na turma é encerrada e o aluno pode entrar em outra, como na regra de 02/12.
+
 ### Material de apresentação
 - A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
 - A apresentação da v1 saiu da página. Ela continua guardada na marcação `v1.0`.
@@ -155,6 +168,7 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 - Testes novos para a Aula 2 com vídeo, PDF e legendas de verdade: 8 verificações de navegador.
 - Testes novos para o administrador transformado em Corretor: 5 verificações de navegador (221 no total).
 - Testes novos para a Aula 1 com vídeo, PDF, legendas e exercício: 4 verificações de navegador (225 no total). O teste de reprovação do curso de Matemática Financeira passou de 33% para 50%, porque a Aula 1 agora tem exercício.
+- Testes novos para a falta na prova presencial (08/12/2026): 2 de regras (45 no total) e 9 verificações de navegador (234 no total; 279 somando os dois).
 
 ### Documentação
 - Plano de etapas e tecnologias atualizado (dependências locais e fontes).

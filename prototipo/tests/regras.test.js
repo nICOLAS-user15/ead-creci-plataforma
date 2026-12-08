@@ -261,6 +261,28 @@ test('situação da matrícula é a mesma em todas as telas (inclui "aguardando 
     assert.equal(R.resumoRelatorio([{ result: 'aguardando-ptam' }, { result: 'habilitado' }, { result: 'aprovado' }]).emCurso, 2);
 });
 
+test('L-25: falta sem justificativa reprova; a ausência só é registrada a partir do dia da prova', () => {
+    const f = (extra = {}) => ({ opcao: 'reprovar', dataProva: '2026-11-28', hoje: '2026-12-08', ...extra });
+    assert.deepEqual(R.validarAusencia(f()), []);
+    assert.deepEqual(R.validarAusencia(f({ hoje: '2026-11-28' })), []);
+    assert.match(R.validarAusencia(f({ hoje: '2026-11-27' }))[0], /ainda não aconteceu/);
+    assert.match(R.validarAusencia(f({ opcao: 'outra' }))[0], /Escolha/);
+});
+
+test('L-25: falta justificada remarca a prova uma vez, com justificativa, data, horário e local', () => {
+    const f = (extra = {}) => ({ opcao: 'remarcar', justificativa: 'Atestado médico', data: '2026-12-15', hora: '09:00', local: 'Sede CRECI-SP', remarcacoes: 0, dataProva: '2026-11-28', hoje: '2026-12-08', ...extra });
+    assert.deepEqual(R.validarAusencia(f(), '2026-10-01'), []);
+    assert.match(R.validarAusencia(f({ justificativa: '  ' }))[0], /justificativa/);
+    assert.match(R.validarAusencia(f({ data: '' }))[0], /data da prova/);
+    assert.match(R.validarAusencia(f({ data: '2026-09-01' }), '2026-10-01')[0], /antes do início da turma/);
+    assert.equal(R.REMARCACOES_POR_FALTA, 1);
+    assert.equal(R.podeRemarcarProvaPorFalta(0), true);
+    assert.equal(R.podeRemarcarProvaPorFalta(1), false);
+    assert.match(R.validarAusencia(f({ remarcacoes: 1 }))[0], /já teve a prova remarcada/);
+    // sem justificativa, mesmo quem já teve a prova remarcada pode ser reprovado pela nova falta
+    assert.deepEqual(R.validarAusencia(f({ opcao: 'reprovar', remarcacoes: 1 })), []);
+});
+
 /* ===== Ideias de outras plataformas (03/12/2026) ===== */
 
 test('continuar o vídeo de onde parou: retoma do ponto, mas recomeça se mal começou ou se já estava no fim', () => {

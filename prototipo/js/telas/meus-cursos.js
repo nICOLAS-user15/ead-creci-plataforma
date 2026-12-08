@@ -14,11 +14,11 @@ function viewMeusCursos() {
     const alerts = [];
     enrolled.forEach(c => {
         const p = studentPtam(c.id);
-        if (p && p.status === 'resubmit') alerts.push({ tone: 'warning', icon: 'rotate-ccw', html: `<b>${esc(c.title)}:</b> seu PTAM precisa ser reapresentado. ${p.note ? `Motivo: “${esc(p.note)}”` : ''}`, action: `openClassroom('${c.id}')`, label: 'Corrigir PTAM' });
+        if (p && p.status === 'resubmit') alerts.push({ tone: 'warning', icon: 'rotate-ccw', html: `<b>${esc(c.title)}:</b> seu trabalho do curso precisa ser reapresentado. ${p.note ? `Motivo: “${esc(p.note)}”` : ''}`, action: `openClassroom('${c.id}')`, label: 'Corrigir trabalho' });
         const schedule = turmaExam(c);
         const exam = matriculaAtiva(c.id).exam;
         const graded = exam && exam.score != null;
-        if (schedule && !graded) alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial em ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`, action: `openExamCalendar('${c.id}')`, label: 'Adicionar à agenda' });
+        if (schedule && !graded) alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial ${provaRemarcada(matriculaAtiva(c.id)) ? 'remarcada para' : 'em'} ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`, action: `openExamCalendar('${c.id}')`, label: 'Adicionar à agenda' });
     });
 
     const firstName = user.name.split(' ')[0];
@@ -112,7 +112,7 @@ function enrolledRow(c) {
             <div class="flex flex-wrap items-center gap-2 mb-1">
                 <span class="badge ${excl ? 'badge-gold' : 'badge-primary'}">${excl ? 'Exclusivo' : 'Padrão'}</span>
                 <span class="text-xs text-muted">${esc(courseEdition(c))}</span>
-                ${ptam ? `<span class="badge ${PTAM_STATUS[ptam.status].badge}">PTAM: ${PTAM_STATUS[ptam.status].label}</span>` : ''}
+                ${ptam ? `<span class="badge ${PTAM_STATUS[ptam.status].badge}">Trabalho: ${PTAM_STATUS[ptam.status].label}</span>` : ''}
             </div>
             <div class="font-bold">${esc(c.title)}</div>
             <div class="text-xs text-muted mt-1">${nextText}</div>
