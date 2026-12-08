@@ -14,6 +14,15 @@ function openClassroom(courseId, review = false) {
     renderClassroom();
 }
 
+// Botão "Continuar" (Meus Cursos e catálogo): abre direto a próxima aula que o aluno pode fazer.
+// Se a próxima ainda está trancada (libera amanhã, por exemplo), mostra a lista de aulas, que diz o motivo.
+function continueCourse(courseId) {
+    openClassroom(courseId);
+    const cr = STATE.classroom;
+    if (!cr || cr.review) return;
+    const next = nextLessonInfo(courseById(courseId));
+    if (next && next.state.key !== 'locked') openLesson(next.idx);
+}
 function renderClassroom() {
     const cr = STATE.classroom;
     if (!cr) return;

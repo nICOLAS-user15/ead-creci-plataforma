@@ -58,7 +58,7 @@ _Atualizado em 08/12/2026_
 - [x] Curso exclusivo com aulas de verdade: "Avaliação Imobiliária e PTAM" (SP, RJ e MG) ganhou vídeo narrado, legendas, PDF de apoio e perguntas próprias nas 3 aulas on-line; são 37 aulas com vídeo no total, 08/12/2026
 - [x] Exercício com mínimo de 60% para abrir a próxima aula; 3 tentativas abaixo disso, o aluno reassiste a aula e ganha 3 novas tentativas (L-26, proposta do Nicolas, a validar com o gestor), 08/12/2026
 - [x] Pedidos dos corretores: "Meus Pedidos" no menu do corretor; mudança de Regional e correção de e-mail vão para o Master; revisão de nota, remarcação de prova e outros assuntos vão para a Regional; resposta na aba "De corretores" da tela Pedidos (L-27, proposta do Nicolas, a validar com o gestor), 08/12/2026
-- [x] Testes: 50 de regras e permissões + 266 verificações de navegador (316), rodando no GitHub a cada push
+- [x] Testes: 50 de regras e permissões + 267 verificações de navegador (317), rodando no GitHub a cada push
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual

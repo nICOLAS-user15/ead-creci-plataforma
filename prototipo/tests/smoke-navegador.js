@@ -73,6 +73,13 @@
         const navs = $$('.nav-section[data-perm="aula.cursar"] .nav-link').map(b => b.textContent.trim());
         check('abas na ordem do PPTX', navs.join('|') === 'Todos os Cursos|Meus Cursos|Meus Certificados', navs.join('|'));
 
+        // "Continuar" leva direto à próxima aula que o aluno pode fazer; com a próxima trancada, mostra a lista
+        switchView('meus-cursos');
+        $('#view-root .course-row button.btn-primary').click();
+        check('"Continuar" abre direto a próxima aula disponível', STATE.classroom?.courseId === 'c1' && STATE.classroom.lessonIdx === 1 && /Juros Simples/.test($('#modal-body h3')?.textContent || ''), JSON.stringify(STATE.classroom));
+        closeModal();
+        switchView('catalogo');
+
         // RN-04
         check('aula 2 do c1 liberada (aula 1 concluída)', lessonState(courseById('c1'), 1).key === 'available');
         check('aula 3 travada até concluir a 2', lessonState(courseById('c1'), 2).reason === 'Conclua a aula anterior', lessonState(courseById('c1'), 2).reason);
