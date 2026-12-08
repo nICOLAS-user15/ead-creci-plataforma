@@ -305,8 +305,8 @@ function viewCriarCurso() {
             <div><label class="field-label" for="cd-category">Categoria</label>
                 <select id="cd-category" class="select" onchange="draftField('category', this.value)">${CATEGORIAS.map(c => `<option ${d.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
             ${excl ? `<div><label class="field-label">Trabalho em PDF</label>
-                <label class="check-chip" title="O corretor envia o PTAM em PDF e o Administrador Master analisa"><input type="checkbox" id="cd-ptam" ${d.requiresPtam ? 'checked' : ''} ${d.hasStudents ? 'disabled' : ''} onchange="draftField('requiresPtam', this.checked)"> <span>Exige envio do PTAM</span></label>
-                <p class="field-hint">${d.hasStudents ? 'Não muda depois que o curso tem alunos.' : 'Com PTAM, o certificado só sai com a nota da prova e o PTAM aprovados.'}</p></div>` : '<div></div>'}
+                <label class="check-chip" title="O corretor entrega um trabalho em PDF (por exemplo, um parecer de avaliação) e o Administrador Master analisa"><input type="checkbox" id="cd-ptam" ${d.requiresPtam ? 'checked' : ''} ${d.hasStudents ? 'disabled' : ''} onchange="draftField('requiresPtam', this.checked)"> <span>Exige trabalho em PDF</span></label>
+                <p class="field-hint">${d.hasStudents ? 'Não muda depois que o curso tem alunos.' : 'Com o trabalho, o certificado só sai com a nota da prova e o trabalho aprovados.'}</p></div>` : '<div></div>'}
             <div class="md:col-span-2"><label class="field-label" for="cd-description">Descrição</label>
                 <textarea id="cd-description" class="textarea" rows="2" placeholder="O que o corretor aprende neste curso. Aparece no cartão do curso, no catálogo." oninput="draftField('description', this.value)">${esc(d.description)}</textarea></div>
         </div>

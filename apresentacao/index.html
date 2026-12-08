@@ -471,7 +471,7 @@
         <div class="vidro numero revela" style="--atraso:.08s"><div class="valor" data-conta="6">0</div><h3>ideias de outras plataformas</h3><p>As recomendadas já estão no protótipo.</p></div>
         <div class="vidro numero revela" style="--atraso:.16s"><div class="valor" data-conta="27">0</div><h3>Regionais com contas de exemplo</h3><p>Corretor e Administrador Regional em cada uma, para testar de qualquer lugar.</p></div>
         <div class="vidro numero revela" style="--atraso:.24s"><div class="valor" data-conta="34">0</div><h3>aulas completas de verdade</h3><p>Vídeo narrado com cenas animadas, legendas, PDF de apoio e exercício.</p></div>
-        <div class="vidro numero revela" style="--atraso:.32s"><div class="valor" data-conta="268">0</div><h3>testes automáticos</h3><p>43 de regras e 225 de telas, que rodam sozinhos a cada atualização.</p></div>
+        <div class="vidro numero revela" style="--atraso:.32s"><div class="valor" data-conta="279">0</div><h3>testes automáticos</h3><p>45 de regras e 234 de telas, que rodam sozinhos a cada atualização.</p></div>
         <div class="vidro numero revela" style="--atraso:.4s"><div class="valor" data-conta="3">0</div><h3>perfis com funções claras</h3><p>Corretor, Administrador Regional e Administrador Master.</p></div>
       </div>
     </div>
@@ -505,7 +505,7 @@
           <li><i data-lucide="circle-check"></i><span><b>A Regional agenda a prova presencial</b><small>Data, horário e local para a turma; o aluno só consulta.</small></span></li>
           <li><i data-lucide="circle-check"></i><span><b>Reprovado em turma exclusiva pode fazer outra turma</b><small>Ao se inscrever de novo, aparecem só as outras turmas.</small></span></li>
           <li><i data-lucide="circle-check"></i><span><b>Turma exclusiva com limite de vagas</b><small>Quem cria o curso define as vagas de cada turma.</small></span></li>
-          <li><i data-lucide="circle-check"></i><span><b>PTAM: Concluído, Reapresentar ou Rejeitado</b><small>Reapresentação sem limite de vezes.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>Trabalho do curso em PDF: Concluído, Reapresentar ou Rejeitado</b><small>Reapresentação sem limite de vezes.</small></span></li>
           <li><i data-lucide="circle-check"></i><span><b>Dados do Moodle não serão migrados</b><small>Registrado; não entra no projeto.</small></span></li>
         </ul>
       </details>
@@ -550,7 +550,7 @@
         <ul class="itens">
           <li><span class="ic"><i data-lucide="globe"></i></span><span><b>Cuida dos cursos nacionais</b><small>E vê todos os cursos, organizados em pastas por Regional.</small></span></li>
           <li><span class="ic"><i data-lucide="message-square-diff"></i></span><span><b>Pedidos de alteração</b><small>Mudanças em curso de Regional viram pedido, e a Regional decide.</small></span></li>
-          <li><span class="ic"><i data-lucide="file-search"></i></span><span><b>Atividades dos cursos</b><small>Analisa os trabalhos de PTAM em PDF: concluído, reapresentar ou rejeitado.</small></span></li>
+          <li><span class="ic"><i data-lucide="file-search"></i></span><span><b>Atividades dos cursos</b><small>Analisa os trabalhos em PDF dos cursos exclusivos: concluído, reapresentar ou rejeitado.</small></span></li>
           <li><span class="ic"><i data-lucide="inbox"></i></span><span><b>Recebe os relatórios das Regionais</b><small>Numa aba própria, ao lado do relatório nacional.</small></span></li>
           <li><span class="ic"><i data-lucide="users-round"></i></span><span><b>Cadastra os administradores</b><small>E transforma em Corretor quem deixa o cargo, com o mesmo e-mail.</small></span></li>
           <li><span class="ic"><i data-lucide="star"></i></span><span><b>Avaliações dos cursos<span class="novo">NOVO</span></b><small>Nota média e comentários dos alunos, sem o nome de quem avaliou.</small></span></li>
@@ -631,7 +631,7 @@
         <div class="vidro roteiro revela" style="--atraso:.16s">
           <div class="topo-r"><span class="ic"><i data-lucide="shield-check"></i></span><div><h3>Administrador Master</h3><span class="conta">Conta: <code>ricardo.alves</code></span></div></div>
           <ol>
-            <li><span>Em <b>Atividades dos cursos</b>, analise um PTAM em PDF.</span></li>
+            <li><span>Em <b>Atividades dos cursos</b>, analise um trabalho em PDF.</span></li>
             <li><span>Em <b>Relatórios</b>, veja o nacional e os enviados pelas Regionais.</span></li>
             <li><span>Peça uma mudança num curso de Regional: ela vai para <b>Pedidos</b>.</span></li>
             <li><span>Em <b>Usuários</b>, cadastre um administrador.</span></li>
@@ -698,14 +698,14 @@
         <details class="vidro regra revela"><summary><span class="num">1</span>Reassistir a aula<i data-lucide="chevron-down" class="seta"></i></summary><p>Se o aluno não fizer o exercício 24 horas depois do lembrete, precisa assistir à aula de novo.</p></details>
         <details class="vidro regra revela"><summary><span class="num">2</span>Cadastro de corretores ativos<i data-lucide="chevron-down" class="seta"></i></summary><p>O login só aceita e-mails do cadastro oficial de corretores ativos. Isso exige que o sistema consulte esse cadastro.</p></details>
         <details class="vidro regra revela"><summary><span class="num">3</span>Cursos de cada Regional<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional cria e cuida dos seus cursos. O Master pode pedir mudanças, mas elas só valem com o aceite da Regional.</p></details>
-        <details class="vidro regra revela"><summary><span class="num">4</span>Prova presencial<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional agenda e lança as notas. O Master não mexe em notas. Só recebe nota quem concluiu todas as aulas on-line.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">4</span>Prova presencial<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional agenda e lança as notas. O Master não mexe em notas. Só recebe nota quem concluiu todas as aulas on-line. Quem falta sem justificativa é reprovado na turma; com justificativa, a Regional remarca a prova uma vez.</p></details>
         <details class="vidro regra revela"><summary><span class="num">5</span>Relatórios<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional envia o relatório ao Master, que vê o que foi enviado, e não os dados das Regionais em tempo real.</p></details>
         <details class="vidro regra revela"><summary><span class="num">6</span>Conferir certificado<i data-lucide="chevron-down" class="seta"></i></summary><p>Feito pelo próprio corretor, em Meus Certificados. Não há página pública de validação.</p></details>
-        <details class="vidro regra revela"><summary><span class="num">7</span>PTAM rejeitado<i data-lucide="chevron-down" class="seta"></i></summary><p>Encerra a matrícula do corretor naquela turma, como reprovado, e ele pode se inscrever em outra turma. Para ajustes, o Master usa "Reapresentar", e o corretor envia de novo.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">7</span>Trabalho do curso rejeitado<i data-lucide="chevron-down" class="seta"></i></summary><p>Encerra a matrícula do corretor naquela turma, como reprovado, e ele pode se inscrever em outra turma. Para ajustes, o Master usa "Reapresentar", e o corretor envia de novo.</p></details>
         <details class="vidro regra revela"><summary><span class="num">8</span>Período de inscrição<i data-lucide="chevron-down" class="seta"></i></summary><p>A turma só aceita inscrição entre as datas de abertura e de fim das inscrições. Fora disso, o corretor vê quando a próxima turma abre.</p></details>
         <details class="vidro regra revela"><summary><span class="num">9</span>Curso sem exercícios<i data-lucide="chevron-down" class="seta"></i></summary><p>Se o curso não tem nenhuma pergunta, só é aprovado quem assiste a todas as aulas dentro do prazo.</p></details>
         <details class="vidro regra revela"><summary><span class="num">10</span>Administrador que deixa o cargo<i data-lucide="chevron-down" class="seta"></i></summary><p>O Master transforma a conta em Corretor da mesma Regional, com o mesmo e-mail. No sistema real, o número do CRECI viria do cadastro de corretores.</p></details>
-        <details class="vidro regra revela"><summary><span class="num">11</span>Nome da tela de atividades<i data-lucide="chevron-down" class="seta"></i></summary><p>A fila dos trabalhos em PDF dos cursos exclusivos se chama "Atividades dos cursos", como no slide de telas, para não confundir com o sistema PTAM.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">11</span>Trabalho do curso em PDF<i data-lucide="chevron-down" class="seta"></i></summary><p>Alguns cursos exclusivos pedem um trabalho em PDF, que conta para a aprovação. A fila desses trabalhos se chama "Atividades dos cursos", como no slide de telas. As telas dizem "trabalho do curso", e não "PTAM", para não confundir com o sistema PTAM.</p></details>
         <details class="vidro regra revela"><summary><span class="num">12</span>Perguntas dos exercícios<i data-lucide="chevron-down" class="seta"></i></summary><p>Quem cria o curso escreve as perguntas. Com o curso já tendo alunos, dá para corrigir o texto, mas não mudar a quantidade de perguntas, porque isso mudaria a nota de quem já fez.</p></details>
       </div>
     </div>
@@ -738,7 +738,7 @@
         <a class="vidro material destaque revela" href="../prototipo/"><div class="ic"><i data-lucide="monitor-play"></i></div><h3>Abrir o protótipo</h3><p>A plataforma navegável, nos perfis de Corretor, Administrador Regional e Administrador Master.</p><span class="ir">Abrir agora <i data-lucide="arrow-right"></i></span></a>
         <a class="vidro material revela" style="--atraso:.06s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma" target="_blank" rel="noopener"><div class="ic"><i data-lucide="github"></i></div><h3>Repositório no GitHub</h3><p>Código, documentos e o histórico de cada mudança, com quem fez e quando.</p><span class="ir">Ver o repositório <i data-lucide="arrow-right"></i></span></a>
         <a class="vidro material revela" style="--atraso:.12s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><div class="ic"><i data-lucide="history"></i></div><h3>Histórico de versões</h3><p>O que entrou em cada versão, com datas: da v1.0 à v2 em desenvolvimento.</p><span class="ir">Ler o histórico <i data-lucide="arrow-right"></i></span></a>
-        <a class="vidro material revela" style="--atraso:.18s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml" target="_blank" rel="noopener"><div class="ic"><i data-lucide="badge-check"></i></div><h3>Testes automáticos</h3><p>43 testes de regras e 225 verificações das telas, a cada atualização do projeto.</p><span class="ir">Ver os testes <i data-lucide="arrow-right"></i></span></a>
+        <a class="vidro material revela" style="--atraso:.18s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml" target="_blank" rel="noopener"><div class="ic"><i data-lucide="badge-check"></i></div><h3>Testes automáticos</h3><p>45 testes de regras e 234 verificações das telas, a cada atualização do projeto.</p><span class="ir">Ver os testes <i data-lucide="arrow-right"></i></span></a>
         <a class="vidro material revela" style="--atraso:.24s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/main/docs" target="_blank" rel="noopener"><div class="ic"><i data-lucide="folder-open"></i></div><h3>Documentos do projeto</h3><p>Requisitos, perfis e permissões, comparativo com o Moodle e plano de etapas e tecnologias.</p><span class="ir">Ver os documentos <i data-lucide="arrow-right"></i></span></a>
         <a class="vidro material revela" style="--atraso:.3s" href="https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/v1.0" target="_blank" rel="noopener"><div class="ic"><i data-lucide="archive"></i></div><h3>Versão 1.0 guardada</h3><p>A primeira versão continua disponível, exatamente como era, para comparar com a v2.</p><span class="ir">Abrir a v1.0 <i data-lucide="arrow-right"></i></span></a>
       </div>
@@ -767,10 +767,10 @@
     ['repeat', 'Exercícios', '1 tentativa por exercício.', '3 tentativas, vale a maior nota.'],
     ['percent', 'Prova presencial', 'Nota de 0 a 10, mínimo 6,0. O aluno escolhia a data.', 'Nota em porcentagem, aprova com 60%. A Regional agenda data, horário e local.'],
     ['lock-keyhole', 'Login', 'Qualquer e-mail entrava.', 'Só entra quem está cadastrado para o perfil e a Regional escolhidos.'],
-    ['users', 'Progresso dos alunos', 'Um progresso único, usado por qualquer corretor que entrasse.', 'Cada corretor tem as suas matrículas, notas, PTAM e certificados.'],
+    ['users', 'Progresso dos alunos', 'Um progresso único, usado por qualquer corretor que entrasse.', 'Cada corretor tem as suas matrículas, notas, trabalhos e certificados.'],
     ['clapperboard', 'Aulas', 'Vídeo simulado e perguntas genéricas.', 'Vídeo de verdade, legendas, PDF de apoio e perguntas escritas por quem cria o curso.'],
     ['folder-tree', 'Organização do código', 'Um arquivo único com 2.800 linhas.', '18 arquivos por assunto, mais fáceis de manter.'],
-    ['badge-check', 'Testes', 'Regras testadas, rodadas à mão.', '268 testes que rodam sozinhos no GitHub a cada atualização.']
+    ['badge-check', 'Testes', 'Regras testadas, rodadas à mão.', '279 testes que rodam sozinhos no GitHub a cada atualização.']
   ];
   var grade = document.getElementById('viradas');
   mudancas.forEach(function (m, i) {

@@ -253,6 +253,22 @@
         return { ok: true, motivo: null };
     }
 
+    /* L-25: falta na prova presencial. A presença é conferida no local pela Regional, que registra o resultado:
+       - falta sem justificativa ('reprovar'): o aluno é reprovado na turma e pode se inscrever em outra;
+       - falta justificada ('remarcar'): a Regional marca nova data só para esse aluno, uma única vez.
+       f = { opcao, justificativa, data, hora, local, remarcacoes (quantas já teve), dataProva, hoje } (datas AAAA-MM-DD) */
+    const REMARCACOES_POR_FALTA = 1;
+    function podeRemarcarProvaPorFalta(remarcacoes) { return (Number(remarcacoes) || 0) < REMARCACOES_POR_FALTA; }
+    function validarAusencia(f, turmaDe) {
+        if (f.opcao !== 'reprovar' && f.opcao !== 'remarcar') return ['Escolha o que fazer com a falta.'];
+        if (f.dataProva && f.hoje && f.hoje < f.dataProva) return ['A prova deste aluno ainda não aconteceu. A ausência só pode ser registrada a partir do dia da prova.'];
+        if (f.opcao === 'reprovar') return [];
+        if (!podeRemarcarProvaPorFalta(f.remarcacoes)) return ['Este aluno já teve a prova remarcada por falta. Uma nova falta reprova na turma.'];
+        const erros = [];
+        if (!String(f.justificativa || '').trim()) erros.push('Informe a justificativa da falta.');
+        return erros.concat(validarAgendamentoProva({ data: f.data, hora: f.hora, local: f.local }, turmaDe));
+    }
+
     /* Situação de uma matrícula, igual em todas as telas (Prova presencial, relatórios).
        m = { status: 'andamento'|'aprovado'|'reprovado', exclusivo, aulasOnlineConcluidas, totalAulasOnline, notaProva }
        Em andamento no Exclusivo: 'habilitado' quando concluiu as aulas on-line (L-19);
@@ -470,6 +486,7 @@
         avaliarPadrao, avaliarExclusivo, podeInscrever, turmasParaInscricao, podeExcluirCurso,
         podeCriarPedido, validarRespostaPedido,
         validarAgendamentoProva, habilitadoParaProva, notaValida, podeCorrigirNota,
+        REMARCACOES_POR_FALTA, podeRemarcarProvaPorFalta, validarAusencia,
         resumoRelatorio, validarEnvioRelatorio,
         validarQuestoes, MIN_ALTERNATIVAS, MAX_ALTERNATIVAS, situacaoMatricula,
     };

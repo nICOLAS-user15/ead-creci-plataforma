@@ -2,6 +2,8 @@
  * Prova presencial (D-03, L-06): o Administrador Regional agenda a prova de cada turma da sua Regional,
  * lança as notas e corrige quando preciso. A nota aprova ou reprova o aluno na hora (60%).
  * Cada lançamento e correção fica registrado: quem, quando, nota antiga e motivo (RNF-06).
+ * Falta na prova (L-25): a presença é conferida no local; aqui o Regional marca o aluno como ausente.
+ * Sem justificativa, reprova na turma; com justificativa, a prova é remarcada só para ele, uma vez.
  */
 'use strict';
 
@@ -41,7 +43,7 @@ function gradeEditable(m) {
 const EXAM_SITUACAO = {
     andamento:  { label: 'Em andamento', badge: 'badge-primary' },
     habilitado: { label: 'Habilitado para prova', badge: 'badge-gold' },
-    'aguardando-ptam': { label: 'Aguardando PTAM', badge: 'badge-warning' },
+    'aguardando-ptam': { label: 'Aguardando trabalho', badge: 'badge-warning' },
     aprovado:   { label: 'Aprovado', badge: 'badge-success' },
     reprovado:  { label: 'Reprovado', badge: 'badge-danger' },
 };
@@ -52,7 +54,7 @@ function viewNotas() {
         icon: 'clipboard-check',
         crumb: 'Gestão / Prova presencial',
         title: 'Prova presencial',
-        subtitle: `Agende as provas das turmas da CRECI-${esc(STATE.regional)} e lance as notas. Abaixo de 60% reprova na hora; 60% ou mais aprova (com o PTAM aprovado, quando o curso exige).`,
+        subtitle: `Agende as provas das turmas da CRECI-${esc(STATE.regional)} e lance as notas. Abaixo de 60% reprova na hora; 60% ou mais aprova (com o trabalho em PDF aprovado, quando o curso exige). Quem falta é marcado como ausente.`,
     });
     if (!sel) return header + `<div class="panel">${emptyState('calendar-x', 'Nenhuma turma', 'A sua Regional ainda não tem curso Exclusivo. Crie um em Criar curso.')}</div>`;
     const { course, turma } = sel;
@@ -87,7 +89,7 @@ function viewNotas() {
         <div class="panel lg:col-span-2">
             <div class="panel-head">
                 <span class="panel-head-icon"><i data-lucide="users"></i></span>
-                <div class="flex-1"><div class="panel-title">Alunos e notas</div><div class="panel-sub">${rows.length} aluno(s) · ${count('habilitado')} habilitado(s) sem nota · ${count('aprovado')} aprovado(s) · ${count('reprovado')} reprovado(s)${count('aguardando-ptam') ? ` · ${count('aguardando-ptam')} aguardando PTAM` : ''}</div></div>
+                <div class="flex-1"><div class="panel-title">Alunos e notas</div><div class="panel-sub">${rows.length} aluno(s) · ${count('habilitado')} habilitado(s) sem nota · ${count('aprovado')} aprovado(s) · ${count('reprovado')} reprovado(s)${count('aguardando-ptam') ? ` · ${count('aguardando-ptam')} aguardando trabalho` : ''}</div></div>
                 <button class="btn btn-ghost btn-sm" onclick="simulateXlsx()" ${turma.exam ? '' : 'disabled'} title="Lança as notas dos habilitados a partir de uma planilha"><i data-lucide="file-spreadsheet"></i> Importar planilha</button>
             </div>
             ${turma.exam ? '' : `<div class="alert alert-warning m-4"><i data-lucide="calendar-x"></i><div>Agende a prova antes de lançar notas.</div></div>`}
@@ -97,7 +99,7 @@ function viewNotas() {
                     <tbody id="exam-tbody">${rows.length ? rows.map(r => examRowHtml(r, sel)).join('') : `<tr><td colspan="4">${emptyState('users', 'Turma sem alunos', 'Os inscritos aparecem aqui.')}</td></tr>`}</tbody>
                 </table>
             </div>
-            <p class="text-xs text-muted px-4 py-3">"Habilitado para prova" = concluiu todas as aulas on-line (L-19). Só habilitados recebem nota.${course.requiresPtam ? ' "Aguardando PTAM" = a nota já aprova, mas o certificado só sai quando o Master aprovar o PTAM.' : ''}</p>
+            <p class="text-xs text-muted px-4 py-3">"Habilitado para prova" = concluiu todas as aulas on-line (L-19). Só habilitados recebem nota. "Ausente" = não compareceu: sem justificativa, reprova na turma; com justificativa, a prova é remarcada uma vez.${course.requiresPtam ? ' "Aguardando trabalho" = a nota já aprova, mas o certificado só sai quando o Master aprovar o trabalho em PDF do curso.' : ''}</p>
         </div>
     </div>
     ${prev ? importPreviewHtml(prev) : ''}`;
@@ -107,21 +109,151 @@ function examRowHtml(r, sel) {
     const st = EXAM_SITUACAO[r.situacao];
     const editable = gradeEditable(r.m);
     const corrections = r.log && r.log.length > 1 ? `<div class="text-[11px] text-muted">corrigida ${r.log.length - 1}x · <button class="link-btn" onclick="openGradeLog('${r.id}')">ver registro</button></div>` : '';
+    const aus = r.m.ausencia;
+    const ausLog = aus && aus.log.length ? ` · <button class="link-btn" onclick="openAbsenceLog('${r.id}')">ver registro</button>` : '';
+    const own = provaRemarcada(r.m);
     let cell = '—', action = '';
-    if (r.grade != null) {
-        cell = `<span class="font-mono font-bold">${r.grade}%</span>${corrections}`;
+    if (isAbsent(r.m)) {
+        cell = `<span class="font-semibold">Ausente</span><div class="text-[11px] text-muted">não compareceu${ausLog}</div>`;
+        if (absenceReopenable(r.m)) action = `<button class="btn btn-secondary btn-sm" onclick="openAbsence('${r.id}')" title="A falta foi justificada depois"><i data-lucide="calendar-clock"></i> Remarcar prova</button>`;
+    } else if (r.grade != null) {
+        cell = `<span class="font-mono font-bold">${r.grade}%</span>${corrections}${ausLog ? `<div class="text-[11px] text-muted">fez a prova remarcada${ausLog}</div>` : ''}`;
         if (editable) action = `<button class="btn btn-secondary btn-sm" onclick="openGradeCorrection('${r.id}')"><i data-lucide="pencil"></i> Corrigir</button>`;
     } else if (r.situacao === 'habilitado' && sel.turma.exam && editable) {
-        cell = `<input id="grade-${r.id}" class="input font-mono" type="number" min="0" max="100" style="width:6rem" aria-label="Nota de ${esc(r.name)}">`;
-        action = `<button class="btn btn-primary btn-sm" onclick="launchGrade('${r.id}')"><i data-lucide="check"></i> Lançar</button>`;
+        cell = `<input id="grade-${r.id}" class="input font-mono" type="number" min="0" max="100" style="width:6rem" aria-label="Nota de ${esc(r.name)}">${own ? `<div class="text-[11px] text-muted">prova remarcada: ${esc(fmtExam(own))}${ausLog}</div>` : ''}`;
+        action = `<button class="btn btn-primary btn-sm" onclick="launchGrade('${r.id}')"><i data-lucide="check"></i> Lançar</button>
+                  <button class="btn btn-ghost btn-sm" onclick="openAbsence('${r.id}')" title="O aluno não compareceu à prova"><i data-lucide="user-x"></i> Ausente</button>`;
     }
     return `
     <tr data-row="${esc(r.id)}">
         <td><div class="font-semibold">${esc(r.name)}</div><div class="text-[11px] text-muted font-mono">${esc(r.creci)}</div></td>
         <td><span class="badge ${st.badge}">${st.label}</span></td>
         <td>${cell}</td>
-        <td class="text-right">${action}</td>
+        <td class="text-right whitespace-nowrap">${action}</td>
     </tr>`;
+}
+
+/*
+ * Falta na prova presencial (L-25). A presença é conferida no local, pela Regional (documento e lista de presença).
+ * Aqui o Regional registra quem não compareceu:
+ *   - sem justificativa: reprovado na turma, como quem tira menos de 60% (pode se inscrever em outra turma);
+ *   - com justificativa: a prova é remarcada só para esse aluno, uma única vez (m.ausencia.prova).
+ * Se a justificativa chegar depois, o Regional ainda pode remarcar, enquanto o aluno não entrou em outra turma.
+ */
+function isAbsent(m) { return m.status === 'reprovado' && m.motivo === 'ausente-prova'; }
+
+function absenceReopenable(m) {
+    return isAbsent(m) && Regras.podeRemarcarProvaPorFalta((m.ausencia || {}).remarcacoes)
+        && !MATRICULAS.some(o => o !== m && o.corretor === m.corretor && o.courseId === m.courseId && o.status !== 'reprovado');
+}
+
+function openAbsence(rowId) {
+    const sel = selectedExamTurma();
+    const row = sel && examRows(sel.course, sel.turma).find(r => r.id === rowId);
+    if (!row || !sel.turma.exam) return;
+    const already = isAbsent(row.m); // ausência já registrada: só resta remarcar
+    const canRebook = Regras.podeRemarcarProvaPorFalta((row.m.ausencia || {}).remarcacoes);
+    const base = provaRemarcada(row.m) || sel.turma.exam;
+    openModal({
+        title: already ? 'Remarcar prova (falta justificada)' : 'Registrar ausência na prova',
+        icon: 'user-x',
+        body: `
+        <p class="text-sm mb-3"><b>${esc(row.name)}</b> ${already ? 'foi marcado como ausente' : `não compareceu à prova de ${esc(fmtExam(base))}`}. A presença é conferida no local, com documento e lista de presença.</p>
+        ${already ? '' : `
+        <div class="space-y-2 mb-3">
+            <label class="slot"><input type="radio" name="abs-opcao" value="reprovar" checked onchange="toggleAbsenceFields()">
+                <span class="flex-1"><b>Falta sem justificativa</b><span class="block text-xs text-muted">O aluno é reprovado nesta turma e pode se inscrever em outra turma do curso.</span></span></label>
+            <label class="slot"><input type="radio" name="abs-opcao" value="remarcar" ${canRebook ? '' : 'disabled'} onchange="toggleAbsenceFields()">
+                <span class="flex-1"><b>Falta justificada: remarcar a prova</b><span class="block text-xs text-muted">${canRebook ? 'A Regional marca uma nova data só para este aluno. Vale uma vez.' : 'Este aluno já teve a prova remarcada por falta. Uma nova falta reprova na turma.'}</span></span></label>
+        </div>`}
+        <div id="abs-fields" class="space-y-3" ${already ? '' : 'hidden'}>
+            <div><label class="field-label" for="abs-reason">Justificativa <em>*</em></label><input id="abs-reason" class="input" placeholder="Ex.: atestado médico apresentado à Regional"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div><label class="field-label" for="abs-date">Nova data <em>*</em></label><input id="abs-date" class="input" type="date"></div>
+                <div><label class="field-label" for="abs-time">Horário <em>*</em></label><input id="abs-time" class="input" type="time" value="${esc(base.time)}"></div>
+                <div><label class="field-label" for="abs-place">Local <em>*</em></label><input id="abs-place" class="input" value="${esc(base.place)}"></div>
+            </div>
+        </div>
+        <p class="field-error mt-2" id="abs-error" hidden></p>
+        <p class="field-hint mt-2">Fica registrado quem marcou, quando e a justificativa. O aluno é avisado.</p>`,
+        footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal()">Voltar</button>
+                 <button class="btn btn-primary" onclick="submitAbsence('${row.id}')"><i data-lucide="check"></i> Confirmar</button>`,
+    });
+}
+
+function toggleAbsenceFields() {
+    const fields = $('#abs-fields'), chosen = $('input[name="abs-opcao"]:checked');
+    if (fields) fields.hidden = !chosen || chosen.value !== 'remarcar';
+}
+
+function submitAbsence(rowId) {
+    const chosen = $('input[name="abs-opcao"]:checked');
+    const val = id => ($(id) || {}).value || '';
+    registerAbsence(rowId, chosen ? chosen.value : 'remarcar', { reason: val('#abs-reason'), date: val('#abs-date'), time: val('#abs-time'), place: val('#abs-place') });
+}
+
+/* Registra a ausência. opcao = 'reprovar' (sem justificativa) ou 'remarcar' (com justificativa e nova data). */
+function registerAbsence(rowId, opcao, d = {}) {
+    const deny = (msg, tone = 'warning') => {
+        const el = $('#abs-error');
+        if (el) { el.textContent = msg; el.hidden = false; }
+        showToast(msg, tone);
+        return false;
+    };
+    const sel = selectedExamTurma();
+    if (!sel || !canOn('prova.notas', sel.course.regional)) return deny('Você não tem permissão para registrar ausência nesta Regional.', 'error');
+    const row = examRows(sel.course, sel.turma).find(r => r.id === rowId);
+    if (!row) return false;
+    if (!sel.turma.exam) return deny('Agende a prova antes de registrar ausência.');
+    const m = row.m;
+    const already = isAbsent(m);
+    if (already && opcao !== 'remarcar') return deny('A ausência deste aluno já foi registrada.');
+    if (already && !absenceReopenable(m)) return deny('A prova deste aluno não pode mais ser remarcada: ele já teve uma remarcação ou já está em outra turma do curso.');
+    if (!already && (row.situacao !== 'habilitado' || row.grade != null)) return deny('Só aluno habilitado e ainda sem nota pode ser marcado como ausente.');
+
+    const base = provaRemarcada(m) || sel.turma.exam;
+    const reason = String(d.reason || '').trim();
+    const erros = Regras.validarAusencia({
+        opcao, justificativa: reason, data: d.date, hora: d.time, local: d.place,
+        remarcacoes: (m.ausencia || {}).remarcacoes, dataProva: already ? null : base.date, hoje: isoOfDay(SIM.day),
+    }, sel.turma.classFrom);
+    if (erros.length) return deny(erros.join(' '), 'error');
+
+    m.ausencia = m.ausencia || { remarcacoes: 0, prova: null, log: [] };
+    const entry = text => m.ausencia.log.push({ at: todayStr(), by: currentUser().name, text });
+    if (opcao === 'reprovar') {
+        entry(`Ausente na prova de ${fmtExam(base)}, sem justificativa: reprovado na turma`);
+        m.ausencia.prova = null;
+        failCourse(m, 'ausente-prova', null);
+        closeModal();
+        showToast(`${row.name}: ausência registrada. Reprovado nesta turma; pode se inscrever em outra.`, 'info');
+    } else {
+        if (already) reopenMatricula(m);
+        const prova = { date: d.date, time: d.time, place: String(d.place).trim() };
+        m.ausencia.prova = prova;
+        m.ausencia.remarcacoes += 1;
+        entry(`Falta justificada (${reason}): prova remarcada para ${fmtExam(prova)}, ${prova.place}`);
+        pushNotif('corretor', { to: m.corretor, icon: 'calendar-clock', title: 'Prova presencial remarcada', msg: `${sel.course.title}: a sua falta foi justificada. Nova data: ${fmtExam(prova)}, ${prova.place}. Uma nova falta reprova na turma.` });
+        closeModal();
+        showToast(`${row.name}: falta justificada. Prova remarcada para ${fmtExam(prova)}; o aluno foi avisado.`, 'success');
+    }
+    refresh();
+    return true;
+}
+
+function openAbsenceLog(rowId) {
+    const sel = selectedExamTurma();
+    const row = sel && examRows(sel.course, sel.turma).find(r => r.id === rowId);
+    if (!row || !row.m.ausencia) return;
+    openModal({
+        title: `Registro de ausência: ${row.name}`,
+        icon: 'history',
+        body: `<div class="table-wrap"><table class="table">
+            <thead><tr><th>Data</th><th>Por</th><th>O que foi registrado</th></tr></thead>
+            <tbody>${row.m.ausencia.log.map(e => `<tr><td class="font-mono text-xs">${esc(e.at)}</td><td class="text-sm">${esc(e.by)}</td><td class="text-sm">${esc(e.text)}</td></tr>`).join('')}</tbody>
+        </table></div>`,
+        footer: `<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`,
+    });
 }
 
 /* Agendar ou remarcar a prova da turma */

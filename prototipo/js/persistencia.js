@@ -15,7 +15,7 @@
 
 const DADOS_CHAVE = 'ead-dados';
 // Muda quando os dados de exemplo ou o formato mudam: dados guardados de outra versão são descartados.
-const DADOS_VERSAO = 'v2-2026-12-07b';
+const DADOS_VERSAO = 'v2-2026-12-08';
 const SESSAO_CHAVE = 'ead-sessao';
 
 // Listas e objetos guardados. Os nomes são os de dados.js e utilitarios.js; o conteúdo é trocado no lugar
@@ -77,7 +77,7 @@ function restaurarDadosExemplo() {
     openModal({
         title: 'Restaurar dados de exemplo',
         icon: 'rotate-ccw',
-        body: `<p class="text-sm">Tudo o que foi feito neste navegador (inscrições, notas, PTAM, cursos criados, pedidos, relatórios e usuários) será apagado, e o protótipo volta aos dados de exemplo, com a data de hoje.</p>`,
+        body: `<p class="text-sm">Tudo o que foi feito neste navegador (inscrições, notas, trabalhos enviados, cursos criados, pedidos, relatórios e usuários) será apagado, e o protótipo volta aos dados de exemplo, com a data de hoje.</p>`,
         footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal()">Voltar</button>
                  <button class="btn btn-danger" onclick="confirmarRestaurarDados()"><i data-lucide="rotate-ccw"></i> Restaurar</button>`,
     });

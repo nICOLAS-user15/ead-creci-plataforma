@@ -537,12 +537,12 @@ function examSection(course) {
     const exam = (matriculaAtiva(course.id) || matriculaAprovada(course.id) || {}).exam;
     const schedule = turmaExam(course);
     const header = `
-        <div class="alert alert-info mb-4"><i data-lucide="map-pin"></i><div>A prova presencial é agendada pela Regional para toda a turma, e a nota é lançada por ela. É preciso <b>60% ou mais</b>. Abaixo disso, você perde o acesso a esta turma e pode se inscrever em outra.</div></div>`;
+        <div class="alert alert-info mb-4"><i data-lucide="map-pin"></i><div>A prova presencial é agendada pela Regional para toda a turma, e a nota é lançada por ela. É preciso <b>60% ou mais</b>. Abaixo disso, ou se você faltar sem justificativa, perde o acesso a esta turma e pode se inscrever em outra.</div></div>`;
 
     if (cr.review) return header;
     if (exam && exam.score != null) {
         return header + (Regras.aprovadoExclusivo(exam.score)
-            ? `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Nota da prova: <b>${exam.score}%</b>, aprovado.${course.requiresPtam && studentPtam(course.id)?.status !== 'completed' ? ' O certificado sai quando o PTAM for aprovado.' : ''}</div></div>`
+            ? `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Nota da prova: <b>${exam.score}%</b>, aprovado.${course.requiresPtam && studentPtam(course.id)?.status !== 'completed' ? ' O certificado sai quando o trabalho do curso for aprovado.' : ''}</div></div>`
             : `<div class="alert alert-danger"><i data-lucide="circle-x"></i><div>Nota da prova: <b>${exam.score}%</b>, abaixo do mínimo.</div></div>`);
     }
     if (!schedule) {
@@ -550,10 +550,10 @@ function examSection(course) {
     }
     return header + `
         <div class="panel panel-body" style="box-shadow:none">
-            <div class="label-mono mb-1">Prova agendada</div>
+            <div class="label-mono mb-1">${provaRemarcada(matriculaAtiva(course.id)) ? 'Prova remarcada (falta justificada)' : 'Prova agendada'}</div>
             <p class="text-lg font-bold">${esc(fmtExam(schedule))}</p>
             <p class="text-sm text-muted">${esc(schedule.place)}</p>
-            <p class="text-xs text-muted mt-2">Leve documento com foto. Em caso de impedimento, procure a sua Regional.</p>
+            <p class="text-xs text-muted mt-2">Leve documento com foto: a presença é conferida no local. ${provaRemarcada(matriculaAtiva(course.id)) ? 'Esta é a sua nova data; uma nova falta reprova nesta turma.' : 'Se faltar por motivo justificado, procure a sua Regional: ela pode remarcar a sua prova uma vez.'}</p>
             ${calendarButtons(course)}
         </div>`;
 }
@@ -568,7 +568,8 @@ function ptamSection(course) {
     const canUpload = !p || p.status === 'resubmit';
     const st = p ? PTAM_STATUS[p.status] : null;
     return `
-    <div class="section-title">Envio do PTAM (PDF)</div>
+    <div class="section-title">Trabalho do curso (PDF)</div>
+    <p class="text-xs text-muted mb-3">Este curso exige a entrega de um trabalho em PDF, avaliado pelo Administrador Master. O certificado sai com a nota da prova e o trabalho aprovados.</p>
     ${p ? `
     <div class="panel mb-3" style="box-shadow:none">
         <div class="panel-body flex flex-wrap items-center gap-3">
@@ -586,11 +587,11 @@ function ptamSection(course) {
     <label class="dropzone">
         <input type="file" accept="application/pdf,.pdf" class="sr-only" onchange="handlePtamFile(this, '${course.id}')">
         <i data-lucide="upload-cloud"></i>
-        <span class="block text-sm font-semibold">${p ? 'Enviar PTAM corrigido' : 'Selecionar arquivo PDF'}</span>
+        <span class="block text-sm font-semibold">${p ? 'Enviar trabalho corrigido' : 'Selecionar arquivo PDF'}</span>
         <span class="block text-xs text-muted mt-1">Apenas .pdf, até 10 MB</span>
     </label>` : p.status === 'rejected'
-        ? `<p class="text-xs text-muted">Parecer rejeitado. A sua matrícula nesta turma foi encerrada; você pode se inscrever em outra turma do curso.</p>`
-        : `<p class="text-xs text-muted">${p.status === 'completed' ? 'Parecer aprovado.' : 'Aguarde a análise. Você será avisado quando o status mudar.'}</p>`}`;
+        ? `<p class="text-xs text-muted">Trabalho rejeitado. A sua matrícula nesta turma foi encerrada; você pode se inscrever em outra turma do curso.</p>`
+        : `<p class="text-xs text-muted">${p.status === 'completed' ? 'Trabalho aprovado.' : 'Aguarde a análise. Você será avisado quando o status mudar.'}</p>`}`;
 }
 
 // Tudo o que já aconteceu com o PTAM: envios, reenvios e análises
@@ -603,13 +604,13 @@ function handlePtamFile(input, courseId) {
     input.value = '';
     if (!file) return;
     const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-    if (!isPdf) return showToast('Envie o PTAM em formato PDF.', 'error');
+    if (!isPdf) return showToast('Envie o trabalho em formato PDF.', 'error');
     if (file.size > 10 * 1024 * 1024) return showToast('O arquivo passa de 10 MB.', 'error');
 
     const m = matriculaAtiva(courseId);
-    if (!m) return showToast('Só quem está inscrito no curso envia o PTAM.', 'warning');
+    if (!m) return showToast('Só quem está inscrito no curso envia o trabalho.', 'warning');
     let p = ptamOf(m);
-    if (p && p.status !== 'resubmit') return showToast('Já existe um PTAM em análise para este curso.', 'warning');
+    if (p && p.status !== 'resubmit') return showToast('Já existe um trabalho em análise para este curso.', 'warning');
 
     if (p) {
         // reenvio: a entrega anterior e o comentário do avaliador continuam no histórico
@@ -619,7 +620,7 @@ function handlePtamFile(input, courseId) {
         p = buildPtam(newId('p'), m, file.name, todayStr());
         PTAM_QUEUE.unshift(p);
     }
-    pushNotif('admin_master', { icon: 'inbox', title: 'Nova atividade para analisar', msg: `${p.corretor} enviou o PTAM ${file.name}.` });
+    pushNotif('admin_master', { icon: 'inbox', title: 'Nova atividade para analisar', msg: `${p.corretor} enviou o trabalho ${file.name}.` });
     showToast(`"${file.name}" enviado. Status: Em análise.`, 'success');
     renderClassroom();
     refresh();

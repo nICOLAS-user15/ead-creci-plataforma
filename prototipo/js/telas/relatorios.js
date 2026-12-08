@@ -16,7 +16,7 @@ const REPORT_RESULT = {
     reprovado: { label: 'Reprovado',    badge: 'badge-danger' },
     andamento: { label: 'Em andamento', badge: 'badge-primary' },
     habilitado:{ label: 'Habilitado para prova', badge: 'badge-gold' },
-    'aguardando-ptam': { label: 'Aguardando PTAM', badge: 'badge-warning' },
+    'aguardando-ptam': { label: 'Aguardando trabalho', badge: 'badge-warning' },
 };
 
 function isoToBr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; }

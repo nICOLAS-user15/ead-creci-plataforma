@@ -70,7 +70,7 @@ function courseSummary(c) {
         'Descrição': c.description || '—',
         'Categoria': c.category || '—',
         'Tipo': c.type === 'exclusivo' ? 'Exclusivo' : 'Padrão',
-        ...(c.type === 'exclusivo' ? { 'Envio do PTAM': c.requiresPtam ? 'Exigido' : 'Não exigido' } : {}),
+        ...(c.type === 'exclusivo' ? { 'Trabalho em PDF': c.requiresPtam ? 'Exigido' : 'Não exigido' } : {}),
         'Carga horária': `${c.hours}h`,
         'Aulas': (c.lessons || []).map(l => l.title).join('; '),
         'Conteúdo das aulas': (c.lessons || []).filter(l => l.type !== 'presencial').map(lessonContentSummary).join('; '),

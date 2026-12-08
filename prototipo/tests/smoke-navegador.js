@@ -480,6 +480,27 @@
         check('correção de reprovado para 65% aprova e fica registrada', igor().grade === 65 && igor().situacao === 'aprovado' && igor().log.length === 2 && igor().log[1].by === 'Carla Dias');
         check('reprovado que volta a ser aprovado continua com o PTAM dele', ptamOf(igor().m)?.status === 'completed');
 
+        // L-25: falta na prova presencial (Carlos Eduardo, Turma SP 2026.2, prova em 28/11)
+        const carlos = () => linha('x1', x1t1, 'Carlos Eduardo');
+        registerAbsence(carlos().id, 'reprovar');
+        check('quem não concluiu as aulas on-line não é marcado como ausente', carlos().m.status === 'andamento' && !carlos().m.ausencia);
+        courseById('x1').lessons.forEach(le => { if (le.type !== 'presencial') carlos().m.lessons[le.id] = { done: true, score: 100, correct: 3, doneDay: SIM.day }; });
+        refresh();
+        check('habilitado sem nota tem os botões Lançar e Ausente', /Lançar/.test($(`tr[data-row="${carlos().id}"]`).textContent) && /Ausente/.test($(`tr[data-row="${carlos().id}"]`).textContent));
+        openAbsence(carlos().id);
+        check('janela de ausência oferece as duas opções', $$('input[name="abs-opcao"]').length === 2 && $('#abs-fields').hidden);
+        registerAbsence(carlos().id, 'remarcar', { reason: ' ', date: '2026-12-01', time: '09:00', place: 'Sede CRECI-SP' });
+        check('remarcar sem justificativa é recusado', carlos().m.status === 'andamento' && !carlos().m.ausencia && !$('#abs-error').hidden);
+        registerAbsence(carlos().id, 'reprovar');
+        check('falta sem justificativa reprova na turma e avisa o corretor', isAbsent(carlos().m) && carlos().situacao === 'reprovado' && NOTIFS.corretor.some(n => n.to === 'carlos.eduardo' && /ausência na prova presencial/.test(n.msg) && /outra turma/.test(n.msg)), JSON.stringify(carlos().m.ausencia));
+        check('ausente não recebe nota', (launchGrade(carlos().id, 80), carlos().grade == null));
+        registerAbsence(carlos().id, 'remarcar', { reason: 'Atestado médico', date: '2026-12-01', time: '10:00', place: 'Sede CRECI-SP' });
+        check('falta justificada depois: a matrícula volta e a prova é remarcada só para o aluno', carlos().situacao === 'habilitado' && provaRemarcada(carlos().m)?.date === '2026-12-01' && x1t1.exam.date === '2026-11-28' && NOTIFS.corretor.some(n => n.to === 'carlos.eduardo' && n.title === 'Prova presencial remarcada' && /01\/12\/2026/.test(n.msg)), JSON.stringify(carlos().m.ausencia));
+        registerAbsence(carlos().id, 'remarcar', { reason: 'Outro atestado', date: '2026-12-05', time: '10:00', place: 'Sede CRECI-SP' });
+        check('a prova só é remarcada uma vez por falta', provaRemarcada(carlos().m).date === '2026-12-01' && carlos().m.ausencia.remarcacoes === 1);
+        launchGrade(carlos().id, 70);
+        check('nota da prova remarcada vale como as outras, e o registro da falta fica guardado', carlos().grade === 70 && carlos().m.ausencia.log.length === 2 && carlos().m.ausencia.log.every(e => e.by === 'Carla Dias'));
+
         // D-04: o Master lê o relatório recebido
         await loginAs('admin_master');
         switchView('relatorios'); setReportTab('recebidos');
@@ -526,7 +547,7 @@
         $('#ptam-note').value = 'Laudo sem ART.';
         setPtamStatus('p1', 'rejected');
         check('PTAM rejeitado reprova a matrícula do corretor', mJoao().status === 'reprovado' && mJoao().motivo === 'ptam-rejeitado', JSON.stringify(mJoao()));
-        check('o corretor é avisado do motivo e do próximo passo', NOTIFS.corretor.some(n => n.to === 'joao.silva' && /PTAM foi rejeitado/.test(n.msg) && /outra turma/.test(n.msg)));
+        check('o corretor é avisado do motivo e do próximo passo', NOTIFS.corretor.some(n => n.to === 'joao.silva' && /trabalho do curso foi rejeitado/.test(n.msg) && /outra turma/.test(n.msg)));
         openPtamReview('p1');
         setPtamStatus('p1', 'analyzing');
         check('reabrir a análise do PTAM rejeitado devolve a matrícula', mJoao().status === 'andamento' && PTAM_QUEUE.find(p => p.id === 'p1').status === 'analyzing');

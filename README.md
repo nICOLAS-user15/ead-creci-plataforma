@@ -39,8 +39,8 @@ Todo o acesso é **exclusivo a corretores de imóveis**. Aprovação: no mínimo
 ## Perfis de acesso
 
 - **Corretor** (aluno)
-- **Administrador (Master)**: cria cursos, importa notas, vê tudo
-- **Administrador Regional**: relatórios e cursos da sua Regional
+- **Administrador (Master)**: cursos nacionais, análise dos trabalhos em PDF dos cursos, relatórios recebidos das Regionais e lista de administradores
+- **Administrador Regional**: cursos, prova presencial, notas e relatórios da sua Regional
 - Não há perfil Revisor: o gestor decidiu que as tarefas dele ficam com os administradores (pergunta L-02)
 
 ## Documentação (`/docs`)
@@ -66,8 +66,8 @@ As regras de negócio (60 %, liberação de aulas, prazo, reprovação) ficam em
 ### Testes
 
 ```
-node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 43 testes: regras e permissões
-node prototipo/tests/rodar-smoke.js                                              # 225 verificações no navegador (Chrome/Edge)
+node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 45 testes: regras e permissões
+node prototipo/tests/rodar-smoke.js                                              # 234 verificações no navegador (Chrome/Edge)
 ```
 
 Os dois rodam sozinhos no GitHub a cada push (aba **Actions**). O selo no topo desta página mostra o resultado do último push.
@@ -96,7 +96,7 @@ EAD-CRECI/
         ├── permissoes.js      quem pode fazer o quê (cópia da tabela de docs/perfis-e-entidades.md)
         ├── utilitarios.js     funções de apoio e datas simuladas
         ├── dados-aulas.js     arquivo gerado: liga cada aula ao vídeo, ao PDF, às legendas e às perguntas
-        ├── dados.js           dados fictícios: cursos, perguntas, matrículas, certificados, fila de PTAM (tela Atividades dos cursos)
+        ├── dados.js           dados fictícios: cursos, perguntas, matrículas, certificados, fila dos trabalhos em PDF (tela Atividades dos cursos)
         ├── estado.js          estado da interface, tema e fonte
         ├── persistencia.js    dados guardados no navegador (voltam ao recarregar)
         ├── componentes.js     peças reaproveitadas: cabeçalho, modal, avisos

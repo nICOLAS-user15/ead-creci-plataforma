@@ -1,6 +1,6 @@
 # Painel Executivo — Status do Projeto
 
-_Atualizado em 07/12/2026_
+_Atualizado em 08/12/2026_
 
 **Versão em andamento:** v2.0 · **última versão fechada:** v1.0 (ver [CHANGELOG.md](CHANGELOG.md))
 
@@ -52,19 +52,21 @@ _Atualizado em 07/12/2026_
 - [x] Página `apresentacao/` só com o que é para o gestor (protótipo, resumo da v2 e ideias). A apresentação da v1 saiu (continua na marcação `v1.0`) e o roteiro da demonstração ficou só no computador local, 04/12/2026
 - [x] Apresentação em página única (07/12/2026): números, antes e depois, perfis, biblioteca com as 34 aulas, roteiro "Experimente você mesmo", ideias, regras a confirmar, próximo passo e links do projeto; funciona também no celular
 - [x] Tela de login com animação interativa (mouse e toque) e Manual do Aluno com visual novo, busca e animações, 07/12/2026
-- [x] Testes: 43 de regras e permissões + 225 verificações de navegador (268), rodando no GitHub a cada push
+- [x] Falta na prova presencial: o Administrador Regional marca o aluno como ausente; sem justificativa, reprova na turma; com justificativa, a prova é remarcada uma vez (L-25), 08/12/2026
+- [x] "PTAM" virou "trabalho do curso" nas telas, no Manual do Aluno e na apresentação, para não confundir com o sistema PTAM, 08/12/2026
+- [x] Testes: 45 de regras e permissões + 234 verificações de navegador (279), rodando no GitHub a cada push
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
 
 - **Fase:** 4 (Validação) com o gestor, em paralelo à evolução do protótipo (v2.0)
 - **Bloqueios:** nenhum nas regras centrais; as 7 perguntas P1 foram respondidas
-- **Riscos:** reassistir a aula (L-03), cadastro de corretores ativos (L-08 b), a estrutura dos perfis (D-01 a D-07) e as regras de 02/12 (seção 10 do documento de perfis) são decisões do Nicolas e ainda precisam ser apresentadas ao gestor; os vídeos hospedados na plataforma (L-16) aumentam o custo de infraestrutura
+- **Riscos:** reassistir a aula (L-03), cadastro de corretores ativos (L-08 b), a estrutura dos perfis (D-01 a D-08), as regras de 02/12 (seção 10 do documento de perfis) e a falta na prova presencial (L-25) são decisões do Nicolas e ainda precisam ser apresentadas ao gestor; os vídeos hospedados na plataforma (L-16) aumentam o custo de infraestrutura
 
 ## Próximos passos
 
 1. Ensaiar a demonstração com o roteiro (`material-local/roteiro-demo-v2.html`, só no computador local)
-2. Levar a v2 ao gestor, com as decisões de projeto do Nicolas (L-03, L-08 b, D-01 a D-07) e a decisão sobre construir o sistema real (etapa 6 do plano)
+2. Levar a v2 ao gestor, com as decisões de projeto do Nicolas (L-03, L-08 b, L-25, D-01 a D-08) e a decisão sobre construir o sistema real (etapa 6 do plano)
 3. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 
 ## Decisões em aberto
