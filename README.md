@@ -67,7 +67,7 @@ As regras de negócio (60 %, liberação de aulas, prazo, reprovação) ficam em
 
 ```
 node --test prototipo/tests/regras.test.js prototipo/tests/permissoes.test.js   # 45 testes: regras e permissões
-node prototipo/tests/rodar-smoke.js                                              # 243 verificações no navegador (Chrome/Edge)
+node prototipo/tests/rodar-smoke.js                                              # 244 verificações no navegador (Chrome/Edge)
 ```
 
 Os dois rodam sozinhos no GitHub a cada push (aba **Actions**). O selo no topo desta página mostra o resultado do último push.

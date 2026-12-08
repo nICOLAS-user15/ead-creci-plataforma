@@ -55,7 +55,7 @@ _Atualizado em 08/12/2026_
 - [x] Falta na prova presencial: o Administrador Regional marca o aluno como ausente; sem justificativa, reprova na turma; com justificativa, a prova é remarcada uma vez (L-25), 08/12/2026
 - [x] "PTAM" virou "trabalho do curso" nas telas, no Manual do Aluno e na apresentação, para não confundir com o sistema PTAM, 08/12/2026
 - [x] Relatório do Administrador Regional com filtro por cursos da Regional ou cursos nacionais; exercícios com as respostas certas na consulta do curso concluído; comemoração da aprovação com atalho para o certificado, 08/12/2026
-- [x] Testes: 45 de regras e permissões + 243 verificações de navegador (288), rodando no GitHub a cada push
+- [x] Testes: 45 de regras e permissões + 244 verificações de navegador (289), rodando no GitHub a cada push
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
