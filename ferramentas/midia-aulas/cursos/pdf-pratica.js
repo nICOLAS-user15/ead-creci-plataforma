@@ -467,4 +467,51 @@ module.exports = {
             'Para evitar: não guarde documentos no celular depois de usar e use senha no aparelho.',
         ]],
     },
+    // ---------- x1: Avaliação Imobiliária e PTAM (curso Exclusivo) ----------
+    'x1-1': {
+        caso: ['Uma família vai dividir a casa dos pais no inventário e pede a você um documento que mostre quanto o imóvel vale.', [
+            'Explique que o documento adequado é o PTAM, e não uma simples carta com a sua opinião.',
+            'Confirme que você cumpre os requisitos para assinar: inscrição ativa, formação e cadastro de avaliador.',
+            'Combine a finalidade (partilha) e a data de referência do valor.',
+            'Peça a matrícula atualizada e agende a vistoria.',
+        ]],
+        resolvido: ['Um cliente quer avaliar um sítio de 5 hectares. Qual parte da NBR 14.653 orienta esse trabalho, e qual parte vale junto com ela?', [
+            'Sítio é imóvel rural: a parte específica é a Parte 3.',
+            'A Parte 1 (procedimentos gerais) vale para toda avaliação, então é usada junto.',
+            'A Parte 2 não se aplica: ela trata dos imóveis urbanos.',
+            'Resposta: Parte 3, junto com a Parte 1.',
+        ]],
+    },
+    'x1-2': {
+        caso: ['O proprietário quer anunciar o apartamento por R$ 700.000,00 porque "o vizinho pediu isso". Você precisa mostrar o valor de mercado com dados.', [
+            'Pesquise de 3 a 5 apartamentos parecidos, no mesmo bairro, e anote a fonte e a data.',
+            'Calcule o valor do metro quadrado de cada um.',
+            'Tire a média e multiplique pela área do apartamento dele.',
+            'Mostre a conta ao proprietário: o número convence mais do que a opinião.',
+        ]],
+        resolvido: ['Três casas parecidas, no mesmo bairro: 120 m² por R$ 540.000,00; 150 m² por R$ 690.000,00; 130 m² por R$ 611.000,00. Quanto vale, pela média, uma casa de 140 m²?', [
+            'Casa 1: 540.000 ÷ 120 = R$ 4.500,00 por m².',
+            'Casa 2: 690.000 ÷ 150 = R$ 4.600,00 por m².',
+            'Casa 3: 611.000 ÷ 130 = R$ 4.700,00 por m².',
+            'Média: (4.500 + 4.600 + 4.700) ÷ 3 = R$ 4.600,00 por m².',
+            'Resposta: 140 × 4.600 = R$ 644.000,00.',
+        ]],
+    },
+    'x1-3': {
+        caso: ['Você terminou a vistoria e a pesquisa e vai montar o parecer que será entregue como trabalho do curso.', [
+            'Abra com a identificação: quem pediu e para qual finalidade.',
+            'Descreva o imóvel, com as medidas, o estado de conservação e as fotos.',
+            'Mostre o método e a tabela com os imóveis pesquisados.',
+            'Feche com o valor, a data de referência, o seu nome, o número do CRECI e a assinatura.',
+            'Salve em PDF e confira se o arquivo abre antes de enviar.',
+        ]],
+        resolvido: ['Um parecer diz apenas: "Após análise, o imóvel vale R$ 450.000,00." O que está faltando?', [
+            'A identificação de quem pediu e a finalidade.',
+            'A descrição do imóvel: endereço, matrícula, medidas e estado.',
+            'O método usado e os imóveis pesquisados, com a conta.',
+            'A data de referência do valor.',
+            'O nome, o número do CRECI e a assinatura do corretor.',
+            'Resposta: quase tudo. Só o valor, sem demonstração, não é um parecer técnico.',
+        ]],
+    },
 };

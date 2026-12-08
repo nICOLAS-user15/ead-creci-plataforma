@@ -144,7 +144,7 @@ function renderLesson(course, idx) {
                 content += `<button class="btn btn-secondary mt-3" onclick="retryQuiz()"><i data-lucide="rotate-ccw"></i> Refazer exercício (${st.attemptsLeft} ${st.attemptsLeft === 1 ? 'tentativa restante' : 'tentativas restantes'})</button>`;
             }
         } else if (!cr.watched) {
-            if (st.mustRewatch) content += `<div class="alert alert-danger mb-3"><i data-lucide="rotate-ccw"></i><div>O exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.</div></div>`;
+            if (st.mustRewatch) content += `<div class="alert alert-danger mb-3" id="rewatch-alert"><i data-lucide="rotate-ccw"></i><div>${st.porNota ? `Você não atingiu 60% nas ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas do exercício. Assista à aula de novo para ganhar ${Regras.TENTATIVAS_POR_EXERCICIO} novas tentativas.` : 'O exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.'}</div></div>`;
             content += `<button class="btn btn-primary" onclick="markWatched()"><i data-lucide="circle-play"></i> Marcar vídeo como assistido</button>
                         <p class="text-xs text-muted mt-2">${lesson.video ? 'Ao terminar o vídeo, a aula é marcada como assistida. No protótipo, o botão permite pular essa espera.' : 'No protótipo, o vídeo é simulado: aperte o play para vê-lo andar (60 vezes mais rápido) ou use o botão para pular.'}</p>`;
         } else if (!lesson.quiz) {
@@ -192,9 +192,13 @@ function quizSection(course, idx) {
     const questions = quizFor(course.id, idx);
     const res = cr.result;
     // O gabarito só aparece quando não há mais o que melhorar; antes disso, refazer seria só copiar a resposta.
-    const showKey = res && (res.attemptsLeft === 0 || res.correct === res.total);
+    // Quem vai reassistir a aula (L-26) também não vê o gabarito: ainda vai responder de novo.
+    const showKey = res && (res.correct === res.total || (res.attemptsLeft === 0 && res.passed));
+    const lpAtual = (matriculaAtiva(course.id)?.lessons || {})[course.lessons[idx].id] || {};
+    const usadas = quizAttempts(lpAtual).length;
     return `
     <div class="section-title" style="margin-top:.5rem">Exercício da aula · ${questions.length} ${questions.length === 1 ? 'pergunta' : 'perguntas'}</div>
+    ${!res && !lpAtual.done ? `<p class="text-xs text-muted mb-3" id="quiz-rule">Tentativa ${usadas + 1} de ${Regras.TENTATIVAS_POR_EXERCICIO}. Para concluir a aula e liberar a próxima, acerte pelo menos <b>60%</b>${lpAtual.score != null ? ` (sua melhor nota até agora: ${lpAtual.score}%)` : ''}.</p>` : ''}
     <form id="quiz-form" class="space-y-3" onsubmit="submitQuiz(event)">
         ${questions.map((q, qi) => `
         <fieldset class="quiz-q">
@@ -208,10 +212,11 @@ function quizSection(course, idx) {
         ${res ? `
             <div class="alert alert-info">
                 <i data-lucide="clipboard-check"></i>
-                <div class="flex-1">Tentativa ${res.attempt} de ${Regras.TENTATIVAS_POR_EXERCICIO}: você acertou <b>${res.correct} de ${res.total}</b> (${res.score}%). Sua melhor nota neste exercício é <b>${res.best}%</b> e é ela que entra na nota final do curso (mínimo de 60% no total). A próxima aula já está liberada.</div>
+                <div class="flex-1">Tentativa ${res.attempt} de ${Regras.TENTATIVAS_POR_EXERCICIO}: você acertou <b>${res.correct} de ${res.total}</b> (${res.score}%). Sua melhor nota neste exercício é <b>${res.best}%</b> e é ela que entra na nota final do curso (mínimo de 60% no total). ${res.passed ? 'A próxima aula já está liberada.' : res.rewatch ? `<b>Você usou as ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas sem atingir 60%.</b> Assista à aula de novo para ganhar ${Regras.TENTATIVAS_POR_EXERCICIO} novas tentativas.` : 'Para concluir a aula e liberar a próxima, é preciso acertar pelo menos <b>60%</b> deste exercício.'}</div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button type="button" class="btn btn-primary" onclick="backToLessons()"><i data-lucide="list"></i> Voltar às aulas</button>
+                ${res.rewatch ? `<button type="button" class="btn btn-primary" id="btn-rewatch" onclick="rewatchLesson()"><i data-lucide="rotate-ccw"></i> Reassistir a aula</button>` : ''}
+                <button type="button" class="btn ${res.rewatch ? 'btn-secondary' : 'btn-primary'}" onclick="backToLessons()"><i data-lucide="list"></i> Voltar às aulas</button>
                 ${res.attemptsLeft > 0 && res.best < 100 && isEnrolled(course.id) ? `<button type="button" class="btn btn-secondary" onclick="retryQuiz()"><i data-lucide="rotate-ccw"></i> Refazer (${res.attemptsLeft} ${res.attemptsLeft === 1 ? 'restante' : 'restantes'})</button>` : ''}
             </div>` : `
             <button type="submit" class="btn btn-primary"><i data-lucide="send"></i> Enviar respostas</button>`}
@@ -228,7 +233,7 @@ function markWatched() {
         const id = course.lessons[cr.lessonIdx].id;
         const lp = enr.lessons[id] || {};
         enr.lessons[id] = lp.mustRewatch
-            ? { ...lp, watched: true, mustRewatch: false, deadlineFrom: SIM.day }
+            ? { ...lp, watched: true, mustRewatch: false, rewatchWhy: null, deadlineFrom: SIM.day }
             : { ...lp, watched: true };
     }
     renderClassroom();
@@ -510,16 +515,27 @@ function submitQuiz(event) {
     const correct = questions.filter((q, qi) => cr.answers[qi] === q.answer).length;
     const score = Regras.percentual(correct, questions.length);
     const attempts = [...prev, { acertos: correct, dia: SIM.day }];
-    const best = Regras.melhorTentativa(attempts).acertos;
+    // a maior nota conta também as tentativas de antes de reassistir a aula
+    const best = Math.max(Regras.melhorTentativa(attempts).acertos, lp0.correct || 0);
     const bestScore = Regras.percentual(best, questions.length);
-    cr.result = { score, correct, total: questions.length, attempt: attempts.length, attemptsLeft: Regras.tentativasRestantes(attempts), best: bestScore };
+    // L-26: a aula só é concluída (e a próxima só abre) com 60% no exercício. Aula já concluída continua concluída.
+    const situacao = lp0.done ? 'atingiu' : Regras.situacaoExercicio(attempts, questions.length);
+    const passed = situacao === 'atingiu', rewatch = situacao === 'reassistir';
+    cr.result = { score, correct, total: questions.length, attempt: attempts.length, attemptsLeft: Regras.tentativasRestantes(attempts), best: bestScore, passed, rewatch };
     cr.retrying = false;
 
     if (enr) {
-        // correct/score guardam a MELHOR tentativa; doneDay é o dia da primeira (libera a aula seguinte)
-        enr.lessons[lesson.id] = { ...lp0, attempts, correct: best, score: bestScore, total: questions.length, done: true, doneDay: lp0.doneDay ?? SIM.day };
+        // correct/score guardam a MELHOR tentativa; doneDay é o dia em que o exercício atingiu 60% (libera a aula seguinte)
+        const base = { ...lp0, correct: best, score: bestScore, total: questions.length };
+        if (rewatch) {
+            // 3 tentativas abaixo de 60%: reassistir a aula devolve as 3 tentativas (as antigas ficam no histórico)
+            enr.lessons[lesson.id] = { ...base, attempts: [], attemptsAnteriores: [...(lp0.attemptsAnteriores || []), ...attempts], watched: false, mustRewatch: true, rewatchWhy: 'nota', reminded: false };
+            pushNotif('corretor', { to: enr.corretor, icon: 'rotate-ccw', title: 'Reassista a aula', msg: `${course.title}, ${lesson.title}: você não atingiu 60% nas ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas do exercício. Assista à aula de novo para ganhar novas tentativas.` });
+        } else {
+            enr.lessons[lesson.id] = passed ? { ...base, attempts, done: true, doneDay: lp0.doneDay ?? SIM.day } : { ...base, attempts };
+        }
     }
-    showToast(`Tentativa ${attempts.length} de ${Regras.TENTATIVAS_POR_EXERCICIO}: ${correct} de ${questions.length} (${score}%). Melhor nota: ${bestScore}%.`, 'info');
+    showToast(`Tentativa ${attempts.length} de ${Regras.TENTATIVAS_POR_EXERCICIO}: ${correct} de ${questions.length} (${score}%). ${passed ? `Melhor nota: ${bestScore}%.` : rewatch ? 'Assista à aula de novo para ganhar novas tentativas.' : 'É preciso 60% para liberar a próxima aula: refaça o exercício.'}`, passed ? 'info' : 'warning');
     if (enr) checkCompletion(enr);
 
     // Aprovado ou reprovado encerra a inscrição: fecha a sala de aula. Aprovado, vê a comemoração, com o certificado e a avaliação.
@@ -528,6 +544,14 @@ function submitQuiz(event) {
     refresh();
 }
 
+// L-26: depois de 3 tentativas abaixo de 60%, o aluno volta ao vídeo da aula
+function rewatchLesson() {
+    const cr = STATE.classroom;
+    if (!cr) return;
+    Object.assign(cr, { answers: {}, result: null, retrying: false, watched: false });
+    renderClassroom();
+    $('#modal-body').scrollTop = 0;
+}
 function retryQuiz() {
     const cr = STATE.classroom;
     if (!cr) return;

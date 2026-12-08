@@ -32,6 +32,9 @@
         'curso.gerenciar':    { admin_regional: 'propria', admin_master: 'nacional' },
         'curso.pedir':        { admin_master: 'regionais' },
         'pedido.responder':   { admin_regional: 'propria' },
+        'solicitacao.criar':    { corretor: 'sim' },
+        'solicitacao.cadastro': { admin_master: 'sim' },
+        'solicitacao.curso':    { admin_regional: 'propria' },
         'prova.agendar':      { admin_regional: 'propria' },
         'prova.notas':        { admin_regional: 'propria' },
         'ptam.analisar':      { admin_master: 'todas' },
@@ -51,7 +54,8 @@
         'relatorios':  ['relatorio.gerar', 'relatorio.receber'],
         'criar-curso': ['curso.gerenciar'],
         'usuarios':    ['usuarios.gerenciar'],
-        'pedidos':     ['pedido.responder', 'curso.pedir'],
+        'pedidos':     ['pedido.responder', 'curso.pedir', 'solicitacao.cadastro', 'solicitacao.curso'],
+        'meus-pedidos':['solicitacao.criar'],
     };
 
     const NOME_PERFIL = { corretor: 'corretor', admin_regional: 'Administrador Regional', admin_master: 'Administrador Master' };

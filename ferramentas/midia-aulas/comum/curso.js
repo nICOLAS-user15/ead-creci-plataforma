@@ -72,10 +72,11 @@ function carregarAula(chave) {
     };
 }
 
-// Todas as aulas escritas em dados, na ordem dos cursos: ["c1-3", "c1-4", "c2-1", ...]
+// Todas as aulas escritas em dados, na ordem dos cursos: ["c1-3", "c1-4", "c2-1", ..., "x1-1"]
+// (c = cursos nacionais; x = cursos exclusivos, que vêm depois)
 function todasAsChaves() {
-    return fs.readdirSync(path.join(__dirname, '..', 'cursos')).filter(f => /^c\d+\.js$/.test(f))
-        .sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)))
+    return fs.readdirSync(path.join(__dirname, '..', 'cursos')).filter(f => /^[cx]\d+\.js$/.test(f))
+        .sort((a, b) => a[0].localeCompare(b[0]) || parseInt(a.slice(1)) - parseInt(b.slice(1)))
         .flatMap(f => { const id = f.replace('.js', ''); return carregarCurso(id).aulas.map(a => `${id}-${a.n}`); });
 }
 

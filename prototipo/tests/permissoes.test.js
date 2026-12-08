@@ -111,3 +111,16 @@ test('cadastro de administrador: e-mail único e nunca de corretor', () => {
 test('permissão escrita errada é erro, não "não pode"', () => {
     assert.throws(() => P.pode('corretor', 'curso.inscreve'), /desconhecida/);
 });
+
+test('L-27: corretor abre pedido; Master responde os de cadastro e a Regional os de curso da sua Regional', () => {
+    assert.equal(P.pode('corretor', 'solicitacao.criar'), true);
+    assert.equal(P.pode('admin_regional', 'solicitacao.criar'), false);
+    assert.equal(P.pode('admin_master', 'solicitacao.cadastro'), true);
+    assert.equal(P.pode('admin_regional', 'solicitacao.cadastro'), false);
+    assert.equal(P.podeEm(regionalSP, 'solicitacao.curso', 'SP'), true);
+    assert.equal(P.podeEm(regionalSP, 'solicitacao.curso', 'MG'), false);
+    assert.equal(P.podeEm(master, 'solicitacao.curso', 'SP'), false);
+    assert.equal(P.podeVerTela('corretor', 'meus-pedidos'), true);
+    assert.equal(P.podeVerTela('admin_master', 'meus-pedidos'), false);
+    assert.equal(P.podeVerTela('corretor', 'pedidos'), false);
+});

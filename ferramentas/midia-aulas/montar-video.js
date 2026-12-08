@@ -12,7 +12,7 @@ const { spawn } = require('child_process');
 const ffmpeg = require('ffmpeg-static');
 const { createCanvas, GlobalFonts } = require('@napi-rs/canvas');
 const AULA = process.argv[2];
-const EM_DADOS = /^c\d+-\d+$/.test(AULA || '');
+const EM_DADOS = /^[cx]\d+-\d+$/.test(AULA || '');
 if (!AULA || (!EM_DADOS && !fs.existsSync(path.join(__dirname, AULA, 'conteudo.js')))) {
     console.error('Diga qual aula montar, por exemplo: node montar-video.js aula1   ou   node montar-video.js c2-1');
     process.exit(1);

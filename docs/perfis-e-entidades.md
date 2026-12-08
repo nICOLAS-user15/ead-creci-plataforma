@@ -32,6 +32,7 @@ Quem é: funcionário de uma Regional (ex.: CRECI-SP). Ligado a **uma** Regional
 Responsabilidades:
 - Criar, editar, encerrar e excluir os cursos **da sua Regional** (D-01).
 - Responder aos pedidos do Master para alterar cursos da sua Regional (aceitar ou recusar).
+- Responder aos pedidos dos corretores sobre os cursos da sua Regional: revisão de nota, remarcação de prova e outros assuntos (L-27, proposta a validar).
 - Agendar a prova presencial das turmas da sua Regional e lançar as notas (D-03).
 - Gerar e **enviar** os relatórios da sua Regional ao Master (D-04).
 
@@ -66,6 +67,9 @@ O que vê: todos os cursos, em pastas por Regional, mais a pasta "Nacional". Dos
 | Criar, editar, encerrar, excluir curso | `curso.gerenciar` | — | Só da sua Regional | Só os nacionais |
 | Pedir criação, alteração ou exclusão de curso de uma Regional | `curso.pedir` | — | — | Sim (vale só depois do aceite do Regional) |
 | Responder pedido de alteração | `pedido.responder` | — | Sim (da sua Regional) | — |
+| Abrir pedido (Meus Pedidos) | `solicitacao.criar` | Sim | — | — |
+| Responder pedido de corretor sobre o cadastro (mudar de Regional, corrigir e-mail) | `solicitacao.cadastro` | — | — | Sim |
+| Responder pedido de corretor sobre curso (revisão de nota, remarcar prova, outros) | `solicitacao.curso` | — | Sim (da sua Regional) | — |
 | Agendar prova presencial | `prova.agendar` | — | Sim (da sua Regional) | — |
 | Lançar e corrigir nota presencial | `prova.notas` | — | Sim (da sua Regional) | — |
 | Analisar PTAM | `ptam.analisar` | — | — | Sim |

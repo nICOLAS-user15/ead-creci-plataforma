@@ -372,3 +372,51 @@ test('certificado no LinkedIn: formulário do perfil já preenchido com curso, C
     assert.equal(u.searchParams.get('issueMonth'), '5');
     assert.equal(u.searchParams.get('certId'), '1544-E33F');
 });
+
+test('L-26: a aula só é concluída com 60% no exercício; 3 tentativas abaixo disso pedem reassistir a aula', () => {
+    assert.equal(R.situacaoExercicio([], 3), 'refazer');                                             // ainda não tentou
+    assert.equal(R.situacaoExercicio([{ acertos: 1 }], 3), 'refazer');                               // 33%: tenta de novo
+    assert.equal(R.situacaoExercicio([{ acertos: 1 }, { acertos: 0 }], 3), 'refazer');
+    assert.equal(R.situacaoExercicio([{ acertos: 1 }, { acertos: 0 }, { acertos: 1 }], 3), 'reassistir'); // 3 tentativas, nenhuma com 60%
+    assert.equal(R.situacaoExercicio([{ acertos: 2 }], 3), 'atingiu');                               // 2 de 3 = 66,7%
+    assert.equal(R.situacaoExercicio([{ acertos: 0 }, { acertos: 0 }, { acertos: 2 }], 3), 'atingiu'); // vale a melhor, mesmo na última
+    assert.equal(R.situacaoExercicio([{ acertos: 3 }], 5), 'atingiu');                               // 60% exatos
+    assert.equal(R.situacaoExercicio([{ acertos: 2 }], 5), 'refazer');                               // 40%
+});
+
+test('L-27: pedido do corretor vai para o Master (cadastro) ou para a Regional (curso)', () => {
+    assert.equal(R.destinoSolicitacao('regional'), 'master');
+    assert.equal(R.destinoSolicitacao('email'), 'master');
+    assert.equal(R.destinoSolicitacao('nota'), 'regional');
+    assert.equal(R.destinoSolicitacao('remarcar'), 'regional');
+    assert.equal(R.destinoSolicitacao('outro'), 'regional');
+    assert.equal(R.destinoSolicitacao('apagar-tudo'), null);
+});
+
+test('L-27: o formulário do pedido confere o que cada tipo exige', () => {
+    const base = { regionalAtual: 'SP', emailAtual: 'monteiro.lobato', texto: 'Mudei de cidade.' };
+    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: 'RJ' }, []), []);
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: '' }, [])[0], /nova Regional/);
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: 'SP' }, [])[0], /mesma/);
+    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'm.lobato', emailsEmUso: ['monteiro.lobato'] }, []), []);
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'm@lobato' }, [])[0], /inválido/);
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'monteiro.lobato' }, [])[0], /mesmo/);
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'joao.silva', emailsEmUso: ['joao.silva'] }, [])[0], /outra pessoa/);
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'nota', courseId: '' }, [])[0], /curso/);
+    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'remarcar', courseId: 'x1' }, []), []);
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'outro', texto: '  ' }, [])[0], /motivo/);
+    assert.match(R.validarSolicitacao({ ...base, tipo: '' }, [])[0], /tipo/);
+    // um pedido igual pendente de cada vez (por curso, nos pedidos de curso); respondido, pode pedir de novo
+    const pendente = [{ tipo: 'remarcar', courseId: 'x1', status: 'pendente' }];
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'remarcar', courseId: 'x1' }, pendente)[0], /pedido igual/);
+    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'remarcar', courseId: 'x2' }, pendente), []);
+    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'remarcar', courseId: 'x1' }, [{ ...pendente[0], status: 'recusado' }]), []);
+});
+
+test('L-27: recusar pedido de corretor exige motivo; pedido respondido não muda', () => {
+    const s = { status: 'pendente' };
+    assert.equal(R.validarRespostaSolicitacao(s, true, ''), null);
+    assert.match(R.validarRespostaSolicitacao(s, false, '  '), /motivo/);
+    assert.equal(R.validarRespostaSolicitacao(s, false, 'A nota está correta.'), null);
+    assert.match(R.validarRespostaSolicitacao({ status: 'aceito' }, true, ''), /já foi respondido/);
+});

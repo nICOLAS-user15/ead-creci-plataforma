@@ -138,19 +138,34 @@ function viewPedidos() {
     const pending = list.filter(p => p.status === 'pendente');
     const done = list.filter(p => p.status !== 'pendente');
     const regional = can('pedido.responder');
-    return `
-    ${pageHeader({
+    // Duas abas: pedidos de alteração de curso (Master → Regional) e pedidos dos corretores (L-27)
+    const tab = STATE.pedidosTab === 'corretores' ? 'corretores' : 'cursos';
+    const nSolic = pendingSolicCount();
+    const header = pageHeader({
         icon: 'git-pull-request',
         crumb: 'Gestão / Pedidos',
-        title: 'Pedidos de alteração',
-        subtitle: regional
-            ? `Pedidos do Administrador Master para os cursos da CRECI-${esc(STATE.regional)}. Nada muda até você aceitar.`
-            : 'Pedidos que você enviou para cursos das Regionais. A mudança vale quando o Administrador Regional aceita.',
-    })}
+        title: tab === 'corretores' ? 'Pedidos dos corretores' : 'Pedidos de alteração',
+        subtitle: tab === 'corretores'
+            ? (regional ? `Pedidos dos corretores sobre cursos da CRECI-${esc(STATE.regional)}: revisão de nota, remarcação de prova e outros assuntos.` : 'Pedidos dos corretores sobre o cadastro: mudança de Regional e correção de e-mail.')
+            : regional
+                ? `Pedidos do Administrador Master para os cursos da CRECI-${esc(STATE.regional)}. Nada muda até você aceitar.`
+                : 'Pedidos que você enviou para cursos das Regionais. A mudança vale quando o Administrador Regional aceita.',
+    });
+    const tabs = `
+        <div class="tabs mb-4" role="tablist" aria-label="Pedidos">
+            <button role="tab" class="tab ${tab === 'cursos' ? 'active' : ''}" aria-selected="${tab === 'cursos'}" onclick="setPedidosTab('cursos')">De cursos${pending.length ? ` (${pending.length})` : ''}</button>
+            <button role="tab" class="tab ${tab === 'corretores' ? 'active' : ''}" aria-selected="${tab === 'corretores'}" id="tab-solic" onclick="setPedidosTab('corretores')">De corretores${nSolic ? ` (${nSolic})` : ''}</button>
+        </div>`;
+    if (tab === 'corretores') return header + tabs + solicsAdminHtml();
+    return `
+    ${header}
+    ${tabs}
     <div class="section-title">Pendentes (${pending.length})</div>
     ${pending.length ? pending.map(requestCard).join('') : `<div class="panel">${emptyState('inbox', 'Nenhum pedido pendente', regional ? 'Quando o Master pedir uma mudança em curso da sua Regional, ela aparece aqui.' : 'Para pedir uma mudança, use os botões do curso na pasta da Regional, em Catálogo de cursos.')}</div>`}
     ${done.length ? `<div class="section-title">Respondidos</div>${done.map(requestCard).join('')}` : ''}`;
 }
+
+function setPedidosTab(tab) { STATE.pedidosTab = tab; renderView(); }
 
 function openRejectRequest(id) {
     const p = PEDIDOS.find(x => x.id === id);
@@ -196,7 +211,8 @@ function answerRequest(id, accept, reason = '') {
 function updateRequestCount() {
     const el = $('#nav-count-pedidos');
     if (!el) return;
-    const n = STATE.profile ? visibleRequests().filter(p => p.status === 'pendente' && canOn('pedido.responder', p.regional)).length : 0;
+    // pedidos que esperam a resposta de quem está logado: os do Master (para o Regional) e os dos corretores
+    const n = STATE.profile ? visibleRequests().filter(p => p.status === 'pendente' && canOn('pedido.responder', p.regional)).length + pendingSolicCount() : 0;
     el.textContent = n;
     el.hidden = !n;
 }

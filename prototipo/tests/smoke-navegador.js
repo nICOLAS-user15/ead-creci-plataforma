@@ -77,34 +77,48 @@
         check('aula 2 do c1 liberada (aula 1 concluída)', lessonState(courseById('c1'), 1).key === 'available');
         check('aula 3 travada até concluir a 2', lessonState(courseById('c1'), 2).reason === 'Conclua a aula anterior', lessonState(courseById('c1'), 2).reason);
 
-        // L-01: a próxima aula abre logo após o exercício
+        // M1: curso exclusivo com vídeo, PDF, legendas e perguntas próprias (o mesmo curso em três Regionais)
+        const x1a = courseById('x1').lessons;
+        check('curso exclusivo tem vídeo, PDF, legendas e perguntas próprias nas 3 aulas on-line', x1a.slice(0, 3).every(l => l.video && /^midia\/x1-aula\d-.*\.mp4$/.test(l.video.url) && l.pdf && l.captions.cues.length > 5 && l.questions.length === 3) && !x1a[3].video && /PTAM/.test(x1a[0].questions[0].q), JSON.stringify(x1a[0].video));
+        check('o curso igual das outras Regionais recebe as mesmas aulas, em cópia própria', ['x3', 'x4'].every(id => courseById(id).lessons[1].video.url === x1a[1].video.url && courseById(id).lessons[1].questions !== x1a[1].questions && courseById(id).lessons[1].questions[0].q === x1a[1].questions[0].q));
+
+        // L-26 (M2): a aula só é concluída, e a próxima só abre, com 60% no exercício
         doLesson('c1', 1, false);
         let enr = ativa('c1');
-        check('exercício guarda a tentativa e o dia', enr.lessons.l2.attempts.length === 1 && enr.lessons.l2.correct === 0 && enr.lessons.l2.doneDay === SIM.day, JSON.stringify(enr.lessons.l2));
-        check('aula 3 abre logo após o exercício', lessonState(courseById('c1'), 2).key === 'available', JSON.stringify(lessonState(courseById('c1'), 2)));
+        check('abaixo de 60% a tentativa fica guardada, mas a aula não é concluída', enr.lessons.l2.attempts.length === 1 && enr.lessons.l2.correct === 0 && !enr.lessons.l2.done, JSON.stringify(enr.lessons.l2));
+        check('aula 3 continua travada enquanto o exercício da 2 está abaixo de 60%', lessonState(courseById('c1'), 2).reason === 'Conclua a aula anterior', JSON.stringify(lessonState(courseById('c1'), 2)));
+        openClassroom('c1'); openLesson(1);
+        check('o exercício mostra em qual tentativa o aluno está e a regra dos 60%', /Tentativa 2 de 3/.test($('#quiz-rule')?.textContent || '') && /60%/.test($('#quiz-rule').textContent), $('#quiz-rule')?.textContent);
+        closeModal();
+        retry('c1', 1, false);
+        check('2 tentativas abaixo de 60%: ainda pode refazer, sem reassistir', enr.lessons.l2.attempts.length === 2 && !enr.lessons.l2.mustRewatch && !enr.lessons.l2.done);
+        openClassroom('c1'); openLesson(1); retryQuiz();
+        quizFor('c1', 1).forEach((q, qi) => { STATE.classroom.answers[qi] = (q.answer + 1) % q.options.length; });
+        submitQuiz();
+        check('3 tentativas abaixo de 60%: precisa reassistir a aula', enr.lessons.l2.mustRewatch === true && enr.lessons.l2.watched === false && !enr.lessons.l2.done && lessonState(courseById('c1'), 1).porNota === true, JSON.stringify(enr.lessons.l2));
+        check('quem vai reassistir não vê o gabarito, recebe o botão "Reassistir a aula" e uma notificação', !!$('#btn-rewatch') && !$('#quiz-form .quiz-opt.correct') && visibleNotifs().some(n => /não atingiu 60%/.test(n.msg)));
+        rewatchLesson();
+        check('a aula volta ao vídeo, com o aviso das 3 tentativas', /não atingiu 60%/.test($('#rewatch-alert')?.textContent || '') && !$('#quiz-form'), $('#rewatch-alert')?.textContent);
+        markWatched();
+        check('reassistir devolve as 3 tentativas e guarda as antigas no histórico', !enr.lessons.l2.mustRewatch && enr.lessons.l2.attempts.length === 0 && enr.lessons.l2.attemptsAnteriores.length === 3 && /Tentativa 1 de 3/.test($('#quiz-rule')?.textContent || ''), JSON.stringify(enr.lessons.l2));
+        closeModal();
+        doLesson('c1', 1, true);
+        check('com 60% ou mais a aula é concluída e a próxima abre na hora', enr.lessons.l2.done === true && enr.lessons.l2.correct === 3 && enr.lessons.l2.doneDay === SIM.day && lessonState(courseById('c1'), 2).key === 'available', JSON.stringify(enr.lessons.l2));
 
         // L-21: 3 tentativas, vale a maior nota
-        retry('c1', 1, true);
-        check('2ª tentativa melhora a nota (3/3)', enr.lessons.l2.correct === 3 && enr.lessons.l2.attempts.length === 2, JSON.stringify(enr.lessons.l2));
         retry('c1', 1, false);
-        check('3ª tentativa pior não derruba a maior nota', enr.lessons.l2.correct === 3 && enr.lessons.l2.attempts.length === 3, JSON.stringify(enr.lessons.l2));
+        check('tentativa pior não derruba a maior nota nem reabre a aula', enr.lessons.l2.correct === 3 && enr.lessons.l2.attempts.length === 2 && enr.lessons.l2.done === true, JSON.stringify(enr.lessons.l2));
+        retry('c1', 1, false);
         retry('c1', 1, true);
         check('não há 4ª tentativa', enr.lessons.l2.attempts.length === 3);
 
-        // RN-11 / RN-13: abaixo de 60% com tentativas sobrando continua; sem tentativas, reprova
-        doLesson('c1', 2, false); retry('c1', 2, false); retry('c1', 2, false);
-        doLesson('c1', 3, false);
-        check('abaixo de 60% com tentativas sobrando continua inscrito', isEnrolled('c1'));
-        retry('c1', 3, false); retry('c1', 3, false);
-        check('c1 reprovado sem tentativas (6/12 = 50%)', !isEnrolled('c1') && !isCompleted('c1') && falhas()[0]?.courseId === 'c1' && falhas()[0].pct === 50, JSON.stringify(falhas()[0]));
-        check('a matrícula reprovada fica guardada no histórico (RN-14)', enr.status === 'reprovado' && MATRICULAS.includes(enr));
-        check('reprovado Padrão pode se inscrever de novo', (enrollCourse('c1'), termsOpen()));
-        closeModal();
-
-        // aprovação
-        enroll('c1');
-        check('reinscrição criou outra matrícula', isEnrolled('c1') && ativa('c1') !== enr && matriculasDe(ML).filter(m => m.courseId === 'c1').length === 2);
-        for (let i = 0; i < 4; i++) { advanceDay(); const l = courseById('c1').lessons[i]; if (l.quiz) doLesson('c1', i, true); else { openClassroom('c1'); openLesson(i); markWatched(); completeLesson(); closeModal(); } }
+        // aprovação: com cada exercício em 60% ou mais, concluir a última aula aprova na hora
+        for (let i = 0; i < 4; i++) {
+            advanceDay();
+            const l = courseById('c1').lessons[i];
+            if ((enr.lessons[l.id] || {}).done) continue;
+            if (l.quiz) doLesson('c1', i, true); else { openClassroom('c1'); openLesson(i); markWatched(); completeLesson(); closeModal(); }
+        }
         check('c1 aprovado com 100%', isCompleted('c1') && matriculaAprovada('c1').pct === 100, JSON.stringify(matriculaAprovada('c1')));
         check('certificado gerado para a matrícula aprovada', CERTS.some(c => c.courseId === 'c1' && c.corretor === ML && c.matriculaId === matriculaAprovada('c1').id));
         enrollCourse('c1');
@@ -125,6 +139,10 @@
         check('reassistir libera o exercício e reinicia o prazo', !c2l1().mustRewatch && c2l1().deadlineFrom === SIM.day, JSON.stringify(c2l1()));
         for (let i = 0; i < 27; i++) advanceDay();
         check('c2 reprovado por prazo (31 dias)', !isEnrolled('c2') && falhas().some(m => m.courseId === 'c2' && m.motivo === 'prazo-encerrado'), JSON.stringify(falhas()[0]));
+        const mC2 = falhas().find(m => m.courseId === 'c2');
+        check('a matrícula reprovada fica guardada no histórico (RN-14)', mC2.status === 'reprovado' && MATRICULAS.includes(mC2));
+        check('reprovado Padrão pode se inscrever de novo, e os termos explicam a regra dos 60%', (enrollCourse('c2'), termsOpen()) && /60%/.test($('#modal-body').textContent) && /assistir à aula de novo/.test($('#modal-body').textContent));
+        closeModal();
         check('o tempo passa para todos: outro corretor também reprova por prazo', falhas('daniela.torres').some(m => m.courseId === 'c9' && m.motivo === 'prazo-encerrado'));
 
         // Exclusivo com turmas (L-09): prova abaixo de 60% reprova na turma; o aluno pode entrar em outra
@@ -718,6 +736,54 @@
         check('comentários aparecem sem o nome de quem avaliou', !/Monteiro|Beatriz|João/.test(painel));
         check('catálogo do Master mostra a nota média do curso', (switchView('catalogo'), /4,5 \(2\)/.test($('#catalog-grid').textContent)), $('#catalog-grid').textContent.match(/\d,\d \(\d+\)/g)?.join(' '));
         STATE.courseDraft = COURSE_DRAFT_EMPTY();
+
+        // L-27 (M5): pedidos dos corretores. Cadastro vai para o Master; curso vai para a Regional.
+        check('administrador não tem "Meus Pedidos" no menu', $('.nav-link[data-view="meus-pedidos"]').hidden && (switchView('meus-pedidos'), STATE.view !== 'meus-pedidos'));
+        await loginAs('corretor');
+        switchView('meus-pedidos');
+        check('corretor abre Meus Pedidos e vê só os próprios pedidos', STATE.view === 'meus-pedidos' && !$('.nav-link[data-view="meus-pedidos"]').hidden && mySolics().length >= 1 && mySolics().every(s => s.corretor === ML) && $$('#view-root [data-solic]').length === mySolics().length, String(mySolics().length));
+        openNewSolic();
+        check('mudar de Regional: o formulário avisa que quem responde é o Master', /Administrador Master/.test($('#sol-quem').textContent) && !$('#sol-f-regional').hidden && $('#sol-f-curso').hidden && $('#sol-f-email').hidden, $('#sol-quem').textContent);
+        submitSolic();
+        check('pedido sem Regional e sem motivo não é enviado', !$('#sol-error').hidden && /nova Regional/.test($('#sol-error').textContent) && /motivo/.test($('#sol-error').textContent), $('#sol-error').textContent);
+        $('#sol-regional').value = 'RJ'; $('#sol-texto').value = 'Mudei para o Rio de Janeiro.';
+        submitSolic();
+        const solReg = SOLICITACOES[0];
+        check('pedido de mudança de Regional fica pendente, com destino Master', solReg.corretor === ML && solReg.tipo === 'regional' && solReg.destino === 'master' && solReg.status === 'pendente' && solReg.novaRegional === 'RJ' && NOTIFS.admin_master[0].title === 'Pedido de corretor', JSON.stringify(solReg));
+        openNewSolic(); $('#sol-tipo').value = 'remarcar'; toggleSolicFields();
+        check('remarcar prova: quem responde é a Regional, e o formulário pede o curso', /Administrador Regional/.test($('#sol-quem').textContent) && !$('#sol-f-curso').hidden && $('#sol-f-regional').hidden, $('#sol-quem').textContent);
+        const cursoProva = solicCourses()[0];
+        $('#sol-curso').value = cursoProva.id; $('#sol-texto').value = 'Estarei em viagem na data da prova.';
+        submitSolic();
+        const solProva = SOLICITACOES[0];
+        check('pedido de curso vai para a Regional do curso', solProva.tipo === 'remarcar' && solProva.destino === 'regional' && solProva.regional === cursoProva.regional && solProva.courseId === cursoProva.id && NOTIFS.admin_regional[0].regional === cursoProva.regional, JSON.stringify(solProva));
+        openNewSolic(); $('#sol-tipo').value = 'remarcar'; toggleSolicFields();
+        $('#sol-curso').value = cursoProva.id; $('#sol-texto').value = 'Pedindo de novo.';
+        submitSolic();
+        check('não aceita dois pedidos iguais pendentes', SOLICITACOES.filter(s => s.corretor === ML && s.tipo === 'remarcar' && s.status === 'pendente').length === 1 && /pedido igual/.test($('#sol-error').textContent), $('#sol-error').textContent);
+        closeModal();
+
+        await loginAs('admin_regional', 'SP', 'carla.dias');
+        check('Regional vê no menu que há pedido de corretor pendente', Number($('#nav-count-pedidos').textContent) >= 1 && !$('#nav-count-pedidos').hidden, $('#nav-count-pedidos').textContent);
+        switchView('pedidos');
+        check('a tela Pedidos abre na aba de cursos e tem a aba "De corretores"', STATE.pedidosTab === 'cursos' && /De corretores \(\d+\)/.test($('#tab-solic').textContent) && !$('#view-root [data-solic]'), $('#tab-solic')?.textContent);
+        setPedidosTab('corretores');
+        check('Regional vê os pedidos de curso da sua Regional, e não os de cadastro', visibleSolics().includes(solProva) && !visibleSolics().includes(solReg) && visibleSolics().every(s => s.destino === 'regional' && s.regional === STATE.regional) && $$('#view-root [data-solic]').length === visibleSolics().length, String(visibleSolics().length));
+        check('Regional não responde pedido de cadastro', (answerSolic(solReg.id, true, ''), solReg.status === 'pendente'));
+        check('recusar pedido de corretor exige motivo', (answerSolic(solProva.id, false, ''), solProva.status === 'pendente'));
+        openAnswerSolic(solProva.id, true);
+        $('#sol-resposta').value = 'Prova remarcada na tela Prova presencial.';
+        answerSolic(solProva.id, true, $('#sol-resposta').value);
+        check('Regional atende o pedido e o corretor é avisado', solProva.status === 'aceito' && solProva.answeredBy === currentUser().name && NOTIFS.corretor[0].to === ML && /Pedido atendido/.test(NOTIFS.corretor[0].title) && /Prova remarcada/.test(NOTIFS.corretor[0].msg), JSON.stringify(NOTIFS.corretor[0]));
+
+        await loginAs('admin_master');
+        switchView('pedidos'); setPedidosTab('corretores');
+        check('Master vê só os pedidos de cadastro', visibleSolics().includes(solReg) && !visibleSolics().includes(solProva) && visibleSolics().every(s => s.destino === 'master') && $$('#view-root [data-solic]').length === visibleSolics().length, String(visibleSolics().length));
+        answerSolic(solReg.id, true, 'Cadastro atualizado.');
+        check('Master atende a mudança de Regional e o cadastro do corretor muda', solReg.status === 'aceito' && corretorByEmail(ML).regional === 'RJ' && /CRECI-RJ/.test(NOTIFS.corretor[0].msg), JSON.stringify(corretorByEmail(ML)));
+        const acesso = regional => Permissoes.conferirAcesso({ perfil: 'corretor', regional, email: ML }, CORRETORES_ATIVOS, ADMINISTRADORES).ok;
+        check('depois da mudança, o corretor entra pela nova Regional e não pela antiga', acesso('RJ') === true && acesso('SP') === false);
+        corretorByEmail(ML).regional = 'SP'; // o resto do cenário usa o Monteiro em SP
 
         // foco preso no modal
         await loginAs('corretor');

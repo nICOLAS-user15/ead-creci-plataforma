@@ -50,12 +50,15 @@ _Atualizado em 08/12/2026_
 - [x] Aula 1 de Matemática Financeira com vídeo animado e narrado, legendas, PDF de apoio e exercício (porcentagem, aumentos e descontos, valor do dinheiro no tempo, fluxo de caixa), 04/12/2026
 - [x] Ajustes: linha do topo toda azul, administrador transformado em Corretor pelo Master, botão Voltar maior no login pelo celular, tela "Pareceres PTAM" renomeada para "Atividades dos cursos", 04/12/2026
 - [x] Página `apresentacao/` só com o que é para o gestor (protótipo, resumo da v2 e ideias). A apresentação da v1 saiu (continua na marcação `v1.0`) e o roteiro da demonstração ficou só no computador local, 04/12/2026
-- [x] Apresentação em página única (07/12/2026): números, antes e depois, perfis, biblioteca com as 34 aulas, roteiro "Experimente você mesmo", ideias, regras a confirmar, próximo passo e links do projeto; funciona também no celular
+- [x] Apresentação em página única (07/12/2026): números, antes e depois, perfis, biblioteca com as 37 aulas, roteiro "Experimente você mesmo", ideias, regras a confirmar e links do projeto (o slide "O próximo passo" saiu em 08/12/2026); funciona também no celular
 - [x] Tela de login com animação interativa (mouse e toque) e Manual do Aluno com visual novo, busca e animações, 07/12/2026
 - [x] Falta na prova presencial: o Administrador Regional marca o aluno como ausente; sem justificativa, reprova na turma; com justificativa, a prova é remarcada uma vez (L-25), 08/12/2026
 - [x] "PTAM" virou "trabalho do curso" nas telas, no Manual do Aluno e na apresentação, para não confundir com o sistema PTAM, 08/12/2026
 - [x] Relatório do Administrador Regional com filtro por cursos da Regional ou cursos nacionais; exercícios com as respostas certas na consulta do curso concluído; comemoração da aprovação com atalho para o certificado, 08/12/2026
-- [x] Testes: 45 de regras e permissões + 244 verificações de navegador (289), rodando no GitHub a cada push
+- [x] Curso exclusivo com aulas de verdade: "Avaliação Imobiliária e PTAM" (SP, RJ e MG) ganhou vídeo narrado, legendas, PDF de apoio e perguntas próprias nas 3 aulas on-line; são 37 aulas com vídeo no total, 08/12/2026
+- [x] Exercício com mínimo de 60% para abrir a próxima aula; 3 tentativas abaixo disso, o aluno reassiste a aula e ganha 3 novas tentativas (L-26, proposta do Nicolas, a validar com o gestor), 08/12/2026
+- [x] Pedidos dos corretores: "Meus Pedidos" no menu do corretor; mudança de Regional e correção de e-mail vão para o Master; revisão de nota, remarcação de prova e outros assuntos vão para a Regional; resposta na aba "De corretores" da tela Pedidos (L-27, proposta do Nicolas, a validar com o gestor), 08/12/2026
+- [x] Testes: 50 de regras e permissões + 266 verificações de navegador (316), rodando no GitHub a cada push
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
