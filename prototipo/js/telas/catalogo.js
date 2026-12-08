@@ -169,7 +169,7 @@ function courseCard(c) {
     } else if (status === 'completed') {
         action = `<button class="btn btn-ghost btn-sm" onclick="openClassroom('${c.id}', true)"><i data-lucide="eye"></i> Consultar</button>`;
     } else if (status === 'enrolled') {
-        action = `<button class="btn btn-primary btn-sm" onclick="openClassroom('${c.id}')"><i data-lucide="play-circle"></i> Continuar</button>`;
+        action = `<button class="btn btn-primary btn-sm" onclick="continueCourse('${c.id}')"><i data-lucide="play-circle"></i> Continuar</button>`;
     } else if (excl) {
         action = blocked
             ? `<span class="text-[11px] text-muted text-right">${blocked}</span>${waitlistButton(c, offer)}`

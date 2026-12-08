@@ -121,6 +121,6 @@ function enrolledRow(c) {
                 <span class="font-mono text-xs font-bold">${prog.done}/${prog.total}</span>
             </div>
         </div>
-        <button class="btn btn-primary" onclick="openClassroom('${c.id}')"><i data-lucide="play-circle"></i> Continuar</button>
+        <button class="btn btn-primary" onclick="continueCourse('${c.id}')"><i data-lucide="play-circle"></i> Continuar</button>
     </div>`;
 }
