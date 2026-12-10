@@ -5,7 +5,7 @@
     const check = (name, cond, extra = '') => out.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  -> ' + extra}`);
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     // contas do cadastro simulado (dados.js)
-    const CONTA = { corretor: ['SP', 'monteiro.lobato'], admin_regional: ['MG', 'helena.prado'], admin_master: ['SP', 'ricardo.alves'] };
+    const CONTA = { corretor: ['SP', 'lucas.almeida'], admin_regional: ['MG', 'helena.prado'], admin_master: ['SP', 'ricardo.alves'] };
     // tenta entrar; devolve a mensagem de erro do e-mail ('' se o e-mail foi aceito)
     const tryLogin = (p, reg, email) => {
         if (STATE.loggedIn) logout();
@@ -36,8 +36,8 @@
         submitQuiz();
         closeModal();
     };
-    // matrícula em andamento, aprovada e reprovações de um corretor (por padrão, o Monteiro Lobato)
-    const ML = 'monteiro.lobato';
+    // matrícula em andamento, aprovada e reprovações de um corretor (por padrão, o Lucas Almeida)
+    const ML = 'lucas.almeida';
     const ativa = (courseId, email = ML) => matriculaAtiva(courseId, email);
     const falhas = (email = ML) => reprovacoes(email);
     // aula de formulário com exercício de uma pergunta (RF-15: quem cria o curso escreve as perguntas)
@@ -45,6 +45,9 @@
     // linha de um aluno na tela Prova presencial
     const linha = (courseId, turma, name) => examRows(courseById(courseId), turma).find(r => r.name === name);
     const turmaOk = { name: '', seats: 20, seatsTaken: 0, enrollFrom: '2027-01-01', enrollTo: '2027-01-31', classFrom: '2027-02-01', classTo: '2027-03-31', closed: false };
+    // datas contadas a partir do dia simulado (os exemplos de dados.js também são relativos a hoje)
+    const dia = n => isoOfDay(SIM.day + n);
+    const compacta = iso => iso.replace(/-/g, '');
     const termsOpen = () => $('#modal').classList.contains('active') && !!$('#terms-check');
     const enroll = id => { enrollCourse(id); $('#terms-check').checked = true; confirmEnroll(id); };
 
@@ -53,8 +56,8 @@
 
         // D-06 / D-07: o e-mail é conferido com o perfil e a Regional escolhidos
         check('e-mail fora do cadastro é recusado', /cadastro de corretores ativos/.test(tryLogin('corretor', 'SP', 'fulano.qualquer')));
-        check('corretor na Regional errada é recusado', /CRECI-SP/.test(tryLogin('corretor', 'MG', 'monteiro.lobato')));
-        check('corretor não entra como Administrador Master', /Administrador Master/.test(tryLogin('admin_master', 'SP', 'monteiro.lobato')));
+        check('corretor na Regional errada é recusado', /CRECI-SP/.test(tryLogin('corretor', 'MG', 'lucas.almeida')));
+        check('corretor não entra como Administrador Master', /Administrador Master/.test(tryLogin('admin_master', 'SP', 'lucas.almeida')));
         check('Administrador Regional não entra como Master', /Administrador Master/.test(tryLogin('admin_master', 'MG', 'helena.prado')));
         check('e-mail recusado não abre a plataforma', !STATE.loggedIn && STATE.loginStep === 3);
         selectRegional('MG'); selectProfile('admin_regional');
@@ -68,7 +71,7 @@
         fillCode('0000-AAAA');
         check('código inexistente é recusado', /não encontrado/.test($('#val-result').textContent));
         switchView('catalogo');
-        check('nome do usuário vem do cadastro', currentUser().name === 'Monteiro Lobato' && userEmail() === 'monteiro.lobato@creci.org.br');
+        check('nome do usuário vem do cadastro', currentUser().name === 'Lucas Almeida' && userEmail() === 'lucas.almeida@creci.org.br');
         check('home do corretor é Todos os Cursos', STATE.view === 'catalogo', STATE.view);
         const navs = $$('.nav-section[data-perm="aula.cursar"] .nav-link').map(b => b.textContent.trim());
         check('abas na ordem do PPTX', navs.join('|') === 'Todos os Cursos|Meus Cursos|Meus Certificados', navs.join('|'));
@@ -430,9 +433,19 @@
         Object.assign($('#ex-date'), { value: '' }); $('#ex-time').value = '09:00'; $('#ex-place').value = 'Sede CRECI-MG';
         saveExamSchedule();
         check('agendamento sem data é recusado', !x4t1.exam);
-        $('#ex-date').value = '2026-12-19';
+        $('#ex-date').value = dia(9);
         saveExamSchedule();
-        check('Regional agenda a prova da turma', x4t1.exam?.date === '2026-12-19' && x4t1.exam.place === 'Sede CRECI-MG', JSON.stringify(x4t1.exam));
+        check('Regional agenda a prova da turma', x4t1.exam?.date === dia(9) && x4t1.exam.place === 'Sede CRECI-MG', JSON.stringify(x4t1.exam));
+        simulateXlsx();
+        check('antes do dia da prova não há importação de notas, e a tela explica', !STATE.importPreview && !!$('#exam-future'));
+        const leandroL = () => linha('x4', x4t1, 'Leandro Veiga');
+        launchGrade(leandroL().id, 80);
+        check('nota não é lançada antes do dia da prova', leandroL().grade == null);
+        registerAbsence(leandroL().id, 'reprovar');
+        check('falta não é registrada antes do dia da prova', leandroL().m.status === 'andamento' && !leandroL().m.ausencia);
+        check('antes da prova, a linha do habilitado oferece só "Remarcar"', /Remarcar/.test($(`tr[data-row="${leandroL().id}"]`).textContent) && !/Lançar|Ausente/.test($(`tr[data-row="${leandroL().id}"]`).textContent));
+        x4t1.exam.date = dia(0); // chegou o dia da prova
+        refresh();
         simulateXlsx();
         check('planilha traz só os habilitados sem nota da turma', STATE.importPreview.rows.map(r => r.name).join() === 'Leandro Veiga,Patrícia Gomes' && STATE.importPreview.rows.every(r => r.regional === 'MG'), JSON.stringify(STATE.importPreview.rows));
         confirmImport();
@@ -488,36 +501,54 @@
         check('Regional aceita o encerramento e o curso é encerrado', courseById('x2').closed === true && !pendingRequest('x2'));
         check('curso com pedido respondido aceita novo pedido', Regras.podeCriarPedido(PEDIDOS, 'x1').ok);
 
-        // Prova presencial de ponta a ponta com o Monteiro Lobato (inscrito na Turma SP 2027.1)
+        // Prova presencial de ponta a ponta com o Lucas Almeida (inscrito na Turma SP 2027.1)
         switchView('notas');
         selectExamTurma('x1:t2');
         const x1t1 = courseById('x1').turmas[0], x1t2 = courseById('x1').turmas[1];
-        const mlT2 = linha('x1', x1t2, 'Monteiro Lobato').id;
+        const mlT2 = linha('x1', x1t2, 'Lucas Almeida').id;
         const nota = () => (matriculaById(mlT2).exam || {}).score ?? null;
+        x1t2.exam = null; refresh(); // a turma seguinte começa sem prova agendada neste cenário
         launchGrade(mlT2, 80);
         check('nota não é lançada sem prova agendada', nota() == null);
-        $('#ex-date').value = '2026-12-01'; $('#ex-time').value = '09:00'; $('#ex-place').value = 'Sede CRECI-SP, Rua Pamplona, 1200';
+        $('#ex-date').value = isoOfDay(dayOfIso(x1t2.classFrom) - 5); $('#ex-time').value = '09:00'; $('#ex-place').value = 'Sede CRECI-SP, Rua Pamplona, 1200';
         saveExamSchedule();
         check('prova antes do início da turma é recusada', !x1t2.exam);
-        $('#ex-date').value = '2027-05-10';
+        const provaT2 = isoOfDay(dayOfIso(x1t2.classFrom) + 30);
+        $('#ex-date').value = provaT2;
         saveExamSchedule();
-        check('corretor da turma é avisado do agendamento', !!x1t2.exam && NOTIFS.corretor.some(n => n.title === 'Prova presencial agendada' && /10\/05\/2027/.test(n.msg)), JSON.stringify(x1t2.exam));
+        check('corretor da turma é avisado do agendamento', !!x1t2.exam && NOTIFS.corretor.some(n => n.title === 'Prova presencial agendada' && n.msg.includes(isoToBr(provaT2))), JSON.stringify(x1t2.exam));
         launchGrade(mlT2, 80);
         check('aluno que não concluiu as aulas on-line não recebe nota', nota() == null);
         courseById('x1').lessons.forEach(le => { if (le.type !== 'presencial') matriculaById(mlT2).lessons[le.id] = { done: true, score: 100, correct: 3, doneDay: SIM.day }; });
-        check('concluídas as aulas on-line, o aluno fica habilitado (L-19)', linha('x1', x1t2, 'Monteiro Lobato').situacao === 'habilitado');
+        check('concluídas as aulas on-line, o aluno fica habilitado (L-19)', linha('x1', x1t2, 'Lucas Almeida').situacao === 'habilitado');
+        launchGrade(mlT2, 40);
+        check('habilitado não recebe nota antes do dia da prova', nota() == null && !!ativa('x1'));
+        x1t2.exam.date = dia(0); // chegou o dia da prova
+        launchGrade(mlT2, 59.5);
+        check('nota quebrada é recusada (só número inteiro)', nota() == null && !!ativa('x1'));
         launchGrade(mlT2, 40);
         check('nota abaixo de 60% reprova na hora', !ativa('x1') && falhas()[0].turmaId === 't2' && falhas()[0].motivo === 'prova-presencial');
         correctGrade(mlT2, 75, '  ');
         check('correção sem motivo é recusada', !ativa('x1'));
         correctGrade(mlT2, 75, 'Erro de digitação');
         const exame = matriculaById(mlT2).exam;
-        check('correção para 75% refaz o resultado (aguarda o PTAM)', ativa('x1')?.id === mlT2 && exame.score === 75 && exame.log.length === 2 && exame.log[1].reason === 'Erro de digitação' && linha('x1', x1t2, 'Monteiro Lobato').situacao === 'aguardando-ptam', JSON.stringify(exame));
-        check('a turma em que o aluno já tinha reprovado não pode mais ser alterada', (selectExamTurma('x1:t1'), !gradeEditable(linha('x1', x1t1, 'Monteiro Lobato').m)));
+        check('correção para 75% refaz o resultado (aguarda o PTAM)', ativa('x1')?.id === mlT2 && exame.score === 75 && exame.log.length === 2 && exame.log[1].reason === 'Erro de digitação' && linha('x1', x1t2, 'Lucas Almeida').situacao === 'aguardando-ptam', JSON.stringify(exame));
+        check('a turma em que o aluno já tinha reprovado não pode mais ser alterada', (selectExamTurma('x1:t1'), !gradeEditable(linha('x1', x1t1, 'Lucas Almeida').m)));
         simulateXlsx();
-        check('planilha da Turma SP 2026.2 traz só a aluna habilitada sem nota', STATE.importPreview.rows.map(r => r.name).join() === 'Júlia Andrade', JSON.stringify(STATE.importPreview.rows.map(r => r.name)));
-        confirmImport();
+        check('planilha da turma em curso traz só a aluna habilitada sem nota', STATE.importPreview.rows.map(r => r.name).join() === 'Júlia Andrade', JSON.stringify(STATE.importPreview.rows.map(r => r.name)));
         const julia = () => linha('x1', x1t1, 'Júlia Andrade'), igor = () => linha('x1', x1t1, 'Igor Fontana');
+        // planilha já lida, e a aluna é marcada como ausente antes de a importação ser confirmada
+        registerAbsence(julia().id, 'reprovar');
+        check('aluna marcada como ausente com a planilha aberta', isAbsent(julia().m) && julia().situacao === 'reprovado');
+        check('a conferência da planilha tira a linha de quem ficou ausente e avisa', !!$('#import-fora') && STATE.importPreview.rows.length === 1 && importRowsValidas(STATE.importPreview, selectedExamTurma()).length === 0, $('#import-fora')?.textContent);
+        const certsAntes = CERTS.length;
+        confirmImport();
+        check('importação não dá nota (nem certificado) a quem foi marcado como ausente', julia().grade == null && julia().situacao === 'reprovado' && isAbsent(julia().m) && CERTS.length === certsAntes, JSON.stringify(julia().m.exam));
+        // desfaz a ausência do cenário e importa de novo
+        Object.assign(julia().m, { status: 'andamento', motivo: null, endDay: null, ausencia: null });
+        refresh();
+        simulateXlsx();
+        confirmImport();
         check('nota importada aprova a aluna (PTAM já aprovado) e emite o certificado', julia().grade === 85 && julia().situacao === 'aprovado' && CERTS.some(c => c.corretor === 'julia.andrade'));
         correctGrade(julia().id, 40, 'Revisão');
         check('aprovado (certificado emitido) não cai abaixo de 60% na correção', julia().grade === 85);
@@ -525,26 +556,46 @@
         check('correção de reprovado para 65% aprova e fica registrada', igor().grade === 65 && igor().situacao === 'aprovado' && igor().log.length === 2 && igor().log[1].by === 'Carla Dias');
         check('reprovado que volta a ser aprovado continua com o PTAM dele', ptamOf(igor().m)?.status === 'completed');
 
-        // L-25: falta na prova presencial (Carlos Eduardo, Turma SP 2026.2, prova em 28/11)
+        // L-25: falta na prova presencial (Carlos Eduardo, turma em curso, prova já realizada)
         const carlos = () => linha('x1', x1t1, 'Carlos Eduardo');
+        const provaT1 = x1t1.exam.date, remarcada = dia(0);
         registerAbsence(carlos().id, 'reprovar');
         check('quem não concluiu as aulas on-line não é marcado como ausente', carlos().m.status === 'andamento' && !carlos().m.ausencia);
         courseById('x1').lessons.forEach(le => { if (le.type !== 'presencial') carlos().m.lessons[le.id] = { done: true, score: 100, correct: 3, doneDay: SIM.day }; });
         refresh();
+        // concluiu as aulas depois da prova da turma: não fez aquela prova
+        check('quem conclui as aulas depois da prova não recebe nota nem falta dela: só nova data', carlos().situacao === 'habilitado' && !canReceiveGrade(carlos(), selectedExamTurma()) && /Remarcar/.test($(`tr[data-row="${carlos().id}"]`).textContent) && !/Lançar|Ausente/.test($(`tr[data-row="${carlos().id}"]`).textContent) && (launchGrade(carlos().id, 80), carlos().grade == null) && (registerAbsence(carlos().id, 'reprovar'), carlos().m.status === 'andamento'), $(`tr[data-row="${carlos().id}"]`).textContent);
+        courseById('x1').lessons.forEach(le => { if (le.type !== 'presencial') carlos().m.lessons[le.id].doneDay = dayOfIso(x1t1.exam.date) - 1; }); // agora, como se tivesse concluído antes da prova
+        refresh();
         check('habilitado sem nota tem os botões Lançar e Ausente', /Lançar/.test($(`tr[data-row="${carlos().id}"]`).textContent) && /Ausente/.test($(`tr[data-row="${carlos().id}"]`).textContent));
         openAbsence(carlos().id);
         check('janela de ausência oferece as duas opções', $$('input[name="abs-opcao"]').length === 2 && $('#abs-fields').hidden);
-        registerAbsence(carlos().id, 'remarcar', { reason: ' ', date: '2026-12-01', time: '09:00', place: 'Sede CRECI-SP' });
+        registerAbsence(carlos().id, 'remarcar', { reason: ' ', date: remarcada, time: '09:00', place: 'Sede CRECI-SP' });
         check('remarcar sem justificativa é recusado', carlos().m.status === 'andamento' && !carlos().m.ausencia && !$('#abs-error').hidden);
         registerAbsence(carlos().id, 'reprovar');
         check('falta sem justificativa reprova na turma e avisa o corretor', isAbsent(carlos().m) && carlos().situacao === 'reprovado' && NOTIFS.corretor.some(n => n.to === 'carlos.eduardo' && /ausência na prova presencial/.test(n.msg) && /outra turma/.test(n.msg)), JSON.stringify(carlos().m.ausencia));
         check('ausente não recebe nota', (launchGrade(carlos().id, 80), carlos().grade == null));
-        registerAbsence(carlos().id, 'remarcar', { reason: 'Atestado médico', date: '2026-12-01', time: '10:00', place: 'Sede CRECI-SP' });
-        check('falta justificada depois: a matrícula volta e a prova é remarcada só para o aluno', carlos().situacao === 'habilitado' && provaRemarcada(carlos().m)?.date === '2026-12-01' && x1t1.exam.date === '2026-11-28' && NOTIFS.corretor.some(n => n.to === 'carlos.eduardo' && n.title === 'Prova presencial remarcada' && /01\/12\/2026/.test(n.msg)), JSON.stringify(carlos().m.ausencia));
-        registerAbsence(carlos().id, 'remarcar', { reason: 'Outro atestado', date: '2026-12-05', time: '10:00', place: 'Sede CRECI-SP' });
-        check('a prova só é remarcada uma vez por falta', provaRemarcada(carlos().m).date === '2026-12-01' && carlos().m.ausencia.remarcacoes === 1);
+        registerAbsence(carlos().id, 'remarcar', { reason: 'Atestado médico', date: remarcada, time: '10:00', place: 'Sede CRECI-SP' });
+        check('falta justificada depois: a matrícula volta e a prova é remarcada só para o aluno', carlos().situacao === 'habilitado' && provaRemarcada(carlos().m)?.date === remarcada && x1t1.exam.date === provaT1 && NOTIFS.corretor.some(n => n.to === 'carlos.eduardo' && n.title === 'Prova presencial remarcada' && n.msg.includes(isoToBr(remarcada))), JSON.stringify(carlos().m.ausencia));
+        registerAbsence(carlos().id, 'remarcar', { reason: 'Outro atestado', date: dia(3), time: '10:00', place: 'Sede CRECI-SP' });
+        check('a prova só é remarcada uma vez por falta', provaRemarcada(carlos().m).date === remarcada && carlos().m.ausencia.remarcacoes === 1);
         launchGrade(carlos().id, 70);
         check('nota da prova remarcada vale como as outras, e o registro da falta fica guardado', carlos().grade === 70 && carlos().m.ausencia.log.length === 2 && carlos().m.ausencia.log.every(e => e.by === 'Carla Dias'));
+
+        // Remarcação pedida ANTES da prova (é como a Regional atende o pedido "Remarcar a prova" do corretor)
+        const marcos = () => linha('x1', x1t1, 'Marcos Pereira');
+        x1t1.exam.date = dia(9); refresh(); // a prova da turma ainda vai acontecer
+        const novaM = isoOfDay(Math.min(SIM.day + 12, dayOfIso(x1t1.classTo)));
+        registerAbsence(marcos().id, 'remarcar', { reason: 'Viagem', date: isoOfDay(dayOfIso(x1t1.classTo) + 1), time: '14:00', place: 'Sede CRECI-SP' });
+        check('quem ainda está nas aulas não tem a prova remarcada para depois do fim da turma', !provaRemarcada(marcos().m));
+        registerAbsence(marcos().id, 'remarcar', { reason: 'Viagem', date: dia(-3), time: '14:00', place: 'Sede CRECI-SP' });
+        check('a nova data da prova não pode estar no passado', !provaRemarcada(marcos().m));
+        registerAbsence(marcos().id, 'remarcar', { reason: 'Viagem a trabalho na data da prova', date: novaM, time: '14:00', place: 'Sede CRECI-SP' });
+        check('prova remarcada antes da data, com justificativa: vale só para o aluno e ele é avisado', provaRemarcada(marcos().m)?.date === novaM && marcos().m.status === 'andamento' && x1t1.exam.date === dia(9) && /antes da prova/.test(marcos().m.ausencia.log[0].text || JSON.stringify(marcos().m.ausencia.log[0])) && NOTIFS.corretor.some(n => n.to === 'marcos.pereira' && n.title === 'Prova presencial remarcada'), JSON.stringify(marcos().m.ausencia));
+        registerAbsence(marcos().id, 'remarcar', { reason: 'De novo', date: dia(15), time: '14:00', place: 'Sede CRECI-SP' });
+        check('a remarcação antecipada também só vale uma vez', provaRemarcada(marcos().m).date === novaM);
+        marcos().m.exam = null; marcos().m.ausencia = null; // volta o Marcos para a prova da turma
+        x1t1.exam.date = provaT1;
 
         // D-04: o Master lê o relatório recebido
         await loginAs('admin_master');
@@ -568,16 +619,16 @@
         check('avisos de um corretor não aparecem para outro', visibleNotifs().every(n => n.to === 'ana.costa') && NOTIFS.corretor.some(n => n.to === ML));
         check('corretor do RJ não vê curso Exclusivo de SP', !visibleCourses().some(c => c.id === 'x1'));
 
-        // PTAM ligado à matrícula: o Monteiro envia, o Master aprova e o certificado sai (a nota 75% já aprovava)
+        // PTAM ligado à matrícula: o Lucas envia, o Master aprova e o certificado sai (a nota 75% já aprovava)
         await loginAs('corretor');
         check('corretor aguardando PTAM continua inscrito e sem certificado', isEnrolled('x1') && !CERTS.some(c => c.corretor === ML && c.courseId === 'x1'));
-        handlePtamFile({ files: [new File(['%PDF-1.4'], 'ptam_monteiro.pdf', { type: 'application/pdf' })], value: 'x' }, 'x1');
+        handlePtamFile({ files: [new File(['%PDF-1.4'], 'ptam_lucas.pdf', { type: 'application/pdf' })], value: 'x' }, 'x1');
         const ptamML = studentPtam('x1');
-        check('PTAM enviado fica ligado à matrícula do corretor', ptamML?.matriculaId === mlT2 && ptamML.status === 'analyzing' && ptamML.corretor === 'Monteiro Lobato');
+        check('PTAM enviado fica ligado à matrícula do corretor', ptamML?.matriculaId === mlT2 && ptamML.status === 'analyzing' && ptamML.corretor === 'Lucas Almeida');
         await loginAs('admin_master');
         switchView('admin');
         openPtamReview(ptamML.id);
-        check('Master vê o histórico do PTAM ao avaliar', /Enviou ptam_monteiro\.pdf/.test($('#modal-body').textContent));
+        check('Master vê o histórico do PTAM ao avaliar', /Enviou ptam_lucas\.pdf/.test($('#modal-body').textContent));
         setPtamStatus(ptamML.id, 'resubmit');
         check('Reapresentar sem comentário é recusado', ptamML.status === 'analyzing' && !$('#ptam-note-error').hidden);
         setPtamStatus(ptamML.id, 'completed');
@@ -596,7 +647,7 @@
         openPtamReview('p1');
         setPtamStatus('p1', 'analyzing');
         check('reabrir a análise do PTAM rejeitado devolve a matrícula', mJoao().status === 'andamento' && PTAM_QUEUE.find(p => p.id === 'p1').status === 'analyzing');
-        check('exemplo: a Fernanda, com PTAM rejeitado, aparece como reprovada', MATRICULAS.find(m => m.corretor === 'fernanda.lima' && m.courseId === 'x1').status === 'reprovado');
+        check('exemplo: a Fernanda, com PTAM rejeitado, aparece como reprovada', MATRICULAS.find(m => m.corretor === 'fernanda.leite' && m.courseId === 'x1').status === 'reprovado');
 
         // Dados guardados no navegador: voltam depois de recarregar a página
         salvarDados();
@@ -612,8 +663,8 @@
         /* ===== Ideias de outras plataformas (03/12/2026) ===== */
         await loginAs('corretor');
 
-        // Comemoração da aprovação: o Monteiro foi aprovado em x1 pelo Master enquanto estava fora
-        check('aprovado enquanto estava fora vê a comemoração ao entrar', $('#modal').classList.contains('active') && !!$('#celebra') && /Parabéns, Monteiro/.test($('#modal-body').textContent) && /Avaliação Imobiliária/.test($('#modal-body').textContent) && !matriculaAprovada('x1').celebrar, $('#modal-body').textContent.slice(0, 120));
+        // Comemoração da aprovação: o Lucas foi aprovado em x1 pelo Master enquanto estava fora
+        check('aprovado enquanto estava fora vê a comemoração ao entrar', $('#modal').classList.contains('active') && !!$('#celebra') && /Parabéns, Lucas/.test($('#modal-body').textContent) && /Avaliação Imobiliária/.test($('#modal-body').textContent) && !matriculaAprovada('x1').celebrar, $('#modal-body').textContent.slice(0, 120));
         check('a comemoração oferece o certificado e a avaliação do curso', !!$('#celebra-cert') && /Avaliar o curso/.test($('#modal-footer').textContent) && $$('#celebra .celebra-confete i').length > 20);
         $('#celebra-cert').click();
         check('o atalho leva a Meus Certificados e abre o certificado do curso', STATE.view === 'certificados' && /CERTIFICADO DE CONCLUSÃO/.test($('#modal-body').textContent) && /Avaliação Imobiliária/.test($('#modal-body').textContent));
@@ -644,7 +695,7 @@
         restartVideo();
         check('"Começar do início" no vídeo de verdade zera a posição', VIDEO_POS[videoPosKey('c1', 'l2')] === 0 && !$('#resume-note'));
         closeModal();
-        check('a posição do vídeo é de cada pessoa', videoPosKey('c1', 'l2') === 'monteiro.lobato|c1|l2' && VIDEO_POS['ana.costa|c1|l2'] === undefined);
+        check('a posição do vídeo é de cada pessoa', videoPosKey('c1', 'l2') === 'lucas.almeida|c1|l2' && VIDEO_POS['ana.costa|c1|l2'] === undefined);
 
         // Vídeo simulado (aula sem vídeo enviado): toca, continua de onde parou e mostra legendas.
         // Todas as aulas dos cursos nacionais têm vídeo de verdade: o da Aula 3 de Matemática Financeira é tirado só durante este teste.
@@ -698,10 +749,15 @@
         // Prova presencial na agenda (aluno da Turma SP 2026.2, prova agendada e sem nota)
         await loginAs('corretor', 'SP', 'marcos.pereira');
         switchView('meus-cursos');
+        check('prova que já passou não é oferecida para a agenda', $$('#view-root [onclick="openExamCalendar(\'x1\')"]').length === 0 && /a prova da sua turma foi em/.test($('#view-root').textContent));
+        const provaFutura = dia(9);
+        courseById('x1').turmas[0].exam.date = provaFutura;
+        switchView('meus-cursos');
         check('aviso da prova oferece "Adicionar à agenda"', $$('#view-root [onclick="openExamCalendar(\'x1\')"]').length === 1);
+        check('Meus Cursos mostra até quando vai a turma', /Turma até \d{2}\/\d{2}\/\d{4}/.test($('#view-root [data-until]')?.textContent || ''));
         openExamCalendar('x1');
         const gLink = new URL($('#modal-body a[href*="calendar.google.com"]').href);
-        check('Google Agenda recebe data, horário (3 h de prova) e local', gLink.searchParams.get('dates') === '20261128T090000/20261128T120000' && /Rua Pamplona/.test(gLink.searchParams.get('location')), gLink.href);
+        check('Google Agenda recebe data, horário (3 h de prova) e local', gLink.searchParams.get('dates') === `${compacta(provaFutura)}T090000/${compacta(provaFutura)}T120000` && /Rua Pamplona/.test(gLink.searchParams.get('location')), gLink.href);
         check('Outlook e arquivo .ics também são oferecidos', !!$('#modal-body a[href*="outlook.office.com"]') && /\.ics/.test($('#modal-body').textContent));
         check('arquivo .ics da prova traz o lembrete de um dia antes', /TRIGGER:-P1D/.test(Regras.gerarIcs(examEvent(courseById('x1')))));
         closeModal();
@@ -740,7 +796,7 @@
         switchView('relatorios'); setReportTab('nacionais');
         const painel = $('#ratings-panel')?.textContent || '';
         check('relatório mostra a nota média e os comentários do curso', /Fotografia de Imóveis/.test(painel) && /luz natural/.test(painel) && /Direito Imobiliário/.test(painel), painel.slice(0, 200));
-        check('comentários aparecem sem o nome de quem avaliou', !/Monteiro|Beatriz|João/.test(painel));
+        check('comentários aparecem sem o nome de quem avaliou', !/Lucas|Beatriz|João/.test(painel));
         check('catálogo do Master mostra a nota média do curso', (switchView('catalogo'), /4,5 \(2\)/.test($('#catalog-grid').textContent)), $('#catalog-grid').textContent.match(/\d,\d \(\d+\)/g)?.join(' '));
         STATE.courseDraft = COURSE_DRAFT_EMPTY();
 
@@ -790,7 +846,126 @@
         check('Master atende a mudança de Regional e o cadastro do corretor muda', solReg.status === 'aceito' && corretorByEmail(ML).regional === 'RJ' && /CRECI-RJ/.test(NOTIFS.corretor[0].msg), JSON.stringify(corretorByEmail(ML)));
         const acesso = regional => Permissoes.conferirAcesso({ perfil: 'corretor', regional, email: ML }, CORRETORES_ATIVOS, ADMINISTRADORES).ok;
         check('depois da mudança, o corretor entra pela nova Regional e não pela antiga', acesso('RJ') === true && acesso('SP') === false);
-        corretorByEmail(ML).regional = 'SP'; // o resto do cenário usa o Monteiro em SP
+        corretorByEmail(ML).regional = 'SP'; // o resto do cenário usa o Lucas em SP
+
+        /* ===== Revisão de 10/12/2026 ===== */
+        { // bloco próprio: os nomes daqui não se misturam com os do resto do cenário
+        // Pedido do Master que ficou desatualizado não pode ser aceito
+        await loginAs('admin_master');
+        editCourse('x4');
+        STATE.courseDraft.title = 'Gestão de Locação (revisado)';
+        saveCourse();
+        const pedX4 = pendingRequest('x4'), x4 = courseById('x4');
+        check('Master pede a edição de um curso de MG', pedX4?.tipo === 'editar' && x4.title !== 'Gestão de Locação (revisado)', JSON.stringify(pedX4 && pedX4.tipo));
+        await loginAs('admin_regional');
+        const turmasPedido = pedX4.dados.turmas, nTurmas = x4.turmas.length, nMat = MATRICULAS.filter(m => m.courseId === 'x4').length;
+        pedX4.dados.turmas = []; // como se o pedido tivesse sido feito antes de a turma ter alunos
+        switchView('pedidos');
+        check('pedido que apagaria turma com alunos aparece bloqueado, com o motivo', !!$('#view-root [data-request-block]') && /não pode ser apagada/.test($('#view-root [data-request-block]').textContent) && $(`#view-root [onclick="answerRequest('${pedX4.id}', true)"]`).disabled, ($('#view-root [data-request-block]') || {}).textContent);
+        answerRequest(pedX4.id, true);
+        check('aceitar o pedido bloqueado não apaga a turma nem as matrículas', pedX4.status === 'pendente' && x4.turmas.length === nTurmas && MATRICULAS.filter(m => m.courseId === 'x4' && turmaById(x4, m.turmaId)).length === nMat);
+        pedX4.dados.turmas = turmasPedido;
+        x4.version = (x4.version || 1) + 1; // a Regional editou o curso depois do pedido
+        answerRequest(pedX4.id, true);
+        check('pedido feito sobre uma versão antiga do curso não é aceito', pedX4.status === 'pendente' && /alterado pela Regional/.test(requestBlock(pedX4)), String(requestBlock(pedX4)));
+        x4.version = pedX4.version;
+        answerRequest(pedX4.id, true);
+        check('pedido em dia é aceito normalmente', pedX4.status === 'aceito' && x4.title === 'Gestão de Locação (revisado)' && x4.turmas.length === nTurmas, pedX4.status);
+
+        // Fim da turma (L-28): quem não concluiu as aulas on-line é reprovado; habilitado continua esperando a prova
+        const x4t = x4.turmas[0], fimT = x4t.classTo;
+        const emAula = examRows(x4, x4t).find(r => r.situacao === 'andamento'), habil = examRows(x4, x4t).find(r => r.situacao === 'habilitado');
+        checkCompletion(emAula.m);
+        check('antes do fim da turma ninguém é reprovado por ela', emAula.m.status === 'andamento');
+        x4t.classTo = dia(-1);
+        checkCompletion(emAula.m);
+        // um habilitado de verdade: outro aluno em andamento, com todas as aulas on-line concluídas
+        const x1c = courseById('x1'), x1ta = x1c.turmas[0], fimX1 = x1ta.classTo;
+        const hab = examRows(x1c, x1ta).find(r => r.m.status === 'andamento' && r.grade == null);
+        x1c.lessons.forEach(le => { if (le.type !== 'presencial') hab.m.lessons[le.id] = { done: true, score: 100, correct: 3, doneDay: SIM.day }; });
+        x1ta.classTo = dia(-1);
+        checkCompletion(hab.m);
+        x1ta.classTo = fimX1;
+        check('turma encerrada reprova quem não concluiu as aulas on-line e avisa o corretor', emAula.m.status === 'reprovado' && emAula.m.motivo === 'turma-encerrada' && NOTIFS.corretor.some(n => n.to === emAula.m.corretor && /turma terminou/.test(n.msg)), JSON.stringify([emAula.m.status, emAula.m.motivo]));
+        check('habilitado não é reprovado pelo fim da turma', situacaoMatricula(hab.m) === 'habilitado' && hab.m.status === 'andamento', JSON.stringify([hab.name, hab.m.status]));
+        x4t.classTo = fimT;
+
+        // Aulas do Exclusivo só abrem no início da turma (L-28)
+        const t2 = courseById('x1').turmas[1];
+        const inicioT2 = dayOfIso(t2.classFrom);
+        check('inscrito antes do início da turma: a Aula 1 abre no primeiro dia de aula', inicioT2 > SIM.day + 1 && lessonRelease({ courseId: 'x1', turmaId: 't2', enrolledDay: SIM.day, lessons: {} }, 0) === inicioT2, `${inicioT2} / ${SIM.day}`);
+        check('no Padrão, a Aula 1 continua abrindo no dia seguinte à inscrição', lessonRelease({ courseId: 'c1', enrolledDay: SIM.day, lessons: {} }, 0) === SIM.day + 1);
+
+        check('toda matrícula guarda a Regional do corretor na inscrição', MATRICULAS.every(m => !!m.regional));
+
+        // Avisos com data; CSV sem fórmulas; matrículas de administrador sem repetição
+        pushNotif('admin_regional', { regional: 'MG', icon: 'bell', title: 'Aviso de teste', msg: 'x' });
+        check('aviso guarda o dia em que foi criado', NOTIFS.admin_regional[0].day === SIM.day && notifWhen(NOTIFS.admin_regional[0]) === 'Hoje' && notifWhen({ day: SIM.day - 1 }) === 'Ontem' && notifWhen({ day: SIM.day - 5 }) === fmtDay(SIM.day - 5));
+        check('CSV não deixa texto virar fórmula no Excel', csvCell('=1+1') === `"'=1+1"` && csvCell('@x') === `"'@x"` && csvCell('Ana "B"') === '"Ana ""B"""' && csvCell(85) === '"85"');
+        check('matrículas de administrador não se repetem', new Set(ADMINISTRADORES.map(a => a.matricula)).size === ADMINISTRADORES.length);
+        {
+            await loginAs('admin_master');
+            switchView('usuarios');
+            const novo = (nome, email) => { Object.assign(STATE.adminDraft, { nome, email, perfil: 'admin_regional', regional: 'PR' }); addAdmin(); return ADMINISTRADORES.find(a => a.email === email); };
+            const a1 = novo('Teste Um', 'teste.um'), m1 = a1.matricula;
+            removeAdmin('teste.um'); if ($('#modal').classList.contains('active')) $('#modal-footer .btn-danger, #modal-footer .btn-primary')?.click();
+            const fora = !ADMINISTRADORES.some(a => a.email === 'teste.um');
+            const a2 = novo('Teste Dois', 'teste.dois');
+            check('matrícula de administrador removido não é reaproveitada', fora && !!a2 && a2.matricula !== m1 && Number(a2.matricula) > Number(m1), JSON.stringify([fora, m1, a2 && a2.matricula]));
+        }
+
+        // Trabalho devolvido ("Reapresentar") espera o reenvio: não pode ser aprovado direto
+        const trab = PTAM_QUEUE.find(p => p.status === 'analyzing');
+        if (trab) {
+            const antes = trab.status; trab.status = 'resubmit';
+            await loginAs('admin_master');
+            setPtamStatus(trab.id, 'completed');
+            check('trabalho devolvido ao corretor não é aprovado antes do reenvio', trab.status === 'resubmit');
+            openPtamReview(trab.id);
+            check('janela do trabalho devolvido fica só para leitura', !!$('#ptam-waiting') && !$('#modal-footer [onclick*="completed"]'));
+            closeModal();
+            trab.status = antes;
+        }
+
+        // Avaliações anônimas: a busca por nome não filtra o quadro de avaliações
+        await loginAs('admin_master');
+        switchView('relatorios'); setReportTab('gerar'); clearReportFilters();
+        const quadro = $('#report-ratings').innerHTML, comAval = MATRICULAS.find(m => m.rating);
+        setReportText('q', corretorNome(comAval.corretor));
+        check('buscar um aluno pelo nome não reduz o quadro de avaliações a ele', reportFiltered().length < reportFiltered(true).length && $('#report-ratings').innerHTML === quadro && ratingEntries(reportFiltered(true)).length > 1);
+        setReportText('q', '');
+        const poucos = reportFiltered(true).filter(r => r.result === 'aprovado').reduce((n, r) => (n[r.courseId] = (n[r.courseId] || 0) + 1, n), {});
+        check('curso com menos de 3 aprovados não mostra as avaliações (daria para saber de quem são)', ratingEntries(reportFiltered(true)).every(e => e.oculto ? (poucos[e.courseId] || 0) < 3 && !e.ratingComment && !e.rating : poucos[e.courseId] >= 3) && ratingEntries(reportFiltered(true)).some(e => e.oculto) === !!$('#report-ratings [data-ratings-hidden]'));
+        check('as avaliações não carregam o nome nem a matrícula de quem avaliou', ratingEntries(reportFiltered(true)).every(e => !('name' in e) && !('matriculaId' in e)) && reportRows().every(r => !('rating' in r)));
+        clearReportFilters();
+
+        // Meu Perfil: telefone, nascimento e foto são de cada conta
+        await loginAs('corretor', 'RJ', 'ana.costa');
+        openProfile();
+        $('#pf-phone').value = '(21) 98888-7777';
+        saveProfile();
+        check('corretora altera o próprio telefone', corretorByEmail('ana.costa').phone === '(21) 98888-7777' && USERS.corretor.phone === '(21) 98888-7777', JSON.stringify(corretorByEmail('ana.costa').phone));
+        await loginAs('corretor');
+        check('outro corretor não herda o telefone de quem usou o computador antes', USERS.corretor.phone !== '(21) 98888-7777' && USERS.corretor.phone === corretorByEmail(ML).phone && !!USERS.corretor.phone, USERS.corretor.phone);
+        openProfile();
+        check('Meu Perfil indica Meus Pedidos para mudar Regional ou e-mail', /Meus Pedidos/.test($('#modal-body').textContent) && !/procure a sua Regional/.test($('#modal-body').textContent));
+        closeModal();
+
+        // Prazo do curso Padrão: fica guardado na inscrição e aparece na sala de aula
+        const livre = visibleCourses().find(c => c.type === 'padrao' && !c.closed && !isEnrolled(c.id) && !isCompleted(c.id));
+        enroll(livre.id);
+        const mPad = ativa(livre.id), prazoAntes = courseDeadlineDay(livre, mPad), diasAntes = livre.deadlineDays;
+        check('a inscrição guarda o prazo do curso e a Regional do corretor', mPad.deadlineDays === courseDeadlineDays(livre) && mPad.regional === 'SP', JSON.stringify([mPad.deadlineDays, mPad.regional]));
+        livre.deadlineDays = courseDeadlineDays(livre) + 45;
+        check('mudar o prazo do curso não muda o prazo de quem já está inscrito', courseDeadlineDay(livre, mPad) === prazoAntes && courseDeadlineDays(livre) === mPad.deadlineDays + 45);
+        livre.deadlineDays = diasAntes;
+        openClassroom(livre.id);
+        check('sala de aula mostra até quando vai o prazo do curso', $('#course-deadline')?.textContent.includes(`Prazo do curso: até ${fmtDay(prazoAntes)}`), ($('#course-deadline') || {}).textContent);
+        switchView('meus-cursos');
+        check('Meus Cursos mostra o prazo de cada curso Padrão', $$('#view-root [data-until]').some(e => e.textContent.includes(`Prazo: até ${fmtDay(prazoAntes)}`)));
+        for (let i = 0; i < mPad.deadlineDays - Regras.AVISO_PRAZO_DIAS; i++) advanceDay();
+        check('cinco dias antes do fim do prazo, o corretor é avisado', NOTIFS.corretor.some(n => n.to === ML && /Faltam 5 dias para o prazo/.test(n.title) && n.msg.includes(livre.title)) && !!ativa(livre.id), String(SIM.day));
+        }
 
         // foco preso no modal
         await loginAs('corretor');

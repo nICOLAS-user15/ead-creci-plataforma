@@ -1,6 +1,6 @@
 # Perfis e Entidades
 
-_Versão 1 · aprovada pelo Nicolas em 01/12/2026 · atualizada em 02/12/2026 (matrículas por corretor e perguntas dos exercícios, ver seção 10)_
+_Versão 1 · aprovada pelo Nicolas em 01/12/2026 · atualizada em 02/12/2026 (matrículas por corretor e perguntas dos exercícios, ver seção 10), em 03/12/2026 (seção 11), em 08/12/2026 (falta na prova, mínimo de 60% por exercício e pedidos dos corretores) e em 10/12/2026 (revisão geral, ver seção 12)_
 
 Este documento é a **regra do protótipo**: o que cada perfil pode fazer, quais informações o sistema guarda e como elas se ligam. As telas e as permissões do código seguem o que está escrito aqui. Se uma regra mudar, ela muda **primeiro aqui** e depois no código.
 
@@ -108,19 +108,20 @@ Quando um administrador é destituído do cargo, o Master escolhe **Corretor de 
 | Entidade | O que é | Informações principais |
 |----------|---------|------------------------|
 | **Regional** | Um CRECI regional | sigla, nome, estado |
-| **Corretor** | Registro do cadastro de corretores ativos | nome, CRECI, e-mail, Regional, situação (ativo ou inativo) |
-| **Administrador** | Quem pode entrar como Regional ou Master | nome, e-mail, perfil, Regional, matrícula |
+| **Corretor** | Registro do cadastro de corretores ativos | nome, CRECI, e-mail, Regional, situação (ativo ou inativo), telefone, data de nascimento, foto |
+| **Administrador** | Quem pode entrar como Regional ou Master | nome, e-mail, perfil, Regional, matrícula, telefone, data de nascimento, foto |
 | **Curso** | O conteúdo: aulas, regras e texto do certificado | título, tipo (Padrão ou Exclusivo), dono (Nacional ou uma Regional), categoria, carga horária, prazo em dias (Padrão), texto do certificado, situação (ativo ou encerrado) |
 | **Aula** | Uma aula do curso | ordem, título, vídeo, duração, tem exercício?, PDF ou texto de apoio (opcional, L-11) |
 | **Questão** | Pergunta de múltipla escolha de uma aula, escrita por quem cria ou edita o curso | enunciado, de 2 a 5 alternativas, resposta certa |
 | **Turma** | Uma edição de curso Exclusivo. Pertence ao curso, que é de uma Regional | curso, nome, período de inscrição, período do curso, vagas (L-24), situação (aberta ou encerrada), data e local da prova |
-| **Matrícula** | A inscrição de um corretor em um curso (ou turma) | corretor, curso, turma (se Exclusivo), data da inscrição, data do resultado, situação (em andamento, aprovado, reprovado), motivo da reprovação, resultado em % |
+| **Matrícula** | A inscrição de um corretor em um curso (ou turma) | corretor, curso, turma (se Exclusivo), Regional do corretor na inscrição, data da inscrição, prazo em dias que valia na inscrição (Padrão), data do resultado, situação (em andamento, aprovado, reprovado), motivo da reprovação, resultado em %, avaliação do curso |
 | **Progresso da aula** | Como o corretor está em cada aula | assistiu?, tentativas do exercício (até 3), maior nota, lembrete enviado?, precisa reassistir? |
 | **Nota presencial** | Nota da prova de um aluno do Exclusivo | matrícula, nota em %, quem lançou, quando; falta na prova: ausente?, justificativa, nova data (se remarcada), quem registrou |
 | **Entrega de PTAM** | Cada envio de PDF | matrícula, arquivo, data, situação (Em análise, Concluído, Reapresentar, Rejeitado), parecer, quem analisou, histórico de envios e análises |
 | **Certificado** | Comprovante de aprovação | matrícula, código de validação, data de emissão, nome do corretor, datas e texto como estavam na emissão |
 | **Pedido de alteração** | Pedido do Master para mexer em curso de uma Regional | curso, Regional, tipo (criar, editar, encerrar, reabrir, excluir), mudanças pedidas, situação (pendente, aceito, recusado), motivo da recusa, quem pediu e quem respondeu, datas |
-| **Relatório enviado** | Fotografia dos dados que o Regional enviou | Regional, quem enviou, data do envio, período, filtros usados, linhas do relatório |
+| **Pedido de corretor** | Pedido do corretor ao Master ou à Regional (L-27) | corretor, assunto (mudança de Regional, correção de e-mail, revisão de nota, remarcação de prova, outro), destino (Master ou Regional), curso (se houver), texto, situação (pendente, aceito, recusado), resposta, quem respondeu, datas |
+| **Relatório enviado** | Fotografia dos dados que o Regional enviou | Regional, quem enviou, data do envio, período, filtros usados, linhas do relatório, avaliações dos cursos (separadas das linhas, sem o nome do aluno) |
 | **Notificação** | Aviso para um usuário | destinatário (o corretor; ou o perfil e a Regional, para administradores), texto, data, lida? |
 
 ---
@@ -174,7 +175,7 @@ Em palavras:
 4. Se aceitar, a mudança é aplicada. Nos dois casos, o Master é notificado (com o motivo, se recusado).
 5. O Master acompanha, na mesma tela Pedidos, a situação de tudo o que pediu.
 
-Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional continua podendo editar o curso, e o pedido mostra o aviso de que o curso mudou. Pedido de exclusão não pode ser aceito se o curso passou a ter alunos.
+Enquanto houver pedido pendente, o curso não aceita outro pedido. O Regional continua podendo editar o curso. **Pedido desatualizado não pode ser aceito (10/12/2026):** se o Regional editou o curso depois do pedido, ou se o pedido apagaria aula ou turma que passou a ter alunos, o pedido aparece bloqueado com o motivo, e o Regional só pode recusar; o Master refaz o pedido sobre o curso como está. Pedido de exclusão não pode ser aceito se o curso passou a ter alunos.
 
 ### Prova presencial (D-03)
 1. O Regional agenda data, horário e local da prova da turma, na tela **Prova presencial**. A data não pode ser antes do início da turma. O aluno não escolhe data.
@@ -281,3 +282,20 @@ Na primeira reunião, o gestor sugeriu buscar ideias em outros sites de cursos o
 6. **Legendas e transcrição.** Quem cria ou edita o curso envia a legenda de cada aula (.vtt ou .srt, até 1 MB). A legenda aparece sobre o vídeo (botão CC), e a transcrição da aula é montada a partir dela, com o tempo de cada trecho. Clicar num trecho leva o vídeo até ele.
 
 Decisões de projeto que vieram com as ideias e ainda não foram apresentadas ao gestor: avaliação sem o nome do aluno para os administradores; avaliação só depois da aprovação; limite de 1 MB para a legenda.
+
+---
+
+## 12. Revisão geral de 10/12/2026 (a validar com o gestor)
+
+Regras propostas pelo Nicolas na revisão do protótipo. Todas estão aplicadas e testadas; as perguntas correspondentes estão em [lacunas-e-perguntas.md](lacunas-e-perguntas.md).
+
+1. **Início e fim da turma exclusiva (L-28).** As aulas abrem a partir do primeiro dia da turma, mesmo para quem se inscreveu antes. Depois do último dia, quem não concluiu as aulas on-line é reprovado na turma e pode se inscrever em outra. Quem concluiu (habilitado) continua esperando a prova ou a nota.
+2. **Data da prova (L-29).** Nota e falta só são registradas a partir do dia da prova do aluno (a da turma ou a remarcada), e só para quem concluiu as aulas on-line até esse dia; quem conclui depois recebe uma nova data. A nota é um número inteiro de 0 a 100. A remarcação com justificativa vale uma vez e pode ser feita antes da data.
+3. **Prazo do curso Padrão (L-30).** O prazo de cada matrícula é o que valia na inscrição. Mudar o prazo do curso vale para as novas inscrições. Cinco dias antes do fim, o aluno recebe um aviso.
+4. **Regional da matrícula (L-35).** A matrícula guarda a Regional do corretor no dia da inscrição, e é ela que vale nos relatórios, mesmo que o corretor mude de Regional depois.
+5. **Curso com alunos.** Aula ou turma com alunos não é apagada, as vagas não ficam abaixo dos inscritos, a quantidade de perguntas de uma aula já feita não muda, e curso exclusivo com alunos em andamento não ganha aula nova. Vale ao salvar a edição e ao aceitar um pedido do Master.
+6. **Trabalho devolvido.** Enquanto o corretor não reenvia o trabalho marcado como "Reapresentar", a análise fica só para leitura.
+7. **Dados do perfil.** Telefone, data de nascimento e foto pertencem à conta da pessoa (corretor ou administrador).
+8. **Avaliações anônimas.** O quadro de avaliações não é filtrado pela busca por nome do aluno, o relatório enviado guarda as avaliações separadas das linhas dos alunos, e curso com menos de 3 aprovados no relatório não mostra as avaliações (L-36).
+
+Ficaram como estão, à espera de decisão do gestor (L-31 a L-34): certificado no fim do prazo com 60% sem todas as aulas concluídas, reassistir a aula sem limite de vezes, trabalho em PDF sem data limite e carga horária informada livremente.

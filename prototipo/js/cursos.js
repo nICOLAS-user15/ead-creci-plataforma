@@ -155,6 +155,19 @@ function turmaExam(course) {
     return t ? t.exam : null;
 }
 function fmtExam(exam) { return `${isoToBr(exam.date)}, ${exam.time}`; }
+// A prova já aconteceu? (a nota e a falta só são registradas a partir do dia da prova)
+function examHappened(exam) { return !!exam && Regras.provaJaAconteceu(exam.date, isoOfDay(SIM.day)); }
+// O aluno estava pronto no dia desta prova? (concluiu todas as aulas on-line até a data dela)
+function readyByExam(m, exam) {
+    const course = m && courseById(m.courseId);
+    if (!course || !exam) return false;
+    const aulas = onlineLessons(course);
+    if (onlineDoneCount(course, m) < aulas.length) return false;
+    const ultima = Math.max(...aulas.map(l => (m.lessons[l.id] || {}).doneDay ?? m.enrolledDay));
+    return Regras.podiaFazerProva(ultima, dayOfIso(exam.date));
+}
+// A turma já terminou? (L-28: depois do último dia, quem não concluiu as aulas on-line é reprovado na turma)
+function turmaEnded(turma) { return !!turma && !!turma.classTo && isoOfDay(SIM.day) > turma.classTo; }
 
 // Texto curto que identifica a edição: no Padrão, a edição; no Exclusivo, a turma
 function courseEdition(course, turmaId) {
@@ -182,8 +195,10 @@ function visibleCourses() {
 }
 
 // RN-07: prazo de participação do curso Padrão (dias a partir da inscrição). Padrão do protótipo: 30.
-function courseDeadlineDays(course) { return course.deadlineDays ?? 30; }
-function courseDeadlineDay(course, m) { return Regras.diaLimiteCurso(m.enrolledDay, courseDeadlineDays(course)); }
+// O prazo de cada aluno é o que valia no dia da inscrição e fica guardado na matrícula (m.deadlineDays):
+// se o administrador mudar o prazo do curso, a mudança vale só para as novas inscrições.
+function courseDeadlineDays(course, m = null) { return (m && m.deadlineDays) ?? course.deadlineDays ?? 30; }
+function courseDeadlineDay(course, m) { return Regras.diaLimiteCurso(m.enrolledDay, courseDeadlineDays(course, m)); }
 
 // Perguntas do exercício de uma aula: as que foram escritas para ela por quem criou o curso
 function lessonQuestions(lesson) { return (lesson && lesson.quiz && lesson.type !== 'presencial' && lesson.questions) || []; }
@@ -249,6 +264,7 @@ function checkActivityDeadlines(m) {
 }
 
 // RN-04: dia da liberação de cada aula de uma matrícula, calculado em regras.js
+// No Exclusivo, as aulas não abrem antes do início da turma (L-28), mesmo para quem se inscreveu antes.
 function lessonRelease(m, idx) {
     const course = m && courseById(m.courseId);
     if (!course) return Infinity;
@@ -256,7 +272,8 @@ function lessonRelease(m, idx) {
         const lp = m.lessons[l.id] || {};
         return { concluidaDia: lp.done ? (lp.doneDay ?? m.enrolledDay) : null };
     });
-    return Regras.diaLiberacaoAula(idx, m.enrolledDay, aulas);
+    const turma = m.turmaId ? turmaById(course, m.turmaId) : null;
+    return Regras.diaLiberacaoAula(idx, m.enrolledDay, aulas, turma && turma.classFrom ? dayOfIso(turma.classFrom) : null);
 }
 
 function lessonState(course, idx) {
@@ -277,6 +294,9 @@ function lessonState(course, idx) {
         const exam = m.exam;
         if (exam && exam.score != null) return Regras.aprovadoExclusivo(exam.score) ? { key: 'done', score: exam.score } : { key: 'failed', reason: `Nota ${exam.score}%: abaixo de 60%` };
         const schedule = turmaExam(course);
+        // prova já realizada e ainda sem nota: o aluno espera o lançamento pela Regional
+        if (schedule && examHappened(schedule) && !readyByExam(m, schedule)) return { key: 'scheduled', missed: true, reason: `A prova da turma foi em ${fmtExam(schedule)}, antes de você concluir as aulas: peça uma nova data em Meus Pedidos` };
+        if (schedule && examHappened(schedule)) return { key: 'scheduled', held: true, reason: `Prova de ${fmtExam(schedule)}: aguardando a Regional lançar a nota` };
         if (schedule) return { key: 'scheduled', reason: `Prova ${provaRemarcada(m) ? 'remarcada' : 'agendada'}: ${fmtExam(schedule)}` };
         return { key: 'available', reason: 'Aguardando a Regional agendar a prova' };
     }
@@ -341,12 +361,13 @@ function openTermsModal(courseId) {
     const excl = course.type === 'exclusivo';
     const n = course.lessons.filter(l => l.type !== 'presencial').length;
     const desc = excl
-        ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. Cada aula contém um exercício, e a aula seguinte é liberada quando o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>; sem atingir 60%, o aluno assiste à aula de novo e ganha novas tentativas.${course.requiresPtam ? ' O curso exige a entrega de um trabalho em PDF, que precisa ser aprovado para o certificado sair.' : ''}`
-        : `O curso é composto por ${n} aulas. Cada aula contém um exercício, e a aula seguinte é liberada assim que o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição.`;
+        ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. As aulas abrem a partir do início da turma. Cada aula contém um exercício, e a aula seguinte é liberada quando o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>; sem atingir 60%, o aluno assiste à aula de novo e ganha novas tentativas.${course.requiresPtam ? ' O curso exige a entrega de um trabalho em PDF, que precisa ser aprovado para o certificado sair.' : ''}`
+        : `O curso é composto por ${n} aulas. Cada aula contém um exercício, e a aula seguinte é liberada assim que o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição (até <b>${fmtDay(Regras.diaLimiteCurso(SIM.day, courseDeadlineDays(course)))}</b>, para quem se inscreve hoje).`;
     const terms = excl
         ? ['Quem não atinge 60% em um exercício nas 3 tentativas precisa assistir à aula de novo, e ganha 3 novas tentativas.',
            `A PROVA FINAL será realizada na sede da CRECI-${esc(course.regional)}, em data e local a serem definidos pela Regional.`,
            'Quem não comparece à prova final é reprovado na turma. Com falta justificada, a Regional pode remarcar a prova uma vez.',
+           'Quem não conclui as aulas on-line até o último dia da turma é reprovado nela e pode se inscrever em outra turma.',
            'Se reprovado, o aluno perde o acesso ao conteúdo do curso nesta turma e pode se inscrever em outra turma.',
            'Se aprovado, o certificado é disponibilizado após o lançamento da nota e o aluno continua com acesso ao conteúdo.']
         : ['Quem não atinge 60% em um exercício nas 3 tentativas precisa assistir à aula de novo, e ganha 3 novas tentativas.',
@@ -392,7 +413,9 @@ function confirmEnroll(courseId) {
     const course = courseById(courseId);
     if (!course || !aluno() || !$('#terms-check')?.checked) return;
     if (isEnrolled(courseId) || isCompleted(courseId)) return closeModal();
-    const m = { id: newId('m'), corretor: aluno(), courseId, turmaId: undefined, enrolledDay: SIM.day, lessons: {}, status: 'andamento', pct: null, motivo: null, endDay: null, exam: null };
+    const m = { id: newId('m'), corretor: aluno(), courseId, turmaId: undefined, enrolledDay: SIM.day, lessons: {}, status: 'andamento', pct: null, motivo: null, endDay: null, exam: null,
+        regional: corretorRegional(aluno()) }; // a Regional do corretor hoje: é a que vale para os relatórios desta matrícula
+    if (course.type === 'padrao') m.deadlineDays = courseDeadlineDays(course); // o prazo aceito nos termos não muda depois
     if (course.type === 'exclusivo') {
         const { turmas } = turmasForEnrollment(course);
         const turma = turmas.find(t => t.id === $('input[name="enroll-turma"]:checked')?.value) || turmas[0];
@@ -403,8 +426,11 @@ function confirmEnroll(courseId) {
     MATRICULAS.push(m);
     closeModal();
     const tail = course.type === 'padrao' ? ` Prazo de participação: até ${fmtDay(courseDeadlineDay(course, m))}.` : '';
-    showToast(`Inscrição confirmada em "${course.title}". A Aula 1 será liberada amanhã (${fmtDay(SIM.day + 1)}).${tail}`, 'success');
-    pushNotif('corretor', { to: m.corretor, icon: 'book-open-check', title: 'Inscrição confirmada', msg: `${course.title}: a Aula 1 abre em ${fmtDay(SIM.day + 1)}.` });
+    // no Exclusivo, a Aula 1 espera o início da turma
+    const first = lessonRelease(m, 0);
+    const when = first === SIM.day + 1 ? `amanhã (${fmtDay(first)})` : `em ${fmtDay(first)}, no início da turma`;
+    showToast(`Inscrição confirmada em "${course.title}". A Aula 1 será liberada ${when}.${tail}`, 'success');
+    pushNotif('corretor', { to: m.corretor, icon: 'book-open-check', title: 'Inscrição confirmada', msg: `${course.title}: a Aula 1 abre em ${fmtDay(first)}.${tail}` });
     refresh();
 }
 
@@ -419,6 +445,7 @@ function advanceDay() {
     // RN-06 / L-03: lembrete e reassistir; RN-07: ao vencer o prazo, o sistema avalia o aproveitamento
     const ativas = MATRICULAS.filter(m => m.status === 'andamento');
     ativas.forEach(checkActivityDeadlines);
+    ativas.forEach(warnCourseDeadline);
     ativas.forEach(checkCompletion);
 
     if (released.length) {
@@ -430,6 +457,14 @@ function advanceDay() {
     refresh();
     if (STATE.classroom && !isEnrolled(STATE.classroom.courseId) && !STATE.classroom.review) closeModal();
     else if (STATE.classroom) renderClassroom();
+}
+
+// RN-07: faltando poucos dias para o prazo do curso Padrão acabar, o aluno é avisado (uma vez)
+function warnCourseDeadline(m) {
+    const course = courseById(m.courseId);
+    if (!course || course.type !== 'padrao' || m.status !== 'andamento') return;
+    if (!Regras.diaDeAvisarPrazo(SIM.day, m.enrolledDay, courseDeadlineDays(course, m))) return;
+    pushNotif('corretor', { to: m.corretor, icon: 'hourglass', title: `Faltam ${Regras.AVISO_PRAZO_DIAS} dias para o prazo do curso`, msg: `${course.title}: o prazo de participação termina em ${fmtDay(courseDeadlineDay(course, m))}. Depois disso, o sistema decide pelo aproveitamento (mínimo de 60%).` });
 }
 
 // Código de validação no formato 0000-XXXX, sem repetir um código já emitido
@@ -515,6 +550,7 @@ function failCourse(m, motivo, pct) {
         'prova-presencial': 'a nota da prova ficou abaixo de 60%',
         'ptam-rejeitado': 'o trabalho do curso foi rejeitado pelo Administrador Master',
         'ausente-prova': 'a Regional registrou a sua ausência na prova presencial',
+        'turma-encerrada': 'a turma terminou e as aulas on-line não foram concluídas',
     }[motivo] || 'o aproveitamento ficou abaixo de 60%';
     const next = course.type === 'padrao' ? 'Você pode se inscrever de novo.' : 'O acesso a esta turma foi encerrado. Você pode se inscrever em outra turma do curso.';
     pushNotif('corretor', { to: m.corretor, icon: 'circle-x', title: 'Resultado do curso: reprovado', msg: `${course.title}: ${why}${pct != null ? ` (${pct}%)` : ''}. ${next}` });
@@ -540,7 +576,7 @@ function checkCompletion(m) {
             acertos, totalQuestoes,
             aulasConcluidas: course.lessons.filter(l => (m.lessons[l.id] || {}).done).length,
             totalAulas: course.lessons.length,
-            diaAtual: SIM.day, inscricaoDia: m.enrolledDay, prazoDias: courseDeadlineDays(course),
+            diaAtual: SIM.day, inscricaoDia: m.enrolledDay, prazoDias: courseDeadlineDays(course, m),
             podeMelhorar: canImproveScore(course, m),
         });
         if (r.motivo === 'pode-refazer' && !m.retryNoticeShown) {
@@ -557,6 +593,12 @@ function checkCompletion(m) {
     // Exclusivo: PTAM rejeitado encerra a matrícula (o "Reapresentar" é que permite corrigir e enviar de novo).
     // O aluno pode se inscrever em outra turma do curso, como quem reprova na prova.
     if (course.requiresPtam && (ptamOf(m) || {}).status === 'rejected') return failCourse(m, 'ptam-rejeitado', null);
+
+    // Exclusivo (L-28): a turma terminou e o aluno não concluiu as aulas on-line: reprovado na turma, pode entrar em outra
+    const turma = m.turmaId ? turmaById(course, m.turmaId) : null;
+    if (Regras.reprovaNoFimDaTurma({ turmaAte: turma && turma.classTo, hoje: isoOfDay(SIM.day), aulasOnlineConcluidas: onlineDoneCount(course, m), totalAulasOnline: onlineLessons(course).length })) {
+        return failCourse(m, 'turma-encerrada', null);
+    }
 
     // Exclusivo: o resultado é a prova presencial
     if (onlineDoneCount(course, m) < onlineLessons(course).length) return;

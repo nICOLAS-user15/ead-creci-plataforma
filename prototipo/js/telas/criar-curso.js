@@ -43,7 +43,25 @@ function draftSetOwner(value) {
 
 function draftField(key, value) { STATE.courseDraft[key] = value; if (key === 'certText') updateCertPreview(); }
 function draftLesson(i, key, value) { const l = STATE.courseDraft && STATE.courseDraft.lessons[i]; if (l) l[key] = value; }
-function draftAddLesson() { STATE.courseDraft.lessons.push(LESSON_DRAFT_EMPTY()); renderView(); }
+function draftAddLesson() {
+    if (draftNoNewLesson()) return showToast('Há alunos em andamento neste curso. Uma aula nova mudaria o que eles precisam concluir para fazer a prova: acrescente a aula quando as turmas atuais terminarem.', 'warning');
+    STATE.courseDraft.lessons.push(LESSON_DRAFT_EMPTY());
+    renderView();
+}
+// Curso Exclusivo com alunos em andamento não ganha aula nova (quem já estava habilitado para a prova deixaria de estar)
+function courseHasActiveStudents(courseId) { return MATRICULAS.some(m => m.courseId === courseId && m.status === 'andamento'); }
+function draftNoNewLesson() { const d = STATE.courseDraft; return !!d.editingId && d.type === 'exclusivo' && courseHasActiveStudents(d.editingId); }
+
+/* O que esta edição não pode fazer, conferido com os alunos que o curso tem AGORA (regras.js).
+   Usado ao salvar e também quando o Regional aceita um pedido do Master, que pode ter sido feito dias antes. */
+function courseEditConflicts(course, fields) {
+    const resumo = (lessons, turmas) => ({
+        aulas: (lessons || []).filter(l => l.type !== 'presencial').map(l => ({ id: l.id, titulo: l.title, perguntas: lessonQuestions(l).length })),
+        turmas: (turmas || []).map(t => ({ id: t.id, nome: t.name, vagas: t.seats, inscritos: MATRICULAS.filter(m => m.courseId === course.id && m.turmaId === t.id).length })),
+    });
+    return Regras.conflitosEdicaoCurso(resumo(course.lessons, course.turmas), resumo(fields.lessons, fields.turmas),
+        courseEnrollmentCount(course) > 0, course.type === 'exclusivo' && courseHasActiveStudents(course.id));
+}
 
 /*
  * Perguntas do exercício (RF-15): quem cria ou edita o curso escreve as perguntas de cada aula.
@@ -301,7 +319,7 @@ function viewCriarCurso() {
                 : canExclusive ? `<select id="cd-type" class="select" onchange="draftType(this.value)"><option value="padrao" ${!excl ? 'selected' : ''}>Padrão: disponível indefinidamente</option><option value="exclusivo" ${excl ? 'selected' : ''}>Exclusivo: turmas com datas e prova presencial</option></select>`
                 : `<p class="text-sm pt-2">Padrão, para todo o Brasil</p><p class="field-hint">Curso Exclusivo só existe em uma Regional.</p>`}</div>
             <div><label class="field-label" for="cd-hours">Carga horária (h)</label>
-                <input id="cd-hours" class="input" type="number" min="1" value="${esc(d.hours)}" oninput="draftField('hours', Number(this.value))"></div>
+                <input id="cd-hours" class="input" type="number" min="1" step="1" value="${esc(d.hours)}" oninput="draftField('hours', Number(this.value))"><p class="field-hint">Vai impressa no certificado.</p></div>
             <div><label class="field-label" for="cd-category">Categoria</label>
                 <select id="cd-category" class="select" onchange="draftField('category', this.value)">${CATEGORIAS.map(c => `<option ${d.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
             ${excl ? `<div><label class="field-label">Trabalho em PDF</label>
@@ -311,7 +329,9 @@ function viewCriarCurso() {
                 <textarea id="cd-description" class="textarea" rows="2" placeholder="O que o corretor aprende neste curso. Aparece no cartão do curso, no catálogo." oninput="draftField('description', this.value)">${esc(d.description)}</textarea></div>
         </div>
         <div class="label-mono mt-4 mb-2">Aulas <em class="text-danger">*</em></div>
-        ${d.hasStudents ? `<div class="alert alert-info mb-3"><i data-lucide="info"></i><div>Este curso já tem alunos. As aulas existentes podem ser renomeadas, mas não apagadas; você pode adicionar aulas novas.</div></div>` : ''}
+        ${d.hasStudents ? `<div class="alert alert-info mb-3"><i data-lucide="info"></i><div>Este curso já tem alunos. As aulas existentes podem ser renomeadas, mas não apagadas. ${draftNoNewLesson()
+            ? 'Há alunos em andamento: aulas novas só podem ser acrescentadas quando as turmas atuais terminarem.'
+            : `Você pode adicionar aulas novas${excl ? '' : '; elas passam a valer também para quem está com o curso em andamento'}.`}</div></div>` : ''}
         <p class="field-hint mb-3">Cada aula tem um vídeo (${Regras.ARQUIVOS_AULA.video.formatos}, até 2 GB). PDF (até ${Regras.ARQUIVOS_AULA.pdf.maxMB} MB) e texto de apoio são opcionais. Aula sem vídeo mostra um vídeo simulado. A legenda (.vtt ou .srt) é opcional: ela aparece sobre o vídeo e vira a transcrição da aula. Aula com exercício precisa de ao menos uma pergunta.</p>
         <div class="space-y-3">
             ${d.lessons.map((l, i) => `
@@ -327,7 +347,7 @@ function viewCriarCurso() {
             </div>`).join('')}
         </div>
         <p class="field-error" id="cd-lessons-error" hidden></p>
-        <button class="btn btn-secondary btn-sm mt-3" onclick="draftAddLesson()"><i data-lucide="plus"></i> Adicionar aula</button>
+        <button class="btn btn-secondary btn-sm mt-3" onclick="draftAddLesson()" ${draftNoNewLesson() ? 'disabled' : ''}><i data-lucide="plus"></i> Adicionar aula</button>
         ${excl ? `<div class="alert alert-info mt-4"><i data-lucide="map-pin"></i><div>Curso Exclusivo inclui uma <b>prova final presencial</b>, agendada pela Regional. Ela é sempre a última etapa.</div></div>` : ''}`;
     } else if (d.tab === 'inscricao') {
         panel = `
@@ -339,16 +359,16 @@ function viewCriarCurso() {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div><label class="field-label">Abrangência</label><p class="text-sm pt-2">${d.scope === 'Nacional' ? 'Todo o Brasil (curso nacional)' : `Apenas a ${regionalName}`}</p></div>
             <div></div>
-            <div><label class="field-label" for="cd-deadline">Prazo de participação (dias) <em>*</em></label><input id="cd-deadline" class="input" type="number" min="1" value="${esc(d.deadlineDays)}" oninput="draftField('deadlineDays', Number(this.value))"><p class="field-hint">Contado a partir da inscrição.</p><p class="field-error" id="cd-deadline-error" hidden></p></div>
+            <div><label class="field-label" for="cd-deadline">Prazo de participação (dias) <em>*</em></label><input id="cd-deadline" class="input" type="number" min="1" value="${esc(d.deadlineDays)}" oninput="draftField('deadlineDays', Number(this.value))"><p class="field-hint">Contado a partir da inscrição.${d.hasStudents ? ' Mudar o prazo vale para as novas inscrições; quem já está inscrito continua com o prazo de quando entrou.' : ''}</p><p class="field-error" id="cd-deadline-error" hidden></p></div>
             <div><label class="field-label">Período de inscrição</label><p class="text-sm pt-2">A qualquer tempo</p></div>
         </div>`}
         <div class="label-mono mt-5 mb-2">Regras fixas da plataforma</div>
         <ul class="text-sm text-muted space-y-1" style="padding-left:1.1rem;list-style:disc">
-            <li>Aula 1 no dia seguinte à inscrição; demais assim que o aluno conclui o exercício da anterior.</li>
+            <li>${excl ? 'Aula 1 no dia seguinte à inscrição, mas nunca antes do início da turma' : 'Aula 1 no dia seguinte à inscrição'}; as demais abrem assim que o aluno conclui o exercício da anterior.</li>
+            <li>A aula só é concluída com pelo menos 60% no exercício. São 3 tentativas e vale a maior nota; sem atingir 60%, o aluno reassiste a aula e ganha 3 novas tentativas.</li>
             <li>Prazo de 48 horas para cada exercício; depois, lembrete; sem exercício 24 horas após o lembrete, o aluno reassiste a aula.</li>
-            <li>Até 3 tentativas por exercício; vale a maior nota.</li>
             <li>Aprovação com pelo menos 60% no resultado final.</li>
-            <li>${excl ? 'Resultado final = nota da prova presencial. Reprovado em uma turma pode se inscrever em outra.' : 'Resultado final = acertos em todos os exercícios ÷ total de questões.'}</li>
+            <li>${excl ? 'Resultado final = nota da prova presencial (os exercícios só liberam as aulas). Quem não conclui as aulas on-line até o fim da turma é reprovado nela. Reprovado em uma turma pode se inscrever em outra.' : 'Resultado final = acertos em todos os exercícios ÷ total de questões. Ao fim do prazo, o sistema decide pelo aproveitamento.'}</li>
         </ul>
         <p class="field-error" id="cd-dates-error" hidden></p>`;
     } else {
@@ -397,12 +417,18 @@ function turmaName(t, regional, used) {
 function saveCourse() {
     const d = STATE.courseDraft;
     const editing = d.editingId ? courseById(d.editingId) : null;
+    // O formulário estava aberto na edição de um curso que foi excluído nesse meio-tempo: não recria o curso
+    if (d.editingId && !editing) {
+        STATE.courseDraft = COURSE_DRAFT_EMPTY();
+        showToast('Este curso não existe mais. A edição foi descartada.', 'warning');
+        return switchView('catalogo');
+    }
     const owner = draftOwner(d);
     const request = draftIsRequest(d);
     if (!request && !canOn('curso.gerenciar', owner)) return showToast('Você não tem permissão para criar ou alterar curso nesta Regional.', 'error');
     const excl = d.type === 'exclusivo';
     const errors = Regras.validarCurso({
-        titulo: d.title, tipo: d.type, aulas: d.lessons.map(l => l.title), prazoDias: d.deadlineDays,
+        titulo: d.title, tipo: d.type, aulas: d.lessons.map(l => l.title), prazoDias: d.deadlineDays, cargaHoraria: d.hours,
         turmas: d.turmas.map(t => ({ vagas: t.seats, inscritos: t.seatsTaken, inscricaoDe: t.enrollFrom, inscricaoAte: t.enrollTo, turmaDe: t.classFrom, turmaAte: t.classTo })),
         questoesPorAula: d.lessons.map(l => (l.quiz ? (l.questions || []).map(q => ({ enunciado: q.q, alternativas: q.options, correta: q.answer })) : null)),
     });
@@ -413,12 +439,6 @@ function saveCourse() {
         showToast(errors[0].mensagem, 'error');
         return;
     }
-    // Curso com alunos: a quantidade de perguntas das aulas que já existiam não muda
-    const recount = editing && d.hasStudents && d.lessons.find(l => {
-        const old = l.id && editing.lessons.find(x => x.id === l.id);
-        return old && old.quiz && lessonQuestions(old).length !== (l.questions || []).length;
-    });
-    if (recount) return showToast(`"${recount.title}": este curso já tem alunos, e a quantidade de perguntas desta aula não muda.`, 'error');
 
     // Aulas: as que já existiam mantêm o código (o progresso dos alunos depende dele); as novas ganham o próximo número
     let nextLesson = 1 + Math.max(0, ...(editing ? editing.lessons : []).map(l => Number(String(l.id).replace(/\D/g, '')) || 0));
@@ -443,9 +463,12 @@ function saveCourse() {
     // exigir PTAM só existe no Exclusivo e não muda depois que o curso tem alunos
     const requiresPtam = excl && (editing && d.hasStudents ? !!editing.requiresPtam : !!d.requiresPtam);
     const fields = {
-        title: d.title.trim(), description: String(d.description || '').trim(), category: d.category, hours: d.hours || 1, lessons, certText: d.certText,
+        title: d.title.trim(), description: String(d.description || '').trim(), category: d.category, hours: Number(d.hours), lessons, certText: d.certText,
         ...(excl ? { turmas, requiresPtam } : { deadlineDays: d.deadlineDays }),
     };
+    // Curso com alunos: confere com a situação de AGORA (aulas e turmas com alunos não somem; perguntas não mudam de quantidade)
+    const conflitos = editing ? courseEditConflicts(editing, fields) : [];
+    if (conflitos.length) return showToast(conflitos[0], 'error');
     const created = editing ? null : {
         type: d.type, icon: excl ? 'graduation-cap' : 'book-open', modality: excl ? 'EAD + Presencial' : 'Online', closed: false,
         ...(excl ? { regional: d.regional, requiresExam: true } : { scope: d.scope }),

@@ -36,6 +36,16 @@ function renderClassroomList(course) {
     const cr = STATE.classroom;
     const excl = course.type === 'exclusivo';
     const prog = courseProgress(course);
+    // Até quando: no Padrão, o prazo de participação do aluno; no Exclusivo, as datas da turma dele
+    const enr = matriculaAtiva(course.id);
+    const turma = excl ? studentTurma(course) : null;
+    let ate = '';
+    if (enr && !excl) {
+        const fim = courseDeadlineDay(course, enr), faltam = fim - SIM.day;
+        ate = ` <span id="course-deadline">Prazo do curso: até <b class="font-mono">${fmtDay(fim)}</b> (${faltam > 0 ? `faltam ${faltam} dia${faltam === 1 ? '' : 's'}` : 'último dia'}).</span>`;
+    } else if (enr && turma && turma.classFrom) {
+        ate = ` <span id="course-deadline">${esc(turma.name)}: aulas de <b class="font-mono">${isoToBr(turma.classFrom)}</b> a <b class="font-mono">${isoToBr(turma.classTo)}</b>. Conclua as aulas on-line até o fim da turma.</span>`;
+    }
 
     const lessonsHTML = course.lessons.map((lesson, idx) => {
         const st = cr.review ? { key: 'review' } : lessonState(course, idx);
@@ -45,14 +55,15 @@ function renderClassroomList(course) {
         const meta = [
             lesson.type === 'presencial' ? 'Presencial' : 'Vídeo',
             lesson.duration,
-            lesson.quiz ? (cr.review && isCompleted(course.id) ? 'Exercício com as respostas certas' : 'Exercício (conta para a nota final)') : '',
+            // no Exclusivo, o exercício só libera a aula seguinte: o resultado final é a prova presencial
+            lesson.quiz ? (cr.review && isCompleted(course.id) ? 'Exercício com as respostas certas' : excl ? 'Exercício (libera a próxima aula)' : 'Exercício (conta para a nota final)') : '',
             lesson.pdf || lesson.text ? 'Material de apoio' : '',
             lessonCues(lesson).length ? 'Legendas e transcrição' : '',
             st.score != null && lesson.type !== 'presencial' ? `Nota ${st.score}%` : '',
             st.score != null && lesson.type === 'presencial' ? `Nota ${st.score}%` : '',
         ].filter(Boolean).join(' · ');
         const right = st.key === 'locked' ? `<span class="text-[11px] text-muted text-right">${esc(st.reason)}</span>`
-            : st.key === 'scheduled' ? `<span class="badge badge-gold">${esc(st.reason.replace(/^Prova (agendada|remarcada): /, ''))}</span>`
+            : st.key === 'scheduled' ? `<span class="badge badge-gold">${st.held ? 'Aguardando nota' : st.missed ? 'Pedir nova data' : esc(st.reason.replace(/^Prova (agendada|remarcada): /, ''))}</span>`
             : st.key === 'failed' ? `<span class="badge badge-danger">Reprovado</span>`
             : st.key === 'done' ? `<span class="badge badge-success">Concluída</span>`
             : st.key === 'available' && st.mustRewatch ? `<span class="badge badge-danger">Reassistir</span>`
@@ -83,7 +94,7 @@ function renderClassroomList(course) {
             <div class="progress flex-1 ${excl ? 'gold' : ''}" style="min-width:160px"><span style="width:${prog.pct}%"></span></div>
             <span class="font-mono text-xs font-bold">${prog.done}/${prog.total} aulas</span>
         </div>
-        <div class="alert alert-info mb-4"><i data-lucide="calendar-days"></i><div class="flex-1">A Aula 1 abre no dia seguinte à inscrição. As demais abrem assim que você conclui o exercício da anterior. Faça cada exercício em até 48 horas. Hoje (simulado): <b class="font-mono">${todayStr()}</b>.</div><button class="btn btn-secondary btn-sm" onclick="advanceDay()"><i data-lucide="calendar-plus"></i> +1 dia</button></div>`}
+        <div class="alert alert-info mb-4"><i data-lucide="calendar-days"></i><div class="flex-1">${excl ? 'A Aula 1 abre no dia seguinte à inscrição, mas não antes do início da turma.' : 'A Aula 1 abre no dia seguinte à inscrição.'} As demais abrem assim que você conclui o exercício da anterior. Faça cada exercício em até 48 horas.${ate} Hoje (simulado): <b class="font-mono">${todayStr()}</b>.</div><button class="btn btn-secondary btn-sm" onclick="advanceDay()"><i data-lucide="calendar-plus"></i> +1 dia</button></div>`}
 
         <div class="label-mono mb-2">Aulas</div>
         <div class="space-y-2">${lessonsHTML}</div>
@@ -221,7 +232,7 @@ function quizSection(course, idx) {
         ${res ? `
             <div class="alert alert-info">
                 <i data-lucide="clipboard-check"></i>
-                <div class="flex-1">Tentativa ${res.attempt} de ${Regras.TENTATIVAS_POR_EXERCICIO}: você acertou <b>${res.correct} de ${res.total}</b> (${res.score}%). Sua melhor nota neste exercício é <b>${res.best}%</b> e é ela que entra na nota final do curso (mínimo de 60% no total). ${res.passed ? 'A próxima aula já está liberada.' : res.rewatch ? `<b>Você usou as ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas sem atingir 60%.</b> Assista à aula de novo para ganhar ${Regras.TENTATIVAS_POR_EXERCICIO} novas tentativas.` : 'Para concluir a aula e liberar a próxima, é preciso acertar pelo menos <b>60%</b> deste exercício.'}</div>
+                <div class="flex-1">Tentativa ${res.attempt} de ${Regras.TENTATIVAS_POR_EXERCICIO}: você acertou <b>${res.correct} de ${res.total}</b> (${res.score}%). Sua melhor nota neste exercício é <b>${res.best}%</b>${course.type === 'exclusivo' ? '. Neste curso, o exercício libera a aula seguinte; o resultado final é a nota da prova presencial.' : ' e é ela que entra na nota final do curso (mínimo de 60% no total).'} ${res.passed ? 'A próxima aula já está liberada.' : res.rewatch ? `<b>Você usou as ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas sem atingir 60%.</b> Assista à aula de novo para ganhar ${Regras.TENTATIVAS_POR_EXERCICIO} novas tentativas.` : 'Para concluir a aula e liberar a próxima, é preciso acertar pelo menos <b>60%</b> deste exercício.'}</div>
             </div>
             <div class="flex flex-wrap gap-2">
                 ${res.rewatch ? `<button type="button" class="btn btn-primary" id="btn-rewatch" onclick="rewatchLesson()"><i data-lucide="rotate-ccw"></i> Reassistir a aula</button>` : ''}
@@ -250,6 +261,9 @@ function markWatched() {
 
 // Fim do vídeo (de verdade ou simulado): conta como assistido (uma vez só, e não no modo consulta)
 function videoEnded() {
+    // vídeo visto até o fim: da próxima vez começa do início (sem o aviso "Você parou em...")
+    const key = currentVideoKey();
+    if (key) VIDEO_POS[key] = 0;
     const cr = STATE.classroom;
     if (cr && !cr.review && !cr.watched) markWatched();
 }
@@ -321,6 +335,7 @@ function videoResume(v) {
     const key = currentVideoKey();
     const pos = key ? Regras.posicaoParaRetomar(VIDEO_POS[key], v.duration) : 0;
     if (pos) v.currentTime = pos;
+    else hideResumeNote(); // posição guardada já estava no fim do vídeo: ele recomeça, e o aviso não vale
 }
 function videoProgress(v) {
     const key = currentVideoKey();
@@ -601,12 +616,18 @@ function examSection(course) {
     if (!schedule) {
         return header + `<div class="alert alert-warning"><i data-lucide="hourglass"></i><div>A Regional ainda não agendou a prova desta turma. Você recebe uma notificação quando a data for definida.</div></div>`;
     }
+    if (examHappened(schedule) && !readyByExam(matriculaAtiva(course.id), schedule)) {
+        return header + `<div class="alert alert-warning" id="exam-missed"><i data-lucide="calendar-x"></i><div>A prova da sua turma foi em <b>${esc(fmtExam(schedule))}</b>, antes de você concluir as aulas on-line. Abra um pedido em Meus Pedidos (Remarcar a prova presencial) para a Regional marcar uma nova data para você.</div></div>`;
+    }
+    if (examHappened(schedule)) {
+        return header + `<div class="alert alert-info" id="exam-held"><i data-lucide="hourglass"></i><div>A prova foi em <b>${esc(fmtExam(schedule))}</b>, ${esc(schedule.place)}. A Regional ainda não lançou a sua nota; você recebe uma notificação quando ela sair. Se você não pôde comparecer por motivo justificado, abra um pedido em Meus Pedidos.</div></div>`;
+    }
     return header + `
         <div class="panel panel-body" style="box-shadow:none">
-            <div class="label-mono mb-1">${provaRemarcada(matriculaAtiva(course.id)) ? 'Prova remarcada (falta justificada)' : 'Prova agendada'}</div>
+            <div class="label-mono mb-1">${provaRemarcada(matriculaAtiva(course.id)) ? 'Prova remarcada para você' : 'Prova agendada'}</div>
             <p class="text-lg font-bold">${esc(fmtExam(schedule))}</p>
             <p class="text-sm text-muted">${esc(schedule.place)}</p>
-            <p class="text-xs text-muted mt-2">Leve documento com foto: a presença é conferida no local. ${provaRemarcada(matriculaAtiva(course.id)) ? 'Esta é a sua nova data; uma nova falta reprova nesta turma.' : 'Se faltar por motivo justificado, procure a sua Regional: ela pode remarcar a sua prova uma vez.'}</p>
+            <p class="text-xs text-muted mt-2">Leve documento com foto: a presença é conferida no local. ${provaRemarcada(matriculaAtiva(course.id)) ? 'Esta é a sua nova data. A prova só é remarcada uma vez: faltar nesta data reprova na turma.' : 'Se não puder comparecer por motivo justificado, abra um pedido em Meus Pedidos (Remarcar a prova presencial): a Regional pode remarcar a sua prova uma vez.'}</p>
             ${calendarButtons(course)}
         </div>`;
 }

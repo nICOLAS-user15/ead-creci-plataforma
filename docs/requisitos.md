@@ -58,10 +58,10 @@
 | RN-01 | Disponibilidade | Indefinida | Por turmas com data de início e fim | D1 s2 | Confirmado |
 | RN-02 | Abrangência | Todo o Brasil ou Regional | Apenas Regional | D1 s2 | Confirmado (L-14) |
 | RN-03 | Período de inscrição | A qualquer tempo | Datas de início e fim por turma | D1 s2 | Confirmado |
-| RN-04 | Liberação das aulas | Aula 1 no dia seguinte à inscrição; demais após concluir a atividade da anterior | Conforme cronograma, condicionadas à conclusão da atividade anterior | D1 s2 | **Confirmado (gestor, 1ª reunião):** a próxima aula abre logo após o exercício da anterior, sem 24 h (L-01) |
+| RN-04 | Liberação das aulas | Aula 1 no dia seguinte à inscrição; demais após concluir a atividade da anterior | Conforme cronograma, condicionadas à conclusão da atividade anterior | D1 s2 | **Confirmado (gestor, 1ª reunião):** a próxima aula abre logo após o exercício da anterior, sem 24 h (L-01) **10/12/2026 (proposta do Nicolas, L-28):** no Exclusivo, as aulas não abrem antes do início da turma, e quem não conclui as aulas on-line até o fim da turma é reprovado nela. |
 | RN-05 | Tipo de atividade | Múltipla escolha | Múltipla escolha + eventualmente trabalho dissertativo em PDF | D1 s2 | Confirmado |
 | RN-06 | Prazo de cada atividade | 48 h após disponibilização | 48 h após disponibilização | D1 s2 | Confirmado. **Gestor:** após 48 h, lembrete. **Nicolas (decisão de projeto):** sem exercício 24 h após o lembrete, reassistir a aula (L-03) |
-| RN-07 | Prazo do curso | Total de dias a partir da inscrição | Conforme cronograma | D1 s2; D2 s5 | Confirmado |
+| RN-07 | Prazo do curso | Total de dias a partir da inscrição | Conforme cronograma | D1 s2; D2 s5 | Confirmado **10/12/2026 (proposta do Nicolas, L-30):** o prazo de cada aluno é o do dia da inscrição; mudar o prazo do curso vale para novas inscrições; aviso cinco dias antes do fim. |
 | RN-08 | Prova final presencial | Inexistente | Agendada pela Regional (pode estar no cronograma) | D1 s2 | Confirmado. O Administrador Regional agenda e lança as notas (L-06, D-03) |
 | RN-09 | Resultado Final (%) | Σ acertos de todos os exercícios ÷ Σ questões de todos os exercícios | Σ acertos da prova presencial ÷ Σ questões da prova presencial | D1 s2 | Confirmado. **Gestor:** nota em porcentagem, inclusive na prova presencial (L-05). Cada exercício tem 3 tentativas e vale a maior nota (L-21) |
 | RN-10 | Aprovação | ≥ 60 % no Resultado Final | ≥ 60 % no Resultado Final | D1 s2 | Confirmado |

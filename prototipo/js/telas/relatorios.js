@@ -21,16 +21,15 @@ const REPORT_RESULT = {
 
 function isoToBr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; }
 
-// Uma linha por matrícula, da mais recente para a mais antiga. A Regional é a do corretor (a do cadastro).
+// Uma linha por matrícula, da mais recente para a mais antiga. A Regional é a que o corretor tinha na inscrição
+// (m.regional): se ele mudar de Regional depois, o curso continua no relatório da Regional em que foi feito.
 function reportRows() {
     return MATRICULAS.filter(m => courseById(m.courseId)).map(m => ({
         matriculaId: m.id, courseId: m.courseId, turmaId: m.turmaId,
-        name: corretorNome(m.corretor), regional: corretorRegional(m.corretor),
+        name: corretorNome(m.corretor), regional: m.regional || corretorRegional(m.corretor),
         from: isoOfDay(m.enrolledDay), to: m.endDay != null ? isoOfDay(m.endDay) : '',
         result: situacaoMatricula(m),
         grade: m.exam && m.exam.score != null ? m.exam.score : null,
-        // avaliação do curso pelo aluno; sai sem o nome no quadro de avaliações
-        rating: m.rating ? m.rating.stars : null, ratingComment: m.rating ? m.rating.comment : '', ratingAt: m.rating ? m.rating.at : '',
     })).reverse().filter(reportRowAllowed);
 }
 
@@ -48,9 +47,10 @@ function courseOrigin(courseId) {
     return c && Permissoes.donoDoCurso(c) === Permissoes.NACIONAL ? 'nacional' : 'regional';
 }
 
-function reportFiltered() {
+// semNome = ignora a busca por nome do aluno (usado no quadro de avaliações, para a busca não revelar quem avaliou)
+function reportFiltered(semNome = false) {
     const f = STATE.report;
-    const q = normalize(f.q.trim());
+    const q = semNome ? '' : normalize(f.q.trim());
     return reportRows().filter(r =>
         (!f.courses.length || f.courses.includes(r.courseId)) &&
         (!(f.origins || []).length || f.origins.includes(courseOrigin(r.courseId))) &&
@@ -144,6 +144,7 @@ function liveReportHtml() {
             <div style="flex:2 1 260px">
                 <label class="field-label" for="rep-q">Busca por aluno</label>
                 <div class="input-icon"><i data-lucide="search"></i><input id="rep-q" class="input" type="search" placeholder="Nome do aluno" value="${esc(f.q)}" oninput="setReportText('q', this.value)"></div>
+                <p class="field-hint">A busca por nome não muda o quadro de avaliações: as avaliações são anônimas.</p>
             </div>
             <div>
                 <label class="field-label" for="rep-from">Inscrição de</label>
@@ -187,7 +188,7 @@ function updateReportTable() {
     $('#report-kpis').innerHTML = reportKpis(rows);
     tbody.innerHTML = rows.length ? rows.map(reportRowHtml).join('') : `<tr><td colspan="7">${emptyState('search-x', 'Nenhum resultado', 'Ajuste os filtros para ver mais inscrições.')}</td></tr>`;
     const ratings = $('#report-ratings');
-    if (ratings) ratings.innerHTML = ratingsPanelHtml(rows);
+    if (ratings) ratings.innerHTML = ratingsPanelHtml(ratingEntries(reportFiltered(true)));
     icons();
 }
 
@@ -238,6 +239,8 @@ function confirmSendReport(note = '') {
     const report = {
         id: newId('rel'), regional: STATE.regional, author: currentUser().name, sentAt: todayStr(),
         filters: reportFilterSummary(), note: String(note || '').trim(), rows: snapshot, summary: Regras.resumoRelatorio(snapshot), readAt: null,
+        // as avaliações vão separadas das linhas dos alunos e sem considerar a busca por nome, para continuarem anônimas
+        ratings: ratingEntries(reportFiltered(true)),
     };
     SENT_REPORTS.unshift(report);
     pushNotif('admin_master', { icon: 'bar-chart-3', title: `Relatório recebido da CRECI-${report.regional}`, msg: `${report.summary.total} inscrição(ões), enviado por ${report.author}.` });
@@ -289,7 +292,7 @@ function openSentReport(id) {
         ${r.note ? `<div class="alert alert-info mb-3"><i data-lucide="message-square"></i><div>${esc(r.note)}</div></div>` : ''}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">${reportKpis(r.rows)}</div>
         <div class="table-wrap"><table class="table">${REPORT_HEAD}<tbody id="sent-report-rows">${r.rows.map(reportRowHtml).join('')}</tbody></table></div>
-        ${ratingsPanelHtml(r.rows)}`,
+        ${ratingsPanelHtml(r.ratings || [], 'sent-ratings-panel')}`,
         footer: `<button class="btn btn-secondary mr-auto" onclick="exportReportCsv('${r.id}')"><i data-lucide="download"></i> Exportar CSV</button>
                  <button class="btn btn-primary" onclick="closeModal()">Fechar</button>`,
     });
@@ -299,12 +302,34 @@ function openSentReport(id) {
  * Avaliação dos cursos pelos alunos (ideia de outras plataformas, 03/12/2026): nota média, quantidade e comentários
  * de cada curso, com as inscrições que estão no relatório. Os comentários aparecem sem o nome de quem avaliou.
  */
-function ratingsPanelHtml(rows) {
-    const rated = (rows || []).filter(r => r.rating);
+/* Avaliações das matrículas que estão no relatório, SEM ligação com a linha do aluno: só curso, nota, comentário e data.
+   A ordem (curso, nota, comentário) não é a das linhas do relatório, para não dar para casar uma com a outra. */
+// Com menos alunos aprovados que isto num curso (dentro dos filtros), as avaliações dele não aparecem:
+// com um ou dois alunos na lista, daria para saber de quem é cada avaliação.
+const AVALIACOES_MIN_ALUNOS = 3;
+function ratingEntries(rows) {
+    const aprovados = {};
+    (rows || []).forEach(r => { if (r.result === 'aprovado') aprovados[r.courseId] = (aprovados[r.courseId] || 0) + 1; });
+    const ocultos = new Set();
+    return (rows || []).map(r => {
+        const m = matriculaById(r.matriculaId);
+        if (!m || !m.rating) return null;
+        const courseTitle = (courseById(r.courseId) || {}).title || '—';
+        if ((aprovados[r.courseId] || 0) < AVALIACOES_MIN_ALUNOS) {
+            if (ocultos.has(r.courseId)) return null;
+            ocultos.add(r.courseId);
+            return { courseId: r.courseId, courseTitle, oculto: true, rating: 0, ratingComment: '', ratingAt: '' };
+        }
+        return { courseId: r.courseId, courseTitle, rating: m.rating.stars, ratingComment: m.rating.comment || '', ratingAt: m.rating.at || '' };
+    }).filter(Boolean).sort((a, b) => a.courseTitle.localeCompare(b.courseTitle) || b.rating - a.rating || a.ratingComment.localeCompare(b.ratingComment));
+}
+
+function ratingsPanelHtml(entries, id = 'ratings-panel') {
+    const ocultos = (entries || []).filter(r => r.oculto);
+    const rated = (entries || []).filter(r => !r.oculto);
     const byCourse = new Map();
     rated.forEach(r => {
-        const title = r.courseTitle ?? (courseById(r.courseId) || {}).title ?? '—';
-        if (!byCourse.has(r.courseId)) byCourse.set(r.courseId, { title, rows: [] });
+        if (!byCourse.has(r.courseId)) byCourse.set(r.courseId, { title: r.courseTitle, rows: [] });
         byCourse.get(r.courseId).rows.push(r);
     });
     const courses = [...byCourse.values()].map(c => ({ ...c, resumo: Regras.resumoAvaliacoes(c.rows.map(r => r.rating)) }))
@@ -312,7 +337,7 @@ function ratingsPanelHtml(rows) {
     const geral = Regras.resumoAvaliacoes(rated.map(r => r.rating));
     return `
     <div class="section-title">Avaliação dos cursos pelos alunos</div>
-    <div class="panel" id="ratings-panel">
+    <div class="panel" id="${id}">
         <div class="panel-head">
             <span class="panel-head-icon"><i data-lucide="star"></i></span>
             <div><div class="panel-title">${geral.total ? `Nota média ${fmtMedia(geral.media)} de 5` : 'Nenhuma avaliação'}</div><div class="panel-sub">${geral.total} avaliação(ões) nas inscrições deste relatório · os comentários aparecem sem o nome do aluno</div></div>
@@ -330,14 +355,25 @@ function ratingsPanelHtml(rows) {
                     <td>${comments.length ? `<details><summary class="cursor-pointer text-sm">${comments.length} comentário(s)</summary><ul class="text-sm mt-2 space-y-2">${comments.map(r => `<li><span class="stars-text">${starsText(r.rating)}</span> <span class="text-xs text-muted font-mono">${esc(r.ratingAt)}</span><br>${esc(r.ratingComment)}</li>`).join('')}</ul></details>` : '<span class="text-xs text-muted">—</span>'}</td>
                 </tr>`;
             }).join('')}</tbody>
-        </table></div>` : emptyState('star', 'Sem avaliações', 'Os alunos avaliam o curso depois de aprovados.')}
+        </table></div>` : ocultos.length ? '' : emptyState('star', 'Sem avaliações', 'Os alunos avaliam o curso depois de aprovados.')}
+        ${ocultos.length ? `<p class="text-xs text-muted px-4 py-3" data-ratings-hidden>Avaliações não mostradas, para preservar o anonimato (menos de ${AVALIACOES_MIN_ALUNOS} alunos aprovados neste relatório): ${ocultos.map(o => esc(o.courseTitle)).join('; ')}.</p>` : ''}
     </div>`;
 }
 
-function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
+// Célula de CSV. Texto que começa com = + - ou @ ganha um apóstrofo na frente: sem isso, o Excel trataria
+// o texto como fórmula (um nome de curso ou de aluno digitado com má intenção poderia executar comandos).
+function csvCell(v) {
+    let t = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+    return `"${t.replace(/"/g, '""')}"`;
+}
 // Exporta o relatório ao vivo (com os filtros) ou um relatório enviado (pelo id)
 function exportReportCsv(sentId) {
     const sent = sentId ? SENT_REPORTS.find(r => r.id === sentId) : null;
+    // mesma permissão de quem vê o relatório na tela
+    if (sentId ? !(sent && (can('relatorio.receber') || canOn('relatorio.enviar', sent.regional))) : !can('relatorio.gerar')) {
+        return showToast('Você não tem permissão para exportar este relatório.', 'error');
+    }
     const rows = sent ? sent.rows : reportFiltered();
     const lines = [['Curso', 'Edição', 'Inscrito', 'Regional', 'Data inscrição', 'Data término', 'Nota da prova (%)', 'Resultado'].map(csvCell).join(';')]
         .concat(rows.map(r => {

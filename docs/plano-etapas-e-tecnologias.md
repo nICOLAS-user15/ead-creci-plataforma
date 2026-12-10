@@ -21,7 +21,7 @@ Entregas pequenas e visíveis, porque o projeto tem prioridade secundária. Cada
 | 6.1 | Login por link + perfis + catálogo |
 | 6.2 | Inscrição, aulas, exercícios, resultado e aprovação |
 | 6.3 | Exclusivos: turmas por Regional, prova presencial, envio de PDF e fila de revisão |
-| 6.4 | Certificados, validação pública, importação XLSX |
+| 6.4 | Certificados com validação por código (página pública só se o gestor decidir; hoje a conferência fica em Meus Certificados, D-05), importação XLSX |
 | 6.5 | Relatórios e estatísticas; migração do Moodle (se aprovada, L-15) |
 
 ## 2. Tecnologias do protótipo (já em uso)
@@ -48,8 +48,8 @@ Todas as dependências ficam em `prototipo/vendor/`, então o protótipo **funci
 | Banco | PostgreSQL | Dados relacionais: curso, turma, inscrição, nota; consultas de relatório | MySQL |
 | Autenticação | Link mágico com token de uso único e expiração de 20 min; sessão por cookie seguro | Atende RF-01/RN-16 sem guardar senha | — |
 | E-mail | Serviço transacional (SMTP do CRECI ou provedor) | Entrega do link; precisa monitorar caixa de spam (D2 s3) | — |
-| Arquivos | Armazenamento de objetos com acesso privado (PDFs do PTAM) | Controle de acesso por Regional e revisor | Disco do servidor |
-| Vídeo | A definir (L-16) | Decisão do gestor afeta custo e banda | — |
+| Arquivos | Armazenamento de objetos com acesso privado (PDFs do PTAM) | Controle de acesso por Regional e por perfil (não há perfil Revisor, L-02) | Disco do servidor |
+| Vídeo | Dentro da própria plataforma (L-16, respondida em 01/12/2026): armazenamento de objetos com entrega por CDN e vídeo em mais de uma qualidade | Vídeo pesa no custo e na banda; 70 % do acesso é por celular | Serviço de vídeo contratado, se o volume crescer |
 | Certificados | Geração de PDF no servidor, com código único para validação | RF-18, RF-19 | — |
 | Hospedagem | Nuvem com região no Brasil | LGPD (RNF-05); latência nacional | Servidor próprio do CRECI |
 | Qualidade | Testes automatizados nas regras RN-04 a RN-13 | São o coração do sistema e hoje estão ambíguas | — |

@@ -45,9 +45,11 @@
        - Aula 1: dia seguinte à inscrição.
        - Demais: assim que o aluno conclui o exercício da anterior (L-01).
        `aulas` = [{ concluidaDia: number|null }, ...]  (dia simulado em que concluiu)
+       `inicioTurmaDia` (só Exclusivo, L-28): as aulas não abrem antes do início da turma, mesmo para quem
+       se inscreveu antes. Quem entra com a turma já começada segue a regra normal (dia seguinte à inscrição).
        Retorna Infinity enquanto a anterior não foi concluída. */
-    function diaLiberacaoAula(idx, inscricaoDia, aulas) {
-        const primeira = inscricaoDia + ATRASO_PRIMEIRA_AULA_DIAS;
+    function diaLiberacaoAula(idx, inscricaoDia, aulas, inicioTurmaDia = null) {
+        const primeira = Math.max(inscricaoDia + ATRASO_PRIMEIRA_AULA_DIAS, inicioTurmaDia == null ? -Infinity : inicioTurmaDia);
         if (idx === 0) return primeira;
         const anterior = aulas[idx - 1];
         if (!anterior || anterior.concluidaDia === null || anterior.concluidaDia === undefined) return Infinity;
@@ -89,6 +91,13 @@
         return inscricaoDia + prazoDias;
     }
 
+    /* RN-07: o aluno é avisado quando faltam poucos dias para o prazo do curso Padrão acabar.
+       Devolve true só no dia do aviso (uma vez), e só se o curso durar mais do que o próprio aviso. */
+    const AVISO_PRAZO_DIAS = 5;
+    function diaDeAvisarPrazo(diaAtual, inscricaoDia, prazoDias) {
+        return Number(prazoDias) > AVISO_PRAZO_DIAS && diaAtual === diaLimiteCurso(inscricaoDia, prazoDias) - AVISO_PRAZO_DIAS;
+    }
+
     /* RN-09 a RN-13 para curso PADRÃO.
        Entrada: { acertos, totalQuestoes, aulasConcluidas, totalAulas,
                   diaAtual, inscricaoDia, prazoDias, podeMelhorar }
@@ -120,7 +129,8 @@
         if (nota === null || nota === undefined) return { status: 'andamento', pct: null, motivo: null };
         return {
             status: aprovadoExclusivo(nota) ? 'aprovado' : 'reprovado',
-            pct: Math.round(Number(nota)),
+            // sem arredondar: a nota é um número inteiro (notaValida). 59,5 arredondado viraria "reprovado com 60%".
+            pct: Number(nota),
             motivo: 'prova-presencial',
         };
     }
@@ -152,8 +162,12 @@
         if (!String(c.titulo || '').trim()) erros.push({ aba: 'estrutura', campo: 'titulo', mensagem: 'Informe o nome do curso.' });
         if (!aulasValidas.length) erros.push({ aba: 'estrutura', campo: 'aulas', mensagem: 'Inclua ao menos uma aula com título.' });
         if ((c.aulas || []).length !== aulasValidas.length && aulasValidas.length) erros.push({ aba: 'estrutura', campo: 'aulas', mensagem: 'Há aula sem título. Preencha ou remova.' });
+        // Carga horária: só confere se foi informada (vai impressa no certificado)
+        if (c.cargaHoraria !== undefined && !(Number.isInteger(Number(c.cargaHoraria)) && Number(c.cargaHoraria) >= 1)) {
+            erros.push({ aba: 'estrutura', campo: 'cargaHoraria', mensagem: 'Informe a carga horária em horas inteiras (1 ou mais).' });
+        }
         if (c.tipo === 'padrao') {
-            if (!(Number(c.prazoDias) >= 1)) erros.push({ aba: 'inscricao', campo: 'prazoDias', mensagem: 'O prazo de participação deve ter ao menos 1 dia.' });
+            if (!(Number.isInteger(Number(c.prazoDias)) && Number(c.prazoDias) >= 1)) erros.push({ aba: 'inscricao', campo: 'prazoDias', mensagem: 'O prazo de participação deve ter ao menos 1 dia.' });
         } else {
             // Exclusivo acontece em turmas; cada uma tem suas datas e vagas (L-24)
             const turmas = c.turmas || [];
@@ -165,7 +179,8 @@
                 else if (t.inscricaoAte < t.inscricaoDe) erro('datas', 'O fim das inscrições não pode ser antes do início.');
                 else if (t.turmaAte < t.turmaDe) erro('datas', 'O fim da turma não pode ser antes do início.');
                 else if (t.turmaDe < t.inscricaoDe) erro('datas', 'A turma não pode começar antes de abrir as inscrições.');
-                if (!(Number(t.vagas) >= 1)) erro('vagas', 'Informe ao menos 1 vaga.');
+                else if (t.inscricaoAte > t.turmaAte) erro('datas', 'As inscrições não podem terminar depois do fim da turma.');
+                if (!(Number.isInteger(Number(t.vagas)) && Number(t.vagas) >= 1)) erro('vagas', 'Informe ao menos 1 vaga (número inteiro).');
                 else if (Number(t.vagas) < Number(t.inscritos || 0)) erro('vagas', `As vagas não podem ficar abaixo dos ${t.inscritos} inscritos.`);
             });
         }
@@ -224,6 +239,36 @@
         return Number(matriculas) > 0 ? { ok: false, motivo: 'tem-alunos' } : { ok: true, motivo: null };
     }
 
+    /* Proteção dos dados na edição: o que uma mudança não pode fazer em curso que já tem alunos.
+       Vale para a edição direta e para o aceite de um pedido do Master: o pedido guarda o curso como estava
+       no dia em que foi feito, e alunos podem ter entrado depois.
+       atual / novo = { aulas: [{ id, titulo, perguntas }], turmas: [{ id, nome, vagas, inscritos }] }
+       (em `atual`, `inscritos` é a quantidade de hoje). Devolve a lista de problemas (vazia = pode gravar).
+       `semAulaNova` = curso Exclusivo com alunos em andamento: uma aula a mais mudaria o que eles precisam
+       concluir para fazer a prova (quem já estava habilitado deixaria de estar). */
+    function conflitosEdicaoCurso(atual, novo, temAlunos, semAulaNova = false) {
+        const erros = [];
+        const novasTurmas = (novo && novo.turmas) || [], novasAulas = (novo && novo.aulas) || [];
+        ((atual && atual.turmas) || []).forEach(t => {
+            const inscritos = Number(t.inscritos) || 0;
+            if (!inscritos) return;
+            const n = novasTurmas.find(x => x.id === t.id);
+            if (!n) erros.push(`A turma "${t.nome}" tem ${inscritos} inscrito(s) e não pode ser apagada.`);
+            else if (Number(n.vagas) < inscritos) erros.push(`A turma "${t.nome}" tem ${inscritos} inscrito(s): as vagas não podem ficar abaixo disso.`);
+        });
+        if (temAlunos) {
+            ((atual && atual.aulas) || []).forEach(a => {
+                const n = novasAulas.find(x => x.id === a.id);
+                if (!n) erros.push(`A aula "${a.titulo}" já foi feita por alunos e não pode ser apagada.`);
+                else if (Number(n.perguntas) !== Number(a.perguntas)) erros.push(`A aula "${a.titulo}" já foi feita por alunos: a quantidade de perguntas não muda.`);
+            });
+        }
+        if (semAulaNova && novasAulas.some(n => !((atual && atual.aulas) || []).some(a => a.id === n.id))) {
+            erros.push('Há alunos em andamento neste curso. Uma aula nova mudaria o que eles precisam concluir para fazer a prova: acrescente a aula quando as turmas atuais terminarem.');
+        }
+        return erros;
+    }
+
     /* D-02: o Master altera curso de Regional por pedido, que só vale com o aceite do Regional.
        Um curso só pode ter um pedido pendente de cada vez (seção 6 do documento de perfis).
        Pedido de criação (cursoId vazio) não tem curso ainda, então não esbarra nessa regra. */
@@ -249,10 +294,24 @@
         return totalAulasOnline > 0 && aulasOnlineConcluidas >= totalAulasOnline;
     }
 
-    /* Nota da prova presencial (L-05): porcentagem de 0 a 100. */
+    /* Nota da prova presencial (L-05): porcentagem de 0 a 100, em número inteiro (sem casas decimais). */
     function notaValida(nota) {
         const n = Number(nota);
-        return String(nota ?? '').trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 100;
+        return String(nota ?? '').trim() !== '' && Number.isInteger(n) && n >= 0 && n <= 100;
+    }
+
+    /* A nota e a falta só podem ser registradas a partir do dia da prova (datas AAAA-MM-DD). */
+    function provaJaAconteceu(dataProva, hoje) {
+        return !!dataProva && !!hoje && hoje >= dataProva;
+    }
+
+    /* L-28 (proposta, a validar com o gestor): fim da turma do curso Exclusivo.
+       Passado o último dia da turma, quem não concluiu as aulas on-line é reprovado na turma e pode entrar em outra.
+       Quem concluiu as aulas continua na turma, esperando a prova, a nota ou a análise do trabalho.
+       Devolve true quando a matrícula deve ser encerrada. */
+    function reprovaNoFimDaTurma({ turmaAte, hoje, aulasOnlineConcluidas, totalAulasOnline }) {
+        if (!turmaAte || !hoje || hoje <= turmaAte) return false;
+        return !habilitadoParaProva(aulasOnlineConcluidas, totalAulasOnline);
     }
 
     /* Correção de nota (D-03, RNF-06): o Regional pode corrigir, e a correção fica registrada.
@@ -266,17 +325,31 @@
     /* L-25: falta na prova presencial. A presença é conferida no local pela Regional, que registra o resultado:
        - falta sem justificativa ('reprovar'): o aluno é reprovado na turma e pode se inscrever em outra;
        - falta justificada ('remarcar'): a Regional marca nova data só para esse aluno, uma única vez.
+         Vale também antes da prova, para quem avisa com justificativa que não poderá comparecer.
        f = { opcao, justificativa, data, hora, local, remarcacoes (quantas já teve), dataProva, hoje } (datas AAAA-MM-DD) */
     const REMARCACOES_POR_FALTA = 1;
     function podeRemarcarProvaPorFalta(remarcacoes) { return (Number(remarcacoes) || 0) < REMARCACOES_POR_FALTA; }
     function validarAusencia(f, turmaDe) {
         if (f.opcao !== 'reprovar' && f.opcao !== 'remarcar') return ['Escolha o que fazer com a falta.'];
-        if (f.dataProva && f.hoje && f.hoje < f.dataProva) return ['A prova deste aluno ainda não aconteceu. A ausência só pode ser registrada a partir do dia da prova.'];
-        if (f.opcao === 'reprovar') return [];
+        // A falta só existe depois da prova. Remarcar pode ser antes: é o caso de quem avisa, com justificativa, que não poderá ir.
+        if (f.opcao === 'reprovar') {
+            return f.dataProva && f.hoje && !provaJaAconteceu(f.dataProva, f.hoje)
+                ? ['A prova deste aluno ainda não aconteceu. A ausência só pode ser registrada a partir do dia da prova.'] : [];
+        }
         if (!podeRemarcarProvaPorFalta(f.remarcacoes)) return ['Este aluno já teve a prova remarcada por falta. Uma nova falta reprova na turma.'];
         const erros = [];
         if (!String(f.justificativa || '').trim()) erros.push('Informe a justificativa da falta.');
+        // a nova data é uma prova que ainda vai acontecer
+        if (f.data && f.hoje && f.data < f.hoje) erros.push('A nova data da prova não pode estar no passado.');
+        // quem ainda não concluiu as aulas on-line precisa fazer a prova dentro da turma (depois do fim dela, seria reprovado: L-28)
+        if (f.data && f.limite && f.data > f.limite) erros.push('Este aluno ainda não concluiu as aulas on-line: a nova data precisa ficar dentro do período da turma.');
         return erros.concat(validarAgendamentoProva({ data: f.data, hora: f.hora, local: f.local }, turmaDe));
+    }
+
+    /* O aluno podia fazer a prova? Só quem concluiu as aulas on-line ATÉ o dia da prova.
+       Quem conclui depois não fez aquela prova: não recebe nota nem falta dela, e precisa de uma nova data. */
+    function podiaFazerProva(diaUltimaAula, diaProva) {
+        return diaUltimaAula != null && diaProva != null && diaUltimaAula <= diaProva;
     }
 
     /* Situação de uma matrícula, igual em todas as telas (Prova presencial, relatórios).
@@ -484,11 +557,14 @@
         return { inicio: fmt(inicio), fim: fmt(fim), inicioIso: iso(inicio), fimIso: iso(fim) };
     }
     function textoIcs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
-    function gerarIcs(ev) {
+    function gerarIcs(ev, agora = new Date()) {
         const t = inicioFimEvento(ev);
+        // DTSTAMP é o momento em que o arquivo foi gerado, em UTC (RFC 5545), e não o horário da prova
+        const dois = n => String(n).padStart(2, '0');
+        const carimbo = `${agora.getUTCFullYear()}${dois(agora.getUTCMonth() + 1)}${dois(agora.getUTCDate())}T${dois(agora.getUTCHours())}${dois(agora.getUTCMinutes())}${dois(agora.getUTCSeconds())}Z`;
         return [
             'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EAD CRECI//Prova presencial//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-            'BEGIN:VEVENT', `UID:${textoIcs(ev.uid || `${t.inicio}@ead.creci`)}`, `DTSTAMP:${t.inicio}Z`,
+            'BEGIN:VEVENT', `UID:${textoIcs(ev.uid || `${t.inicio}@ead.creci`)}`, `DTSTAMP:${carimbo}`,
             `DTSTART:${t.inicio}`, `DTEND:${t.fim}`, `SUMMARY:${textoIcs(ev.titulo)}`, `LOCATION:${textoIcs(ev.local)}`, `DESCRIPTION:${textoIcs(ev.descricao)}`,
             'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Lembrete da prova presencial', 'TRIGGER:-P1D', 'END:VALARM',
             'END:VEVENT', 'END:VCALENDAR', '',
@@ -525,12 +601,12 @@
         APROVACAO_MINIMA_PCT, QUESTOES_POR_EXERCICIO, TENTATIVAS_POR_EXERCICIO,
         PRAZO_ATIVIDADE_HORAS, PRAZO_APOS_LEMBRETE_HORAS, ATRASO_PRIMEIRA_AULA_DIAS,
         percentual, aprovadoPadrao, aprovadoExclusivo,
-        diaLiberacaoAula, diaLimiteCurso,
+        diaLiberacaoAula, diaLimiteCurso, AVISO_PRAZO_DIAS, diaDeAvisarPrazo,
         melhorTentativa, tentativasRestantes, situacaoExercicio, situacaoPrazoAtividade,
         avaliarPadrao, avaliarExclusivo, podeInscrever, turmasParaInscricao, podeExcluirCurso,
-        podeCriarPedido, validarRespostaPedido,
+        podeCriarPedido, validarRespostaPedido, conflitosEdicaoCurso,
         destinoSolicitacao, validarSolicitacao, validarRespostaSolicitacao,
-        validarAgendamentoProva, habilitadoParaProva, notaValida, podeCorrigirNota,
+        validarAgendamentoProva, habilitadoParaProva, notaValida, podeCorrigirNota, provaJaAconteceu, podiaFazerProva, reprovaNoFimDaTurma,
         REMARCACOES_POR_FALTA, podeRemarcarProvaPorFalta, validarAusencia,
         resumoRelatorio, validarEnvioRelatorio,
         validarQuestoes, MIN_ALTERNATIVAS, MAX_ALTERNATIVAS, situacaoMatricula,

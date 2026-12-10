@@ -3,6 +3,19 @@
  */
 'use strict';
 
+// Põe em USERS os dados de quem entrou. Telefone, nascimento e foto são da conta (cada pessoa tem os seus).
+function carregarUsuario(profile, c) {
+    Object.assign(USERS[profile], {
+        name: c.name, emailLocal: c.email, creci: c.creci || `Matrícula ${c.matricula}`,
+        phone: c.phone || '', birth: c.birth || '', photo: c.photo || null,
+    });
+}
+// A conta (no cadastro de corretores ou na lista de administradores) de quem está usando a plataforma
+function contaAtual() {
+    const lista = STATE.profile === 'corretor' ? CORRETORES_ATIVOS : ADMINISTRADORES;
+    return lista.find(c => c.email === STATE.emailLocal) || null;
+}
+
 function renderLoginOptions() {
     renderRegionalCards(REGIONAIS);
     const count = $('#regional-count');
@@ -110,8 +123,7 @@ function submitEmail(event) {
     // D-06: o e-mail precisa estar cadastrado para o perfil e a Regional escolhidos
     const access = Permissoes.conferirAcesso({ perfil: STATE.profile, regional: STATE.regional, email: value }, CORRETORES_ATIVOS, ADMINISTRADORES);
     if (!access.ok) return setEmailError(access.motivo);
-    const c = access.conta;
-    Object.assign(USERS[STATE.profile], { name: c.name, emailLocal: c.email, creci: c.creci || `Matrícula ${c.matricula}` });
+    carregarUsuario(STATE.profile, access.conta);
 
     setEmailError('');
     STATE.emailLocal = value;
@@ -170,8 +182,7 @@ function restoreSession() {
     if (!s || !PROFILES[s.profile]) return false;
     const access = Permissoes.conferirAcesso({ perfil: s.profile, regional: s.regional, email: s.emailLocal }, CORRETORES_ATIVOS, ADMINISTRADORES);
     if (!access.ok) return false;
-    const c = access.conta;
-    Object.assign(USERS[s.profile], { name: c.name, emailLocal: c.email, creci: c.creci || `Matrícula ${c.matricula}` });
+    carregarUsuario(s.profile, access.conta);
     Object.assign(STATE, { regional: s.regional, profile: s.profile, emailLocal: s.emailLocal, loggedIn: true });
     STATE.courseDraft = COURSE_DRAFT_EMPTY();
     $("#app-login").hidden = true;
