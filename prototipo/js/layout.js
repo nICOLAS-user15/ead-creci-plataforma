@@ -69,8 +69,16 @@ function closeDropdowns() { $$('.dropdown.open').forEach(d => d.classList.remove
 function pushNotif(profile, notif) {
     if (profile === 'corretor' && !notif.to) return;
     NOTIFS[profile] = NOTIFS[profile] || [];
-    NOTIFS[profile].unshift({ id: newId('notif'), time: 'Agora', read: false, ...notif });
+    NOTIFS[profile].unshift({ id: newId('notif'), day: SIM.day, read: false, ...notif });
     if (profile === STATE.profile) renderNotifs();
+}
+
+// Quando o aviso foi criado, em relação ao dia simulado: "Hoje", "Ontem" ou a data
+function notifWhen(n) {
+    if (n.day == null) return n.time || '';
+    if (n.day === SIM.day) return 'Hoje';
+    if (n.day === SIM.day - 1) return 'Ontem';
+    return fmtDay(n.day);
 }
 
 // Notificação com Regional só aparece para o usuário daquela Regional; com destinatário, só para aquela pessoa
@@ -91,7 +99,7 @@ function renderNotifs() {
             <div class="min-w-0">
                 <div class="font-semibold">${esc(n.title)}</div>
                 <div class="text-muted" style="font-size:.76rem">${esc(n.msg)}</div>
-                <div class="label-mono" style="margin-top:.3rem;font-size:.58rem">${esc(n.time)}</div>
+                <div class="label-mono" style="margin-top:.3rem;font-size:.58rem">${esc(notifWhen(n))}</div>
             </div>
         </div>`).join('') : `<div class="empty"><i data-lucide="bell-off"></i><p>Nenhuma notificação.</p></div>`;
     icons();

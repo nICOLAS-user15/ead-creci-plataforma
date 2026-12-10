@@ -98,6 +98,8 @@ function openPtamReview(id) {
     const course = courseById(p.courseId);
     const st = PTAM_STATUS[p.status];
     const final = p.status === 'completed' || p.status === 'rejected';
+    // "Reapresentar": a vez é do corretor. Enquanto ele não envia o trabalho corrigido, não há o que avaliar.
+    const waiting = p.status === 'resubmit';
     const reabrir = podeReabrirPtam(p);
     openModal({
         title: 'Avaliar trabalho do curso',
@@ -124,7 +126,8 @@ function openPtamReview(id) {
                 <div class="label-mono mb-1">Histórico</div>
                 <div class="text-xs mb-3">${ptamHistoryHtml(p)}</div>
                 <label class="field-label" for="ptam-note">Comentário para o corretor</label>
-                <textarea id="ptam-note" class="textarea" placeholder="Obrigatório para Reapresentar ou Rejeitar" ${final ? 'readonly' : ''}>${esc(p.note)}</textarea>
+                <textarea id="ptam-note" class="textarea" placeholder="Obrigatório para Reapresentar ou Rejeitar" ${final || waiting ? 'readonly' : ''}>${esc(p.note)}</textarea>
+                ${waiting ? '<p class="field-hint" id="ptam-waiting">Aguardando o corretor enviar o trabalho corrigido. Quando ele enviar, a atividade volta para "Em análise".</p>' : ''}
                 <p class="field-error" id="ptam-note-error" hidden>Escreva o motivo para o corretor.</p>
                 <div class="text-xs text-muted mt-3 space-y-1">
                     <p><b>Concluído:</b> aprovado; o corretor pode receber o certificado.</p>
@@ -133,7 +136,7 @@ function openPtamReview(id) {
                 </div>
             </div>
         </div>`,
-        footer: final ? `
+        footer: waiting ? `<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>` : final ? `
             <button class="btn btn-secondary" onclick="closeModal()">Fechar</button>
             ${reabrir.ok ? `<button class="btn btn-ghost" onclick="setPtamStatus('${p.id}', 'analyzing')"><i data-lucide="undo-2"></i> Reabrir análise</button>` : `<span class="text-xs text-muted mr-auto">${esc(reabrir.motivo)}</span>`}` : `
             <button class="btn btn-ghost mr-auto" onclick="closeModal()">Cancelar</button>
@@ -154,7 +157,7 @@ function podeReabrirPtam(p) {
         && MATRICULAS.some(o => o !== m && o.corretor === m.corretor && o.courseId === m.courseId && o.status !== 'reprovado')) {
         return { ok: false, motivo: 'O corretor já está em outra turma deste curso; a análise não pode ser reaberta.' };
     }
-    if (m.status === 'reprovado' && m.motivo !== 'ptam-rejeitado') return { ok: false, motivo: 'A matrícula deste trabalho já foi encerrada pela prova presencial.' };
+    if (m.status === 'reprovado' && m.motivo !== 'ptam-rejeitado') return { ok: false, motivo: 'A matrícula deste trabalho já foi encerrada (reprovação na prova, falta ou fim da turma).' };
     return { ok: true, motivo: null };
 }
 
@@ -171,7 +174,15 @@ function setPtamStatus(id, status) {
         return;
     }
     if (!canOn('ptam.analisar', p.regional)) return showToast('Você não tem permissão para analisar esta atividade.', 'error');
+    // Só se decide o que está em análise. Trabalho devolvido espera o reenvio; trabalho já decidido só pode ser reaberto.
+    if (p.status === 'resubmit') return showToast('Este trabalho foi devolvido ao corretor. Aguarde o envio do trabalho corrigido para avaliar de novo.', 'warning');
+    if ((p.status === 'completed' || p.status === 'rejected') && status !== 'analyzing') return showToast('Esta atividade já foi decidida. Para mudar a decisão, reabra a análise.', 'warning');
+    if (p.status === 'analyzing' && status === 'analyzing') return;
     const m = matriculaById(p.matriculaId);
+    // matrícula encerrada por outro motivo (prova, falta, fim da turma): não há mais o que decidir sobre o trabalho
+    if (status !== 'analyzing' && m && m.status === 'reprovado' && m.motivo !== 'ptam-rejeitado') {
+        return showToast('A matrícula deste trabalho já foi encerrada (reprovação na prova, falta ou fim da turma). O trabalho não precisa mais de análise.', 'warning');
+    }
     if (status === 'analyzing') {
         const r = podeReabrirPtam(p);
         if (!r.ok) return showToast(r.motivo, 'warning');
@@ -179,7 +190,8 @@ function setPtamStatus(id, status) {
         if (m && m.status === 'reprovado' && m.motivo === 'ptam-rejeitado') reopenMatricula(m);
     }
     p.status = status;
-    p.note = status === 'analyzing' ? p.note : note;
+    // ao reabrir, o comentário da decisão anterior sai do campo (continua no histórico): não vai junto com a nova decisão
+    p.note = status === 'analyzing' ? '' : note;
     // a análise fica registrada: quem, quando e o que decidiu (RNF-06)
     p.history.push({ at: todayStr(), by: currentUser().name, text: status === 'analyzing' ? 'Reabriu a análise' : `${PTAM_STATUS[status].label}${note ? `: ${note}` : ''}` });
     closeModal();

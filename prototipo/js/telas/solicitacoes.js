@@ -72,7 +72,7 @@ function solicCard(s, admin) {
             ${solicAnswerHtml(s)}
             ${answer && s.tipo === 'regional' ? `<p class="text-xs text-muted mt-3">Ao atender, o cadastro do corretor passa para a CRECI-${esc(s.novaRegional)}. Os cursos em andamento continuam, e no próximo acesso ele escolhe a nova Regional.</p>` : ''}
             ${answer && s.tipo === 'email' ? `<p class="text-xs text-muted mt-3">No protótipo, o pedido fica só registrado. No sistema real, a troca é feita no cadastro oficial de corretores.</p>` : ''}
-            ${answer && (s.tipo === 'nota' || s.tipo === 'remarcar') ? `<p class="text-xs text-muted mt-3">A nota e a data da prova são alteradas na tela Prova presencial. Faça a alteração lá e depois responda aqui.</p>` : ''}
+            ${answer && (s.tipo === 'nota' || s.tipo === 'remarcar') ? `<p class="text-xs text-muted mt-3">${s.tipo === 'nota' ? 'A nota é corrigida na tela Prova presencial (botão Corrigir, na linha do aluno).' : 'A prova é remarcada na tela Prova presencial (botão Remarcar, na linha do aluno). Vale uma vez por aluno e exige justificativa.'} Faça a alteração lá e depois responda aqui.</p>` : ''}
         </div>
         ${answer ? `
         <div class="flex flex-wrap justify-end gap-2 p-4 border-t border-line">

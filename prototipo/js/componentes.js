@@ -33,7 +33,7 @@ function emptyState(icon, title, text, action = '') {
 function simDayControl() {
     return `
     <div class="flex items-center gap-2 panel" style="padding:.35rem .4rem .35rem .75rem">
-        <span class="label-mono" title="Data usada pela simulação de liberação diária">Hoje (simulado)</span>
+        <span class="label-mono" title="Data usada pela simulação dos prazos e das liberações de aula">Hoje (simulado)</span>
         <span class="font-mono text-sm font-bold">${todayStr()}</span>
         <button class="btn btn-secondary btn-sm" onclick="advanceDay()" title="Simula a passagem de um dia"><i data-lucide="calendar-plus"></i> +1 dia</button>
     </div>`;

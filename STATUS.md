@@ -58,19 +58,20 @@ _Atualizado em 08/12/2026_
 - [x] Curso exclusivo com aulas de verdade: "Avaliação Imobiliária e PTAM" (SP, RJ e MG) ganhou vídeo narrado, legendas, PDF de apoio e perguntas próprias nas 3 aulas on-line; são 37 aulas com vídeo no total, 08/12/2026
 - [x] Exercício com mínimo de 60% para abrir a próxima aula; 3 tentativas abaixo disso, o aluno reassiste a aula e ganha 3 novas tentativas (L-26, proposta do Nicolas, a validar com o gestor), 08/12/2026
 - [x] Pedidos dos corretores: "Meus Pedidos" no menu do corretor; mudança de Regional e correção de e-mail vão para o Master; revisão de nota, remarcação de prova e outros assuntos vão para a Regional; resposta na aba "De corretores" da tela Pedidos (L-27, proposta do Nicolas, a validar com o gestor), 08/12/2026
-- [x] Testes: 50 de regras e permissões + 267 verificações de navegador (317), rodando no GitHub a cada push
+- [x] Revisão geral do protótipo (10/12/2026): correção de erros na prova presencial, na edição de cursos e nos pedidos do Master; regras novas de início e fim de turma, de data da prova e de prazo do curso (L-28 a L-30, L-35 e L-36, propostas do Nicolas, a validar com o gestor); dados de exemplo com datas contadas a partir de hoje e nomes fictícios neutros; perfil por conta; avaliações realmente anônimas
+- [x] Testes: 59 de regras e permissões + 310 verificações de navegador (369), rodando no GitHub a cada push
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
 
 - **Fase:** 4 (Validação) com o gestor, em paralelo à evolução do protótipo (v2.0)
-- **Bloqueios:** nenhum nas regras centrais; as 7 perguntas P1 foram respondidas
-- **Riscos:** reassistir a aula (L-03), cadastro de corretores ativos (L-08 b), a estrutura dos perfis (D-01 a D-08), as regras de 02/12 (seção 10 do documento de perfis) e a falta na prova presencial (L-25) são decisões do Nicolas e ainda precisam ser apresentadas ao gestor; os vídeos hospedados na plataforma (L-16) aumentam o custo de infraestrutura
+- **Bloqueios:** nenhum nas regras centrais; as 8 perguntas P1 das reuniões foram respondidas; na revisão de 10/12/2026 surgiram duas P1 novas: a L-28 (início e fim da turma, com proposta aplicada) e a L-31 (certificado no fim do prazo, aberta)
+- **Riscos:** reassistir a aula (L-03), cadastro de corretores ativos (L-08 b), a estrutura dos perfis (D-01 a D-08), as regras de 02/12 (seção 10 do documento de perfis) a falta na prova presencial (L-25), o mínimo de 60% por exercício (L-26), os pedidos dos corretores (L-27) e as regras de 10/12 (L-28 a L-30 e L-35) são decisões do Nicolas e ainda precisam ser apresentadas ao gestor; os vídeos hospedados na plataforma (L-16) aumentam o custo de infraestrutura
 
 ## Próximos passos
 
 1. Ensaiar a demonstração com o roteiro (`material-local/roteiro-demo-v2.html`, só no computador local)
-2. Levar a v2 ao gestor, com as decisões de projeto do Nicolas (L-03, L-08 b, L-25, D-01 a D-08) e a decisão sobre construir o sistema real (etapa 6 do plano)
+2. Levar a v2 ao gestor, com as decisões de projeto do Nicolas (L-03, L-08 b, L-25 a L-30, L-35, D-01 a D-08), as perguntas novas (L-31 a L-34) e a decisão sobre construir o sistema real (etapa 6 do plano)
 3. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 
 ## Decisões em aberto

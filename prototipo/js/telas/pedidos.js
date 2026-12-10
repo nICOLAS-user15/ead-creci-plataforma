@@ -103,11 +103,24 @@ function requestDiff(p) {
     </table></div>`;
 }
 
+/* Um pedido de edição guarda o curso como o Master o deixou no dia do pedido. Ele não pode mais ser aceito se:
+   - a Regional alterou o curso depois (aceitar desfaria essas alterações, sem ninguém perceber);
+   - o curso ganhou alunos e o pedido apagaria aula ou turma deles (ver courseEditConflicts).
+   Devolve o motivo (texto) ou null. Nesses casos o Regional recusa, e o Master refaz o pedido sobre o curso atual. */
+function requestBlock(p) {
+    const course = courseById(p.courseId);
+    if (p.status !== 'pendente' || p.tipo === 'criar') return null;
+    if (!course) return 'O curso deste pedido não existe mais.';
+    if (p.tipo === 'excluir' && !Regras.podeExcluirCurso(courseEnrollmentCount(course)).ok) return 'O curso passou a ter alunos e não pode mais ser excluído. Se for o caso, encerre o curso.';
+    if (p.tipo !== 'editar') return null;
+    if ((course.version || 1) !== p.version) return 'O curso foi alterado pela Regional depois que este pedido foi feito. Aceitar agora desfaria essas alterações.';
+    return courseEditConflicts(course, p.dados)[0] || null;
+}
+
 function requestCard(p) {
     const tipo = PEDIDO_TIPO[p.tipo];
     const st = PEDIDO_STATUS[p.status];
-    const course = courseById(p.courseId);
-    const changed = p.status === 'pendente' && course && (course.version || 1) !== p.version;
+    const block = requestBlock(p);
     const canAnswer = p.status === 'pendente' && canOn('pedido.responder', p.regional);
     return `
     <article class="panel mb-3" data-request="${esc(p.id)}">
@@ -120,15 +133,15 @@ function requestCard(p) {
             <span class="badge ${st.badge}">${st.label}</span>
         </div>
         <div class="panel-body">
-            ${changed ? `<div class="alert alert-warning mb-3"><i data-lucide="triangle-alert"></i><div>O curso foi alterado pela Regional depois deste pedido. Confira a coluna "Hoje" antes de responder.</div></div>` : ''}
-            ${p.status === 'pendente' ? requestDiff(p) : ''}
+            ${block ? `<div class="alert alert-warning mb-3" data-request-block><i data-lucide="triangle-alert"></i><div><b>Este pedido não pode mais ser aceito.</b> ${esc(block)} ${canAnswer ? 'Recuse o pedido; o Master pode enviar outro, feito sobre o curso como está hoje.' : 'Aguarde a recusa do Administrador Regional e envie o pedido de novo.'}</div></div>` : ''}
+            ${p.status === 'pendente' && courseById(p.courseId || '') || p.tipo === 'criar' && p.status === 'pendente' ? requestDiff(p) : ''}
             ${p.status === 'recusado' ? `<p class="text-sm"><b>Recusado</b> por ${esc(p.answeredBy)} em ${esc(p.answeredAt)}. Motivo: “${esc(p.reason)}”</p>` : ''}
             ${p.status === 'aceito' ? `<p class="text-sm"><b>Aceito</b> por ${esc(p.answeredBy)} em ${esc(p.answeredAt)}. A mudança já está valendo.</p>` : ''}
         </div>
         ${canAnswer ? `
         <div class="flex justify-end gap-2 p-4 border-t border-line">
             <button class="btn btn-ghost" onclick="openRejectRequest('${p.id}')"><i data-lucide="x"></i> Recusar</button>
-            <button class="btn btn-primary" onclick="answerRequest('${p.id}', true)"><i data-lucide="check"></i> Aceitar</button>
+            <button class="btn btn-primary" onclick="answerRequest('${p.id}', true)" ${block ? 'disabled' : ''}><i data-lucide="check"></i> Aceitar</button>
         </div>` : ''}
     </article>`;
 }
@@ -188,10 +201,9 @@ function answerRequest(id, accept, reason = '') {
     if (error) return showToast(error, 'warning');
     const course = courseById(p.courseId);
     if (accept) {
-        if (p.tipo !== 'criar' && !course) return showToast('O curso deste pedido não existe mais. Recuse o pedido.', 'warning');
-        if (p.tipo === 'excluir' && !Regras.podeExcluirCurso(courseEnrollmentCount(course)).ok) {
-            return showToast('O curso passou a ter alunos e não pode mais ser excluído. Recuse o pedido; se for o caso, encerre o curso.', 'warning');
-        }
+        // confere de novo com o curso como está AGORA: o pedido pode ter sido feito antes de alunos entrarem ou de a Regional editar
+        const block = requestBlock(p);
+        if (block) return showToast(`Este pedido não pode mais ser aceito. ${block} Recuse o pedido.`, 'warning');
         if (p.tipo === 'criar') addCourse(p.dados);
         if (p.tipo === 'editar') applyCourseEdit(course, p.dados);
         if (p.tipo === 'encerrar' || p.tipo === 'reabrir') { course.closed = p.tipo === 'encerrar'; course.version = (course.version || 1) + 1; }

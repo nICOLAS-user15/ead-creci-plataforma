@@ -11,7 +11,9 @@ function openProfile() {
     STATE.classroom = null;
     STATE.profileDraft = { photo: user.photo };
     const r = regionalInfo(STATE.regional);
-    const today = new Date().toISOString().slice(0, 10);
+    // data de hoje no horário local (toISOString daria a data em UTC: à noite, no Brasil, já seria "amanhã")
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const local = userEmail().split('@')[0];
 
     openModal({
@@ -59,7 +61,9 @@ function openProfile() {
                 <label class="field-label" for="pf-regional">Regional</label>
                 <div class="input-icon"><i data-lucide="map-pin"></i><input id="pf-regional" class="input" value="CRECI-${esc(r.sigla)} · ${esc(r.regiao)} · ${esc(r.estado)}" readonly></div>
             </div>
-            <p class="sm:col-span-2 text-xs text-muted">Nome, ${STATE.profile === 'corretor' ? 'CRECI' : 'matrícula'}, e-mail e Regional vêm do cadastro oficial. Para mudar esses dados, procure a sua Regional. Telefone, data de nascimento e foto você altera aqui.</p>
+            <p class="sm:col-span-2 text-xs text-muted">Telefone, data de nascimento e foto você altera aqui. ${STATE.profile === 'corretor'
+                ? 'Nome e número do CRECI vêm do cadastro oficial do CRECI. Para mudar de Regional ou corrigir o e-mail, abra um pedido em <button type="button" class="link-btn" style="color:rgb(var(--c-primary))" onclick="closeModal(); switchView(&quot;meus-pedidos&quot;)">Meus Pedidos</button>.'
+                : 'Nome, matrícula, e-mail, perfil e Regional são mantidos pelo Administrador Master, na tela Usuários.'}</p>
             <button type="submit" hidden></button>
         </form>`,
         footer: `
@@ -139,10 +143,13 @@ function saveProfile(event) {
     const birthOk = setFieldError('pf-birth', birthMsg);
     if (!phoneOk || !birthOk) return showToast('Corrija os campos destacados.', 'error');
 
-    user.phone = phone;
-    user.birth = birth;
-    user.photo = STATE.profileDraft.photo;
+    // grava na tela (USERS) e na conta da pessoa, para os dados não passarem para quem entrar depois
+    const dados = { phone, birth, photo: STATE.profileDraft.photo };
+    Object.assign(user, dados);
+    const conta = contaAtual();
+    if (conta) Object.assign(conta, dados);
     closeModal();
     renderChrome();
+    salvarDados();
     showToast('Perfil atualizado.', 'success');
 }

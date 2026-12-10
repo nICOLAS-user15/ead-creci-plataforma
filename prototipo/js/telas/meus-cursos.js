@@ -18,7 +18,25 @@ function viewMeusCursos() {
         const schedule = turmaExam(c);
         const exam = matriculaAtiva(c.id).exam;
         const graded = exam && exam.score != null;
-        if (schedule && !graded) alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial ${provaRemarcada(matriculaAtiva(c.id)) ? 'remarcada para' : 'em'} ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`, action: `openExamCalendar('${c.id}')`, label: 'Adicionar à agenda' });
+        const m = matriculaAtiva(c.id);
+        const habilitado = situacaoMatricula(m) === 'habilitado';
+        const turma = studentTurma(c);
+        if (schedule && !graded && !examHappened(schedule)) {
+            alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial ${provaRemarcada(m) ? 'remarcada para' : 'em'} ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`, action: `openExamCalendar('${c.id}')`, label: 'Adicionar à agenda' });
+        } else if (schedule && !graded && habilitado && readyByExam(m, schedule)) {
+            // prova já realizada: não faz sentido oferecer a agenda; o aluno espera a nota
+            alerts.push({ tone: 'info', icon: 'hourglass', html: `<b>${esc(c.title)}:</b> a prova presencial foi em ${esc(fmtExam(schedule))}. A Regional ainda não lançou a sua nota.` });
+        } else if (schedule && !graded) {
+            // a prova da turma passou e o aluno ainda não concluiu as aulas on-line
+            alerts.push({ tone: 'warning', icon: 'triangle-alert', html: habilitado
+                ? `<b>${esc(c.title)}:</b> a prova da sua turma foi em ${esc(fmtExam(schedule))}, antes de você concluir as aulas on-line. Peça à Regional uma nova data de prova.`
+                : `<b>${esc(c.title)}:</b> a prova da sua turma foi em ${esc(fmtExam(schedule))} e você ainda não concluiu as aulas on-line. Conclua as aulas${turma && turma.classTo ? ` até ${isoToBr(turma.classTo)}, fim da turma,` : ''} e peça à Regional uma nova data de prova.`, action: "switchView('meus-pedidos')", label: 'Abrir Meus Pedidos' });
+        }
+        // Padrão: prazo de participação perto do fim
+        if (c.type === 'padrao') {
+            const faltam = courseDeadlineDay(c, m) - SIM.day;
+            if (faltam <= Regras.AVISO_PRAZO_DIAS) alerts.push({ tone: 'warning', icon: 'hourglass', html: `<b>${esc(c.title)}:</b> o prazo do curso termina em ${fmtDay(courseDeadlineDay(c, m))} (${faltam > 0 ? `faltam ${faltam} dia${faltam === 1 ? '' : 's'}` : 'hoje é o último dia'}). Depois disso, o sistema decide pelo aproveitamento (mínimo de 60%).`, action: `continueCourse('${c.id}')`, label: 'Continuar' });
+        }
     });
 
     const firstName = user.name.split(' ')[0];
@@ -46,7 +64,7 @@ function viewMeusCursos() {
         <div class="alert alert-${a.tone} flex-wrap">
             <i data-lucide="${a.icon}"></i>
             <div class="flex-1 min-w-[200px]">${a.html}</div>
-            <button class="btn btn-secondary btn-sm" onclick="${a.action}">${a.label}</button>
+            ${a.action ? `<button class="btn btn-secondary btn-sm" onclick="${a.action}">${a.label}</button>` : ''}
         </div>`).join('')}
     </div>` : ''}
 
@@ -105,6 +123,10 @@ function enrolledRow(c) {
         else nextText = `Próxima: <b>${esc(next.lesson.title)}</b> · ${esc(st.reason)}`;
     }
     const ptam = c.requiresPtam ? studentPtam(c.id) : null;
+    // até quando o aluno tem para terminar: prazo de participação (Padrão) ou fim da turma (Exclusivo)
+    const m = matriculaAtiva(c.id);
+    const turma = excl ? studentTurma(c) : null;
+    const until = !m ? '' : excl ? (turma && turma.classTo ? `Turma até ${isoToBr(turma.classTo)}` : '') : `Prazo: até ${fmtDay(courseDeadlineDay(c, m))}`;
     return `
     <div class="course-row">
         <div class="course-row-icon ${excl ? 'thumb-exclusivo' : 'thumb-padrao'}"><i data-lucide="${c.icon}"></i></div>
@@ -112,6 +134,7 @@ function enrolledRow(c) {
             <div class="flex flex-wrap items-center gap-2 mb-1">
                 <span class="badge ${excl ? 'badge-gold' : 'badge-primary'}">${excl ? 'Exclusivo' : 'Padrão'}</span>
                 <span class="text-xs text-muted">${esc(courseEdition(c))}</span>
+                ${until ? `<span class="text-xs text-muted" data-until><i data-lucide="hourglass" style="width:12px;height:12px;display:inline"></i> ${until}</span>` : ''}
                 ${ptam ? `<span class="badge ${PTAM_STATUS[ptam.status].badge}">Trabalho: ${PTAM_STATUS[ptam.status].label}</span>` : ''}
             </div>
             <div class="font-bold">${esc(c.title)}</div>

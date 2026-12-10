@@ -470,7 +470,7 @@
         <div class="vidro numero revela" style="--atraso:.08s"><div class="valor" data-conta="6">0</div><h3>ideias de outras plataformas</h3><p>As recomendadas já estão no protótipo.</p></div>
         <div class="vidro numero revela" style="--atraso:.16s"><div class="valor" data-conta="27">0</div><h3>Regionais com contas de exemplo</h3><p>Corretor e Administrador Regional em cada uma, para testar de qualquer lugar.</p></div>
         <div class="vidro numero revela" style="--atraso:.24s"><div class="valor" data-conta="37">0</div><h3>aulas completas de verdade</h3><p>Vídeo narrado com cenas animadas, legendas, PDF de apoio e exercício.</p></div>
-        <div class="vidro numero revela" style="--atraso:.32s"><div class="valor" data-conta="317">0</div><h3>testes automáticos</h3><p>50 de regras e 267 de telas, que rodam sozinhos a cada atualização.</p></div>
+        <div class="vidro numero revela" style="--atraso:.32s"><div class="valor" data-conta="369">0</div><h3>testes automáticos</h3><p>59 de regras e 310 de telas, que rodam sozinhos a cada atualização.</p></div>
         <div class="vidro numero revela" style="--atraso:.4s"><div class="valor" data-conta="3">0</div><h3>perfis com funções claras</h3><p>Corretor, Administrador Regional e Administrador Master.</p></div>
       </div>
     </div>
@@ -492,10 +492,10 @@
       </div>
       <div class="viradas" id="viradas"></div>
       <details class="todas revela">
-        <summary><i data-lucide="list-checks"></i> <span class="quando-fechado">Ver as 12 regras novas aplicadas</span><span class="quando-aberto">Esconder a lista</span> <i data-lucide="chevron-down"></i></summary>
+        <summary><i data-lucide="list-checks"></i> <span class="quando-fechado">Ver as 12 regras da reunião aplicadas</span><span class="quando-aberto">Esconder a lista</span> <i data-lucide="chevron-down"></i></summary>
         <ul class="lista-regras">
           <li><i data-lucide="circle-check"></i><span><b>A próxima aula abre logo após o exercício</b><small>Sem espera de 24 horas.</small></span></li>
-          <li><i data-lucide="circle-check"></i><span><b>3 tentativas por exercício, vale a maior nota</b><small>A próxima aula abre com 60% no exercício. Sem 60% nas 3 tentativas, o aluno reassiste a aula e ganha 3 novas.</small></span></li>
+          <li><i data-lucide="circle-check"></i><span><b>3 tentativas por exercício, vale a maior nota</b><small>O mínimo de 60% em cada exercício é uma proposta nossa: está na seção "Regras a confirmar" (regra 13).</small></span></li>
           <li><i data-lucide="circle-check"></i><span><b>Lembrete após 48 horas sem exercício</b><small>O aluno recebe um aviso e a aula fica marcada como pendente.</small></span></li>
           <li><i data-lucide="circle-check"></i><span><b>Notas em porcentagem, aprovação com 60%</b><small>Vale para os exercícios e para a prova presencial.</small></span></li>
           <li><i data-lucide="circle-check"></i><span><b>Certificado ao concluir a última aula</b><small>Sai na hora, com código para conferir a autenticidade.</small></span></li>
@@ -531,6 +531,8 @@
           <li><span class="ic"><i data-lucide="calendar-plus"></i></span><span><b>Prova presencial na agenda<span class="novo">NOVO</span></b><small>Google Agenda, Outlook ou arquivo, com lembrete um dia antes.</small></span></li>
           <li><span class="ic"><i data-lucide="award"></i></span><span><b>Certificado na hora, com código</b><small>Sai ao concluir, é conferido pelo código em Meus Certificados e pode ir direto para o LinkedIn.</small></span></li>
           <li><span class="ic"><i data-lucide="bell-ring"></i></span><span><b>"Avise-me" quando abrir turma<span class="novo">NOVO</span></b><small>Recebe o aviso quando uma turma passa a aceitar a inscrição.</small></span></li>
+          <li><span class="ic"><i data-lucide="messages-square"></i></span><span><b>Meus Pedidos<span class="novo">NOVO</span></b><small>Pede mudança de Regional, correção de e-mail, revisão de nota ou remarcação de prova, e acompanha a resposta.</small></span></li>
+          <li><span class="ic"><i data-lucide="hourglass"></i></span><span><b>Prazos sempre à vista<span class="novo">NOVO</span></b><small>O prazo do curso aparece em Meus Cursos e na sala de aula, com aviso cinco dias antes do fim.</small></span></li>
         </ul>
       </div>
       <div class="vidro painel" role="tabpanel" id="p-regional" aria-labelledby="aba-regional" hidden>
@@ -538,7 +540,9 @@
         <ul class="itens">
           <li><span class="ic"><i data-lucide="book-plus"></i></span><span><b>Cria e cuida dos cursos da Regional</b><small>Edita, encerra e reabre, com vídeo, PDF, legenda e perguntas de cada aula.</small></span></li>
           <li><span class="ic"><i data-lucide="calendar-check"></i></span><span><b>Agenda a prova presencial</b><small>Data, horário e local por turma. O aluno só consulta.</small></span></li>
-          <li><span class="ic"><i data-lucide="sheet"></i></span><span><b>Lança as notas</b><small>Uma a uma ou por planilha. A nota aprova ou reprova na hora.</small></span></li>
+          <li><span class="ic"><i data-lucide="sheet"></i></span><span><b>Lança as notas</b><small>Uma a uma ou por planilha, a partir do dia da prova. A nota aprova ou reprova na hora.</small></span></li>
+          <li><span class="ic"><i data-lucide="user-x"></i></span><span><b>Registra faltas e remarca provas<span class="novo">NOVO</span></b><small>Falta sem justificativa reprova na turma. Com justificativa, a prova é remarcada uma vez, antes ou depois da data.</small></span></li>
+          <li><span class="ic"><i data-lucide="messages-square"></i></span><span><b>Responde os pedidos dos corretores<span class="novo">NOVO</span></b><small>Revisão de nota, remarcação de prova e outros assuntos da Regional.</small></span></li>
           <li><span class="ic"><i data-lucide="file-pen-line"></i></span><span><b>Corrige notas com motivo</b><small>Toda correção fica registrada.</small></span></li>
           <li><span class="ic"><i data-lucide="send"></i></span><span><b>Envia o relatório ao Master</b><small>Uma fotografia do relatório da Regional, com observação.</small></span></li>
           <li><span class="ic"><i data-lucide="git-pull-request-arrow"></i></span><span><b>Aceita ou recusa pedidos do Master</b><small>Nada muda num curso da Regional sem o aceite dela.</small></span></li>
@@ -548,11 +552,12 @@
         <p class="lema">Tem a visão nacional, sem passar por cima das Regionais.</p>
         <ul class="itens">
           <li><span class="ic"><i data-lucide="globe"></i></span><span><b>Cuida dos cursos nacionais</b><small>E vê todos os cursos, organizados em pastas por Regional.</small></span></li>
-          <li><span class="ic"><i data-lucide="message-square-diff"></i></span><span><b>Pedidos de alteração</b><small>Mudanças em curso de Regional viram pedido, e a Regional decide.</small></span></li>
+          <li><span class="ic"><i data-lucide="message-square-diff"></i></span><span><b>Pedidos de alteração</b><small>Mudanças em curso de Regional viram pedido, e a Regional decide. Pedido que ficou desatualizado não pode ser aceito por engano.</small></span></li>
+          <li><span class="ic"><i data-lucide="messages-square"></i></span><span><b>Pedidos de cadastro dos corretores<span class="novo">NOVO</span></b><small>Responde os pedidos de mudança de Regional e de correção de e-mail.</small></span></li>
           <li><span class="ic"><i data-lucide="file-search"></i></span><span><b>Atividades dos cursos</b><small>Analisa os trabalhos em PDF dos cursos exclusivos: concluído, reapresentar ou rejeitado.</small></span></li>
           <li><span class="ic"><i data-lucide="inbox"></i></span><span><b>Recebe os relatórios das Regionais</b><small>Numa aba própria, ao lado do relatório nacional.</small></span></li>
           <li><span class="ic"><i data-lucide="users-round"></i></span><span><b>Cadastra os administradores</b><small>E transforma em Corretor quem deixa o cargo, com o mesmo e-mail.</small></span></li>
-          <li><span class="ic"><i data-lucide="star"></i></span><span><b>Avaliações dos cursos<span class="novo">NOVO</span></b><small>Nota média e comentários dos alunos, sem o nome de quem avaliou.</small></span></li>
+          <li><span class="ic"><i data-lucide="star"></i></span><span><b>Avaliações dos cursos<span class="novo">NOVO</span></b><small>Nota média e comentários dos alunos, sem o nome de quem avaliou. Curso com menos de 3 aprovados não mostra as avaliações.</small></span></li>
         </ul>
       </div>
       <div class="vidro obs revela"><i data-lucide="shield-check"></i><span>Para todos os perfis: o login confere o e-mail, e só entra quem está cadastrado para o perfil e a Regional escolhidos. Curso com alunos não pode ser excluído, só encerrado, para não apagar o histórico e os certificados.</span></div>
@@ -586,7 +591,7 @@
 
       <ul class="recursos">
         <li class="revela"><span class="ic"><i data-lucide="mic"></i></span><b>Narração e cenas animadas</b><small>Voz sintética, feita para o protótipo. No sistema real, entra o vídeo de quem cria o curso.</small></li>
-        <li class="revela" style="--atraso:.06s"><span class="ic"><i data-lucide="captions"></i></span><b>Mais de 850 legendas</b><small>Sincronizadas, com transcrição: clique num trecho para ir àquele ponto do vídeo.</small></li>
+        <li class="revela" style="--atraso:.06s"><span class="ic"><i data-lucide="captions"></i></span><b>850 legendas</b><small>Sincronizadas, com transcrição: clique num trecho para ir àquele ponto do vídeo.</small></li>
         <li class="revela" style="--atraso:.12s"><span class="ic"><i data-lucide="file-text"></i></span><b>PDF de apoio em cada aula</b><small>Conteúdo, um caso na prática, resumo e exercício resolvido.</small></li>
         <li class="revela" style="--atraso:.18s"><span class="ic"><i data-lucide="list-checks"></i></span><b>Exercício de 3 perguntas</b><small>3 tentativas, vale a maior nota. Só a primeira aula de dois cursos não tem.</small></li>
         <li class="revela" style="--atraso:.24s"><span class="ic"><i data-lucide="upload"></i></span><b>Material de quem cria</b><small>Quem cria o curso envia o próprio vídeo, PDF e legenda de cada aula.</small></li>
@@ -608,7 +613,7 @@
       </ol>
       <div class="roteiros">
         <div class="vidro roteiro revela">
-          <div class="topo-r"><span class="ic"><i data-lucide="user-round"></i></span><div><h3>Corretor</h3><span class="conta">Conta: <code>monteiro.lobato</code></span></div></div>
+          <div class="topo-r"><span class="ic"><i data-lucide="user-round"></i></span><div><h3>Corretor</h3><span class="conta">Conta: <code>lucas.almeida</code></span></div></div>
           <ol>
             <li><span>Em <b>Meus Cursos</b>, continue a Aula 2 de Matemática Financeira: o vídeo volta de onde parou.</span></li>
             <li><span>Faça o <b>exercício</b>. A próxima aula abre com 60%. Errou? Refaça: são 3 tentativas.</span></li>
@@ -697,7 +702,7 @@
         <details class="vidro regra revela"><summary><span class="num">1</span>Reassistir a aula<i data-lucide="chevron-down" class="seta"></i></summary><p>Se o aluno não fizer o exercício 24 horas depois do lembrete, precisa assistir à aula de novo.</p></details>
         <details class="vidro regra revela"><summary><span class="num">2</span>Cadastro de corretores ativos<i data-lucide="chevron-down" class="seta"></i></summary><p>O login só aceita e-mails do cadastro oficial de corretores ativos. Isso exige que o sistema consulte esse cadastro.</p></details>
         <details class="vidro regra revela"><summary><span class="num">3</span>Cursos de cada Regional<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional cria e cuida dos seus cursos. O Master pode pedir mudanças, mas elas só valem com o aceite da Regional.</p></details>
-        <details class="vidro regra revela"><summary><span class="num">4</span>Prova presencial<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional agenda e lança as notas. O Master não mexe em notas. Só recebe nota quem concluiu todas as aulas on-line. Quem falta sem justificativa é reprovado na turma; com justificativa, a Regional remarca a prova uma vez.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">4</span>Prova presencial<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional agenda e lança as notas. O Master não mexe em notas. Só recebe nota quem concluiu todas as aulas on-line. A nota e a falta só são registradas a partir do dia da prova, para quem concluiu as aulas até essa data, e a nota é um número inteiro de 0 a 100. Quem conclui as aulas depois da prova da turma precisa de uma nova data. Quem falta sem justificativa é reprovado na turma; com justificativa, a Regional remarca a prova uma vez (o pedido também pode ser feito antes da data).</p></details>
         <details class="vidro regra revela"><summary><span class="num">5</span>Relatórios<i data-lucide="chevron-down" class="seta"></i></summary><p>A Regional envia o relatório ao Master, que vê o que foi enviado, e não os dados das Regionais em tempo real.</p></details>
         <details class="vidro regra revela"><summary><span class="num">6</span>Conferir certificado<i data-lucide="chevron-down" class="seta"></i></summary><p>Feito pelo próprio corretor, em Meus Certificados. Não há página pública de validação.</p></details>
         <details class="vidro regra revela"><summary><span class="num">7</span>Trabalho do curso rejeitado<i data-lucide="chevron-down" class="seta"></i></summary><p>Encerra a matrícula do corretor naquela turma, como reprovado, e ele pode se inscrever em outra turma. Para ajustes, o Master usa "Reapresentar", e o corretor envia de novo.</p></details>
@@ -708,6 +713,10 @@
         <details class="vidro regra revela"><summary><span class="num">12</span>Perguntas dos exercícios<i data-lucide="chevron-down" class="seta"></i></summary><p>Quem cria o curso escreve as perguntas. Com o curso já tendo alunos, dá para corrigir o texto, mas não mudar a quantidade de perguntas, porque isso mudaria a nota de quem já fez.</p></details>
         <details class="vidro regra revela"><summary><span class="num">13</span>Mínimo de 60% em cada exercício<i data-lucide="chevron-down" class="seta"></i></summary><p>A próxima aula só abre quando o aluno acerta pelo menos 60% do exercício. Quem não chega a 60% nas 3 tentativas assiste à aula de novo e ganha 3 novas tentativas. Com isso, no curso Padrão ninguém reprova por nota: só por prazo.</p></details>
         <details class="vidro regra revela"><summary><span class="num">14</span>Pedidos dos corretores<i data-lucide="chevron-down" class="seta"></i></summary><p>O corretor abre pedidos em "Meus Pedidos". Mudança de Regional e correção de e-mail são respondidas pelo Master; revisão de nota, remarcação de prova e outros assuntos, pela Regional. Falta confirmar quais pedidos existem e quem responde cada um.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">15</span>Início e fim da turma exclusiva<i data-lucide="chevron-down" class="seta"></i></summary><p>As aulas só abrem a partir do primeiro dia da turma, mesmo para quem se inscreveu antes. Quem não conclui as aulas on-line até o último dia da turma é reprovado nela e pode se inscrever em outra. Quem concluiu as aulas continua esperando a prova ou a nota.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">16</span>Prazo do curso Padrão<i data-lucide="chevron-down" class="seta"></i></summary><p>O prazo de cada aluno é o que valia no dia da inscrição: se o administrador mudar o prazo do curso, a mudança vale só para as novas inscrições. Cinco dias antes do fim, o aluno recebe um aviso.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">17</span>Curso com alunos<i data-lucide="chevron-down" class="seta"></i></summary><p>Aula e turma que já têm alunos não podem ser apagadas, e as vagas não ficam abaixo do número de inscritos. Curso exclusivo com alunos em andamento não ganha aula nova, porque isso mudaria quem está habilitado para a prova. Vale também para os pedidos do Master.</p></details>
+        <details class="vidro regra revela"><summary><span class="num">18</span>Perguntas em aberto para decidir<i data-lucide="chevron-down" class="seta"></i></summary><p>Três pontos que o protótipo mantém como estão, à espera de decisão: (1) no fim do prazo do curso Padrão, quem tem 60% ou mais é aprovado e recebe certificado mesmo sem ter concluído todas as aulas; (2) o aluno pode reassistir a aula e ganhar 3 novas tentativas quantas vezes precisar; (3) o trabalho do curso em PDF não tem data limite de entrega.</p></details>
       </div>
     </div>
   </section>
@@ -753,8 +762,8 @@
     ['lock-keyhole', 'Login', 'Qualquer e-mail entrava.', 'Só entra quem está cadastrado para o perfil e a Regional escolhidos.'],
     ['users', 'Progresso dos alunos', 'Um progresso único, usado por qualquer corretor que entrasse.', 'Cada corretor tem as suas matrículas, notas, trabalhos e certificados.'],
     ['clapperboard', 'Aulas', 'Vídeo simulado e perguntas genéricas.', 'Vídeo de verdade, legendas, PDF de apoio e perguntas escritas por quem cria o curso.'],
-    ['folder-tree', 'Organização do código', 'Um arquivo único com 2.800 linhas.', '18 arquivos por assunto, mais fáceis de manter.'],
-    ['badge-check', 'Testes', 'Regras testadas, rodadas à mão.', '317 testes que rodam sozinhos no GitHub a cada atualização.']
+    ['folder-tree', 'Organização do código', 'Um arquivo único com 2.800 linhas.', '26 arquivos por assunto, mais fáceis de manter.'],
+    ['badge-check', 'Testes', 'Regras testadas, rodadas à mão.', '369 testes que rodam sozinhos no GitHub a cada atualização.']
   ];
   var grade = document.getElementById('viradas');
   mudancas.forEach(function (m, i) {

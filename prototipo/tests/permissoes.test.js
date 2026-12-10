@@ -80,7 +80,7 @@ test('dono do curso: Exclusivo é da Regional; Padrão é nacional ou regional',
     assert.equal(P.donoDoCurso({ type: 'padrao', scope: 'MG' }), 'MG');
 });
 
-const CORRETORES = [{ email: 'monteiro.lobato', regional: 'SP' }];
+const CORRETORES = [{ email: 'lucas.almeida', regional: 'SP' }];
 const ADMINS = [
     { email: 'helena.prado', perfil: 'admin_regional', regional: 'MG' },
     { email: 'ricardo.alves', perfil: 'admin_master', regional: 'DF' },
@@ -88,22 +88,22 @@ const ADMINS = [
 
 test('D-06: login confere o e-mail com o perfil e a Regional escolhidos', () => {
     const entra = (perfil, regional, email) => P.conferirAcesso({ perfil, regional, email }, CORRETORES, ADMINS);
-    assert.equal(entra('corretor', 'SP', 'monteiro.lobato').ok, true);
-    assert.equal(entra('corretor', 'SP', 'Monteiro.Lobato').ok, true, 'maiúsculas não importam');
+    assert.equal(entra('corretor', 'SP', 'lucas.almeida').ok, true);
+    assert.equal(entra('corretor', 'SP', 'Lucas.Almeida').ok, true, 'maiúsculas não importam');
     assert.equal(entra('admin_regional', 'MG', 'helena.prado').conta.email, 'helena.prado');
     assert.equal(entra('admin_master', 'DF', 'ricardo.alves').ok, true);
     assert.match(entra('corretor', 'SP', 'fulano').motivo, /cadastro de corretores ativos/);
-    assert.match(entra('corretor', 'MG', 'monteiro.lobato').motivo, /CRECI-SP/);
+    assert.match(entra('corretor', 'MG', 'lucas.almeida').motivo, /CRECI-SP/);
     assert.match(entra('admin_master', 'MG', 'helena.prado').motivo, /Administrador Master/, 'Regional não entra como Master');
     assert.match(entra('admin_regional', 'SP', 'helena.prado').motivo, /CRECI-MG/);
-    assert.equal(entra('admin_regional', 'SP', 'monteiro.lobato').ok, false, 'corretor não entra como administrador');
+    assert.equal(entra('admin_regional', 'SP', 'lucas.almeida').ok, false, 'corretor não entra como administrador');
 });
 
 test('cadastro de administrador: e-mail único e nunca de corretor', () => {
     const ok = { nome: 'Paulo', email: 'paulo.souza', perfil: 'admin_regional', regional: 'MG' };
     assert.deepEqual(P.validarAdministrador(ok, ADMINS, CORRETORES), []);
     assert.match(P.validarAdministrador({ ...ok, email: 'helena.prado' }, ADMINS, CORRETORES)[0], /já está na lista/);
-    assert.match(P.validarAdministrador({ ...ok, email: 'monteiro.lobato' }, ADMINS, CORRETORES)[0], /é de um corretor/);
+    assert.match(P.validarAdministrador({ ...ok, email: 'lucas.almeida' }, ADMINS, CORRETORES)[0], /é de um corretor/);
     assert.match(P.validarAdministrador({ ...ok, email: 'paulo@souza' }, ADMINS, CORRETORES)[0], /inválido/);
     assert.equal(P.validarAdministrador({ nome: '', email: '', perfil: '', regional: '' }, ADMINS, CORRETORES).length, 4);
 });
