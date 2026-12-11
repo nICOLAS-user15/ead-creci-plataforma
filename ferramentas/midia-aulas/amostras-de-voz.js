@@ -1,5 +1,7 @@
-// Gera amostras de voz para escolher a narração: o mesmo trecho de aula, lido por cada voz disponível.
-// Uso:  node amostras-de-voz.js      cria amostras/index.html (abra no navegador e ouça)
+/*
+ * Gera amostras para escolher a voz da narração: o mesmo trecho de aula lido por cada voz.
+ */
+// Uso: node amostras-de-voz.js   (cria amostras/index.html; abra no navegador e ouça)
 'use strict';
 const fs = require('fs');
 const path = require('path');

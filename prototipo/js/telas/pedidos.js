@@ -1,7 +1,6 @@
 /*
- * Pedidos de alteração de curso (D-02).
- * O Master pede para criar, editar, encerrar, reabrir ou excluir curso de uma Regional;
- * a mudança só vale quando o Administrador Regional daquela Regional aceita.
+ * Pedidos de alteração de curso: o Master pede mudanças nos cursos de uma Regional.
+ * A mudança só vale quando o Administrador Regional daquela Regional aceita.
  */
 'use strict';
 
@@ -18,15 +17,21 @@ const PEDIDO_STATUS = {
     recusado: { label: 'Recusado', badge: 'badge-danger' },
 };
 
-function pendingRequest(courseId) { return PEDIDOS.find(p => p.courseId === courseId && p.status === 'pendente') || null; }
+function pendingRequest(courseId) {
+    return PEDIDOS.find(p => p.courseId === courseId && p.status === 'pendente') || null;
+}
 
-// Pedidos que o usuário vê: o Regional, os da sua Regional; o Master, todos (foi ele quem fez)
+// O Regional vê os pedidos da sua Regional; o Master vê todos (foi ele quem fez)
 function visibleRequests() {
     return PEDIDOS.filter(p => canOn('pedido.responder', p.regional) || canOn('curso.pedir', p.regional));
 }
 
+/** Registra o pedido do Master e avisa o Regional. Devolve false se não puder pedir. */
 function requestCourseChange(tipo, course, dados, owner) {
-    if (!canOn('curso.pedir', owner)) { showToast('Você não tem permissão para pedir alterações nesta Regional.', 'error'); return false; }
+    if (!canOn('curso.pedir', owner)) {
+        showToast('Você não tem permissão para pedir alterações nesta Regional.', 'error');
+        return false;
+    }
     if (!Regras.podeCriarPedido(PEDIDOS, course ? course.id : null).ok) {
         showToast('Este curso já tem um pedido pendente. Aguarde a resposta do Administrador Regional.', 'warning');
         return false;
@@ -38,32 +43,40 @@ function requestCourseChange(tipo, course, dados, owner) {
         answeredBy: null, answeredAt: null, reason: '',
     };
     PEDIDOS.unshift(p);
-    pushNotif('admin_regional', { regional: owner, icon: 'git-pull-request', title: 'Pedido do Administrador Master', msg: `${PEDIDO_TIPO[tipo].label}: "${p.title}". Aceite ou recuse em Pedidos.` });
+    pushNotif('admin_regional', {
+        regional: owner, icon: 'git-pull-request', title: 'Pedido do Administrador Master',
+        msg: `${PEDIDO_TIPO[tipo].label}: "${p.title}". Aceite ou recuse em Pedidos.` });
     showToast(`Pedido enviado ao Administrador Regional da CRECI-${owner}. A mudança vale quando ele aceitar.`, 'success');
     updateRequestCount();
     return true;
 }
 
-// Vídeo, PDF e texto de apoio de uma aula, em uma linha (do texto, o começo e o tamanho)
+/* ---------- Comparação antes × depois ---------- */
+
+// Vídeo, PDF, legenda e texto de apoio de uma aula, em uma linha (do texto, só o começo)
 function lessonContentSummary(l) {
     const parts = [l.video ? `vídeo "${l.video.name}"` : 'vídeo simulado'];
     if (l.pdf) parts.push(`PDF "${l.pdf.name}"`);
     if (l.captions) parts.push(`legenda "${l.captions.name}"`);
-    if (l.text) parts.push(l.text.length > 60 ? `texto "${l.text.slice(0, 60)}…" (${l.text.length} caracteres)` : `texto "${l.text}"`);
+    if (l.text) parts.push(l.text.length > 60
+        ? `texto "${l.text.slice(0, 60)}…" (${l.text.length} caracteres)`
+        : `texto "${l.text}"`);
     return `${l.title}: ${parts.join(', ')}`;
 }
 
-/* O que muda: resumo do curso em linhas comparáveis (antes × depois) */
 // Perguntas de uma aula em uma linha: enunciado e alternativa certa de cada uma
 function lessonQuestionsSummary(l) {
     const qs = lessonQuestions(l);
     return `${l.title}: ${qs.length ? qs.map((q, i) => `${i + 1}) ${q.q} (certa: ${q.options[q.answer] ?? '—'})`).join(' ') : 'sem exercício'}`;
 }
 
+/** Resumo do curso campo a campo, para comparar o curso atual com o pedido. */
 function courseSummary(c) {
     if (!c) return {};
     const turmas = c.type === 'exclusivo'
-        ? (c.turmas || []).map(t => `${t.name}: ${t.seats} vagas, aulas de ${isoToBr(t.classFrom)} a ${isoToBr(t.classTo)}${t.closed ? ' (encerrada)' : ''}`).join('; ')
+        ? (c.turmas || [])
+            .map(t => `${t.name}: ${t.seats} vagas, aulas de ${isoToBr(t.classFrom)} a ${isoToBr(t.classTo)}${t.closed ? ' (encerrada)' : ''}`)
+            .join('; ')
         : null;
     return {
         'Nome': c.title,
@@ -73,14 +86,17 @@ function courseSummary(c) {
         ...(c.type === 'exclusivo' ? { 'Trabalho em PDF': c.requiresPtam ? 'Exigido' : 'Não exigido' } : {}),
         'Carga horária': `${c.hours}h`,
         'Aulas': (c.lessons || []).map(l => l.title).join('; '),
-        'Conteúdo das aulas': (c.lessons || []).filter(l => l.type !== 'presencial').map(lessonContentSummary).join('; '),
-        'Perguntas dos exercícios': (c.lessons || []).filter(l => l.type !== 'presencial').map(lessonQuestionsSummary).join('; '),
+        'Conteúdo das aulas': (c.lessons || [])
+            .filter(l => l.type !== 'presencial').map(lessonContentSummary).join('; '),
+        'Perguntas dos exercícios': (c.lessons || [])
+            .filter(l => l.type !== 'presencial').map(lessonQuestionsSummary).join('; '),
         ...(turmas !== null ? { 'Turmas': turmas } : { 'Prazo de participação': `${c.deadlineDays ?? 30} dias` }),
         'Texto do certificado': c.certText || Regras.TEXTO_CERTIFICADO_PADRAO,
         'Situação': c.closed ? 'Encerrado' : 'Aberto',
     };
 }
 
+// Como o curso fica se o pedido for aceito (null quando o pedido é de exclusão)
 function requestAfter(p, course) {
     if (p.tipo === 'criar') return p.dados;
     if (p.tipo === 'editar') return { ...course, ...p.dados };
@@ -89,6 +105,7 @@ function requestAfter(p, course) {
     return null; // excluir
 }
 
+/** Tabela com os campos que mudam (no pedido de criação, todos os campos). */
 function requestDiff(p) {
     const course = courseById(p.courseId);
     const before = courseSummary(course);
@@ -103,19 +120,24 @@ function requestDiff(p) {
     </table></div>`;
 }
 
-/* Um pedido de edição guarda o curso como o Master o deixou no dia do pedido. Ele não pode mais ser aceito se:
-   - a Regional alterou o curso depois (aceitar desfaria essas alterações, sem ninguém perceber);
-   - o curso ganhou alunos e o pedido apagaria aula ou turma deles (ver courseEditConflicts).
-   Devolve o motivo (texto) ou null. Nesses casos o Regional recusa, e o Master refaz o pedido sobre o curso atual. */
+/**
+ * Motivo para o pedido não poder mais ser aceito, ou null: o curso mudou ou ganhou alunos depois do pedido.
+ * Nesses casos o Regional recusa, e o Master refaz o pedido sobre o curso atual.
+ */
 function requestBlock(p) {
     const course = courseById(p.courseId);
     if (p.status !== 'pendente' || p.tipo === 'criar') return null;
     if (!course) return 'O curso deste pedido não existe mais.';
-    if (p.tipo === 'excluir' && !Regras.podeExcluirCurso(courseEnrollmentCount(course)).ok) return 'O curso passou a ter alunos e não pode mais ser excluído. Se for o caso, encerre o curso.';
+    if (p.tipo === 'excluir' && !Regras.podeExcluirCurso(courseEnrollmentCount(course)).ok)
+        return 'O curso passou a ter alunos e não pode mais ser excluído. Se for o caso, encerre o curso.';
     if (p.tipo !== 'editar') return null;
-    if ((course.version || 1) !== p.version) return 'O curso foi alterado pela Regional depois que este pedido foi feito. Aceitar agora desfaria essas alterações.';
+    // Aceitar um pedido feito sobre uma versão antiga desfaria as alterações da Regional
+    if ((course.version || 1) !== p.version)
+        return 'O curso foi alterado pela Regional depois que este pedido foi feito. Aceitar agora desfaria essas alterações.';
     return courseEditConflicts(course, p.dados)[0] || null;
 }
+
+/* ---------- Tela Pedidos ---------- */
 
 function requestCard(p) {
     const tipo = PEDIDO_TIPO[p.tipo];
@@ -151,7 +173,7 @@ function viewPedidos() {
     const pending = list.filter(p => p.status === 'pendente');
     const done = list.filter(p => p.status !== 'pendente');
     const regional = can('pedido.responder');
-    // Duas abas: pedidos de alteração de curso (Master → Regional) e pedidos dos corretores (L-27)
+    // Duas abas: pedidos de alteração de curso (Master → Regional) e pedidos dos corretores
     const tab = STATE.pedidosTab === 'corretores' ? 'corretores' : 'cursos';
     const nSolic = pendingSolicCount();
     const header = pageHeader({
@@ -159,7 +181,9 @@ function viewPedidos() {
         crumb: 'Gestão / Pedidos',
         title: tab === 'corretores' ? 'Pedidos dos corretores' : 'Pedidos de alteração',
         subtitle: tab === 'corretores'
-            ? (regional ? `Pedidos dos corretores sobre cursos da CRECI-${esc(STATE.regional)}: revisão de nota, remarcação de prova e outros assuntos.` : 'Pedidos dos corretores sobre o cadastro: mudança de Regional e correção de e-mail.')
+            ? (regional
+                ? `Pedidos dos corretores sobre cursos da CRECI-${esc(STATE.regional)}: revisão de nota, remarcação de prova e outros assuntos.`
+                : 'Pedidos dos corretores sobre o cadastro: mudança de Regional e correção de e-mail.')
             : regional
                 ? `Pedidos do Administrador Master para os cursos da CRECI-${esc(STATE.regional)}. Nada muda até você aceitar.`
                 : 'Pedidos que você enviou para cursos das Regionais. A mudança vale quando o Administrador Regional aceita.',
@@ -178,7 +202,12 @@ function viewPedidos() {
     ${done.length ? `<div class="section-title">Respondidos</div>${done.map(requestCard).join('')}` : ''}`;
 }
 
-function setPedidosTab(tab) { STATE.pedidosTab = tab; renderView(); }
+function setPedidosTab(tab) {
+    STATE.pedidosTab = tab;
+    renderView();
+}
+
+/* ---------- Resposta do Regional ---------- */
 
 function openRejectRequest(id) {
     const p = PEDIDOS.find(x => x.id === id);
@@ -196,35 +225,45 @@ function openRejectRequest(id) {
 
 function answerRequest(id, accept, reason = '') {
     const p = PEDIDOS.find(x => x.id === id);
-    if (!p || !canOn('pedido.responder', p.regional)) return showToast('Você não tem permissão para responder este pedido.', 'error');
+    if (!p || !canOn('pedido.responder', p.regional))
+        return showToast('Você não tem permissão para responder este pedido.', 'error');
     const error = Regras.validarRespostaPedido(p, accept, reason);
     if (error) return showToast(error, 'warning');
     const course = courseById(p.courseId);
     if (accept) {
-        // confere de novo com o curso como está AGORA: o pedido pode ter sido feito antes de alunos entrarem ou de a Regional editar
+        // Confere de novo com o curso atual: ele pode ter mudado ou ganhado alunos depois do pedido
         const block = requestBlock(p);
         if (block) return showToast(`Este pedido não pode mais ser aceito. ${block} Recuse o pedido.`, 'warning');
         if (p.tipo === 'criar') addCourse(p.dados);
         if (p.tipo === 'editar') applyCourseEdit(course, p.dados);
-        if (p.tipo === 'encerrar' || p.tipo === 'reabrir') { course.closed = p.tipo === 'encerrar'; course.version = (course.version || 1) + 1; }
+        if (p.tipo === 'encerrar' || p.tipo === 'reabrir') {
+            course.closed = p.tipo === 'encerrar';
+            course.version = (course.version || 1) + 1;
+        }
         if (p.tipo === 'excluir') COURSES.splice(COURSES.indexOf(course), 1);
     }
-    Object.assign(p, { status: accept ? 'aceito' : 'recusado', reason: accept ? '' : reason.trim(), answeredBy: currentUser().name, answeredAt: todayStr() });
+    Object.assign(p, {
+        status: accept ? 'aceito' : 'recusado', reason: accept ? '' : reason.trim(),
+        answeredBy: currentUser().name, answeredAt: todayStr() });
     pushNotif('admin_master', {
         icon: accept ? 'circle-check' : 'circle-x',
         title: `Pedido ${accept ? 'aceito' : 'recusado'} pela CRECI-${p.regional}`,
         msg: `${PEDIDO_TIPO[p.tipo].label}: "${p.title}".${accept ? ' A mudança já está valendo.' : ` Motivo: ${p.reason}`}`,
     });
     closeModal();
-    showToast(accept ? `Pedido aceito. ${PEDIDO_TIPO[p.tipo].label}: "${p.title}".` : 'Pedido recusado. O Master foi avisado.', accept ? 'success' : 'info');
+    showToast(accept ? `Pedido aceito. ${PEDIDO_TIPO[p.tipo].label}: "${p.title}".` : 'Pedido recusado. O Master foi avisado.',
+        accept ? 'success' : 'info');
     refresh();
 }
 
+/** Atualiza o contador do menu: pedidos que esperam resposta de quem está logado. */
 function updateRequestCount() {
     const el = $('#nav-count-pedidos');
     if (!el) return;
-    // pedidos que esperam a resposta de quem está logado: os do Master (para o Regional) e os dos corretores
-    const n = STATE.profile ? visibleRequests().filter(p => p.status === 'pendente' && canOn('pedido.responder', p.regional)).length + pendingSolicCount() : 0;
+    const n = STATE.profile
+        ? visibleRequests().filter(p => p.status === 'pendente' && canOn('pedido.responder', p.regional)).length
+            + pendingSolicCount()
+        : 0;
     el.textContent = n;
     el.hidden = !n;
 }

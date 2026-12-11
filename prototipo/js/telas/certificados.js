@@ -1,9 +1,8 @@
 /*
- * Certificados: lista do corretor, validação por código (D-05: só em Meus Certificados) e visualização.
+ * Tela Meus Certificados: lista do corretor, validação por código e visualização do certificado.
  */
 'use strict';
 
-// Certificados do corretor que está usando a plataforma
 function myCertificates() { return CERTS.filter(c => c.corretor === aluno()); }
 
 function viewCertificados() {
@@ -80,7 +79,7 @@ function validateCertificate(event) {
         out.innerHTML = `<div class="alert alert-warning"><i data-lucide="triangle-alert"></i><div>Formato inválido. Use 0000-XXXX.</div></div>`;
         return icons();
     }
-    // qualquer certificado emitido pela plataforma, de qualquer corretor
+    // Valida certificados de qualquer corretor, não só os de quem está logado
     const found = CERTS.find(c => c.code === code);
     out.innerHTML = found ? `
         <div class="alert alert-success"><i data-lucide="badge-check"></i>
@@ -90,20 +89,24 @@ function validateCertificate(event) {
     icons();
 }
 
-/* Compartilhar no LinkedIn (ideia de outras plataformas, 03/12/2026): abre o formulário "Adicionar licença ou
-   certificado" do perfil do corretor já preenchido com o curso, o CRECI, a data e o código. Nada é publicado
-   sem o corretor confirmar no LinkedIn. Sem página pública de validação, o LinkedIn mostra o código, mas não um link. */
+/**
+ * Link do LinkedIn que abre "Adicionar licença ou certificado" já preenchido.
+ * Nada é publicado sem o corretor confirmar no LinkedIn.
+ */
 function linkedinUrl(cert) {
-    return Regras.linkLinkedinCertificado({ curso: cert.courseTitle, organizacao: `CRECI-${cert.regional}`, data: cert.date, codigo: cert.code });
+    return Regras.linkLinkedinCertificado({
+        curso: cert.courseTitle, organizacao: `CRECI-${cert.regional}`, data: cert.date, codigo: cert.code });
 }
 
 function copyCode(code) {
     const done = () => showToast(`Código ${code} copiado.`, 'success');
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(done, () => showToast(`Código: ${code}`, 'info'));
+    // Sem acesso à área de transferência (página sem HTTPS), só mostra o código
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code)
+        .then(done, () => showToast(`Código: ${code}`, 'info'));
     else showToast(`Código: ${code}`, 'info');
 }
 
-// O corretor só abre os próprios certificados. Nome, datas e texto são os gravados na emissão.
+// Só abre os certificados do próprio corretor, com os dados gravados na emissão
 function openCertificate(certId) {
     const cert = myCertificates().find(c => c.id === certId);
     if (!cert) return showToast('Certificado não encontrado.', 'error');

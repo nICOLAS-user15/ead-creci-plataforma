@@ -1,4 +1,7 @@
-// Executar: node --test prototipo/tests
+/*
+ * Testes das permissões por perfil e Regional (js/permissoes.js).
+ * Executar: node --test prototipo/tests
+ */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -94,7 +97,8 @@ test('D-06: login confere o e-mail com o perfil e a Regional escolhidos', () => 
     assert.equal(entra('admin_master', 'DF', 'ricardo.alves').ok, true);
     assert.match(entra('corretor', 'SP', 'fulano').motivo, /cadastro de corretores ativos/);
     assert.match(entra('corretor', 'MG', 'lucas.almeida').motivo, /CRECI-SP/);
-    assert.match(entra('admin_master', 'MG', 'helena.prado').motivo, /Administrador Master/, 'Regional não entra como Master');
+    assert.match(entra('admin_master', 'MG', 'helena.prado').motivo,
+        /Administrador Master/, 'Regional não entra como Master');
     assert.match(entra('admin_regional', 'SP', 'helena.prado').motivo, /CRECI-MG/);
     assert.equal(entra('admin_regional', 'SP', 'lucas.almeida').ok, false, 'corretor não entra como administrador');
 });
@@ -105,7 +109,8 @@ test('cadastro de administrador: e-mail único e nunca de corretor', () => {
     assert.match(P.validarAdministrador({ ...ok, email: 'helena.prado' }, ADMINS, CORRETORES)[0], /já está na lista/);
     assert.match(P.validarAdministrador({ ...ok, email: 'lucas.almeida' }, ADMINS, CORRETORES)[0], /é de um corretor/);
     assert.match(P.validarAdministrador({ ...ok, email: 'paulo@souza' }, ADMINS, CORRETORES)[0], /inválido/);
-    assert.equal(P.validarAdministrador({ nome: '', email: '', perfil: '', regional: '' }, ADMINS, CORRETORES).length, 4);
+    assert.equal(P.validarAdministrador({ nome: '', email: '', perfil: '', regional: '' }, ADMINS, CORRETORES).length,
+        4);
 });
 
 test('permissão escrita errada é erro, não "não pode"', () => {

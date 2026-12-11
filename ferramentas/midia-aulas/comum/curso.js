@@ -1,42 +1,44 @@
-// Carrega uma aula escrita em dados (cursos/<curso>.js) e entrega o que os programas precisam:
-// o roteiro com as falas e as legendas, o desenho das cenas, a voz e os nomes dos arquivos.
-//
-// Como escrever uma fala: um texto só serve para a voz e para a legenda. Quando o que se fala é
-// diferente do que se escreve, use chaves: {escrito|falado}. Exemplo:
-//   'A {Lei 8.245/91|Lei oito mil duzentos e quarenta e cinco} trata das locações.'
+/*
+ * Carrega uma aula escrita em dados (cursos/<curso>.js): roteiro, legendas, desenho, voz e arquivos.
+ * Quando a fala difere do texto escrito, use {escrito|falado}, ex.: '{Lei 8.245/91|Lei oito mil...}'.
+ */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const VOZES = {
-    // vozes neurais da Microsoft, pelo "Ler em voz alta" do Edge (pacote msedge-tts). São vozes sintéticas.
+    // Vozes neurais da Microsoft, as do "Ler em voz alta" do Edge (pacote msedge-tts).
     thalita: { voz: 'pt-BR-ThalitaMultilingualNeural', ritmo: '+0%' },
     antonio: { voz: 'pt-BR-AntonioNeural', ritmo: '+0%' },
     francisca: { voz: 'pt-BR-FranciscaNeural', ritmo: '+0%' },
 };
 
+// Texto para a voz e texto para a legenda, a partir de {escrito|falado}.
 const falado = s => s.replace(/\{([^|}]*)\|([^}]*)\}/g, '$2');
 const escrito = s => s.replace(/\{([^|}]*)\|([^}]*)\}/g, '$1');
 
 // Divide o texto da legenda em trechos de até ~90 letras, de preferência no fim das frases.
 function trechos(texto, max = 92) {
-    // fim de frase: pontuação seguida de espaço ou do fim do texto (o ponto de "6.766" ou de "R$ 300.000" não conta)
+    // Fim de frase: pontuação seguida de espaço ou do fim do texto (o ponto de "6.766" não conta).
     const frases = texto.match(/.*?[.!?:;]+["”)]?(?=s|$)|.+$/g).map(s => s.trim()).filter(Boolean);
     const out = [];
     frases.forEach(f => {
-        // frase comprida: corta nas vírgulas, em partes parecidas
+        // Frase comprida: corta nas vírgulas, em partes de tamanho parecido.
         const partes = [];
         let resto = f;
         while (resto.length > max) {
             const alvo = Math.min(max, Math.ceil(resto.length / Math.ceil(resto.length / max)) + 12);
             let c = resto.lastIndexOf(', ', alvo);
             if (c < 25) c = resto.lastIndexOf(' ', alvo);
-            partes.push(resto.slice(0, c + 1).trim()); resto = resto.slice(c + 1).trim();
+            partes.push(resto.slice(0, c + 1).trim());
+            resto = resto.slice(c + 1).trim();
         }
         partes.push(resto);
+        // Trecho curto se junta ao anterior quando os dois cabem numa legenda.
         partes.forEach(p => {
             const ult = out[out.length - 1];
-            if (ult && (ult + ' ' + p).length <= max && (ult.length < 30 || p.length < 30)) out[out.length - 1] = ult + ' ' + p;
+            if (ult && (ult + ' ' + p).length <= max && (ult.length < 30 || p.length < 30))
+                out[out.length - 1] = ult + ' ' + p;
             else out.push(p);
         });
     });
@@ -49,7 +51,7 @@ function carregarCurso(id) {
     return require(arq);
 }
 
-// chave = "c2-1" (curso c2, aula 1)
+/** Carrega a aula pela chave: "c2-1" é a aula 1 do curso c2. */
 function carregarAula(chave) {
     const [id, num] = chave.split('-');
     const curso = carregarCurso(id);
@@ -72,12 +74,15 @@ function carregarAula(chave) {
     };
 }
 
-// Todas as aulas escritas em dados, na ordem dos cursos: ["c1-3", "c1-4", "c2-1", ..., "x1-1"]
-// (c = cursos nacionais; x = cursos exclusivos, que vêm depois)
+/** Chaves de todas as aulas em dados: primeiro os cursos nacionais (c1, c2...), depois os exclusivos (x1...). */
 function todasAsChaves() {
-    return fs.readdirSync(path.join(__dirname, '..', 'cursos')).filter(f => /^[cx]\d+\.js$/.test(f))
+    return fs.readdirSync(path.join(__dirname, '..', 'cursos'))
+        .filter(f => /^[cx]\d+\.js$/.test(f))
         .sort((a, b) => a[0].localeCompare(b[0]) || parseInt(a.slice(1)) - parseInt(b.slice(1)))
-        .flatMap(f => { const id = f.replace('.js', ''); return carregarCurso(id).aulas.map(a => `${id}-${a.n}`); });
+        .flatMap(f => {
+            const id = f.replace('.js', '');
+            return carregarCurso(id).aulas.map(a => `${id}-${a.n}`);
+        });
 }
 
 module.exports = { carregarAula, carregarCurso, todasAsChaves, falado, escrito, trechos, VOZES };

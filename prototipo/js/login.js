@@ -3,18 +3,22 @@
  */
 'use strict';
 
-// Põe em USERS os dados de quem entrou. Telefone, nascimento e foto são da conta (cada pessoa tem os seus).
+/* ---------- Conta de quem entrou ---------- */
+
+/** Põe em USERS os dados de quem entrou; telefone, nascimento e foto vêm da conta da pessoa. */
 function carregarUsuario(profile, c) {
     Object.assign(USERS[profile], {
         name: c.name, emailLocal: c.email, creci: c.creci || `Matrícula ${c.matricula}`,
         phone: c.phone || '', birth: c.birth || '', photo: c.photo || null,
     });
 }
-// A conta (no cadastro de corretores ou na lista de administradores) de quem está usando a plataforma
+/** Conta de quem está usando a plataforma (cadastro de corretores ou lista de administradores). */
 function contaAtual() {
     const lista = STATE.profile === 'corretor' ? CORRETORES_ATIVOS : ADMINISTRADORES;
     return lista.find(c => c.email === STATE.emailLocal) || null;
 }
+
+/* ---------- Regional e perfil ---------- */
 
 function renderLoginOptions() {
     renderRegionalCards(REGIONAIS);
@@ -42,14 +46,18 @@ function renderRegionalCards(list) {
     icons();
 }
 
-// Busca por sigla, estado ou número da região (ignora acentos)
+/** Busca por sigla, estado ou número da região, sem diferenciar acentos. */
 function filterRegionals(query) {
     const q = normalize(String(query || '').trim()).replace(/^creci-?/, '');
     if (!q) return renderRegionalCards(REGIONAIS);
-    const exact = REGIONAIS.filter(r => normalize(r.sigla) === q); // sigla exata tem prioridade (ex.: 'sp' não traz Espírito Santo)
+    // sigla exata tem prioridade ('sp' não traz Espírito Santo)
+    const exact = REGIONAIS.filter(r => normalize(r.sigla) === q);
     if (exact.length) return renderRegionalCards(exact);
     renderRegionalCards(REGIONAIS.filter(r =>
-        normalize(r.sigla) === q || normalize(r.estado).includes(q) || normalize(r.sigla).startsWith(q) || String(r.n) === q.replace(/[^0-9]/g, '')));
+        normalize(r.sigla) === q
+        || normalize(r.estado).includes(q)
+        || normalize(r.sigla).startsWith(q)
+        || String(r.n) === q.replace(/[^0-9]/g, '')));
 }
 
 function showLoginStep(step) {
@@ -58,7 +66,12 @@ function showLoginStep(step) {
         const el = $(`#login-step-${i}`);
         if (!el) continue;
         el.hidden = i !== step;
-        if (i === step) { el.classList.remove('animate-in'); void el.offsetWidth; el.classList.add('animate-in'); }
+        if (i === step) {
+            // reinicia a animação de entrada
+            el.classList.remove('animate-in');
+            void el.offsetWidth;
+            el.classList.add('animate-in');
+        }
     }
     $$('#login-stepper > div').forEach(d => {
         const s = Number(d.dataset.step);
@@ -78,9 +91,11 @@ function selectRegional(sigla) {
     showLoginStep(2);
 }
 
-// Contas do cadastro simulado para o perfil escolhido (as da Regional escolhida primeiro)
+/** Contas de exemplo do perfil escolhido, com as da Regional escolhida primeiro. */
 function demoAccounts(profile) {
-    const list = profile === 'corretor' ? CORRETORES_ATIVOS : ADMINISTRADORES.filter(a => a.perfil === profile);
+    const list = profile === 'corretor'
+        ? CORRETORES_ATIVOS
+        : ADMINISTRADORES.filter(a => a.perfil === profile);
     return [...list].sort((a, b) => (b.regional === STATE.regional) - (a.regional === STATE.regional));
 }
 
@@ -91,13 +106,15 @@ function selectProfile(profile) {
     const accounts = demoAccounts(profile);
     const own = accounts.find(a => a.regional === STATE.regional);
     $('#login-email').value = own ? own.email : '';
-    // a dica mostra as contas de exemplo da Regional escolhida; se não houver, diz em quais Regionais há
+    // dica com as contas de exemplo da Regional; se não houver, diz em quais Regionais há
     $('#login-email-hint').textContent = own
         ? `Contas de exemplo na CRECI-${STATE.regional}: ${accounts.filter(a => a.regional === STATE.regional).map(a => a.email).join(', ')}.`
         : `Não há conta de exemplo deste perfil na CRECI-${STATE.regional}. Há em: ${[...new Set(accounts.map(a => a.regional))].map(r => `CRECI-${r}`).join(', ')}.`;
     setEmailError('');
     showLoginStep(3);
 }
+
+/* ---------- E-mail e link de acesso ---------- */
 
 function setEmailError(msg) {
     const err = $('#login-email-error');
@@ -118,10 +135,14 @@ function submitEmail(event) {
         value = local;
     }
     if (!value) return setEmailError('Informe o seu e-mail institucional.');
-    if (!/^[a-z0-9]+([._][a-z0-9]+)*$/.test(value)) return setEmailError('Caracteres especiais não são aceitos (ex.: / ( % &).');
+    if (!/^[a-z0-9]+([._][a-z0-9]+)*$/.test(value))
+        return setEmailError('Caracteres especiais não são aceitos (ex.: / ( % &).');
 
-    // D-06: o e-mail precisa estar cadastrado para o perfil e a Regional escolhidos
-    const access = Permissoes.conferirAcesso({ perfil: STATE.profile, regional: STATE.regional, email: value }, CORRETORES_ATIVOS, ADMINISTRADORES);
+    // o e-mail precisa estar cadastrado para o perfil e a Regional escolhidos
+    const access = Permissoes.conferirAcesso(
+        { perfil: STATE.profile, regional: STATE.regional, email: value },
+        CORRETORES_ATIVOS, ADMINISTRADORES
+    );
     if (!access.ok) return setEmailError(access.motivo);
     carregarUsuario(STATE.profile, access.conta);
 
@@ -133,6 +154,7 @@ function submitEmail(event) {
     showToast('Link de acesso enviado (simulação).', 'success');
 }
 
+/** Contagem do link de acesso (vale 20 min) e do botão de reenviar (libera em 30 s). */
 function startMagicTimers() {
     stopMagicTimers();
     STATE.magicExpiresAt = Date.now() + 20 * 60 * 1000;
@@ -142,7 +164,10 @@ function startMagicTimers() {
         const mm = String(Math.floor(left / 60000)).padStart(2, '0');
         const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
         const cd = $('#magic-countdown');
-        if (cd) { cd.textContent = left ? `${mm}:${ss}` : 'Expirado'; cd.classList.toggle('expired', !left); }
+        if (cd) {
+            cd.textContent = left ? `${mm}:${ss}` : 'Expirado';
+            cd.classList.toggle('expired', !left);
+        }
         const openBtn = $('#btn-open-magic');
         if (openBtn) openBtn.disabled = !left;
 
@@ -176,11 +201,16 @@ function openMagicLink() {
     enterApp();
 }
 
-/* Recarregou a página com alguém dentro (mesma aba): entra de novo direto, se a conta ainda tiver acesso */
+/* ---------- Entrar e sair ---------- */
+
+/** Página recarregada na mesma aba: entra de novo direto, se a conta ainda tiver acesso. */
 function restoreSession() {
     const s = lerSessao();
     if (!s || !PROFILES[s.profile]) return false;
-    const access = Permissoes.conferirAcesso({ perfil: s.profile, regional: s.regional, email: s.emailLocal }, CORRETORES_ATIVOS, ADMINISTRADORES);
+    const access = Permissoes.conferirAcesso(
+        { perfil: s.profile, regional: s.regional, email: s.emailLocal },
+        CORRETORES_ATIVOS, ADMINISTRADORES
+    );
     if (!access.ok) return false;
     carregarUsuario(s.profile, access.conta);
     Object.assign(STATE, { regional: s.regional, profile: s.profile, emailLocal: s.emailLocal, loggedIn: true });

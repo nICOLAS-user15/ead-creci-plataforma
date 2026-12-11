@@ -1,15 +1,6 @@
 /*
- * Dados guardados no navegador: o que acontece no protótipo (inscrições, notas, PTAM, certificados, cursos,
- * pedidos, relatórios, usuários e o dia simulado) continua lá depois de recarregar a página.
- *
- * - Os dados ficam no localStorage deste navegador. Não há servidor: outro navegador ou computador
- *   começa com os dados de exemplo.
- * - Vídeos e PDFs enviados nas aulas ficam no IndexedDB (podem ser grandes demais para o localStorage).
- * - "Restaurar dados de exemplo" (menu do usuário e tela de login) apaga tudo e volta ao começo.
- * - O dia simulado continua de onde parou: a data de referência é guardada junto com os dados.
- * - Quem entrou continua dentro ao recarregar a mesma aba (sessionStorage); ao fechar a aba, sai.
- *
- * Precisa ser carregado depois de dados.js e estado.js e antes das telas.
+ * Guarda os dados do protótipo neste navegador, para continuarem depois de recarregar a página.
+ * Carregar depois de dados.js e estado.js e antes das telas.
  */
 'use strict';
 
@@ -18,14 +9,19 @@ const DADOS_CHAVE = 'ead-dados';
 const DADOS_VERSAO = 'v2-2026-12-10';
 const SESSAO_CHAVE = 'ead-sessao';
 
-// Listas e objetos guardados. Os nomes são os de dados.js e utilitarios.js; o conteúdo é trocado no lugar
-// (as constantes continuam apontando para a mesma lista).
-const DADOS_LISTAS = { COURSES, MATRICULAS, CERTS, PTAM_QUEUE, SENT_REPORTS, PEDIDOS, SOLICITACOES, CORRETORES_ATIVOS, ADMINISTRADORES, CATEGORIAS, LISTA_ESPERA };
+// Listas e objetos guardados (de dados.js e utilitarios.js). Ao carregar, o conteúdo é trocado no lugar,
+// para as constantes continuarem apontando para a mesma lista.
+const DADOS_LISTAS = {
+    COURSES, MATRICULAS, CERTS, PTAM_QUEUE, SENT_REPORTS, PEDIDOS, SOLICITACOES,
+    CORRETORES_ATIVOS, ADMINISTRADORES, CATEGORIAS, LISTA_ESPERA
+};
 const DADOS_OBJETOS = { NOTIFS, USERS, SIM, VIDEO_POS };
 
 const Persistencia = { carregou: false, avisouCheio: false, desligada: false };
 
-function storageRemove(key) { try { localStorage.removeItem(key); } catch (e) { /* modo privado */ } }
+/* ---------- Dados (localStorage) ---------- */
+
+function storageRemove(key) { try { localStorage.removeItem(key); } catch (e) { /* navegação privada */ } }
 
 function salvarDados() {
     if (Persistencia.desligada) return;
@@ -35,7 +31,7 @@ function salvarDados() {
     try {
         localStorage.setItem(DADOS_CHAVE, JSON.stringify(pacote));
     } catch (e) {
-        // Navegador sem espaço (por exemplo, foto de perfil muito grande) ou em modo privado
+        // sem espaço (ex.: foto de perfil muito grande) ou em navegação privada
         if (!Persistencia.avisouCheio && typeof showToast === 'function') {
             Persistencia.avisouCheio = true;
             showToast('Não foi possível guardar os dados neste navegador. O que for feito agora se perde ao recarregar.', 'warning');
@@ -44,7 +40,7 @@ function salvarDados() {
     salvarSessao();
 }
 
-// Lê os dados guardados e troca os dados de exemplo por eles. Devolve true se havia dados desta versão.
+/** Troca os dados de exemplo pelos guardados. Devolve true se havia dados desta versão. */
 function carregarDados() {
     const bruto = storageGet(DADOS_CHAVE);
     if (!bruto) return false;
@@ -66,13 +62,13 @@ function carregarDados() {
         Object.keys(alvo).forEach(chave => { delete alvo[chave]; });
         Object.assign(alvo, salvo);
     });
-    // Endereços de vídeo e PDF da página anterior não valem mais: são recriados a partir do IndexedDB
+    // os endereços de vídeo e PDF da página anterior não valem mais; restaurarArquivos os recria
     cadaArquivoGuardado(media => { media.url = ''; });
     Persistencia.carregou = true;
     return true;
 }
 
-// Apaga os dados guardados e recarrega a página com os dados de exemplo
+/** Apaga os dados guardados e recarrega a página com os dados de exemplo. */
 function restaurarDadosExemplo() {
     openModal({
         title: 'Restaurar dados de exemplo',
@@ -85,22 +81,28 @@ function restaurarDadosExemplo() {
 function confirmarRestaurarDados() {
     Persistencia.desligada = true; // não deixa a saída da página gravar os dados antigos de novo
     storageRemove(DADOS_CHAVE);
-    try { sessionStorage.removeItem(SESSAO_CHAVE); } catch (e) { /* modo privado */ }
+    try { sessionStorage.removeItem(SESSAO_CHAVE); } catch (e) { /* navegação privada */ }
     limparArquivos().finally(() => location.reload());
 }
 
-/* Sessão: quem entrou e em que tela estava. Fica só nesta aba. */
+/* ---------- Sessão (sessionStorage) ---------- */
+
+// Quem entrou e em que tela estava. Vale só para esta aba: ao fechá-la, a pessoa sai.
 function salvarSessao() {
     try {
-        if (STATE.loggedIn) sessionStorage.setItem(SESSAO_CHAVE, JSON.stringify({ regional: STATE.regional, profile: STATE.profile, emailLocal: STATE.emailLocal, view: STATE.view }));
+        if (STATE.loggedIn) sessionStorage.setItem(SESSAO_CHAVE, JSON.stringify({
+            regional: STATE.regional, profile: STATE.profile, emailLocal: STATE.emailLocal, view: STATE.view
+        }));
         else sessionStorage.removeItem(SESSAO_CHAVE);
-    } catch (e) { /* modo privado */ }
+    } catch (e) { /* navegação privada */ }
 }
 function lerSessao() {
     try { return JSON.parse(sessionStorage.getItem(SESSAO_CHAVE) || 'null'); } catch (e) { return null; }
 }
 
-/* Arquivos das aulas (vídeo e PDF) no IndexedDB, pela chave media.fileKey. */
+/* ---------- Vídeos e PDFs das aulas (IndexedDB) ---------- */
+
+// Ficam no IndexedDB, pela chave media.fileKey, porque podem passar do limite do localStorage.
 function abrirBancoArquivos() {
     return new Promise((ok, erro) => {
         if (!window.indexedDB) return erro(new Error('IndexedDB indisponível'));
@@ -122,7 +124,7 @@ function guardarArquivo(chave, blob) { return usarArquivos('readwrite', s => s.p
 function lerArquivo(chave) { return usarArquivos('readonly', s => s.get(chave)).catch(() => null); }
 function limparArquivos() { return usarArquivos('readwrite', s => s.clear()).catch(() => null); }
 
-// Percorre cursos e pedidos atrás de vídeos e PDFs enviados (objetos com fileKey)
+/** Chama `fn` para cada vídeo ou PDF enviado (objetos com fileKey) em cursos e pedidos. */
 function cadaArquivoGuardado(fn) {
     const visitar = v => {
         if (!v || typeof v !== 'object') return;
@@ -134,7 +136,7 @@ function cadaArquivoGuardado(fn) {
     visitar(PEDIDOS);
 }
 
-// Recria os endereços dos arquivos guardados. Arquivo que não está mais lá fica sem endereço (a aula avisa).
+/** Recria os endereços dos arquivos guardados; arquivo que sumiu fica sem endereço e a aula avisa. */
 function restaurarArquivos() {
     const pendentes = [];
     cadaArquivoGuardado(media => pendentes.push(media));
@@ -149,9 +151,13 @@ function restaurarArquivos() {
     });
 }
 
+/* ---------- Gravação e carga automáticas ---------- */
+
 // Grava ao sair ou recarregar a página e quando a aba fica escondida
 window.addEventListener('pagehide', salvarDados);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') salvarDados(); });
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') salvarDados();
+});
 
-// Troca os dados de exemplo pelos guardados antes de qualquer tela ser desenhada
+// Carrega antes de qualquer tela ser desenhada
 carregarDados();

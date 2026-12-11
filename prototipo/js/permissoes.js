@@ -1,6 +1,5 @@
 /*
- * Quem pode fazer o quê. Cópia fiel da seção 2 de docs/perfis-e-entidades.md.
- * Se uma regra mudar, ela muda primeiro no documento e depois aqui.
+ * Quem pode fazer o quê, por perfil e Regional (segue a tabela de docs/perfis-e-entidades.md).
  * Não depende da tela: roda no navegador (window.Permissoes) e nos testes do Node.
  */
 (function (raiz, fabrica) {
@@ -14,14 +13,8 @@
     const NACIONAL = 'NACIONAL';
 
     /*
-     * Alcance de cada permissão:
-     *   'sim'               pode, sem depender de Regional
-     *   'todas'             em qualquer Regional
-     *   'propria'           só na Regional do usuário
-     *   'nacional'          só nos cursos nacionais
-     *   'nacional+propria'  nos cursos nacionais e nos da Regional do usuário
-     *   'regionais'         em qualquer Regional, mas não nos cursos nacionais
-     * Perfil ausente na linha = não pode.
+     * Alcance: 'sim' (sem Regional), 'todas', 'propria' (só a do usuário), 'nacional' (cursos nacionais),
+     * 'nacional+propria' e 'regionais' (todas, menos os nacionais). Perfil ausente na linha = não pode.
      */
     const TABELA = {
         'curso.inscrever':    { corretor: 'nacional+propria' },
@@ -58,17 +51,19 @@
         'meus-pedidos':['solicitacao.criar'],
     };
 
-    const NOME_PERFIL = { corretor: 'corretor', admin_regional: 'Administrador Regional', admin_master: 'Administrador Master' };
+    const NOME_PERFIL = {
+        corretor: 'corretor', admin_regional: 'Administrador Regional', admin_master: 'Administrador Master'
+    };
 
-    /*
-     * Login (D-06): a pessoa escolhe Regional e perfil, como no EAD real, e o e-mail é conferido:
-     * corretor no cadastro de corretores ativos (D-07); administradores na lista mantida pelo Master.
-     * escolha = { perfil, regional, email } (email sem o @creci.org.br)
+    /**
+     * Login: confere o e-mail (sem @creci.org.br) no cadastro de corretores ou de administradores e a Regional.
      * Devolve { ok: true, conta } ou { ok: false, motivo }.
      */
     function conferirAcesso(escolha, corretores, administradores) {
         const email = String(escolha.email || '').toLowerCase();
-        const lista = escolha.perfil === 'corretor' ? corretores : administradores.filter(a => a.perfil === escolha.perfil);
+        const lista = escolha.perfil === 'corretor'
+            ? corretores
+            : administradores.filter(a => a.perfil === escolha.perfil);
         const conta = lista.find(c => c.email === email);
         if (!conta) {
             return { ok: false, motivo: escolha.perfil === 'corretor'
@@ -81,17 +76,20 @@
         return { ok: true, conta };
     }
 
-    /*
-     * Cadastro de administrador pelo Master. Um e-mail não pode ser de corretor e de administrador (seção 3 do documento),
-     * nem aparecer duas vezes na lista. Devolve a lista de erros (vazia = pode salvar).
+    /**
+     * Cadastro de administrador pelo Master: o e-mail não pode repetir nem ser de um corretor.
+     * Devolve a lista de erros (vazia = pode salvar).
      */
     function validarAdministrador(novo, administradores, corretores) {
         const erros = [];
         const email = String(novo.email || '').toLowerCase();
         if (!String(novo.nome || '').trim()) erros.push('Informe o nome.');
-        if (!/^[a-z0-9]+([._][a-z0-9]+)*$/.test(email)) erros.push('E-mail inválido. Use só a parte antes de @creci.org.br, com letras, números, ponto ou sublinhado.');
-        else if (administradores.some(a => a.email === email)) erros.push('Este e-mail já está na lista de administradores.');
-        else if (corretores.some(c => c.email === email)) erros.push('Este e-mail é de um corretor. O mesmo e-mail não pode ser de corretor e de administrador.');
+        if (!/^[a-z0-9]+([._][a-z0-9]+)*$/.test(email))
+            erros.push('E-mail inválido. Use só a parte antes de @creci.org.br, com letras, números, ponto ou sublinhado.');
+        else if (administradores.some(a => a.email === email))
+            erros.push('Este e-mail já está na lista de administradores.');
+        else if (corretores.some(c => c.email === email))
+            erros.push('Este e-mail é de um corretor. O mesmo e-mail não pode ser de corretor e de administrador.');
         if (!['admin_regional', 'admin_master'].includes(novo.perfil)) erros.push('Escolha o perfil.');
         if (!novo.regional) erros.push('Escolha a Regional.');
         return erros;
@@ -119,11 +117,14 @@
 
     function podeVerTela(perfil, tela) { return (TELAS[tela] || []).some(acao => pode(perfil, acao)); }
 
-    // Exclusivo é sempre de uma Regional; Padrão é nacional ou de uma Regional (RN-02)
+    // Exclusivo é sempre de uma Regional; Padrão é nacional ou de uma Regional
     function donoDoCurso(curso) {
         if (curso.type === 'exclusivo') return curso.regional;
         return curso.scope === 'Nacional' ? NACIONAL : curso.scope;
     }
 
-    return { NACIONAL, TABELA, TELAS, alcance, pode, podeEm, podeVerTela, donoDoCurso, conferirAcesso, validarAdministrador };
+    return {
+        NACIONAL, TABELA, TELAS, alcance, pode, podeEm, podeVerTela, donoDoCurso,
+        conferirAcesso, validarAdministrador
+    };
 });

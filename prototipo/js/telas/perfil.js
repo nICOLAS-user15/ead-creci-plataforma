@@ -1,5 +1,5 @@
 /*
- * Janela "Meu perfil".
+ * Janela "Meu perfil": foto, telefone e data de nascimento de quem está logado.
  */
 'use strict';
 
@@ -11,7 +11,7 @@ function openProfile() {
     STATE.classroom = null;
     STATE.profileDraft = { photo: user.photo };
     const r = regionalInfo(STATE.regional);
-    // data de hoje no horário local (toISOString daria a data em UTC: à noite, no Brasil, já seria "amanhã")
+    // Data de hoje no horário local (toISOString usa UTC: à noite, no Brasil, já seria "amanhã")
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const local = userEmail().split('@')[0];
@@ -76,7 +76,10 @@ function maskPhone(input) {
     const d = input.value.replace(/\D/g, '').slice(0, 11);
     let out = d;
     if (d.length > 2) out = `(${d.slice(0, 2)}) ${d.slice(2)}`;
-    if (d.length > 6) out = d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    // Celular (11 dígitos) tem cinco números antes do hífen; fixo (10 dígitos), quatro
+    if (d.length > 6) out = d.length === 11
+        ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+        : `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
     input.value = out;
 }
 
@@ -114,7 +117,10 @@ function updateProfileAvatarPreview() {
 function setFieldError(id, msg) {
     const input = $(`#${id}`);
     const err = $(`#${id}-error`);
-    if (input) { input.classList.toggle('is-invalid', !!msg); input.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+    if (input) {
+        input.classList.toggle('is-invalid', !!msg);
+        input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    }
     if (err) { err.textContent = msg; err.hidden = !msg; }
     return !msg;
 }
@@ -127,7 +133,8 @@ function saveProfile(event) {
     const birth = $('#pf-birth').value;
 
     const digits = phone.replace(/\D/g, '');
-    const phoneOk = setFieldError('pf-phone', digits.length === 10 || digits.length === 11 ? '' : 'Informe DDD + número (10 ou 11 dígitos).');
+    const phoneOk = setFieldError('pf-phone',
+        digits.length === 10 || digits.length === 11 ? '' : 'Informe DDD + número (10 ou 11 dígitos).');
 
     let birthMsg = '';
     if (!birth) birthMsg = 'Informe a data de nascimento.';
@@ -143,7 +150,7 @@ function saveProfile(event) {
     const birthOk = setFieldError('pf-birth', birthMsg);
     if (!phoneOk || !birthOk) return showToast('Corrija os campos destacados.', 'error');
 
-    // grava na tela (USERS) e na conta da pessoa, para os dados não passarem para quem entrar depois
+    // Grava no usuário da tela e na conta da pessoa, para não passar a quem entrar depois
     const dados = { phone, birth, photo: STATE.profileDraft.photo };
     Object.assign(user, dados);
     const conta = contaAtual();

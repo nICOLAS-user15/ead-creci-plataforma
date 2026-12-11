@@ -1,5 +1,6 @@
 /*
- * Tela "Todos os Cursos" (catálogo com filtros).
+ * Tela "Todos os Cursos": catálogo com filtros e cartões dos cursos.
+ * Para os administradores, a mesma tela vira o catálogo de gestão.
  */
 'use strict';
 
@@ -13,7 +14,9 @@ function viewCatalogo() {
         crumb: isAdmin ? 'Gestão / Catálogo' : 'Aprendizagem / Todos os Cursos',
         title: isAdmin ? 'Catálogo de cursos' : 'Todos os Cursos',
         subtitle: isAdmin
-            ? (scopeOf('curso.listar') === 'todas' ? 'Todos os cursos publicados: os nacionais e os de todas as Regionais.' : `Cursos da CRECI-${esc(STATE.regional)}. Os cursos nacionais ficam com o Administrador Master.`)
+            ? (scopeOf('curso.listar') === 'todas'
+                ? 'Todos os cursos publicados: os nacionais e os de todas as Regionais.'
+                : `Cursos da CRECI-${esc(STATE.regional)}. Os cursos nacionais ficam com o Administrador Master.`)
             : 'Cursos padrão abrem para inscrição na hora. Os exclusivos são turmas fechadas da sua Regional.',
     })}
 
@@ -64,6 +67,7 @@ function clearCatalogFilters() {
     refresh();
 }
 
+// Minúsculas e sem acentos, para a busca ignorar essas diferenças
 function normalize(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 
 function updateCatalogGrid() {
@@ -78,10 +82,11 @@ function updateCatalogGrid() {
         (!q || normalize(`${c.title} ${c.description} ${c.category}`).includes(q)));
 
     const count = $('#catalog-count');
-    if (count) count.textContent = `${list.length} curso${list.length === 1 ? '' : 's'} encontrado${list.length === 1 ? '' : 's'}`;
+    if (count) count.textContent =
+        `${list.length} curso${list.length === 1 ? '' : 's'} encontrado${list.length === 1 ? '' : 's'}`;
 
     const empty = `<div class="panel sm:col-span-2 xl:col-span-3">${emptyState('search-x', 'Nenhum curso encontrado', 'Tente outro termo ou limpe os filtros.')}</div>`;
-    // D-02: o Master vê os cursos em pastas, uma para os nacionais e uma por Regional
+    // Quem vê todas as Regionais (Master) vê os cursos em pastas: Nacional e uma por Regional
     const folders = scopeOf('curso.listar') === 'todas';
     grid.className = folders ? 'space-y-3' : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4';
     if (!list.length) grid.innerHTML = folders ? `<div class="grid">${empty}</div>` : empty;
@@ -89,6 +94,7 @@ function updateCatalogGrid() {
     icons();
 }
 
+/** Agrupa os cursos em pastas por dono; a pasta Nacional vem primeiro. */
 function courseFolders(list) {
     const owners = [...new Set(list.map(Permissoes.donoDoCurso))]
         .sort((a, b) => (b === Permissoes.NACIONAL) - (a === Permissoes.NACIONAL) || a.localeCompare(b));
@@ -109,6 +115,7 @@ function courseFolders(list) {
     }).join('');
 }
 
+// Lembra quais pastas o usuário fechou, para continuarem fechadas ao redesenhar
 function toggleCourseFolder(owner, open) {
     const closed = STATE.catalog.closedFolders;
     const i = closed.indexOf(owner);
@@ -116,13 +123,17 @@ function toggleCourseFolder(owner, open) {
     if (!open && i < 0) closed.push(owner);
 }
 
-// Ações de quem gerencia o curso (D-01): editar, encerrar ou reabrir, excluir.
-// O Master também as vê nos cursos das Regionais, mas lá cada ação vira um pedido (D-02).
+/**
+ * Botões de gestão do curso: editar, encerrar/reabrir e excluir.
+ * Nos cursos de uma Regional, o Master também os vê, mas cada ação vira um pedido.
+ */
 function courseAdminActions(c) {
     const owner = Permissoes.donoDoCurso(c);
     if (!canOn('curso.gerenciar', owner) && !canOn('curso.pedir', owner)) return '';
     // Com pedido pendente, o Master espera a resposta; o Regional continua podendo alterar o curso
-    const pending = pendingRequest(c.id) ? `<button class="btn btn-ghost btn-sm" onclick="switchView('pedidos')" title="Pedido do Master aguardando resposta"><i data-lucide="hourglass"></i> Pedido pendente</button>` : '';
+    const pending = pendingRequest(c.id)
+        ? `<button class="btn btn-ghost btn-sm" onclick="switchView('pedidos')" title="Pedido do Master aguardando resposta"><i data-lucide="hourglass"></i> Pedido pendente</button>`
+        : '';
     if (pending && !canOn('curso.gerenciar', owner)) return pending;
     return `${pending}
         <button class="icon-btn" title="Editar" aria-label="Editar ${esc(c.title)}" onclick="editCourse('${c.id}')"><i data-lucide="pencil"></i></button>
@@ -130,7 +141,7 @@ function courseAdminActions(c) {
         <button class="icon-btn" title="Excluir" aria-label="Excluir ${esc(c.title)}" onclick="deleteCourse('${c.id}')"><i data-lucide="trash-2"></i></button>`;
 }
 
-/* Avise-me quando abrir turma (ideia de outras plataformas, 03/12/2026) */
+/** Botão "Avise-me" para o corretor ser notificado quando abrir uma turma. */
 function waitlistButton(c, offer) {
     if (!Regras.podeEntrarNaListaEspera(offer.motivo)) return '';
     return waitlistEntry(c.id)
@@ -138,7 +149,7 @@ function waitlistButton(c, offer) {
         : `<button class="btn btn-gold btn-sm" onclick="joinWaitlist('${c.id}')" title="Receba uma notificação quando abrir uma turma com inscrição"><i data-lucide="bell"></i> Avise-me</button>`;
 }
 
-/* Para quem administra: corretores esperando turma e a nota média dada pelos alunos */
+/** Para quem administra: corretores esperando turma e a nota média dada pelos alunos. */
 function adminCourseExtras(c) {
     const waiting = waitlistCount(c.id);
     const notas = MATRICULAS.filter(m => m.courseId === c.id && m.rating).map(m => m.rating.stars);
@@ -153,14 +164,19 @@ function courseCard(c) {
     const excl = c.type === 'exclusivo';
     const status = courseStatus(c.id);
     const student = can('curso.inscrever');
-    // Vagas: para o aluno, as da turma dele ou da turma que ele pode pegar; para o administrador, a soma das turmas
+    // Vagas: para o aluno, as da turma dele (ou da que pode pegar); para o administrador, a soma das turmas
     const turmas = c.turmas || [];
     const offer = excl && student ? turmasForEnrollment(c) : null;
-    const shown = !excl ? [] : student ? [studentTurma(c) || (offer.turmas[0] || turmas[turmas.length - 1])].filter(Boolean) : turmas;
+    const shown = !excl ? []
+        : student ? [studentTurma(c) || (offer.turmas[0] || turmas[turmas.length - 1])].filter(Boolean)
+        : turmas;
     const seats = shown.reduce((n, t) => n + t.seats, 0);
     const seatsTaken = shown.reduce((n, t) => n + t.seatsTaken, 0);
+    // Motivo de não poder se inscrever no Exclusivo, mostrado no lugar do botão
     const blocked = offer && !offer.turmas.length ? {
-        'turma-lotada': 'Turma lotada', 'reprovado-nesta-turma': 'Aguarde nova turma', 'sem-turma-aberta': 'Sem turma aberta',
+        'turma-lotada': 'Turma lotada',
+        'reprovado-nesta-turma': 'Aguarde nova turma',
+        'sem-turma-aberta': 'Sem turma aberta',
         'fora-do-periodo': offer.proximaAbertura ? `Inscrições a partir de ${isoToBr(offer.proximaAbertura)}` : 'Inscrições encerradas',
     }[offer.motivo] : null;
     let action;
@@ -178,8 +194,11 @@ function courseCard(c) {
         action = `<button class="btn btn-primary btn-sm" onclick="enrollCourse('${c.id}')"><i data-lucide="plus"></i> Inscrever-se</button>`;
     }
 
-    const statusBadge = { completed: '<span class="badge badge-success"><i data-lucide="check"></i> Concluído</span>', enrolled: '<span class="badge badge-primary">Em andamento</span>' }[status] || '';
-    const scopeLabel = excl ? `CRECI-${c.regional}` : (c.scope === 'Nacional' ? 'Nacional' : `Regional · CRECI-${c.scope}`);
+    const statusBadge = {
+        completed: '<span class="badge badge-success"><i data-lucide="check"></i> Concluído</span>',
+        enrolled: '<span class="badge badge-primary">Em andamento</span>' }[status] || '';
+    const scopeLabel = excl ? `CRECI-${c.regional}`
+        : (c.scope === 'Nacional' ? 'Nacional' : `Regional · CRECI-${c.scope}`);
 
     return `
     <article class="panel course-card">

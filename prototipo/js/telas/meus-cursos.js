@@ -1,5 +1,5 @@
 /*
- * Tela "Meus Cursos" do corretor.
+ * Tela "Meus Cursos" do corretor: resumo, avisos, cursos em andamento e concluídos.
  */
 'use strict';
 
@@ -8,13 +8,17 @@ function viewMeusCursos() {
     const enrolled = matriculasAtivas().map(m => courseById(m.courseId)).filter(Boolean);
     const myCerts = myCertificates();
     const hours = myCerts.reduce((s, c) => s + c.hours, 0);
-    const availableToday = enrolled.reduce((n, c) => n + c.lessons.filter((l, i) => lessonState(c, i).key === 'available').length, 0);
+    const availableToday = enrolled
+        .reduce((n, c) => n + c.lessons.filter((l, i) => lessonState(c, i).key === 'available').length, 0);
 
-    // Avisos "precisa de atenção"
+    // Avisos do bloco "Precisa de atenção"
     const alerts = [];
     enrolled.forEach(c => {
         const p = studentPtam(c.id);
-        if (p && p.status === 'resubmit') alerts.push({ tone: 'warning', icon: 'rotate-ccw', html: `<b>${esc(c.title)}:</b> seu trabalho do curso precisa ser reapresentado. ${p.note ? `Motivo: “${esc(p.note)}”` : ''}`, action: `openClassroom('${c.id}')`, label: 'Corrigir trabalho' });
+        if (p && p.status === 'resubmit') alerts.push({
+            tone: 'warning', icon: 'rotate-ccw',
+            html: `<b>${esc(c.title)}:</b> seu trabalho do curso precisa ser reapresentado. ${p.note ? `Motivo: “${esc(p.note)}”` : ''}`,
+            action: `openClassroom('${c.id}')`, label: 'Corrigir trabalho' });
         const schedule = turmaExam(c);
         const exam = matriculaAtiva(c.id).exam;
         const graded = exam && exam.score != null;
@@ -22,20 +26,29 @@ function viewMeusCursos() {
         const habilitado = situacaoMatricula(m) === 'habilitado';
         const turma = studentTurma(c);
         if (schedule && !graded && !examHappened(schedule)) {
-            alerts.push({ tone: 'info', icon: 'calendar-check', html: `<b>${esc(c.title)}:</b> prova presencial ${provaRemarcada(m) ? 'remarcada para' : 'em'} ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`, action: `openExamCalendar('${c.id}')`, label: 'Adicionar à agenda' });
+            alerts.push({
+                tone: 'info', icon: 'calendar-check',
+                html: `<b>${esc(c.title)}:</b> prova presencial ${provaRemarcada(m) ? 'remarcada para' : 'em'} ${esc(fmtExam(schedule))}, ${esc(schedule.place)}.`,
+                action: `openExamCalendar('${c.id}')`, label: 'Adicionar à agenda' });
         } else if (schedule && !graded && habilitado && readyByExam(m, schedule)) {
-            // prova já realizada: não faz sentido oferecer a agenda; o aluno espera a nota
-            alerts.push({ tone: 'info', icon: 'hourglass', html: `<b>${esc(c.title)}:</b> a prova presencial foi em ${esc(fmtExam(schedule))}. A Regional ainda não lançou a sua nota.` });
+            // Prova já feita: em vez da agenda, avisa que a nota ainda não saiu
+            alerts.push({
+                tone: 'info', icon: 'hourglass',
+                html: `<b>${esc(c.title)}:</b> a prova presencial foi em ${esc(fmtExam(schedule))}. A Regional ainda não lançou a sua nota.` });
         } else if (schedule && !graded) {
-            // a prova da turma passou e o aluno ainda não concluiu as aulas on-line
+            // A prova da turma passou antes de o aluno concluir as aulas on-line
             alerts.push({ tone: 'warning', icon: 'triangle-alert', html: habilitado
                 ? `<b>${esc(c.title)}:</b> a prova da sua turma foi em ${esc(fmtExam(schedule))}, antes de você concluir as aulas on-line. Peça à Regional uma nova data de prova.`
-                : `<b>${esc(c.title)}:</b> a prova da sua turma foi em ${esc(fmtExam(schedule))} e você ainda não concluiu as aulas on-line. Conclua as aulas${turma && turma.classTo ? ` até ${isoToBr(turma.classTo)}, fim da turma,` : ''} e peça à Regional uma nova data de prova.`, action: "switchView('meus-pedidos')", label: 'Abrir Meus Pedidos' });
+                : `<b>${esc(c.title)}:</b> a prova da sua turma foi em ${esc(fmtExam(schedule))} e você ainda não concluiu as aulas on-line. Conclua as aulas${turma && turma.classTo ? ` até ${isoToBr(turma.classTo)}, fim da turma,` : ''} e peça à Regional uma nova data de prova.`,
+                action: "switchView('meus-pedidos')", label: 'Abrir Meus Pedidos' });
         }
-        // Padrão: prazo de participação perto do fim
+        // Curso Padrão: avisa quando o prazo de participação está perto do fim
         if (c.type === 'padrao') {
             const faltam = courseDeadlineDay(c, m) - SIM.day;
-            if (faltam <= Regras.AVISO_PRAZO_DIAS) alerts.push({ tone: 'warning', icon: 'hourglass', html: `<b>${esc(c.title)}:</b> o prazo do curso termina em ${fmtDay(courseDeadlineDay(c, m))} (${faltam > 0 ? `faltam ${faltam} dia${faltam === 1 ? '' : 's'}` : 'hoje é o último dia'}). Depois disso, o sistema decide pelo aproveitamento (mínimo de 60%).`, action: `continueCourse('${c.id}')`, label: 'Continuar' });
+            if (faltam <= Regras.AVISO_PRAZO_DIAS) alerts.push({
+                tone: 'warning', icon: 'hourglass',
+                html: `<b>${esc(c.title)}:</b> o prazo do curso termina em ${fmtDay(courseDeadlineDay(c, m))} (${faltam > 0 ? `faltam ${faltam} dia${faltam === 1 ? '' : 's'}` : 'hoje é o último dia'}). Depois disso, o sistema decide pelo aproveitamento (mínimo de 60%).`,
+                action: `continueCourse('${c.id}')`, label: 'Continuar' });
         }
     });
 
@@ -102,7 +115,7 @@ function viewMeusCursos() {
     </div>`;
 }
 
-// Avaliação do curso (ideia de outras plataformas): estrelas dadas, ou o convite para avaliar
+/** Avaliação do curso concluído: as estrelas já dadas ou o botão para avaliar. */
 function ratingCell(cert) {
     const m = cert.matriculaId ? matriculaById(cert.matriculaId) : null;
     if (!m || !courseById(m.courseId)) return '<span class="text-xs text-muted">—</span>';
@@ -123,10 +136,12 @@ function enrolledRow(c) {
         else nextText = `Próxima: <b>${esc(next.lesson.title)}</b> · ${esc(st.reason)}`;
     }
     const ptam = c.requiresPtam ? studentPtam(c.id) : null;
-    // até quando o aluno tem para terminar: prazo de participação (Padrão) ou fim da turma (Exclusivo)
+    // Prazo para terminar: fim da participação (Padrão) ou fim da turma (Exclusivo)
     const m = matriculaAtiva(c.id);
     const turma = excl ? studentTurma(c) : null;
-    const until = !m ? '' : excl ? (turma && turma.classTo ? `Turma até ${isoToBr(turma.classTo)}` : '') : `Prazo: até ${fmtDay(courseDeadlineDay(c, m))}`;
+    const until = !m ? ''
+        : excl ? (turma && turma.classTo ? `Turma até ${isoToBr(turma.classTo)}` : '')
+        : `Prazo: até ${fmtDay(courseDeadlineDay(c, m))}`;
     return `
     <div class="course-row">
         <div class="course-row-icon ${excl ? 'thumb-exclusivo' : 'thumb-padrao'}"><i data-lucide="${c.icon}"></i></div>

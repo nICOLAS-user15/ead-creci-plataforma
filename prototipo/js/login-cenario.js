@@ -1,25 +1,10 @@
 /*
- * Fundo animado da tela de login.
+ * Fundo animado da tela de login: prédios, ícones de estudo, céu (lua ou sol) e aviõezinhos de papel.
+ * Reage ao mouse com profundidade e brilho; com "reduzir movimento", desenha um quadro estático.
  */
 'use strict';
 
-/*
- * Cena minimalista em traço fino, a mesma nos dois temas (só mudam as cores):
- * • skyline de prédios e casas que "sobe" ao abrir a página, com janelas que
- * acendem e apagam devagar (estudo à noite);
- * • ícones de estudo e imóveis (capelo, livro, lápis, casa, chave, prédio,
- * certificado, pino de mapa) subindo lentamente;
- * • lua com estrelas piscando (escuro) ou sol com raios girando e nuvens (claro);
- * • de tempos em tempos, um aviãozinho de papel cruza a tela deixando rastro
- * pontilhado, e no escuro passa uma estrela cadente.
- * Interação (discreta, sem mudar a cena):
- * • profundidade: céu, ícones e prédios se deslocam um pouco com o mouse, cada camada numa medida;
- * • uma luz suave acompanha o mouse; no escuro, linhas finas ligam o mouse às estrelas próximas;
- * • os ícones perto do mouse se afastam devagar e ficam mais visíveis;
- * • com o mouse sobre um prédio, as janelas dele acendem de baixo para cima;
- * • clicar ou tocar no fundo solta um aviãozinho de papel daquele ponto.
- * Com "reduzir movimento" ativo, desenha um quadro estático, sem interação.
- */
+// Ícones em traço (caminhos SVG numa grade de 24x24)
 const SCENE_ICONS = {
     house: 'M3 11 L12 4 L21 11 M5 9.5 V20 H19 V9.5 M10 20 V14 H14 V20',
     cap: 'M2 9 L12 4.5 L22 9 L12 13.5 Z M6 11 V16 C8 17.5 10 18 12 18 C14 18 16 17.5 18 16 V11 M22 9 V14.5',
@@ -32,6 +17,7 @@ const SCENE_ICONS = {
 };
 const PLANE_PATH = 'M2 11 L22 3 L15 21 L11 13 Z M11 13 L22 3';
 
+// Cores de cada tema; as funções recebem a opacidade
 const SCENE_PALETTE = {
     dark: {
         icon: a => `rgba(165,198,245,${a})`, gold: a => `rgba(212,180,106,${a + 0.04})`,
@@ -53,7 +39,7 @@ const Scene = {
     canvas: null, ctx: null, raf: 0, last: 0, t: 0, intro: 0, w: 0, h: 0, dark: true,
     paths: {}, plane: null, buildings: [], windows: [], floaters: [], stars: [], clouds: [],
     flight: null, nextFlight: 4, meteor: null, nextMeteor: 6,
-    // interação: mouse (alvo e posição suavizada), profundidade, aviões soltos com clique e ondas do clique
+    // Mouse (real e suavizado), deslocamento de profundidade, aviões soltos no clique e ondas do clique
     ptr: { x: 0, y: 0, on: false }, soft: { x: 0, y: 0, a: 0 }, par: { x: 0, y: 0 }, launched: [], rings: [],
 
     init() {
@@ -75,25 +61,31 @@ const Scene = {
         if (!area || REDUCED_MOTION) return;
         const move = e => {
             this.ptr.x = e.clientX; this.ptr.y = e.clientY;
-            if (!this.ptr.on) { this.ptr.on = true; if (this.soft.a < 0.05) { this.soft.x = e.clientX; this.soft.y = e.clientY; } }
+            if (!this.ptr.on) {
+                this.ptr.on = true;
+                if (this.soft.a < 0.05) { this.soft.x = e.clientX; this.soft.y = e.clientY; }
+            }
         };
         area.addEventListener('pointermove', move, { passive: true });
         area.addEventListener('pointerdown', move, { passive: true });
         area.addEventListener('pointerleave', () => { this.ptr.on = false; });
         area.addEventListener('pointerup', e => { if (e.pointerType === 'touch') this.ptr.on = false; });
         area.addEventListener('click', e => {
-            if (!this.raf || e.target.closest('button, a, input, label, select, textarea, .login-panel, .login-topbar, .login-foot')) return;
+            if (!this.raf
+                || e.target.closest('button, a, input, label, select, textarea, .login-panel, .login-topbar, .login-foot')) return;
             this.launch(e.clientX, e.clientY);
         });
     },
 
-    // Aviãozinho que sai do ponto clicado e sobe para a direita (no máximo 3 ao mesmo tempo)
+    // Aviãozinho que sai do ponto clicado rumo à borda mais próxima (no máximo 3 ao mesmo tempo)
     launch(x, y) {
         const { w, h } = this;
         this.rings.push({ x, y, p: 0 });
         if (this.launched.length >= 3) return;
         const right = x < w * 0.7;
-        this.launched.push({ p: 0, dur: 3.2 + Math.random() * 1.2, x0: x, y0: y, x1: right ? w + 40 : -40, y1: Math.max(-40, y - h * (0.25 + Math.random() * 0.2)), arc: 30 + Math.random() * 40 });
+        this.launched.push({
+            p: 0, dur: 3.2 + Math.random() * 1.2, x0: x, y0: y, x1: right ? w + 40 : -40,
+            y1: Math.max(-40, y - h * (0.25 + Math.random() * 0.2)), arc: 30 + Math.random() * 40 });
     },
 
     onTheme() {
@@ -115,6 +107,7 @@ const Scene = {
 
     skylineMax() { return Math.min(190, this.h * 0.24); },
 
+    // Sorteia prédios, janelas, estrelas e nuvens com semente fixa: a cena é sempre a mesma
     layout() {
         let seed = 20261111;
         const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -136,13 +129,16 @@ const Scene = {
             const cols = Math.max(1, Math.floor((b.bw - 10) / 11));
             const rows = Math.max(1, Math.floor((b.bh - 14) / 15));
             for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-                this.windows.push({ bi, dx: 7 + c * 11, dy: 9 + r * 15, lit: rnd() < 0.2, phase: rnd() * Math.PI * 2, speed: 0.15 + rnd() * 0.5 });
+                this.windows.push({
+                    bi, dx: 7 + c * 11, dy: 9 + r * 15, lit: rnd() < 0.2,
+                    phase: rnd() * Math.PI * 2, speed: 0.15 + rnd() * 0.5 });
             }
         });
 
         const skyH = this.h - maxH;
         this.stars = Array.from({ length: Math.round(Math.min(70, this.w / 22)) }, () => ({
-            x: rnd() * this.w, y: rnd() * skyH * 0.75, r: 0.6 + rnd() * 0.9, phase: rnd() * Math.PI * 2, speed: 0.6 + rnd() * 1.6,
+            x: rnd() * this.w, y: rnd() * skyH * 0.75, r: 0.6 + rnd() * 0.9,
+            phase: rnd() * Math.PI * 2, speed: 0.6 + rnd() * 1.6,
         }));
         this.clouds = Array.from({ length: this.w > 900 ? 4 : 2 }, (_, i) => ({
             x: rnd() * this.w, y: 60 + rnd() * skyH * 0.45, s: 0.7 + rnd() * 0.6, speed: 5 + rnd() * 7 + i,
@@ -152,6 +148,7 @@ const Scene = {
         this.floaters = Array.from({ length: n }, () => this.spawn(true));
     },
 
+    // Novo ícone flutuante: espalhado pela tela no início, depois entrando por baixo
     spawn(initial) {
         const keys = Object.keys(SCENE_ICONS);
         const skylineTop = this.h - this.skylineMax();
@@ -169,6 +166,7 @@ const Scene = {
         };
     },
 
+    // Lua (escuro) ou sol (claro), com um halo
     drawCelestial(p) {
         const { ctx, w, h, t } = this;
         const r = w < 640 ? 20 : 30;
@@ -223,6 +221,7 @@ const Scene = {
         ctx.restore();
     },
 
+    // Agenda e avança o aviãozinho que cruza a tela e a estrela cadente
     updateEvents(dt) {
         const { w, h } = this;
         // Aviãozinho de papel
@@ -230,7 +229,9 @@ const Scene = {
             this.nextFlight -= dt;
             if (this.nextFlight <= 0) {
                 const y0 = h * (0.45 + Math.random() * 0.2);
-                this.flight = { p: 0, dur: 7 + Math.random() * 3, x0: -40, y0, x1: w + 40, y1: y0 - h * (0.2 + Math.random() * 0.15), arc: 40 + Math.random() * 50 };
+                this.flight = {
+                    p: 0, dur: 7 + Math.random() * 3, x0: -40, y0, x1: w + 40,
+                    y1: y0 - h * (0.2 + Math.random() * 0.15), arc: 40 + Math.random() * 50 };
             }
         } else {
             this.flight.p += dt / this.flight.dur;
@@ -240,7 +241,9 @@ const Scene = {
         if (this.dark) {
             if (!this.meteor) {
                 this.nextMeteor -= dt;
-                if (this.nextMeteor <= 0) this.meteor = { p: 0, x: w * (0.2 + Math.random() * 0.6), y: h * (0.05 + Math.random() * 0.2), len: 120 + Math.random() * 80 };
+                if (this.nextMeteor <= 0) this.meteor = {
+                    p: 0, x: w * (0.2 + Math.random() * 0.6), y: h * (0.05 + Math.random() * 0.2),
+                    len: 120 + Math.random() * 80 };
             } else {
                 this.meteor.p += dt / 1.1;
                 if (this.meteor.p >= 1) { this.meteor = null; this.nextMeteor = 7 + Math.random() * 8; }
@@ -248,6 +251,7 @@ const Scene = {
         }
     },
 
+    // Ponto da trajetória em arco, com p de 0 (início) a 1 (fim)
     flightPoint(f, p) {
         return { x: f.x0 + (f.x1 - f.x0) * p, y: f.y0 + (f.y1 - f.y0) * p - Math.sin(p * Math.PI) * f.arc };
     },
@@ -261,7 +265,10 @@ const Scene = {
         ctx.strokeStyle = pal.trail; ctx.lineWidth = 1.2;
         ctx.beginPath();
         const start = Math.max(0, f.p - 0.35);
-        for (let q = start; q <= f.p; q += 0.01) { const pt = this.flightPoint(f, q); if (q === start) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); }
+        for (let q = start; q <= f.p; q += 0.01) {
+            const pt = this.flightPoint(f, q);
+            if (q === start) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
         ctx.stroke();
         ctx.setLineDash([]);
         const pt = this.flightPoint(f, f.p), nx = this.flightPoint(f, Math.min(1, f.p + 0.01));
@@ -291,6 +298,7 @@ const Scene = {
         this.rings = this.rings.filter(r => r.p < 1);
     },
 
+    // Desenha um quadro; dt = segundos desde o anterior (0 = só redesenha, sem animar)
     draw(dt) {
         const { ctx, w, h } = this;
         if (!ctx || !w) return;
@@ -415,13 +423,17 @@ const Scene = {
             ctx.beginPath();
             if (b.house) {
                 const roof = bh * 0.45;
-                ctx.moveTo(b.x, h); ctx.lineTo(b.x, top + roof); ctx.lineTo(b.x + b.bw / 2, top); ctx.lineTo(b.x + b.bw, top + roof); ctx.lineTo(b.x + b.bw, h);
+                ctx.moveTo(b.x, h); ctx.lineTo(b.x, top + roof); ctx.lineTo(b.x + b.bw / 2, top);
+                ctx.lineTo(b.x + b.bw, top + roof); ctx.lineTo(b.x + b.bw, h);
                 ctx.fill(); ctx.stroke();
                 if (grow[i] === 1) ctx.strokeRect(b.x + b.bw / 2 - 4.5, h - 13, 9, 13);
             } else {
                 ctx.rect(b.x + 0.5, top + 0.5, b.bw, bh);
                 ctx.fill(); ctx.stroke();
-                if (b.antenna && grow[i] === 1) { ctx.beginPath(); ctx.moveTo(b.x + b.bw / 2, top); ctx.lineTo(b.x + b.bw / 2, top - 14); ctx.stroke(); }
+                if (b.antenna && grow[i] === 1) {
+                    ctx.beginPath(); ctx.moveTo(b.x + b.bw / 2, top);
+                    ctx.lineTo(b.x + b.bw / 2, top - 14); ctx.stroke();
+                }
             }
         });
 
@@ -453,6 +465,7 @@ const Scene = {
         this.raf = requestAnimationFrame(tt => this.loop(tt));
     },
 
+    // Recomeça a cena (ao mostrar a tela de login)
     start() {
         if (!this.ctx) return;
         this.stop();

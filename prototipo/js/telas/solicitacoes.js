@@ -1,10 +1,6 @@
 /*
- * Pedidos dos corretores (L-27, proposta do Nicolas em 08/12/2026, a validar com o gestor).
- * O corretor abre um pedido em "Meus Pedidos". Quem responde depende do assunto (regras.js):
- *   - cadastro (mudar de Regional, corrigir o e-mail): Administrador Master;
- *   - curso (revisão da nota da prova, remarcar a prova, outro assunto): Administrador Regional.
- * Os administradores respondem em Pedidos, na aba "De corretores". O corretor recebe a resposta por notificação.
- * No código, "solicitação" é o pedido do corretor; "pedido" (telas/pedidos.js) é o do Master para a Regional.
+ * Pedidos dos corretores ("solicitações"): abertos em Meus Pedidos e respondidos na tela Pedidos.
+ * Cadastro vai para o Master; curso vai para o Regional. "Pedido" (pedidos.js) é o do Master à Regional.
  */
 'use strict';
 
@@ -22,24 +18,32 @@ const SOLIC_STATUS = {
 };
 
 const solicById = id => SOLICITACOES.find(s => s.id === id) || null;
-function solicDestinoLabel(destino, regional) { return destino === 'master' ? 'Administrador Master' : `Administrador Regional da CRECI-${regional}`; }
-// Quem responde: o Master, os pedidos de cadastro; o Regional, os pedidos de curso da sua Regional
-function canAnswerSolic(s) { return s.destino === 'master' ? can('solicitacao.cadastro') : canOn('solicitacao.curso', s.regional); }
+function solicDestinoLabel(destino, regional) {
+    return destino === 'master' ? 'Administrador Master' : `Administrador Regional da CRECI-${regional}`;
+}
+// O Master responde os pedidos de cadastro; o Regional, os pedidos de curso da sua Regional
+function canAnswerSolic(s) {
+    return s.destino === 'master' ? can('solicitacao.cadastro') : canOn('solicitacao.curso', s.regional);
+}
 function visibleSolics() { return SOLICITACOES.filter(canAnswerSolic); }
 function mySolics() { return SOLICITACOES.filter(s => s.corretor === aluno()); }
 function pendingSolicCount() { return visibleSolics().filter(s => s.status === 'pendente').length; }
 
-// Cursos com prova presencial em que o corretor tem ou teve matrícula (para os pedidos de nota e de remarcação)
+// Cursos com prova presencial em que o corretor tem ou teve matrícula (pedidos de nota e de remarcação)
 function solicCourses() {
     const ids = [...new Set(matriculasDe(aluno()).map(m => m.courseId))];
     return ids.map(courseById).filter(c => c && c.type === 'exclusivo');
 }
 
+/* ---------- Cartão do pedido ---------- */
+
 function solicDetails(s) {
     const course = courseById(s.courseId);
     const linhas = [];
-    if (s.tipo === 'regional') linhas.push(['Regional', `CRECI-${esc(s.regional)} → <b>CRECI-${esc(s.novaRegional)}</b>`]);
-    if (s.tipo === 'email') linhas.push(['E-mail', `${esc(s.corretor)}@creci.org.br → <b>${esc(s.novoEmail)}@creci.org.br</b>`]);
+    if (s.tipo === 'regional')
+        linhas.push(['Regional', `CRECI-${esc(s.regional)} → <b>CRECI-${esc(s.novaRegional)}</b>`]);
+    if (s.tipo === 'email')
+        linhas.push(['E-mail', `${esc(s.corretor)}@creci.org.br → <b>${esc(s.novoEmail)}@creci.org.br</b>`]);
     if (s.courseId) linhas.push(['Curso', esc(course ? course.title : 'curso excluído')]);
     linhas.push(['Motivo', `“${esc(s.texto)}”`]);
     return `<dl class="text-sm space-y-1">${linhas.map(([k, v]) => `<div class="flex gap-2"><dt class="text-muted" style="min-width:5.5rem">${k}</dt><dd class="flex-1 min-w-0">${v}</dd></div>`).join('')}</dl>`;
@@ -50,6 +54,7 @@ function solicAnswerHtml(s) {
     return `<p class="text-sm mt-3"><b>${s.status === 'aceito' ? 'Atendido' : 'Recusado'}</b> por ${esc(s.answeredBy)} em ${esc(s.answeredAt)}.${s.resposta ? ` Resposta: “${esc(s.resposta)}”` : ''}</p>`;
 }
 
+/** Cartão de um pedido; com admin = true, mostra os dados do corretor e os botões de resposta. */
 function solicCard(s, admin) {
     const tipo = SOLIC_TIPO[s.tipo];
     const st = SOLIC_STATUS[s.status];
@@ -84,6 +89,7 @@ function solicCard(s, admin) {
 }
 
 /* ---------- Corretor: Meus Pedidos ---------- */
+
 function viewMeusPedidos() {
     const list = mySolics();
     const pending = list.filter(s => s.status === 'pendente');
@@ -147,7 +153,8 @@ function toggleSolicFields() {
     $('#sol-f-email').hidden = tipo !== 'email';
     $('#sol-f-curso').hidden = !(tipo === 'nota' || tipo === 'remarcar');
     const destino = Regras.destinoSolicitacao(tipo);
-    $('#sol-quem').textContent = `${SOLIC_TIPO[tipo].ajuda} Quem responde: ${destino === 'master' ? 'o Administrador Master' : 'o Administrador Regional'}.`;
+    $('#sol-quem').textContent =
+        `${SOLIC_TIPO[tipo].ajuda} Quem responde: ${destino === 'master' ? 'o Administrador Master' : 'o Administrador Regional'}.`;
 }
 
 function submitSolic() {
@@ -163,12 +170,16 @@ function submitSolic() {
     };
     const erros = Regras.validarSolicitacao(form, mySolics());
     const box = $('#sol-error');
-    if (erros.length) { box.textContent = erros.join(' '); box.hidden = false; return; }
+    if (erros.length) {
+        box.textContent = erros.join(' ');
+        box.hidden = false;
+        return;
+    }
     const destino = Regras.destinoSolicitacao(tipo);
     const course = (tipo === 'nota' || tipo === 'remarcar') ? courseById(form.courseId) : null;
     const s = {
         id: newId('sol'), tipo, destino, corretor: aluno(), name: currentUser().name, creci: currentUser().creci,
-        regional: course ? course.regional : STATE.regional, // pedido de curso vai para a Regional do curso
+        regional: course ? course.regional : STATE.regional, // pedido de curso vai à Regional do curso
         novaRegional: tipo === 'regional' ? form.novaRegional : null,
         novoEmail: tipo === 'email' ? form.novoEmail : null,
         courseId: course ? course.id : null,
@@ -176,7 +187,9 @@ function submitSolic() {
         answeredBy: null, answeredAt: null, resposta: '',
     };
     SOLICITACOES.unshift(s);
-    const aviso = { icon: 'message-square-plus', title: 'Pedido de corretor', msg: `${s.name} (CRECI-${STATE.regional}): ${SOLIC_TIPO[tipo].label}. Responda em Pedidos, na aba "De corretores".` };
+    const aviso = {
+        icon: 'message-square-plus', title: 'Pedido de corretor',
+        msg: `${s.name} (CRECI-${STATE.regional}): ${SOLIC_TIPO[tipo].label}. Responda em Pedidos, na aba "De corretores".` };
     if (destino === 'master') pushNotif('admin_master', aviso);
     else pushNotif('admin_regional', { ...aviso, regional: s.regional });
     closeModal();
@@ -185,6 +198,7 @@ function submitSolic() {
 }
 
 /* ---------- Administradores: aba "De corretores" da tela Pedidos ---------- */
+
 function solicsAdminHtml() {
     const list = visibleSolics();
     const pending = list.filter(s => s.status === 'pendente');
@@ -219,19 +233,23 @@ function answerSolic(id, accept, resposta = '') {
     const error = Regras.validarRespostaSolicitacao(s, accept, resposta);
     if (error) return showToast(error, 'warning');
     let efeito = '';
+    // Só a mudança de Regional altera o cadastro; os outros pedidos ficam só com a resposta
     if (accept && s.tipo === 'regional') {
         const cadastro = corretorByEmail(s.corretor);
         if (!cadastro) return showToast('Este corretor não está mais no cadastro. Recuse o pedido.', 'warning');
         cadastro.regional = s.novaRegional;
         efeito = ` O seu cadastro agora é da CRECI-${s.novaRegional}: no próximo acesso, escolha essa Regional.`;
     }
-    Object.assign(s, { status: accept ? 'aceito' : 'recusado', resposta: String(resposta || '').trim(), answeredBy: currentUser().name, answeredAt: todayStr() });
+    Object.assign(s, {
+        status: accept ? 'aceito' : 'recusado', resposta: String(resposta || '').trim(),
+        answeredBy: currentUser().name, answeredAt: todayStr() });
     pushNotif('corretor', {
         to: s.corretor, icon: accept ? 'circle-check' : 'circle-x',
         title: `Pedido ${accept ? 'atendido' : 'recusado'}: ${SOLIC_TIPO[s.tipo].label}`,
         msg: `${s.resposta ? `Resposta: ${s.resposta}` : 'Seu pedido foi atendido.'}${efeito} Veja em Meus Pedidos.`,
     });
     closeModal();
-    showToast(accept ? `Pedido atendido. ${s.name} foi avisado.` : `Pedido recusado. ${s.name} foi avisado.`, accept ? 'success' : 'info');
+    showToast(accept ? `Pedido atendido. ${s.name} foi avisado.` : `Pedido recusado. ${s.name} foi avisado.`,
+        accept ? 'success' : 'info');
     refresh();
 }

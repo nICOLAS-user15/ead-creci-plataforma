@@ -1,12 +1,15 @@
-// Curso c5: Documentação de Loteamentos. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
-// Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
+/*
+ * Curso c5: Documentação de Loteamentos — roteiro das aulas (falas, cenas, PDF e perguntas).
+ * Tipos de cena em comum/modelo-cenas.js; como escrever as falas em comum/curso.js.
+ */
 'use strict';
 
 module.exports = {
     id: 'c5', curso: 'Documentação de Loteamentos', voz: 'antonio', icone: 'map', total: 3,
     aulas: [
         {
-            n: 1, titulo: 'Parcelamento do Solo Urbano', arquivo: 'c5-aula1-parcelamento-do-solo-urbano', proxima: 'Licenciamento Ambiental',
+            n: 1, titulo: 'Parcelamento do Solo Urbano',
+            arquivo: 'c5-aula1-parcelamento-do-solo-urbano', proxima: 'Licenciamento Ambiental',
             topicos: ['Loteamento x desmembramento', 'O que o lote precisa ter', 'Do projeto à venda'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -14,8 +17,14 @@ module.exports = {
                     'Nesta primeira aula, vamos entender como uma área grande vira lotes. Você vai ver a diferença entre loteamento e desmembramento, o que o lote precisa ter e o caminho do projeto até a venda.',
                 ] },
                 { tipo: 'comparar', titulo: 'Loteamento ou desmembramento?',
-                    a: { nome: 'Loteamento', icone: 'map', itens: ['Divide a área em lotes para construção.', 'Abre ruas novas ou prolonga as que existem.', 'Reserva áreas públicas, como praças.'] },
-                    b: { nome: 'Desmembramento', icone: 'scissors', itens: ['Também divide a área em lotes.', 'Aproveita as ruas que já existem.', 'Não abre nem prolonga vias.'] },
+                    a: { nome: 'Loteamento', icone: 'map', itens: [
+                        'Divide a área em lotes para construção.',
+                        'Abre ruas novas ou prolonga as que existem.',
+                        'Reserva áreas públicas, como praças.'] },
+                    b: { nome: 'Desmembramento', icone: 'scissors', itens: [
+                        'Também divide a área em lotes.',
+                        'Aproveita as ruas que já existem.',
+                        'Não abre nem prolonga vias.'] },
                     nota: 'As duas formas são tratadas pela Lei 6.766, de 1979',
                     falas: [
                         'A lei conhece duas formas de dividir uma área urbana.',
@@ -23,8 +32,13 @@ module.exports = {
                         'No desmembramento, a área também é dividida em lotes, mas aproveitando as ruas que já existem. Nenhuma via é aberta.',
                         'As duas formas são tratadas pela {Lei 6.766, de 1979|lei seis mil setecentos e sessenta e seis, de mil novecentos e setenta e nove}.',
                     ] },
-                { tipo: 'destaque', titulo: 'O que o lote precisa ter', rotulo: 'Área mínima do lote, em regra', grande: '125 m²', sub: 'e frente mínima de 5 metros', icones: ['droplets', 'zap', 'route'],
-                    itens: ['Água potável e esgoto.', 'Energia elétrica e iluminação pública.', 'Ruas e escoamento da água da chuva.'],
+                { tipo: 'destaque', titulo: 'O que o lote precisa ter',
+                    rotulo: 'Área mínima do lote, em regra', grande: '125 m²', sub: 'e frente mínima de 5 metros',
+                    icones: ['droplets', 'zap', 'route'],
+                    itens: [
+                        'Água potável e esgoto.',
+                        'Energia elétrica e iluminação pública.',
+                        'Ruas e escoamento da água da chuva.'],
                     falas: [
                         'A lei também diz o que o lote precisa ter. Em regra, a área mínima é de cento e vinte e cinco metros quadrados, com frente de cinco metros. O município pode exigir mais.',
                         'E o loteamento precisa de infraestrutura básica: água potável e esgoto.',
@@ -83,13 +97,17 @@ module.exports = {
                 ['d', 'É proibido vender ou prometer vender lote de loteamento não registrado (art. 37). Fazer isso é crime (art. 50). Antes de divulgar, o corretor deve pedir o número do registro do loteamento.'],
             ],
             perguntas: [
-                ['Qual é a diferença entre loteamento e desmembramento?', ['O loteamento abre ou prolonga ruas; o desmembramento usa as que já existem', 'O desmembramento só existe na zona rural', 'Não há diferença: são dois nomes para a mesma coisa'], 0],
-                ['Em regra, qual é a área mínima de um lote, segundo a Lei 6.766/79?', ['50 m²', '125 m²', '500 m²'], 1],
-                ['A partir de que momento os lotes podem ser vendidos?', ['Assim que o projeto fica pronto', 'Depois da aprovação da prefeitura, mesmo sem registro', 'Depois do registro do loteamento no Registro de Imóveis'], 2],
+                ['Qual é a diferença entre loteamento e desmembramento?',
+                    ['O loteamento abre ou prolonga ruas; o desmembramento usa as que já existem', 'O desmembramento só existe na zona rural', 'Não há diferença: são dois nomes para a mesma coisa'], 0],
+                ['Em regra, qual é a área mínima de um lote, segundo a Lei 6.766/79?',
+                    ['50 m²', '125 m²', '500 m²'], 1],
+                ['A partir de que momento os lotes podem ser vendidos?',
+                    ['Assim que o projeto fica pronto', 'Depois da aprovação da prefeitura, mesmo sem registro', 'Depois do registro do loteamento no Registro de Imóveis'], 2],
             ],
         },
         {
-            n: 2, titulo: 'Licenciamento Ambiental', arquivo: 'c5-aula2-licenciamento-ambiental', proxima: 'Documentação para Cartório',
+            n: 2, titulo: 'Licenciamento Ambiental',
+            arquivo: 'c5-aula2-licenciamento-ambiental', proxima: 'Documentação para Cartório',
             topicos: ['As três licenças', 'Áreas que pedem cuidado', 'O papel do corretor'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -117,8 +135,12 @@ module.exports = {
                     'Os terrenos muito inclinados, com inclinação de trinta por cento ou mais, não podem ser loteados, a não ser que o poder público faça exigências especiais.',
                     'E as áreas alagadiças só podem ser loteadas depois de garantido o escoamento da água.',
                 ] },
-                { tipo: 'destaque', titulo: 'O papel do corretor', rotulo: 'Antes de oferecer o lote', grande: 'Confira', sub: 'Licença em dia protege o comprador e você',
-                    itens: ['Peça ao loteador as licenças ambientais.', 'Veja se o lote não fica em área de preservação.', 'Informe ao comprador as restrições de uso.'],
+                { tipo: 'destaque', titulo: 'O papel do corretor',
+                    rotulo: 'Antes de oferecer o lote', grande: 'Confira', sub: 'Licença em dia protege o comprador e você',
+                    itens: [
+                        'Peça ao loteador as licenças ambientais.',
+                        'Veja se o lote não fica em área de preservação.',
+                        'Informe ao comprador as restrições de uso.'],
                     falas: [
                         'E qual é o papel do corretor? Conferir, antes de oferecer o lote.',
                         'Peça ao loteador as licenças ambientais.',
@@ -161,21 +183,30 @@ module.exports = {
                 ['d', 'Na dúvida, peça os documentos por escrito ao loteador e oriente o comprador a consultar a prefeitura. Informar as restrições faz parte do dever do corretor de prestar informações corretas sobre o negócio.'],
             ],
             perguntas: [
-                ['Qual licença autoriza o início das obras do loteamento?', ['Licença Prévia', 'Licença de Instalação', 'Licença de Operação'], 1],
-                ['Qual destas áreas é de preservação permanente?', ['A faixa ao longo das margens de um rio', 'Qualquer terreno plano', 'A área reservada para a portaria'], 0],
-                ['O que o corretor deve fazer antes de oferecer um lote?', ['Confiar apenas no material de divulgação', 'Esperar o comprador perguntar', 'Pedir as licenças e conferir se o lote tem restrições'], 2],
+                ['Qual licença autoriza o início das obras do loteamento?',
+                    ['Licença Prévia', 'Licença de Instalação', 'Licença de Operação'], 1],
+                ['Qual destas áreas é de preservação permanente?',
+                    ['A faixa ao longo das margens de um rio', 'Qualquer terreno plano', 'A área reservada para a portaria'], 0],
+                ['O que o corretor deve fazer antes de oferecer um lote?',
+                    ['Confiar apenas no material de divulgação', 'Esperar o comprador perguntar', 'Pedir as licenças e conferir se o lote tem restrições'], 2],
             ],
         },
         {
-            n: 3, titulo: 'Documentação para Cartório', arquivo: 'c5-aula3-documentacao-para-cartorio', proxima: null,
+            n: 3, titulo: 'Documentação para Cartório',
+            arquivo: 'c5-aula3-documentacao-para-cartorio', proxima: null,
             topicos: ['O prazo do registro', 'Os documentos', 'Depois do registro'],
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Esta é a última aula do curso.',
                     'Vamos ver como o loteamento chega ao Registro de Imóveis: o prazo, os documentos e o que muda depois do registro.',
                 ] },
-                { tipo: 'destaque', titulo: 'O prazo do registro', rotulo: 'Depois da aprovação da prefeitura', grande: '180 dias', sub: 'para levar o loteamento ao registro', icones: ['calendar', 'triangle-alert', 'ban'],
-                    itens: ['O prazo conta da data da aprovação.', 'Perdido o prazo, a aprovação perde a validade.', 'Sem registro, não há venda.'],
+                { tipo: 'destaque', titulo: 'O prazo do registro',
+                    rotulo: 'Depois da aprovação da prefeitura', grande: '180 dias', sub: 'para levar o loteamento ao registro',
+                    icones: ['calendar', 'triangle-alert', 'ban'],
+                    itens: [
+                        'O prazo conta da data da aprovação.',
+                        'Perdido o prazo, a aprovação perde a validade.',
+                        'Sem registro, não há venda.'],
                     falas: [
                         'Depois que a prefeitura aprova o projeto, o loteador tem cento e oitenta dias para levar o loteamento ao Registro de Imóveis.',
                         'O prazo conta da data da aprovação.',
@@ -243,9 +274,12 @@ module.exports = {
                 ]],
             ],
             perguntas: [
-                ['Qual é o prazo para levar o loteamento aprovado ao Registro de Imóveis?', ['30 dias', '180 dias', '5 anos'], 1],
-                ['O que acontece com cada lote depois do registro do loteamento?', ['Passa a pertencer ao município', 'Fica sem documento até a venda', 'Ganha a sua própria matrícula'], 2],
-                ['Depois do registro, a quem passam a pertencer as ruas e as praças do loteamento?', ['Ao município', 'Ao loteador', 'Ao primeiro comprador'], 0],
+                ['Qual é o prazo para levar o loteamento aprovado ao Registro de Imóveis?',
+                    ['30 dias', '180 dias', '5 anos'], 1],
+                ['O que acontece com cada lote depois do registro do loteamento?',
+                    ['Passa a pertencer ao município', 'Fica sem documento até a venda', 'Ganha a sua própria matrícula'], 2],
+                ['Depois do registro, a quem passam a pertencer as ruas e as praças do loteamento?',
+                    ['Ao município', 'Ao loteador', 'Ao primeiro comprador'], 0],
             ],
         },
     ],

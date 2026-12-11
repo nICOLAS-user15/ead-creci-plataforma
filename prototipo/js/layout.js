@@ -3,9 +3,12 @@
  */
 'use strict';
 
+/* ---------- Menu lateral e barra superior ---------- */
+
 function avatarHTML(user, size = 'sm') {
     if (!user) return '';
-    if (user.photo) return `<span class="avatar avatar-${size}"><img src="${esc(user.photo)}" alt="Foto de ${esc(user.name)}"></span>`;
+    if (user.photo)
+        return `<span class="avatar avatar-${size}"><img src="${esc(user.photo)}" alt="Foto de ${esc(user.name)}"></span>`;
     return `<span class="avatar avatar-${size}" aria-hidden="true">${esc(initials(user.name))}</span>`;
 }
 
@@ -14,11 +17,13 @@ function renderChrome() {
     if (!user) return;
     const r = regionalInfo(STATE.regional);
 
-    // Permissões: mostra/oculta seções e itens. data-perm="a|b" aparece se o perfil tiver qualquer uma.
+    // Mostra só o que o perfil pode ver: data-perm="a|b" aparece se o perfil tiver qualquer uma
     $$('[data-perm]').forEach(el => { el.hidden = !el.dataset.perm.split('|').some(can); });
 
     $('#sidebar-regional').textContent = `CRECI-${r.sigla} · ${r.estado}`;
-    $('#topbar-title').textContent = scopeOf('curso.listar') === 'todas' ? 'COFECI · Todas as Regionais' : `CRECI-${r.sigla} · ${r.regiao}`;
+    $('#topbar-title').textContent = scopeOf('curso.listar') === 'todas'
+        ? 'COFECI · Todas as Regionais'
+        : `CRECI-${r.sigla} · ${r.regiao}`;
     $('#topbar-sub').textContent = PROFILES[STATE.profile].label;
     $('#topbar-avatar').innerHTML = avatarHTML(user, 'sm');
     $('#dd-user-avatar').innerHTML = avatarHTML(user, 'md');
@@ -52,7 +57,8 @@ function toggleSidebar(force) {
     else document.body.classList.toggle('sidebar-collapsed');
 }
 
-/* Dropdowns */
+/* ---------- Menus suspensos ---------- */
+
 function toggleDropdown(id, event) {
     if (event) event.stopPropagation();
     const dd = $(`#${id}`);
@@ -64,7 +70,8 @@ function toggleDropdown(id, event) {
 
 function closeDropdowns() { $$('.dropdown.open').forEach(d => d.classList.remove('open')); }
 
-/* Notificações */
+/* ---------- Notificações ---------- */
+
 // Aviso para corretor sempre tem destinatário (to = e-mail): cada corretor vê só os seus
 function pushNotif(profile, notif) {
     if (profile === 'corretor' && !notif.to) return;
@@ -73,7 +80,7 @@ function pushNotif(profile, notif) {
     if (profile === STATE.profile) renderNotifs();
 }
 
-// Quando o aviso foi criado, em relação ao dia simulado: "Hoje", "Ontem" ou a data
+/** Quando o aviso foi criado, em relação ao dia simulado: "Hoje", "Ontem" ou a data. */
 function notifWhen(n) {
     if (n.day == null) return n.time || '';
     if (n.day === SIM.day) return 'Hoje';
@@ -81,9 +88,10 @@ function notifWhen(n) {
     return fmtDay(n.day);
 }
 
-// Notificação com Regional só aparece para o usuário daquela Regional; com destinatário, só para aquela pessoa
+/** Avisos do perfil, filtrados pela Regional e pelo destinatário, quando houver. */
 function visibleNotifs() {
-    return (NOTIFS[STATE.profile] || []).filter(n => (!n.regional || n.regional === STATE.regional) && (!n.to || n.to === STATE.emailLocal));
+    return (NOTIFS[STATE.profile] || []).filter(n => (!n.regional || n.regional === STATE.regional)
+        && (!n.to || n.to === STATE.emailLocal));
 }
 
 function renderNotifs() {
@@ -101,7 +109,8 @@ function renderNotifs() {
                 <div class="text-muted" style="font-size:.76rem">${esc(n.msg)}</div>
                 <div class="label-mono" style="margin-top:.3rem;font-size:.58rem">${esc(notifWhen(n))}</div>
             </div>
-        </div>`).join('') : `<div class="empty"><i data-lucide="bell-off"></i><p>Nenhuma notificação.</p></div>`;
+        </div>`).join('')
+        : `<div class="empty"><i data-lucide="bell-off"></i><p>Nenhuma notificação.</p></div>`;
     icons();
 }
 
@@ -110,10 +119,11 @@ function markAllNotifsRead() {
     renderNotifs();
 }
 
-// Navegação entre telas
+/* ---------- Troca de telas ---------- */
+
 function switchView(view) {
     if (!STATE.loggedIn) return;
-    // Tela sem permissão (inclusive digitada à mão) volta para a tela inicial do perfil
+    // tela sem permissão (inclusive digitada à mão) volta para a inicial do perfil
     if (!Permissoes.podeVerTela(STATE.profile, view)) view = PROFILES[STATE.profile].home;
     STATE.view = view;
     salvarSessao();
@@ -127,7 +137,8 @@ function switchView(view) {
     renderView();
     const main = $('#main');
     if (main) main.scrollTop = 0;
-    showPendingCelebration(); // corretor aprovado enquanto estava fora (nota ou trabalho) vê a comemoração ao entrar
+    // corretor aprovado enquanto estava fora vê a comemoração ao entrar
+    showPendingCelebration();
 }
 
 function renderView() {
@@ -157,7 +168,7 @@ function renderView() {
     icons();
 }
 
-// Re-renderiza a tela atual sem a animação de entrada (após ações)
+/** Redesenha a tela atual sem a animação de entrada (usado depois de cada ação). */
 function refresh() {
     if (!STATE.loggedIn) return;
     const main = $('#main');
@@ -168,6 +179,6 @@ function refresh() {
     if (main) main.scrollTop = top;
     updatePtamCount();
     updateRequestCount();
-    notifyWaitlist(); // avise-me: quem pediu aviso e já pode se inscrever é notificado (cursos.js)
-    salvarDados(); // depois de cada ação, os dados ficam guardados no navegador (persistencia.js)
+    notifyWaitlist(); // avisa quem está na lista de espera e já pode se inscrever
+    salvarDados();
 }

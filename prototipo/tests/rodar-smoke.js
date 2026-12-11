@@ -1,7 +1,7 @@
-// Executar: node prototipo/tests/rodar-smoke.js
-// Abre o protótipo em Chrome/Edge sem janela, percorre os fluxos (login, inscrição,
-// aprovação, reprovação, prazo, relatórios, criar curso, perfis) e imprime PASS/FAIL.
-// Para escolher outro navegador: defina a variável NAVEGADOR com o caminho do executável.
+/*
+ * Roda o cenário smoke-navegador.js no Chrome/Edge sem janela e imprime PASS/FAIL.
+ * Executar: node prototipo/tests/rodar-smoke.js (outro navegador: variável NAVEGADOR).
+ */
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -32,8 +32,11 @@ fs.writeFileSync(pagina, html);
 // a chamada é entregue à janela existente e termina sem devolver a página.
 const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'ead-smoke-'));
 
-// No GitHub, cada falha vira um aviso na página do teste (aba Actions), visível sem abrir o registro completo
-const avisar = msg => { if (process.env.GITHUB_ACTIONS) console.log(`::error title=Teste de navegador::${msg.replace(/\r?\n/g, ' ').slice(0, 500)}`); };
+// No GitHub, cada falha vira um aviso na aba Actions, sem precisar abrir o registro completo.
+const avisar = msg => {
+    if (process.env.GITHUB_ACTIONS)
+        console.log(`::error title=Teste de navegador::${msg.replace(/\r?\n/g, ' ').slice(0, 500)}`);
+};
 
 let codigo = 2;
 try {

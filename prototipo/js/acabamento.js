@@ -1,7 +1,6 @@
 /*
- * Acabamento visual (07/12/2026): guarda a posição do mouse dentro do painel
- * sob o ponteiro, para o brilho suave dos painéis (styles.css, "ACABAMENTO VISUAL").
- * Não muda dados nem telas.
+ * Guarda a posição do mouse no painel sob o ponteiro, para o brilho suave dos painéis (styles.css).
+ * Só visual: não muda dados nem telas.
  */
 'use strict';
 

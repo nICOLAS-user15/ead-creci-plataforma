@@ -3,6 +3,8 @@
  */
 'use strict';
 
+/* ---------- Abertura e lista de aulas ---------- */
+
 function openClassroom(courseId, review = false) {
     const course = courseById(courseId);
     if (!course) return showToast('Curso não encontrado.', 'error');
@@ -14,8 +16,10 @@ function openClassroom(courseId, review = false) {
     renderClassroom();
 }
 
-// Botão "Continuar" (Meus Cursos e catálogo): abre direto a próxima aula que o aluno pode fazer.
-// Se a próxima ainda está trancada (libera amanhã, por exemplo), mostra a lista de aulas, que diz o motivo.
+/**
+ * Botão "Continuar": abre direto a próxima aula que o aluno pode fazer.
+ * Se ela ainda está trancada, mostra a lista de aulas, que explica o motivo.
+ */
 function continueCourse(courseId) {
     openClassroom(courseId);
     const cr = STATE.classroom;
@@ -23,6 +27,7 @@ function continueCourse(courseId) {
     const next = nextLessonInfo(courseById(courseId));
     if (next && next.state.key !== 'locked') openLesson(next.idx);
 }
+
 function renderClassroom() {
     const cr = STATE.classroom;
     if (!cr) return;
@@ -36,7 +41,7 @@ function renderClassroomList(course) {
     const cr = STATE.classroom;
     const excl = course.type === 'exclusivo';
     const prog = courseProgress(course);
-    // Até quando: no Padrão, o prazo de participação do aluno; no Exclusivo, as datas da turma dele
+    // Até quando: no Padrão, o prazo do aluno; no Exclusivo, as datas da turma dele
     const enr = matriculaAtiva(course.id);
     const turma = excl ? studentTurma(course) : null;
     let ate = '';
@@ -51,12 +56,15 @@ function renderClassroomList(course) {
         const st = cr.review ? { key: 'review' } : lessonState(course, idx);
         const clickable = cr.review || ['available', 'done', 'scheduled', 'failed'].includes(st.key);
         const cls = { done: 'is-done', locked: 'is-locked', scheduled: 'is-scheduled' }[st.key] || '';
-        const numIcon = st.key === 'done' ? '<i data-lucide="check"></i>' : st.key === 'locked' ? '<i data-lucide="lock"></i>' : lesson.type === 'presencial' ? '<i data-lucide="map-pin"></i>' : String(idx + 1);
+        const numIcon = st.key === 'done' ? '<i data-lucide="check"></i>'
+            : st.key === 'locked' ? '<i data-lucide="lock"></i>'
+            : lesson.type === 'presencial' ? '<i data-lucide="map-pin"></i>' : String(idx + 1);
         const meta = [
             lesson.type === 'presencial' ? 'Presencial' : 'Vídeo',
             lesson.duration,
-            // no Exclusivo, o exercício só libera a aula seguinte: o resultado final é a prova presencial
-            lesson.quiz ? (cr.review && isCompleted(course.id) ? 'Exercício com as respostas certas' : excl ? 'Exercício (libera a próxima aula)' : 'Exercício (conta para a nota final)') : '',
+            // No Exclusivo, o exercício só libera a aula seguinte: o resultado final é a prova presencial
+            lesson.quiz ? (cr.review && isCompleted(course.id) ? 'Exercício com as respostas certas'
+                : excl ? 'Exercício (libera a próxima aula)' : 'Exercício (conta para a nota final)') : '',
             lesson.pdf || lesson.text ? 'Material de apoio' : '',
             lessonCues(lesson).length ? 'Legendas e transcrição' : '',
             st.score != null && lesson.type !== 'presencial' ? `Nota ${st.score}%` : '',
@@ -109,6 +117,8 @@ function renderClassroomList(course) {
     });
 }
 
+/* ---------- Aula aberta ---------- */
+
 function openLesson(idx) {
     const cr = STATE.classroom;
     if (!cr) return;
@@ -119,7 +129,8 @@ function openLesson(idx) {
     }
     const lp = (matriculaAtiva(cr.courseId)?.lessons || {})[course.lessons[idx].id] || {};
     stopMockVideo();
-    Object.assign(cr, { lessonIdx: idx, watched: !!lp.done || !!lp.watched, answers: {}, result: null, retrying: false, mock: null });
+    Object.assign(cr, { lessonIdx: idx, watched: !!lp.done || !!lp.watched, answers: {}, result: null,
+        retrying: false, mock: null });
     renderClassroom();
     $('#modal-body').scrollTop = 0;
 }
@@ -132,7 +143,7 @@ function backToLessons() {
     $('#modal-body').scrollTop = 0;
 }
 
-// Perguntas do exercício da aula: as que quem criou o curso escreveu para ela
+/** Perguntas do exercício da aula, escritas por quem criou o curso. */
 function quizFor(courseId, idx) {
     const course = courseById(courseId);
     return lessonQuestions(course && course.lessons[idx]);
@@ -188,8 +199,12 @@ function renderLesson(course, idx) {
     });
 }
 
-/* Gabarito do exercício, no modo consulta: só para o corretor que já concluiu o curso (08/12/2026).
-   Mostra as perguntas com a alternativa certa marcada e a nota que ele tirou. Não aceita resposta. */
+/* ---------- Exercício e gabarito ---------- */
+
+/**
+ * Gabarito no modo consulta, só para quem já concluiu o curso.
+ * Mostra a alternativa certa de cada pergunta e a nota do aluno; não aceita resposta.
+ */
 function answerKeySection(course, idx) {
     const m = matriculaAprovada(course.id);
     const questions = quizFor(course.id, idx);
@@ -211,8 +226,8 @@ function quizSection(course, idx) {
     const cr = STATE.classroom;
     const questions = quizFor(course.id, idx);
     const res = cr.result;
-    // O gabarito só aparece quando não há mais o que melhorar; antes disso, refazer seria só copiar a resposta.
-    // Quem vai reassistir a aula (L-26) também não vê o gabarito: ainda vai responder de novo.
+    // O gabarito só aparece quando não há mais o que melhorar; antes disso, refazer seria copiar a resposta.
+    // Quem vai reassistir a aula também não vê o gabarito: ainda vai responder de novo.
     const showKey = res && (res.correct === res.total || (res.attemptsLeft === 0 && res.passed));
     const lpAtual = (matriculaAtiva(course.id)?.lessons || {})[course.lessons[idx].id] || {};
     const usadas = quizAttempts(lpAtual).length;
@@ -243,6 +258,8 @@ function quizSection(course, idx) {
     </form>`;
 }
 
+/* ---------- Vídeo da aula ---------- */
+
 function markWatched() {
     const cr = STATE.classroom;
     if (!cr) return;
@@ -259,32 +276,27 @@ function markWatched() {
     renderClassroom();
 }
 
-// Fim do vídeo (de verdade ou simulado): conta como assistido (uma vez só, e não no modo consulta)
+/** Fim do vídeo (real ou simulado): marca a aula como assistida, uma vez só e fora do modo consulta. */
 function videoEnded() {
-    // vídeo visto até o fim: da próxima vez começa do início (sem o aviso "Você parou em...")
+    // Visto até o fim: da próxima vez começa do início, sem o aviso "Você parou em..."
     const key = currentVideoKey();
     if (key) VIDEO_POS[key] = 0;
     const cr = STATE.classroom;
     if (cr && !cr.review && !cr.watched) markWatched();
 }
 
-/*
- * Vídeo da aula, com as ideias de outras plataformas (03/12/2026):
- * - continuar de onde parou: a posição fica guardada por pessoa, curso e aula (VIDEO_POS, em dados.js);
- * - legendas: o arquivo enviado por quem criou o curso aparece sobre o vídeo (botão CC);
- * - transcrição: o texto das legendas, com o tempo de cada trecho; clicar no trecho leva o vídeo até ele.
- * Sem vídeo enviado, o protótipo mostra um vídeo simulado que "toca" 60 vezes mais rápido.
- */
+/** Chave da posição guardada do vídeo atual (pessoa, curso e aula), para continuar de onde parou. */
 function currentVideoKey() {
     const cr = STATE.classroom;
     const course = cr && courseById(cr.courseId);
     const lesson = course && course.lessons[cr.lessonIdx];
     return lesson ? videoPosKey(course.id, lesson.id) : null;
 }
+
 function lessonCues(lesson) { return (lesson && lesson.captions && lesson.captions.cues) || []; }
 function mockDuration(lesson) { return Regras.duracaoEmSegundos(lesson.duration) || 1800; }
 
-// Endereço do arquivo de legenda (WebVTT) montado a partir das falas, para o <track> do vídeo
+// Endereço da legenda (WebVTT) gerada a partir das falas, para o <track> do vídeo
 const captionUrls = new WeakMap();
 function captionsUrl(lesson) {
     const cues = lessonCues(lesson);
@@ -305,7 +317,7 @@ function lessonVideoHtml(course, lesson) {
         const pos = Regras.posicaoParaRetomar(VIDEO_POS[key], dur);
         cr.mock = { lessonIdx: cr.lessonIdx, pos, resumedFrom: pos, playing: false, cc: true };
     }
-    // aviso "Você parou em..." só ao abrir a aula; some quando o vídeo começa a tocar ou volta ao início
+    // Aviso "Você parou em..." só ao abrir a aula; some quando o vídeo toca ou volta ao início
     const resume = real ? Regras.posicaoParaRetomar(VIDEO_POS[key], Infinity) : cr.mock.resumedFrom;
     const note = resume ? `
         <div class="resume-note mb-2" id="resume-note"><i data-lucide="history"></i><span class="flex-1">Você parou em <b class="font-mono">${Regras.formatarTempo(resume)}</b>. O vídeo continua desse ponto.</span><button type="button" class="link-btn" onclick="restartVideo()">Começar do início</button></div>` : '';
@@ -335,13 +347,15 @@ function videoResume(v) {
     const key = currentVideoKey();
     const pos = key ? Regras.posicaoParaRetomar(VIDEO_POS[key], v.duration) : 0;
     if (pos) v.currentTime = pos;
-    else hideResumeNote(); // posição guardada já estava no fim do vídeo: ele recomeça, e o aviso não vale
+    else hideResumeNote(); // a posição guardada era o fim: recomeça, sem o aviso
 }
+
 function videoProgress(v) {
     const key = currentVideoKey();
     if (key) VIDEO_POS[key] = Math.floor(v.currentTime);
     highlightCue(v.currentTime);
 }
+
 function restartVideo() {
     const key = currentVideoKey();
     if (key) VIDEO_POS[key] = 0;
@@ -350,12 +364,14 @@ function restartVideo() {
     if (STATE.classroom && STATE.classroom.mock) { STATE.classroom.mock.pos = 0; updateMockVideo(); }
     hideResumeNote();
 }
+
 function hideResumeNote() {
     const m = STATE.classroom && STATE.classroom.mock;
     if (m) m.resumedFrom = 0;
     const n = $('#resume-note');
     if (n) n.remove();
 }
+
 // Clique num trecho da transcrição: o vídeo vai até ele
 function seekVideo(sec) {
     const v = $('#lesson-video');
@@ -368,8 +384,9 @@ function seekVideo(sec) {
     updateMockVideo();
 }
 
-/* Vídeo simulado: anda 15 segundos a cada quarto de segundo (60 vezes mais rápido) */
+// Vídeo simulado: anda 15 segundos a cada quarto de segundo (60 vezes mais rápido)
 let mockTimer = null;
+
 function mockTogglePlay() {
     const m = STATE.classroom && STATE.classroom.mock;
     if (!m) return;
@@ -383,6 +400,7 @@ function mockTogglePlay() {
     mockTimer = setInterval(mockTick, 250);
     updateMockVideo();
 }
+
 function mockTick() {
     const cr = STATE.classroom;
     const m = cr && cr.mock;
@@ -394,12 +412,14 @@ function mockTick() {
     if (m.pos >= dur) { stopMockVideo(); videoEnded(); return; }
     updateMockVideo();
 }
+
 function stopMockVideo() {
     clearInterval(mockTimer);
     mockTimer = null;
     const m = STATE.classroom && STATE.classroom.mock;
     if (m && m.playing) { m.playing = false; updateMockVideo(); }
 }
+
 function mockSeek(event) {
     const bar = event.currentTarget;
     const m = STATE.classroom && STATE.classroom.mock;
@@ -408,12 +428,14 @@ function mockSeek(event) {
     const dur = mockDuration(courseById(STATE.classroom.courseId).lessons[STATE.classroom.lessonIdx]);
     seekVideo(Math.round(Math.max(0, Math.min(1, (event.clientX - rect.left) / (rect.width || 1))) * dur));
 }
+
 function mockToggleCc() {
     const m = STATE.classroom && STATE.classroom.mock;
     if (!m) return;
     m.cc = !m.cc;
     updateMockVideo();
 }
+
 // Atualiza só o player (sem redesenhar a aula inteira)
 function updateMockVideo() {
     const cr = STATE.classroom;
@@ -435,6 +457,7 @@ function updateMockVideo() {
     highlightCue(m.pos);
     icons();
 }
+
 function highlightCue(sec) {
     $$('.transcript-cue').forEach(b => {
         const on = sec >= Number(b.dataset.ini) && sec < Number(b.dataset.fim);
@@ -442,7 +465,7 @@ function highlightCue(sec) {
     });
 }
 
-/* Transcrição da aula: o texto das legendas, aberto também no modo consulta */
+/** Transcrição: o texto das legendas, com o tempo de cada trecho. Também aberta no modo consulta. */
 function transcriptSection(lesson) {
     const cues = lessonCues(lesson);
     if (!cues.length) return '';
@@ -455,7 +478,9 @@ function transcriptSection(lesson) {
         </details>`;
 }
 
-/* Colocar a prova presencial na agenda (Google Agenda, Outlook ou arquivo .ics para o celular) */
+/* ---------- Prova presencial na agenda ---------- */
+
+/** Evento da prova para Google Agenda, Outlook ou arquivo .ics. */
 function examEvent(course) {
     const schedule = turmaExam(course);
     if (!schedule) return null;
@@ -470,6 +495,7 @@ function examEvent(course) {
         uid: `prova-${course.id}-${turma ? turma.id : 'turma'}-${schedule.date}@ead.creci`,
     };
 }
+
 function calendarButtons(course) {
     const ev = examEvent(course);
     if (!ev) return '';
@@ -481,6 +507,7 @@ function calendarButtons(course) {
         </div>
         <p class="field-hint">O arquivo .ics abre na agenda do celular e no Outlook do computador, com lembrete um dia antes.</p>`;
 }
+
 function downloadExamIcs(courseId) {
     const course = courseById(courseId);
     const ev = course && examEvent(course);
@@ -494,6 +521,7 @@ function downloadExamIcs(courseId) {
         showToast('Arquivo da agenda baixado. Abra-o para adicionar a prova à sua agenda.', 'success');
     } catch (e) { showToast('Não foi possível gerar o arquivo neste navegador.', 'error'); }
 }
+
 // Meus Cursos: a mesma escolha de agenda, numa janela
 function openExamCalendar(courseId) {
     const course = courseById(courseId);
@@ -507,7 +535,9 @@ function openExamCalendar(courseId) {
     });
 }
 
-/* PDF e texto de apoio da aula (L-11), opcionais. Ficam abertos também no modo consulta. */
+/* ---------- Material de apoio ---------- */
+
+/** PDF e texto de apoio da aula (opcionais). Também ficam abertos no modo consulta. */
 function supportSection(lesson) {
     if (!lesson.pdf && !lesson.text) return '';
     return `
@@ -518,6 +548,8 @@ function supportSection(lesson) {
             ${lesson.pdf && lesson.pdf.url ? `<a class="file-pill" href="${esc(lesson.pdf.url)}" target="_blank" rel="noopener" title="Abrir ${esc(lesson.pdf.name)} em outra aba"><i data-lucide="file-text"></i><span class="file-pill-name">${esc(lesson.pdf.name)}</span><span class="text-muted">${esc(Regras.formatarTamanho(lesson.pdf.size))} · abrir</span></a>` : ''}
         </div>`;
 }
+
+/* ---------- Envio do exercício e conclusão da aula ---------- */
 
 function setAnswer(qi, oi) {
     if (STATE.classroom) STATE.classroom.answers[qi] = oi;
@@ -539,36 +571,44 @@ function submitQuiz(event) {
     const correct = questions.filter((q, qi) => cr.answers[qi] === q.answer).length;
     const score = Regras.percentual(correct, questions.length);
     const attempts = [...prev, { acertos: correct, dia: SIM.day }];
-    // a maior nota conta também as tentativas de antes de reassistir a aula
+    // A maior nota também considera as tentativas de antes de reassistir a aula
     const best = Math.max(Regras.melhorTentativa(attempts).acertos, lp0.correct || 0);
     const bestScore = Regras.percentual(best, questions.length);
-    // L-26: a aula só é concluída (e a próxima só abre) com 60% no exercício. Aula já concluída continua concluída.
+    // A aula só é concluída (e a próxima só abre) com 60% no exercício; aula já concluída continua concluída
     const situacao = lp0.done ? 'atingiu' : Regras.situacaoExercicio(attempts, questions.length);
     const passed = situacao === 'atingiu', rewatch = situacao === 'reassistir';
-    cr.result = { score, correct, total: questions.length, attempt: attempts.length, attemptsLeft: Regras.tentativasRestantes(attempts), best: bestScore, passed, rewatch };
+    cr.result = { score, correct, total: questions.length, attempt: attempts.length,
+        attemptsLeft: Regras.tentativasRestantes(attempts), best: bestScore, passed, rewatch };
     cr.retrying = false;
 
     if (enr) {
-        // correct/score guardam a MELHOR tentativa; doneDay é o dia em que o exercício atingiu 60% (libera a aula seguinte)
+        // correct/score guardam a melhor tentativa; doneDay é o dia em que o exercício atingiu 60%
         const base = { ...lp0, correct: best, score: bestScore, total: questions.length };
         if (rewatch) {
-            // 3 tentativas abaixo de 60%: reassistir a aula devolve as 3 tentativas (as antigas ficam no histórico)
-            enr.lessons[lesson.id] = { ...base, attempts: [], attemptsAnteriores: [...(lp0.attemptsAnteriores || []), ...attempts], watched: false, mustRewatch: true, rewatchWhy: 'nota', reminded: false };
-            pushNotif('corretor', { to: enr.corretor, icon: 'rotate-ccw', title: 'Reassista a aula', msg: `${course.title}, ${lesson.title}: você não atingiu 60% nas ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas do exercício. Assista à aula de novo para ganhar novas tentativas.` });
+            // 3 tentativas abaixo de 60%: reassistir devolve as tentativas (as antigas ficam no histórico)
+            enr.lessons[lesson.id] = { ...base, attempts: [],
+                attemptsAnteriores: [...(lp0.attemptsAnteriores || []), ...attempts],
+                watched: false, mustRewatch: true, rewatchWhy: 'nota', reminded: false };
+            pushNotif('corretor', {
+                to: enr.corretor, icon: 'rotate-ccw', title: 'Reassista a aula',
+                msg: `${course.title}, ${lesson.title}: você não atingiu 60% nas ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas do exercício. Assista à aula de novo para ganhar novas tentativas.`
+            });
         } else {
-            enr.lessons[lesson.id] = passed ? { ...base, attempts, done: true, doneDay: lp0.doneDay ?? SIM.day } : { ...base, attempts };
+            enr.lessons[lesson.id] = passed
+                ? { ...base, attempts, done: true, doneDay: lp0.doneDay ?? SIM.day } : { ...base, attempts };
         }
     }
-    showToast(`Tentativa ${attempts.length} de ${Regras.TENTATIVAS_POR_EXERCICIO}: ${correct} de ${questions.length} (${score}%). ${passed ? `Melhor nota: ${bestScore}%.` : rewatch ? 'Assista à aula de novo para ganhar novas tentativas.' : 'É preciso 60% para liberar a próxima aula: refaça o exercício.'}`, passed ? 'info' : 'warning');
+    showToast(`Tentativa ${attempts.length} de ${Regras.TENTATIVAS_POR_EXERCICIO}: ${correct} de ${questions.length} (${score}%). ${passed ? `Melhor nota: ${bestScore}%.` : rewatch ? 'Assista à aula de novo para ganhar novas tentativas.' : 'É preciso 60% para liberar a próxima aula: refaça o exercício.'}`,
+        passed ? 'info' : 'warning');
     if (enr) checkCompletion(enr);
 
-    // Aprovado ou reprovado encerra a inscrição: fecha a sala de aula. Aprovado, vê a comemoração, com o certificado e a avaliação.
+    // Aprovado ou reprovado encerra a inscrição e fecha a sala de aula; o aprovado vê a comemoração
     if (!isEnrolled(course.id)) { closeModal(); refresh(); showPendingCelebration(); return; }
     renderClassroom();
     refresh();
 }
 
-// L-26: depois de 3 tentativas abaixo de 60%, o aluno volta ao vídeo da aula
+/** Após 3 tentativas abaixo de 60%, o aluno volta ao vídeo da aula. */
 function rewatchLesson() {
     const cr = STATE.classroom;
     if (!cr) return;
@@ -576,6 +616,7 @@ function rewatchLesson() {
     renderClassroom();
     $('#modal-body').scrollTop = 0;
 }
+
 function retryQuiz() {
     const cr = STATE.classroom;
     if (!cr) return;
@@ -599,7 +640,9 @@ function completeLesson() {
     refresh();
 }
 
-/* Prova presencial (D-03): data e local definidos pela Regional para a turma; a nota é lançada pela Regional */
+/* ---------- Prova presencial ---------- */
+
+/** Prova presencial: data e local definidos pela Regional para a turma, que também lança a nota. */
 function examSection(course) {
     const cr = STATE.classroom;
     const exam = (matriculaAtiva(course.id) || matriculaAprovada(course.id) || {}).exam;
@@ -632,7 +675,9 @@ function examSection(course) {
         </div>`;
 }
 
-/* PTAM (corretor): o PTAM pertence à matrícula. Em outra turma, a matrícula é outra e o aluno envia de novo. */
+/* ---------- Trabalho do curso (PTAM) ---------- */
+
+/** O PTAM pertence à matrícula: em outra turma, a matrícula é outra e o aluno envia de novo. */
 function studentPtam(courseId) {
     return ptamOf(matriculaAtiva(courseId) || matriculaAprovada(courseId));
 }
@@ -668,7 +713,7 @@ function ptamSection(course) {
         : `<p class="text-xs text-muted">${p.status === 'completed' ? 'Trabalho aprovado.' : 'Aguarde a análise. Você será avisado quando o status mudar.'}</p>`}`;
 }
 
-// Tudo o que já aconteceu com o PTAM: envios, reenvios e análises
+/** Histórico do PTAM: envios, reenvios e análises. */
 function ptamHistoryHtml(p) {
     return `<ul class="mt-2 space-y-1">${p.history.map(h => `<li><span class="font-mono">${esc(h.at)}</span> · <b>${esc(h.by)}</b>: ${esc(h.text)}</li>`).join('')}</ul>`;
 }
@@ -687,7 +732,7 @@ function handlePtamFile(input, courseId) {
     if (p && p.status !== 'resubmit') return showToast('Já existe um trabalho em análise para este curso.', 'warning');
 
     if (p) {
-        // reenvio: a entrega anterior e o comentário do avaliador continuam no histórico
+        // Reenvio: a entrega anterior e o comentário do avaliador continuam no histórico
         Object.assign(p, { document: file.name, submittedAt: todayStr(), status: 'analyzing', note: '' });
         p.history.push({ at: todayStr(), by: p.corretor, text: `Reenviou ${file.name}` });
     } else {

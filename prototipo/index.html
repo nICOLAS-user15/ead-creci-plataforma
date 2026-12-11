@@ -6,27 +6,28 @@
     <title>EAD CRECI — Educação Contínua</title>
     <link rel="icon" type="image/svg+xml" href="icone.svg">
 
-    <!-- Aplica o tema salvo antes da primeira pintura (evita "piscar" claro→escuro) -->
+    <!-- Aplica o tema salvo antes de desenhar a página, para a tela não piscar -->
     <script>
         (function () {
             var theme = null;
             try { theme = localStorage.getItem('ead-theme'); } catch (e) {}
-            if (!theme) theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            // Sem tema salvo, segue o tema do sistema
+            if (!theme) theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark' : 'light';
             if (theme === 'dark') document.documentElement.classList.add('dark');
         })();
     </script>
 
-    <!-- Fontes: Inter (UI), JetBrains Mono (rótulos estilo Integra), Source Serif 4 (títulos estilo PTAM) -->
-    <!-- Arquivos locais em vendor/ para funcionar sem internet (copiados de Google Fonts) -->
+    <!-- Fontes Inter, JetBrains Mono e Source Serif 4, salvas em vendor/ para funcionar sem internet -->
     <link href="vendor/fonts.css" rel="stylesheet">
 
-    <!-- Tailwind 3.4.16 (cópia local do CDN) — usado só para layout; cores vêm dos tokens em styles.css -->
+    <!-- Tailwind (cópia local), usado só para layout; as cores vêm das variáveis do styles.css -->
     <script src="vendor/tailwind-3.4.16.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
-            // O preflight do CDN é injetado depois do styles.css e sobrescreveria os botões;
-            // o reset equivalente está no início do styles.css.
+            // O reset do Tailwind entraria depois do styles.css e estragaria os botões.
+            // O styles.css já tem o seu próprio reset.
             corePlugins: { preflight: false },
             theme: {
                 extend: {
@@ -53,7 +54,7 @@
         };
     </script>
 
-    <!-- Ícones (versão fixa) -->
+    <!-- Ícones (Lucide) -->
     <script src="vendor/lucide-0.469.0.min.js"></script>
 
     <link rel="stylesheet" href="styles.css">
@@ -61,15 +62,13 @@
 
 <body>
 
-    <!-- ========================================================= -->
-    <!-- LOGIN                                                     -->
-    <!-- ========================================================= -->
+    <!-- Tela de login -->
     <div id="app-login" class="login">
-        <!-- Fundo: grade de planta baixa + cena animada (skyline, casas e ícones de estudo) -->
+        <!-- Fundo: grade e cena animada (desenhada por js/login-cenario.js) -->
         <div class="login-grid-bg" aria-hidden="true"></div>
         <canvas id="login-scene" class="login-scene" aria-hidden="true"></canvas>
 
-        <!-- Barra superior (inspirada no EAD antigo) -->
+        <!-- Barra superior -->
         <header class="login-topbar">
             <div class="login-brand">
                 <div class="brand-mark"><img src="icone.svg" alt=""></div>
@@ -81,7 +80,7 @@
                 <div class="brand-tag hidden md:block" style="margin:0">Plataforma de Ensino<br>a Distância</div>
             </div>
             <div class="login-actions">
-                <!-- Mesmo alternador de tema da plataforma (classe .theme-toggle → toggleTheme) -->
+                <!-- Mesmo botão de tema usado dentro da plataforma -->
                 <button class="login-theme theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" title="Alternar tema">
                     <i data-lucide="moon" class="icon-moon"></i><i data-lucide="sun" class="icon-sun"></i>
                 </button>
@@ -92,7 +91,7 @@
         </header>
 
         <main class="login-main">
-            <!-- Coluna esquerda (inspirada no CRECI Integra) -->
+            <!-- Apresentação (coluna da esquerda) -->
             <section class="login-intro">
                 <div class="login-kicker">Sistema COFECI · CRECI</div>
                 <h1 class="login-headline">Educação<br>contínua<span>.</span></h1>
@@ -114,7 +113,7 @@
                     <div data-step="4"><i></i><small>Acesso</small></div>
                 </div>
 
-                <!-- Passo 1: Regional (cartões no formato do EAD antigo) -->
+                <!-- Passo 1: Regional -->
                 <section id="login-step-1" class="animate-in">
                     <div class="login-kicker blue">Área do aluno</div>
                     <h2 class="login-title">Selecione a sua Regional</h2>
@@ -128,7 +127,7 @@
                     </div>
                 </section>
 
-                <!-- Passo 2: Perfil (apenas no protótipo) -->
+                <!-- Passo 2: Perfil (só existe no protótipo, para testar cada tipo de usuário) -->
                 <section id="login-step-2" hidden>
                     <button class="login-back" onclick="showLoginStep(1)"><i data-lucide="arrow-left"></i> Voltar</button>
                     <div class="chosen-chip"><span id="chip-regional-2"></span><button onclick="showLoginStep(1)">Alterar</button></div>
@@ -141,7 +140,7 @@
                     <div id="profile-options"></div>
                 </section>
 
-                <!-- Passo 3: E-mail institucional (input sublinhado, estilo Integra) -->
+                <!-- Passo 3: E-mail -->
                 <section id="login-step-3" hidden>
                     <button class="login-back" onclick="showLoginStep(2)"><i data-lucide="arrow-left"></i> Voltar</button>
                     <div class="chosen-chip"><span id="chip-regional-3"></span><button onclick="showLoginStep(1)">Alterar</button></div>
@@ -167,7 +166,7 @@
                     <div class="login-note"><i data-lucide="shield-check"></i><span>O link vale por 20 minutos e só pode ser usado uma vez.</span></div>
                 </section>
 
-                <!-- Passo 4: Link mágico enviado -->
+                <!-- Passo 4: link de acesso enviado -->
                 <section id="login-step-4" hidden>
                     <button class="login-back" onclick="showLoginStep(3)"><i data-lucide="arrow-left"></i> Usar outro e-mail</button>
                     <div class="mail-sent"><i data-lucide="mail-check"></i></div>
@@ -198,13 +197,11 @@
     </div>
 
 
-    <!-- ========================================================= -->
-    <!-- APLICAÇÃO                                                 -->
-    <!-- ========================================================= -->
+    <!-- Plataforma (depois do login) -->
     <div id="app-main" class="app" hidden>
         <div class="app-bg" aria-hidden="true"></div>
 
-        <!-- Sidebar -->
+        <!-- Menu lateral -->
         <aside id="sidebar" class="sidebar" aria-label="Menu principal">
             <div class="sidebar-brand">
                 <div class="brand-mark"><img src="icone.svg" alt=""></div>
@@ -259,7 +256,7 @@
         <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
         <div class="app-column">
-            <!-- Topbar -->
+            <!-- Barra do topo -->
             <header class="topbar">
                 <div class="accent-line"></div>
                 <div class="topbar-inner">
@@ -290,12 +287,12 @@
                             <span>AA</span><span id="font-scale-label">100%</span>
                         </button>
 
-                        <!-- Tema (padrão único) -->
+                        <!-- Tema claro/escuro -->
                         <button class="icon-btn theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" title="Alternar tema">
                             <i data-lucide="moon" class="icon-moon"></i><i data-lucide="sun" class="icon-sun"></i>
                         </button>
 
-                        <!-- Usuário -->
+                        <!-- Menu do usuário -->
                         <div class="relative" data-dropdown>
                             <button class="user-btn" onclick="toggleDropdown('dd-user', event)" aria-label="Menu do usuário" aria-haspopup="true">
                                 <span id="topbar-avatar"></span>
@@ -330,7 +327,7 @@
         </div>
     </div>
 
-    <!-- Bottom nav (mobile) -->
+    <!-- Barra inferior (celular) -->
     <nav id="bottom-nav" class="bottom-nav" aria-label="Navegação inferior" hidden>
         <button class="bottom-nav-item" data-view="admin" data-perm="ptam.analisar" onclick="switchView('admin')"><i data-lucide="inbox"></i>Atividades</button>
         <button class="bottom-nav-item" data-view="relatorios" data-perm="relatorio.gerar|relatorio.receber" onclick="switchView('relatorios')"><i data-lucide="bar-chart-3"></i>Relatórios</button>
@@ -341,7 +338,7 @@
         <button class="bottom-nav-item" onclick="openProfile()"><i data-lucide="user-round"></i>Perfil</button>
     </nav>
 
-    <!-- Modal único (conteúdo preenchido por js/componentes.js) -->
+    <!-- Janela modal única; o conteúdo é montado por js/componentes.js -->
     <div id="modal" class="modal-overlay" aria-hidden="true">
         <div class="modal" id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-header">
@@ -357,8 +354,8 @@
 
     <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
-    <!-- Scripts comuns (não módulos ES), para o protótipo abrir direto do disco (file://).
-         Compartilham o escopo global, então a ordem importa: regras e dados primeiro, inicio.js por último. -->
+    <!-- Scripts comuns (sem módulos), para abrir direto do disco. Dividem o escopo global,
+         então a ordem importa: regras e dados primeiro, inicio.js por último. -->
     <script src="js/regras.js"></script>
     <script src="js/permissoes.js"></script>
     <script src="js/utilitarios.js"></script>

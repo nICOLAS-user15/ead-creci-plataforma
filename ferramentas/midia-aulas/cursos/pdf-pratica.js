@@ -1,13 +1,12 @@
-// Parte prática dos PDFs de apoio das aulas em dados, no mesmo padrão das Aulas 1 e 2 de Matemática Financeira.
-// Para cada aula ("c2-1" = curso c2, aula 1):
-//   caso:      [situação do dia a dia, [o que fazer, passo a passo]]   -> seção "Na prática"
-//   resolvido: [enunciado, [resolução, linha a linha]]                 -> seção "Exercício resolvido"
-// O exercício resolvido é diferente das perguntas do exercício da aula, para não entregar as respostas.
-// montar-pdf.js junta isto ao conteúdo da aula, com o resumo (tirado da última cena do vídeo) e o fecho.
+/*
+ * Parte prática dos PDFs das aulas em dados ("c2-1" = curso c2, aula 1); montar-pdf.js junta ao conteúdo.
+ * caso: [situação, [passos]] vira "Na prática"; resolvido: [enunciado, [resolução]] vira "Exercício resolvido".
+ */
 'use strict';
 
+// O exercício resolvido não repete as perguntas da aula, para não entregar as respostas.
 module.exports = {
-    // ---------- c1: Matemática Financeira e HP12C ----------
+    /* ---------- c1: Matemática Financeira e HP12C ---------- */
     'c1-3': {
         caso: ['Na visita, o cliente pergunta quanto renderiam os R$ 20.000,00 que ele tem guardados, se esperasse dois anos para comprar o imóvel. Com a HP12C, você responde em menos de um minuto.', [
             'Limpe a memória: f  CLX.',
@@ -36,7 +35,7 @@ module.exports = {
             'Total de juros: SAC R$ 50.500,00; PRICE R$ 58.657,43. A diferença é de R$ 8.157,43 a favor do SAC.',
         ]],
     },
-    // ---------- c2: Direito Imobiliário Aplicado ----------
+    /* ---------- c2: Direito Imobiliário Aplicado ---------- */
     'c2-1': {
         caso: ['Seu cliente quer comprar um apartamento à vista. O vendedor é casado e diz que "a esposa não precisa assinar, porque o imóvel é só dele".', [
             'Peça a certidão atualizada da matrícula: veja em nome de quem está o imóvel e se há ônus.',
@@ -92,7 +91,7 @@ module.exports = {
             'O caminho certo teria sido informar o comprador por escrito antes da proposta.',
         ]],
     },
-    // ---------- c3: Fotografia de Imóveis com Smartphone ----------
+    /* ---------- c3: Fotografia de Imóveis com Smartphone ---------- */
     'c3-1': {
         caso: ['Você chega para fotografar um apartamento de dois quartos e tem 20 minutos antes de o proprietário sair.', [
             'Faça uma volta rápida pelo imóvel e escolha os 3 melhores ângulos de cada cômodo.',
@@ -136,7 +135,7 @@ module.exports = {
             'Regra: a edição pode melhorar a foto, mas não pode mudar o imóvel nem o que está em volta dele.',
         ]],
     },
-    // ---------- c4: Marketing Digital Imobiliário ----------
+    /* ---------- c4: Marketing Digital Imobiliário ---------- */
     'c4-1': {
         caso: ['Na segunda-feira, você tem 15 contatos novos de anúncios e 6 pessoas que visitaram imóveis na semana anterior.', [
             'Separe os contatos por etapa: meio do funil (os 15) e fundo (os 6).',
@@ -194,7 +193,7 @@ module.exports = {
             'Antes de desligar o A, confira também quantos leads de cada um viraram visita.',
         ]],
     },
-    // ---------- c5: Documentação de Loteamentos ----------
+    /* ---------- c5: Documentação de Loteamentos ---------- */
     'c5-1': {
         caso: ['Um loteador procura você para vender os lotes de um empreendimento novo e diz que "o registro sai no mês que vem".', [
             'Peça o número do registro do loteamento no Registro de Imóveis.',
@@ -236,7 +235,7 @@ module.exports = {
             'Depois disso, a aprovação perde a validade e o processo precisa recomeçar.',
         ]],
     },
-    // ---------- c8: Ética Profissional e a Lei 6.530/78 ----------
+    /* ---------- c8: Ética Profissional e a Lei 6.530/78 ---------- */
     'c8-1': {
         caso: ['Um amigo que "entende de imóveis", mas não tem inscrição no CRECI, quer dividir com você a comissão de uma venda que ele intermediou sozinho.', [
             'Explique que a intermediação imobiliária é atividade do corretor inscrito no CRECI.',
@@ -280,7 +279,7 @@ module.exports = {
             'A ordem é a do art. 21 da Lei 6.530/78.',
         ]],
     },
-    // ---------- c9: Financiamento Imobiliário e Crédito ----------
+    /* ---------- c9: Financiamento Imobiliário e Crédito ---------- */
     'c9-1': {
         caso: ['Um cliente quer comprar um apartamento de R$ 1,8 milhão e usar o FGTS.', [
             'Verifique o limite de valor do imóvel no SFH em vigor, no site do banco.',
@@ -336,7 +335,7 @@ module.exports = {
             'Além da entrada, separe o ITBI e o registro. Com ITBI de 3% (alíquota de exemplo), seriam mais R$ 12.000,00.',
         ]],
     },
-    // ---------- c10: Técnicas de Negociação e Atendimento ----------
+    /* ---------- c10: Técnicas de Negociação e Atendimento ---------- */
     'c10-1': {
         caso: ['Uma cliente chega dizendo: "quero um apartamento de três quartos, perto do metrô".', [
             'Antes de mostrar imóveis, pergunte o motivo da mudança.',
@@ -380,7 +379,7 @@ module.exports = {
             'Validade: por exemplo, 5 dias para o proprietário responder.',
         ]],
     },
-    // ---------- c11: Administração de Locações ----------
+    /* ---------- c11: Administração de Locações ---------- */
     'c11-1': {
         caso: ['Um proprietário quer colocar o apartamento para alugar com você e pede um valor acima do mercado.', [
             'Mostre de três a cinco aluguéis de imóveis parecidos na região.',
@@ -436,7 +435,7 @@ module.exports = {
             'A esse valor somam-se os aluguéis que vencerem até o pagamento, os juros, a correção, as custas e os honorários do advogado (Lei 8.245/91, art. 62, II).',
         ]],
     },
-    // ---------- c12: LGPD para o Mercado Imobiliário ----------
+    /* ---------- c12: LGPD para o Mercado Imobiliário ---------- */
     'c12-1': {
         caso: ['A imobiliária quer usar a lista de clientes que alugaram imóveis para oferecer um seguro residencial de um parceiro.', [
             'Pergunte para que os dados foram coletados (a finalidade informada).',
@@ -467,7 +466,7 @@ module.exports = {
             'Para evitar: não guarde documentos no celular depois de usar e use senha no aparelho.',
         ]],
     },
-    // ---------- x1: Avaliação Imobiliária e PTAM (curso Exclusivo) ----------
+    /* ---------- x1: Avaliação Imobiliária e PTAM (Exclusivo) ---------- */
     'x1-1': {
         caso: ['Uma família vai dividir a casa dos pais no inventário e pede a você um documento que mostre quanto o imóvel vale.', [
             'Explique que o documento adequado é o PTAM, e não uma simples carta com a sua opinião.',

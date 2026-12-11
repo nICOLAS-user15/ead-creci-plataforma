@@ -537,15 +537,22 @@
 
             // Prédios no rodapé da abertura, com janelas que acendem devagar
             (function () {
-                var svg = document.getElementById('predios'), W = 900, H = 82, x = -4, seed = 7, ns = 'http://www.w3.org/2000/svg', html = '';
+                var svg = document.getElementById('predios'), W = 900, H = 82, x = -4, seed = 7,
+                    ns = 'http://www.w3.org/2000/svg', html = '';
+                // Sorteio com semente fixa: os prédios saem sempre iguais
                 function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
                 svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
                 while (x < W) {
                     var bw = 26 + rnd() * 40, bh = 26 + rnd() * 52;
-                    html += '<rect class="p" x="' + x.toFixed(1) + '" y="' + (H - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" vector-effect="non-scaling-stroke"/>';
+                    html += '<rect class="p" x="' + x.toFixed(1) + '" y="' + (H - bh).toFixed(1)
+                        + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" vector-effect="non-scaling-stroke"/>';
+                    // Janelas do prédio; algumas acesas, piscando em ritmos diferentes
                     for (var r = 0; r < Math.floor((bh - 10) / 12); r++) for (var c = 0; c < Math.floor((bw - 8) / 9); c++) {
                         var acesa = rnd() < 0.22;
-                        html += '<rect class="j' + (acesa ? ' acesa' : '') + '" x="' + (x + 6 + c * 9).toFixed(1) + '" y="' + (H - bh + 7 + r * 12).toFixed(1) + '" width="4" height="6"' + (acesa ? ' style="animation-delay:-' + (rnd() * 6).toFixed(2) + 's;animation-duration:' + (4 + rnd() * 5).toFixed(2) + 's"' : '') + '/>';
+                        html += '<rect class="j' + (acesa ? ' acesa' : '') + '" x="' + (x + 6 + c * 9).toFixed(1)
+                            + '" y="' + (H - bh + 7 + r * 12).toFixed(1) + '" width="4" height="6"'
+                            + (acesa ? ' style="animation-delay:-' + (rnd() * 6).toFixed(2) + 's;animation-duration:'
+                                + (4 + rnd() * 5).toFixed(2) + 's"' : '') + '/>';
                     }
                     x += bw + 4 + rnd() * 10;
                 }
@@ -563,7 +570,8 @@
             }
 
             // Barra de leitura, anel do "voltar ao topo" e seção atual no sumário
-            var barra = document.getElementById('leitura'), topo = document.getElementById('to-top'), anel = document.getElementById('anel');
+            var barra = document.getElementById('leitura'), topo = document.getElementById('to-top'),
+                anel = document.getElementById('anel');
             var atual = null;
             function marcar(id) {
                 if (id === atual) return;
@@ -620,7 +628,8 @@
             var flutuantes = Array.prototype.slice.call(document.querySelectorAll('#flutua svg'));
             if (!semMovimento) {
                 hero.addEventListener('pointermove', function (e) {
-                    var r = hero.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+                    var r = hero.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5,
+                        py = (e.clientY - r.top) / r.height - 0.5;
                     flutuantes.forEach(function (f, i) {
                         var k = 10 + (i % 3) * 9;
                         f.style.setProperty('--px', (-px * k).toFixed(1) + 'px');
@@ -633,13 +642,16 @@
             }
 
             // Busca: mostra só os tópicos com a palavra, destaca o trecho e abre a dúvida que tiver a palavra
-            var campo = document.getElementById('busca-campo'), caixa = document.getElementById('busca'), saida = document.getElementById('busca-resultado'), vazio = document.getElementById('busca-vazio');
+            var campo = document.getElementById('busca-campo'), caixa = document.getElementById('busca'),
+                saida = document.getElementById('busca-resultado'), vazio = document.getElementById('busca-vazio');
             var originais = secoes.map(function (s) { return s.innerHTML; });
+            // Compara sem acento e sem maiúsculas, letra a letra, para as posições baterem com o texto original
             function semAcento(t) {
                 var r = '';
                 for (var i = 0; i < t.length; i++) r += t[i].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().charAt(0) || t[i];
                 return r;
             }
+            // Destaca o termo nos textos da seção com <mark>; devolve se achou
             function marcarTexto(raiz, termo) {
                 var andar = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, null), nos = [], n, achou = false;
                 while ((n = andar.nextNode())) if (n.nodeValue.trim() && !n.parentNode.closest('svg')) nos.push(n);
@@ -668,17 +680,30 @@
                     var ok = !termo || termo.length < 2 || marcarTexto(s, termo);
                     s.hidden = !ok;
                     if (ok) { achados++; s.classList.add('visto'); }
-                    if (ok && termo.length >= 2) Array.prototype.forEach.call(s.querySelectorAll('details'), function (dd) { if (dd.querySelector('mark')) dd.open = true; });
+                    if (ok && termo.length >= 2) Array.prototype.forEach.call(s.querySelectorAll('details'), function (dd) {
+                        if (dd.querySelector('mark')) dd.open = true;
+                    });
                     var link = links[i]; if (link) link.classList.toggle('fora', !ok);
                 });
                 vazio.classList.toggle('mostra', achados === 0);
-                saida.textContent = termo.length >= 2 ? (achados ? achados + (achados === 1 ? ' tópico encontrado' : ' tópicos encontrados') + ' para "' + campo.value.trim() + '"' : 'Nenhum tópico encontrado') : '';
+                saida.textContent = termo.length >= 2
+                    ? (achados
+                        ? achados + (achados === 1 ? ' tópico encontrado' : ' tópicos encontrados') + ' para "' + campo.value.trim() + '"'
+                        : 'Nenhum tópico encontrado')
+                    : '';
                 atual = null; aoRolar();
             }
             campo.addEventListener('input', function () { clearTimeout(espera); espera = setTimeout(buscar, 120); });
             campo.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') { campo.value = ''; buscar(); }
-                if (e.key === 'Enter') { var m = document.querySelector('section.card:not([hidden]) mark'); if (m) { e.preventDefault(); m.closest('section.card').scrollIntoView({ behavior: semMovimento ? 'auto' : 'smooth', block: 'start' }); } }
+                // Enter leva ao primeiro trecho encontrado
+                if (e.key === 'Enter') {
+                    var m = document.querySelector('section.card:not([hidden]) mark');
+                    if (m) {
+                        e.preventDefault();
+                        m.closest('section.card').scrollIntoView({ behavior: semMovimento ? 'auto' : 'smooth', block: 'start' });
+                    }
+                }
             });
             document.getElementById('busca-limpar').addEventListener('click', function () { campo.value = ''; buscar(); campo.focus(); });
             // A tecla "/" leva à busca
@@ -687,9 +712,8 @@
             });
         })();
 
-        // O manual abre em aba nova a partir da plataforma. Recarregar index.html aqui recomeçaria
-        // o protótipo do login (quem entrou fica guardado só na aba da plataforma). Então, se esta aba foi aberta só para
-        // o manual, fecha e devolve o usuário à aba da plataforma, onde ele estava.
+        // Se a aba foi aberta só para o manual, fecha e volta à aba da plataforma.
+        // Abrir index.html aqui recomeçaria do login, porque a sessão fica só na aba da plataforma.
         function voltarPlataforma() {
             if (history.length > 1) return true;          // chegou navegando: segue o link normal
             window.close();

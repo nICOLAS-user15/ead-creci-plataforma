@@ -1,18 +1,16 @@
 /*
- * Prova presencial (D-03, L-06): o Administrador Regional agenda a prova de cada turma da sua Regional,
- * lança as notas e corrige quando preciso. A nota aprova ou reprova o aluno na hora (60%).
- * Cada lançamento e correção fica registrado: quem, quando, nota antiga e motivo (RNF-06).
- * Falta na prova (L-25): a presença é conferida no local; aqui o Regional marca o aluno como ausente.
- * Sem justificativa, reprova na turma; com justificativa, a prova é remarcada só para ele, uma vez.
- * A nota e a falta só são registradas a partir do dia da prova. A remarcação com justificativa pode ser
- * feita antes (é como a Regional atende o pedido "Remarcar a prova" do corretor).
+ * Prova presencial: o Administrador Regional agenda a prova das turmas, lança notas e registra faltas.
+ * Lançamentos, correções e faltas ficam registrados com quem fez, quando e o motivo.
  */
 'use strict';
 
-// Turmas dos cursos Exclusivos que o usuário pode administrar
+/* ---------- Turmas e alunos ---------- */
+
+/** Turmas dos cursos Exclusivos que o usuário pode administrar. */
 function examTurmas() {
     return COURSES.filter(c => c.type === 'exclusivo' && canOn('prova.notas', c.regional))
-        .flatMap(course => (course.turmas || []).map(turma => ({ course, turma, key: `${course.id}:${turma.id}` })));
+        .flatMap(course => (course.turmas || [])
+            .map(turma => ({ course, turma, key: `${course.id}:${turma.id}` })));
 }
 
 function selectedExamTurma() {
@@ -22,7 +20,7 @@ function selectedExamTurma() {
 
 function selectExamTurma(key) { STATE.examTurma = key; STATE.importPreview = null; renderView(); }
 
-/* Linhas da turma: as matrículas dos corretores inscritos nela (m = a matrícula; id = o código dela) */
+/** Linhas da tabela: uma por matrícula da turma (m = a matrícula, id = o código dela). */
 function examRows(course, turma) {
     return MATRICULAS.filter(m => m.courseId === course.id && m.turmaId === turma.id).map(m => {
         const c = corretorByEmail(m.corretor) || {};
@@ -34,22 +32,30 @@ function examRows(course, turma) {
     }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/* A nota desta matrícula ainda pode mudar?
-   Não, se o aluno reprovou por outro motivo (prazo), ou se depois de reprovar aqui já entrou em outra turma do curso. */
+/**
+ * A nota ainda pode mudar? Não, se o aluno reprovou por outro motivo (prazo)
+ * ou se, depois de reprovar aqui, já entrou em outra turma do curso.
+ */
 function gradeEditable(m) {
     if (m.status !== 'reprovado') return true;
     if (m.motivo !== 'prova-presencial') return false;
-    return !MATRICULAS.some(o => o !== m && o.corretor === m.corretor && o.courseId === m.courseId && o.status !== 'reprovado');
+    return !MATRICULAS.some(o => o !== m && o.corretor === m.corretor
+        && o.courseId === m.courseId && o.status !== 'reprovado');
 }
 
-// Prova que vale para a matrícula: a data própria (remarcada) ou a da turma
+/** Prova que vale para a matrícula: a remarcada só para o aluno, se houver, ou a da turma. */
 function examOf(m, turma) { return provaRemarcada(m) || turma.exam || null; }
 
-/* Este aluno pode receber nota agora? Habilitado até o dia da prova, sem nota, com a prova dele já realizada.
-   É a mesma conferência no lançamento, na planilha e na confirmação da importação. */
+/**
+ * O aluno pode receber nota agora? Precisa estar habilitado, sem nota e com a prova dele já realizada.
+ * A mesma conferência vale para o lançamento, a planilha e a confirmação da importação.
+ */
 function canReceiveGrade(row, sel) {
-    return row.situacao === 'habilitado' && row.grade == null && gradeEditable(row.m) && examHappened(examOf(row.m, sel.turma)) && readyByExam(row.m, examOf(row.m, sel.turma));
+    return row.situacao === 'habilitado' && row.grade == null && gradeEditable(row.m)
+        && examHappened(examOf(row.m, sel.turma)) && readyByExam(row.m, examOf(row.m, sel.turma));
 }
+
+/* ---------- Tela ---------- */
 
 const EXAM_SITUACAO = {
     andamento:  { label: 'Em andamento', badge: 'badge-primary' },
@@ -137,7 +143,7 @@ function examRowHtml(r, sel) {
         action = `<button class="btn btn-primary btn-sm" onclick="launchGrade('${r.id}')"><i data-lucide="check"></i> Lançar</button>
                   <button class="btn btn-ghost btn-sm" onclick="openAbsence('${r.id}')" title="O aluno não compareceu à prova"><i data-lucide="user-x"></i> Ausente</button>`;
     } else if (r.m.status === 'andamento' && sel.turma.exam) {
-        // prova ainda por acontecer (ou aluno que ainda não concluiu as aulas): só é possível remarcar, com justificativa, uma vez
+        // Prova ainda por vir, ou aulas não concluídas: só cabe remarcar, com justificativa, uma vez
         if (own) cell = `<div class="text-[11px] text-muted">prova remarcada: ${esc(fmtExam(own))}${ausLog}</div>`;
         else if (r.situacao === 'habilitado') cell = `<div class="text-[11px] text-muted">${examHappened(sel.turma.exam) ? 'concluiu as aulas depois da prova da turma: precisa de nova data' : `prova em ${esc(fmtExam(sel.turma.exam))}`}</div>`;
         if (Regras.podeRemarcarProvaPorFalta((aus || {}).remarcacoes)) action = `<button class="btn btn-ghost btn-sm" onclick="openAbsence('${r.id}')" title="O aluno justificou que não poderá comparecer na data marcada"><i data-lucide="calendar-clock"></i> Remarcar</button>`;
@@ -151,18 +157,17 @@ function examRowHtml(r, sel) {
     </tr>`;
 }
 
-/*
- * Falta na prova presencial (L-25). A presença é conferida no local, pela Regional (documento e lista de presença).
- * Aqui o Regional registra quem não compareceu:
- *   - sem justificativa: reprovado na turma, como quem tira menos de 60% (pode se inscrever em outra turma);
- *   - com justificativa: a prova é remarcada só para esse aluno, uma única vez (m.ausencia.prova).
- * Se a justificativa chegar depois, o Regional ainda pode remarcar, enquanto o aluno não entrou em outra turma.
- */
+/* ---------- Ausência na prova ---------- */
+
+// Falta sem justificativa reprova na turma; com justificativa, a prova é remarcada só para o aluno, uma vez.
+// A presença é conferida no local; aqui o Regional só registra quem faltou.
 function isAbsent(m) { return m.status === 'reprovado' && m.motivo === 'ausente-prova'; }
 
+/** Falta já registrada que ainda pode virar remarcação (justificativa que chegou depois). */
 function absenceReopenable(m) {
     return isAbsent(m) && Regras.podeRemarcarProvaPorFalta((m.ausencia || {}).remarcacoes)
-        && !MATRICULAS.some(o => o !== m && o.corretor === m.corretor && o.courseId === m.courseId && o.status !== 'reprovado');
+        && !MATRICULAS.some(o => o !== m && o.corretor === m.corretor
+            && o.courseId === m.courseId && o.status !== 'reprovado');
 }
 
 function openAbsence(rowId) {
@@ -172,10 +177,11 @@ function openAbsence(rowId) {
     const already = isAbsent(row.m); // ausência já registrada: só resta remarcar
     const canRebook = Regras.podeRemarcarProvaPorFalta((row.m.ausencia || {}).remarcacoes);
     const base = examOf(row.m, sel.turma);
-    // Antes da prova (ou para quem ainda não concluiu as aulas) não há falta a registrar: só a remarcação com justificativa
+    // Antes da prova, ou sem as aulas concluídas, não há falta: só a remarcação com justificativa
     const onlyRebook = already || !canReceiveGrade(row, sel);
     openModal({
-        title: already ? 'Remarcar prova (falta justificada)' : onlyRebook ? 'Remarcar prova (pedido justificado)' : 'Registrar ausência na prova',
+        title: already ? 'Remarcar prova (falta justificada)'
+            : onlyRebook ? 'Remarcar prova (pedido justificado)' : 'Registrar ausência na prova',
         icon: onlyRebook ? 'calendar-clock' : 'user-x',
         body: `
         <p class="text-sm mb-3"><b>${esc(row.name)}</b> ${already ? 'foi marcado como ausente. A presença é conferida no local, com documento e lista de presença.'
@@ -212,10 +218,11 @@ function toggleAbsenceFields() {
 function submitAbsence(rowId) {
     const chosen = $('input[name="abs-opcao"]:checked');
     const val = id => ($(id) || {}).value || '';
-    registerAbsence(rowId, chosen ? chosen.value : 'remarcar', { reason: val('#abs-reason'), date: val('#abs-date'), time: val('#abs-time'), place: val('#abs-place') });
+    registerAbsence(rowId, chosen ? chosen.value : 'remarcar',
+        { reason: val('#abs-reason'), date: val('#abs-date'), time: val('#abs-time'), place: val('#abs-place') });
 }
 
-/* Registra a ausência. opcao = 'reprovar' (sem justificativa) ou 'remarcar' (com justificativa e nova data). */
+/** Registra a falta: 'reprovar' (sem justificativa) ou 'remarcar' (com justificativa e nova data). */
 function registerAbsence(rowId, opcao, d = {}) {
     const deny = (msg, tone = 'warning') => {
         const el = $('#abs-error');
@@ -237,8 +244,9 @@ function registerAbsence(rowId, opcao, d = {}) {
 
     const base = examOf(m, sel.turma);
     if (!already && opcao === 'reprovar' && examHappened(base) && !readyByExam(m, base)) return deny('Este aluno concluiu as aulas on-line depois da prova e não a fez: não há falta a registrar. Marque uma nova data de prova para ele.');
-    const antes = !already && !examHappened(base); // remarcação pedida antes da prova: não houve falta
-    const semProva = !already && !antes && !canReceiveGrade(row, sel); // a prova passou, mas o aluno não podia fazê-la: também não é falta
+    // Remarcação pedida antes da prova, ou prova que o aluno não podia fazer: nos dois casos não houve falta
+    const antes = !already && !examHappened(base);
+    const semProva = !already && !antes && !canReceiveGrade(row, sel);
     const reason = String(d.reason || '').trim();
     const erros = Regras.validarAusencia({
         opcao, justificativa: reason, data: d.date, hora: d.time, local: d.place,
@@ -263,7 +271,10 @@ function registerAbsence(rowId, opcao, d = {}) {
         entry(semProva ? `Nova data de prova para quem não fez a prova de ${fmtExam(base)} (${reason}): ${fmtExam(prova)}, ${prova.place}`
             : antes ? `Pedido justificado antes da prova (${reason}): prova de ${fmtExam(base)} remarcada para ${fmtExam(prova)}, ${prova.place}`
             : `Falta justificada (${reason}): prova remarcada para ${fmtExam(prova)}, ${prova.place}`);
-        pushNotif('corretor', { to: m.corretor, icon: 'calendar-clock', title: 'Prova presencial remarcada', msg: `${sel.course.title}: ${antes || semProva ? 'a sua prova foi remarcada' : 'a sua falta foi justificada'}. Nova data: ${fmtExam(prova)}, ${prova.place}. ${antes || semProva ? 'A prova só é remarcada uma vez: faltar na nova data reprova na turma.' : 'Uma nova falta reprova na turma.'}` });
+        pushNotif('corretor', {
+            to: m.corretor, icon: 'calendar-clock', title: 'Prova presencial remarcada',
+            msg: `${sel.course.title}: ${antes || semProva ? 'a sua prova foi remarcada' : 'a sua falta foi justificada'}. Nova data: ${fmtExam(prova)}, ${prova.place}. ${antes || semProva ? 'A prova só é remarcada uma vez: faltar na nova data reprova na turma.' : 'Uma nova falta reprova na turma.'}`
+        });
         closeModal();
         showToast(`${row.name}: ${antes || semProva ? 'pedido justificado' : 'falta justificada'}. Prova remarcada para ${fmtExam(prova)}; o aluno foi avisado.`, 'success');
     }
@@ -286,13 +297,16 @@ function openAbsenceLog(rowId) {
     });
 }
 
-/* Agendar ou remarcar a prova da turma */
+/* ---------- Agendamento e notas ---------- */
+
+/** Agenda ou remarca a prova da turma e avisa os alunos em andamento. */
 function saveExamSchedule(event) {
     if (event) event.preventDefault();
     const sel = selectedExamTurma();
     if (!sel || !canOn('prova.agendar', sel.course.regional)) return showToast('Você não tem permissão para agendar provas desta Regional.', 'error');
     const exam = { date: $('#ex-date').value, time: $('#ex-time').value, place: ($('#ex-place').value || '').trim() };
-    const errors = Regras.validarAgendamentoProva({ data: exam.date, hora: exam.time, local: exam.place }, sel.turma.classFrom);
+    const errors = Regras.validarAgendamentoProva({ data: exam.date, hora: exam.time, local: exam.place },
+        sel.turma.classFrom);
     if (errors.length) {
         const el = $('#ex-error');
         if (el) { el.textContent = errors.join(' '); el.hidden = false; }
@@ -300,15 +314,18 @@ function saveExamSchedule(event) {
     }
     const rescheduled = !!sel.turma.exam;
     sel.turma.exam = exam;
-    // cada aluno em andamento na turma recebe o aviso
     examRows(sel.course, sel.turma).filter(r => r.m.status === 'andamento').forEach(r => {
-        pushNotif('corretor', { to: r.m.corretor, icon: 'calendar-check', title: rescheduled ? 'Prova presencial remarcada' : 'Prova presencial agendada', msg: `${sel.course.title}: ${fmtExam(exam)}, ${exam.place}.` });
+        pushNotif('corretor', {
+            to: r.m.corretor, icon: 'calendar-check',
+            title: rescheduled ? 'Prova presencial remarcada' : 'Prova presencial agendada',
+            msg: `${sel.course.title}: ${fmtExam(exam)}, ${exam.place}.`
+        });
     });
     showToast(`Prova ${rescheduled ? 'remarcada' : 'agendada'}: ${fmtExam(exam)}. Os alunos da turma foram avisados.`, 'success');
     refresh();
 }
 
-/* Lançar a primeira nota de um aluno habilitado */
+/** Lança a primeira nota de um aluno habilitado. */
 function launchGrade(rowId, value) {
     const sel = selectedExamTurma();
     if (!sel || !canOn('prova.notas', sel.course.regional)) return showToast('Você não tem permissão para lançar notas desta Regional.', 'error');
@@ -327,22 +344,25 @@ function launchGrade(rowId, value) {
     refresh();
 }
 
-/* Grava a nota na matrícula e decide o resultado pelas mesmas regras para qualquer aluno (checkCompletion). */
+/** Grava a nota e refaz o resultado da matrícula pelas regras de sempre (checkCompletion). */
 function setGrade(sel, row, grade, reason) {
     const m = row.m;
     const first = !m.exam || m.exam.score == null;
     m.exam = m.exam || { score: null, log: [] };
     m.exam.score = grade;
     m.exam.log.push({ grade, by: currentUser().name, at: todayStr(), reason });
-    pushNotif('corretor', { to: m.corretor, icon: 'clipboard-check', title: first ? 'Nota da prova lançada' : 'Nota da prova corrigida', msg: `${sel.course.title}: ${grade}%.` });
+    pushNotif('corretor', {
+        to: m.corretor, icon: 'clipboard-check',
+        title: first ? 'Nota da prova lançada' : 'Nota da prova corrigida', msg: `${sel.course.title}: ${grade}%.`
+    });
     // Já aprovado (certificado emitido): só o registro da nota muda
     if (m.status === 'aprovado') { m.pct = grade; return; }
-    // Reprovado pela prova e a nota foi corrigida: a matrícula volta a valer (com o PTAM dela) e o resultado é refeito
+    // Reprovado pela prova e nota corrigida: a matrícula (e o PTAM dela) volta a valer e o resultado é refeito
     if (m.status === 'reprovado') reopenMatricula(m);
     checkCompletion(m);
 }
 
-/* Corrigir nota: exige motivo e fica registrada */
+/** Abre a correção de nota, que exige motivo e fica registrada. */
 function openGradeCorrection(rowId) {
     const sel = selectedExamTurma();
     const row = sel && examRows(sel.course, sel.turma).find(r => r.id === rowId);
@@ -367,7 +387,7 @@ function correctGrade(rowId, value, reason) {
     const row = examRows(sel.course, sel.turma).find(r => r.id === rowId);
     if (!row || row.grade == null) return;
     if (!gradeEditable(row.m)) return showToast('O aluno já está em outra turma deste curso. A nota desta turma não pode mais ser alterada.', 'warning');
-    // só quem já foi aprovado (certificado emitido) tem a nota protegida contra cair abaixo de 60%
+    // Só quem já foi aprovado (certificado emitido) tem a nota protegida contra cair abaixo de 60%
     const check = Regras.podeCorrigirNota(row.m.status === 'aprovado' ? row.grade : null, value);
     if (!check.ok) {
         return check.motivo === 'certificado-emitido'
@@ -396,35 +416,44 @@ function openGradeLog(rowId) {
     });
 }
 
-/* Importar planilha (RF-24): no protótipo, a leitura é simulada e preenche os habilitados ainda sem nota da turma escolhida */
+/* ---------- Importação de planilha ---------- */
+
+/** Leitura simulada da planilha: dá notas de exemplo aos habilitados ainda sem nota da turma. */
 function simulateXlsx() {
     const sel = selectedExamTurma();
     if (!sel || !sel.turma.exam) return showToast('Agende a prova antes de importar notas.', 'warning');
     if (!examHappened(sel.turma.exam)) return showToast(`A prova desta turma é em ${fmtExam(sel.turma.exam)}. As notas só podem ser importadas a partir desse dia.`, 'warning');
     const sample = [85, 55, 72, 91, 64];
     const rows = examRows(sel.course, sel.turma).filter(r => canReceiveGrade(r, sel))
-        .map((r, i) => ({ id: r.id, name: r.name, creci: r.creci, regional: sel.course.regional, turma: sel.turma.name, score: sample[i % sample.length] }));
+        .map((r, i) => ({ id: r.id, name: r.name, creci: r.creci, regional: sel.course.regional,
+            turma: sel.turma.name, score: sample[i % sample.length] }));
     STATE.importPreview = { file: 'notas_presenciais_exemplo.xlsx', key: sel.key, rows };
     showToast(rows.length ? `Planilha lida: ${rows.length} nota(s) para conferir.` : 'A planilha não tem notas novas para esta turma.', 'info');
     refresh();
 }
 
-// Linhas da planilha que ainda podem virar nota. A conferência (planilha lida, ainda não gravada) pode ficar na tela
-// enquanto o Regional lança uma nota à mão ou marca alguém como ausente: essas linhas saem da importação.
+/**
+ * Linhas da planilha que ainda podem virar nota.
+ * Quem recebeu nota à mão ou foi marcado ausente depois da leitura sai da importação.
+ */
 function importRowsValidas(prev, sel) {
     const atuais = examRows(sel.course, sel.turma);
-    return prev.rows.filter(r => { const row = atuais.find(x => x.id === r.id); return row && canReceiveGrade(row, sel); });
+    return prev.rows.filter(r => {
+        const row = atuais.find(x => x.id === r.id);
+        return row && canReceiveGrade(row, sel);
+    });
 }
 
 function importPreviewHtml(prev) {
-    // o resultado previsto considera o PTAM: com 60% ou mais e PTAM ainda não aprovado, o aluno fica aguardando
+    // Resultado previsto: com 60% ou mais e o PTAM ainda não aprovado, o aluno fica aguardando o trabalho
     const sel = selectedExamTurma();
     const fora = prev.rows.length - importRowsValidas(prev, sel).length;
     prev = { ...prev, rows: importRowsValidas(prev, sel) };
     const outcome = r => {
         if (!Regras.aprovadoExclusivo(r.score)) return { label: 'Reprovado', badge: 'badge-danger' };
         const ptam = ptamOf(matriculaById(r.id));
-        return sel.course.requiresPtam && !(ptam && ptam.status === 'completed') ? EXAM_SITUACAO['aguardando-ptam'] : EXAM_SITUACAO.aprovado;
+        return sel.course.requiresPtam && !(ptam && ptam.status === 'completed')
+            ? EXAM_SITUACAO['aguardando-ptam'] : EXAM_SITUACAO.aprovado;
     };
     return `
     <div class="panel mt-4">
@@ -447,12 +476,13 @@ function confirmImport() {
     const sel = selectedExamTurma();
     if (!prev || !sel || prev.key !== sel.key) return;
     if (!prev.rows.every(r => canOn('prova.notas', r.regional))) return showToast('Há notas de outra Regional na planilha.', 'error');
-    // Confere de novo cada linha na hora de gravar: quem recebeu nota ou foi marcado como ausente
-    // depois da leitura da planilha não é alterado (antes, a importação "ressuscitava" o ausente e o aprovava).
+    // Confere de novo na hora de gravar: quem recebeu nota ou ficou ausente depois da leitura não é alterado
     const validas = importRowsValidas(prev, sel).filter(r => Regras.notaValida(r.score));
-    validas.forEach(r => setGrade(sel, examRows(sel.course, sel.turma).find(x => x.id === r.id), r.score, 'Importação de planilha'));
+    validas.forEach(r => setGrade(sel, examRows(sel.course, sel.turma).find(x => x.id === r.id),
+        r.score, 'Importação de planilha'));
     STATE.importPreview = null;
     const fora = prev.rows.length - validas.length;
-    showToast(`${validas.length} nota(s) importada(s).${fora ? ` ${fora} linha(s) ficaram de fora (aluno já com nota ou ausente).` : ''}`, validas.length ? 'success' : 'info');
+    showToast(`${validas.length} nota(s) importada(s).${fora ? ` ${fora} linha(s) ficaram de fora (aluno já com nota ou ausente).` : ''}`,
+        validas.length ? 'success' : 'info');
     refresh();
 }

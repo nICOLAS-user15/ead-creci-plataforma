@@ -1,8 +1,11 @@
-// PDF de apoio da Aula 2 (Juros Simples e Compostos).
+/*
+ * PDF de apoio da Aula 2 (Juros Simples e Compostos).
+ */
 'use strict';
 const { novoPdf, brl } = require('../comum/pdf.js');
 const { nome } = require('./conteudo.js');
 
+// Montante de R$ 100.000,00 a 1% ao mês, depois de n meses.
 const simples = n => 100000 * (1 + 0.01 * n);
 const composto = n => 100000 * Math.pow(1.01, n);
 
@@ -38,7 +41,8 @@ itens([`M = 100.000 × 1,01¹² = ${brl(composto(12))}`, `J = ${brl(composto(12)
 titulo('4. A diferença cresce com o prazo');
 par('Montante de um capital de R$ 100.000,00 a 1% ao mês:');
 tabela(['Prazo', 'Montante simples', 'Montante composto', 'Diferença'],
-    [1, 6, 12, 24, 60, 120].map(n => [`${n} ${n === 1 ? 'mês' : 'meses'}`, brl(simples(n)), brl(composto(n)), brl(composto(n) - simples(n))]),
+    [1, 6, 12, 24, 60, 120].map(n =>
+        [`${n} ${n === 1 ? 'mês' : 'meses'}`, brl(simples(n)), brl(composto(n)), brl(composto(n) - simples(n))]),
     [90, (W - 90) / 3, (W - 90) / 3, (W - 90) / 3], true);
 par('No primeiro mês os dois regimes dão o mesmo resultado. A partir daí, os juros compostos se afastam cada vez mais. Em 10 anos, a diferença passa de R$ 110 mil.');
 

@@ -1,16 +1,11 @@
 /*
- * Relatórios (D2 s24 a s31) e envio ao Master (D-04).
+ * Tela Relatórios: o Regional gera o relatório da sua Regional e o envia ao Master.
+ * O envio guarda uma cópia fixa dos dados; ao vivo, o Master vê só os cursos nacionais.
  */
 'use strict';
 
-/*
- * D-04: o Admin Regional gera o relatório dos alunos da sua Regional (RN-15) e o ENVIA ao Master.
- * O envio guarda uma fotografia dos dados: o que o Master recebe não muda depois.
- * O Master lê os relatórios recebidos e gera ao vivo só o dos cursos nacionais.
- * Filtros do slide 27: Curso (1 ou mais), Período, Resultado e Regional (1 ou mais).
- * Os dados vêm das matrículas (MATRICULAS, em dados.js): uma linha por matrícula, de qualquer corretor,
- * com a mesma situação que aparece na tela Prova presencial.
- */
+/* ---------- Dados do relatório ---------- */
+
 const REPORT_RESULT = {
     aprovado:  { label: 'Aprovado',     badge: 'badge-success' },
     reprovado: { label: 'Reprovado',    badge: 'badge-danger' },
@@ -19,10 +14,16 @@ const REPORT_RESULT = {
     'aguardando-ptam': { label: 'Aguardando trabalho', badge: 'badge-warning' },
 };
 
-function isoToBr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; }
+// Data AAAA-MM-DD para DD/MM/AAAA ('—' se vazia ou inválida)
+function isoToBr(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '—';
+}
 
-// Uma linha por matrícula, da mais recente para a mais antiga. A Regional é a que o corretor tinha na inscrição
-// (m.regional): se ele mudar de Regional depois, o curso continua no relatório da Regional em que foi feito.
+/**
+ * Uma linha por matrícula, da mais recente para a mais antiga.
+ * Vale a Regional da inscrição: se o corretor mudar de Regional, o curso fica na de origem.
+ */
 function reportRows() {
     return MATRICULAS.filter(m => courseById(m.courseId)).map(m => ({
         matriculaId: m.id, courseId: m.courseId, turmaId: m.turmaId,
@@ -33,6 +34,7 @@ function reportRows() {
     })).reverse().filter(reportRowAllowed);
 }
 
+// Com escopo nacional (Master), só os cursos nacionais; senão, as matrículas da própria Regional
 function reportRowAllowed(r) {
     if (scopeOf('relatorio.gerar') === 'nacional') {
         const c = courseById(r.courseId);
@@ -47,7 +49,7 @@ function courseOrigin(courseId) {
     return c && Permissoes.donoDoCurso(c) === Permissoes.NACIONAL ? 'nacional' : 'regional';
 }
 
-// semNome = ignora a busca por nome do aluno (usado no quadro de avaliações, para a busca não revelar quem avaliou)
+// semNome ignora a busca por aluno: usado nas avaliações, para a busca não revelar quem avaliou
 function reportFiltered(semNome = false) {
     const f = STATE.report;
     const q = semNome ? '' : normalize(f.q.trim());
@@ -59,6 +61,8 @@ function reportFiltered(semNome = false) {
         (!f.from || r.from >= f.from) && (!f.to || r.from <= f.to) &&
         (!q || normalize(r.name).includes(q)));
 }
+
+/* ---------- Tela e filtros ---------- */
 
 function checkGroup(name, items, selected) {
     return `<div class="check-group" role="group" aria-label="${esc(name)}">${items.map(([value, label]) => `
@@ -75,7 +79,7 @@ function reportKpis(rows) {
     ].join('');
 }
 
-// Linha da tabela; aceita linha ao vivo (busca o curso) ou linha de relatório enviado (já traz título e edição)
+// Serve para a linha ao vivo (busca o curso) e para a de relatório enviado (já traz título e edição)
 function reportRowHtml(r) {
     const c = courseById(r.courseId);
     const title = r.courseTitle ?? (c ? c.title : '—');
@@ -119,15 +123,20 @@ function viewRelatorios() {
     return header + tabs + liveReportHtml() + (can('relatorio.enviar') ? sentByMeHtml() : '');
 }
 
-function setReportTab(tab) { STATE.reportTab = tab; renderView(); }
+function setReportTab(tab) {
+    STATE.reportTab = tab;
+    renderView();
+}
 
+/** Relatório gerado na hora, com filtros, tabela e avaliações. */
 function liveReportHtml() {
     const f = STATE.report;
     const nacional = scopeOf('relatorio.gerar') === 'nacional';
     const rows = reportRows();
-    const courseOptions = COURSES.filter(c => rows.some(r => r.courseId === c.id)).map(c => [c.id, `${c.title}${c.type === 'exclusivo' ? ` · CRECI-${c.regional}` : ''}`]);
-    // Administrador Regional: os cursos aparecem em dois grupos, os da Regional e os nacionais.
-    // Nos nacionais, ele vê só as inscrições dos corretores da sua Regional (reportRowAllowed).
+    const courseOptions = COURSES
+        .filter(c => rows.some(r => r.courseId === c.id))
+        .map(c => [c.id, `${c.title}${c.type === 'exclusivo' ? ` · CRECI-${c.regional}` : ''}`]);
+    // Para o Regional, os cursos aparecem em dois grupos: os da Regional e os nacionais
     const optionsOf = origin => courseOptions.filter(([id]) => courseOrigin(id) === origin);
     const courseFilters = nacional
         ? `<div><div class="label-mono mb-1">Curso</div>${checkGroup('courses', courseOptions, f.courses)}</div>`
@@ -171,7 +180,11 @@ function liveReportHtml() {
     <div id="report-ratings"></div>`;
 }
 
-function setReportText(key, value) { STATE.report[key] = value; updateReportTable(); }
+function setReportText(key, value) {
+    STATE.report[key] = value;
+    updateReportTable();
+}
+
 function toggleReportFilter(group, value, on) {
     const list = STATE.report[group] || (STATE.report[group] = []);
     const i = list.indexOf(value);
@@ -179,32 +192,41 @@ function toggleReportFilter(group, value, on) {
     if (!on && i >= 0) list.splice(i, 1);
     updateReportTable();
 }
-function clearReportFilters() { STATE.report = { q: '', from: '', to: '', courses: [], results: [], regionals: [], origins: [] }; renderView(); }
+
+function clearReportFilters() {
+    STATE.report = { q: '', from: '', to: '', courses: [], results: [], regionals: [], origins: [] };
+    renderView();
+}
 
 function updateReportTable() {
     const tbody = $('#report-tbody');
     if (!tbody) return;
     const rows = reportFiltered();
     $('#report-kpis').innerHTML = reportKpis(rows);
-    tbody.innerHTML = rows.length ? rows.map(reportRowHtml).join('') : `<tr><td colspan="7">${emptyState('search-x', 'Nenhum resultado', 'Ajuste os filtros para ver mais inscrições.')}</td></tr>`;
+    tbody.innerHTML = rows.length
+        ? rows.map(reportRowHtml).join('')
+        : `<tr><td colspan="7">${emptyState('search-x', 'Nenhum resultado', 'Ajuste os filtros para ver mais inscrições.')}</td></tr>`;
     const ratings = $('#report-ratings');
     if (ratings) ratings.innerHTML = ratingsPanelHtml(ratingEntries(reportFiltered(true)));
     icons();
 }
 
-/* Texto curto com os filtros usados, para quem recebe o relatório saber o que está vendo */
+/* ---------- Envio ao Master ---------- */
+
+/** Resumo dos filtros usados, para quem recebe o relatório saber o que está vendo. */
 function reportFilterSummary() {
     const f = STATE.report;
     const parts = [];
-    if (f.from || f.to) parts.push(`inscrições de ${f.from ? isoToBr(f.from) : 'início'} até ${f.to ? isoToBr(f.to) : 'hoje'}`);
+    if (f.from || f.to)
+        parts.push(`inscrições de ${f.from ? isoToBr(f.from) : 'início'} até ${f.to ? isoToBr(f.to) : 'hoje'}`);
     if (f.results.length) parts.push(`resultado: ${f.results.map(r => REPORT_RESULT[r].label).join(', ')}`);
-    if ((f.origins || []).length === 1) parts.push(f.origins[0] === 'nacional' ? 'só cursos nacionais' : 'só cursos da Regional');
+    if ((f.origins || []).length === 1)
+        parts.push(f.origins[0] === 'nacional' ? 'só cursos nacionais' : 'só cursos da Regional');
     if (f.courses.length) parts.push(`${f.courses.length} curso(s) selecionado(s)`);
     if (f.q.trim()) parts.push(`aluno: "${f.q.trim()}"`);
     return parts.length ? parts.join(' · ') : 'Todos os alunos da Regional';
 }
 
-/* Envio ao Master (D-04) */
 function openSendReport() {
     if (!can('relatorio.enviar')) return;
     const rows = reportFiltered();
@@ -231,23 +253,28 @@ function confirmSendReport(note = '') {
     const rows = reportFiltered();
     const error = Regras.validarEnvioRelatorio(rows, STATE.regional);
     if (error) return showToast(error, 'warning');
-    // Fotografia: título e edição do curso entram no envio, para não mudarem se o curso for editado depois
+    // Título e edição do curso vão junto, para não mudarem se o curso for editado depois
     const snapshot = rows.map(r => {
         const c = courseById(r.courseId);
         return { ...r, courseTitle: c ? c.title : '—', edition: courseEdition(c, r.turmaId) };
     });
     const report = {
         id: newId('rel'), regional: STATE.regional, author: currentUser().name, sentAt: todayStr(),
-        filters: reportFilterSummary(), note: String(note || '').trim(), rows: snapshot, summary: Regras.resumoRelatorio(snapshot), readAt: null,
-        // as avaliações vão separadas das linhas dos alunos e sem considerar a busca por nome, para continuarem anônimas
+        filters: reportFilterSummary(), note: String(note || '').trim(),
+        rows: snapshot, summary: Regras.resumoRelatorio(snapshot), readAt: null,
+        // Avaliações separadas das linhas dos alunos e sem a busca por nome, para continuarem anônimas
         ratings: ratingEntries(reportFiltered(true)),
     };
     SENT_REPORTS.unshift(report);
-    pushNotif('admin_master', { icon: 'bar-chart-3', title: `Relatório recebido da CRECI-${report.regional}`, msg: `${report.summary.total} inscrição(ões), enviado por ${report.author}.` });
+    pushNotif('admin_master', {
+        icon: 'bar-chart-3', title: `Relatório recebido da CRECI-${report.regional}`,
+        msg: `${report.summary.total} inscrição(ões), enviado por ${report.author}.` });
     closeModal();
     showToast('Relatório enviado ao Administrador Master.', 'success');
     refresh();
 }
+
+/* ---------- Relatórios enviados e recebidos ---------- */
 
 // O Regional vê os relatórios que a sua Regional já enviou
 function sentByMeHtml() {
@@ -282,7 +309,11 @@ function sentReportsTable(list, master) {
 function openSentReport(id) {
     const r = SENT_REPORTS.find(x => x.id === id);
     if (!r || !(can('relatorio.receber') || canOn('relatorio.enviar', r.regional))) return;
-    if (can('relatorio.receber') && !r.readAt) { r.readAt = todayStr(); refresh(); }
+    // Quando o Master abre, o relatório deixa de aparecer como "novo"
+    if (can('relatorio.receber') && !r.readAt) {
+        r.readAt = todayStr();
+        refresh();
+    }
     openModal({
         title: `Relatório da CRECI-${r.regional}`,
         icon: 'bar-chart-3',
@@ -298,32 +329,42 @@ function openSentReport(id) {
     });
 }
 
-/*
- * Avaliação dos cursos pelos alunos (ideia de outras plataformas, 03/12/2026): nota média, quantidade e comentários
- * de cada curso, com as inscrições que estão no relatório. Os comentários aparecem sem o nome de quem avaliou.
- */
-/* Avaliações das matrículas que estão no relatório, SEM ligação com a linha do aluno: só curso, nota, comentário e data.
-   A ordem (curso, nota, comentário) não é a das linhas do relatório, para não dar para casar uma com a outra. */
-// Com menos alunos aprovados que isto num curso (dentro dos filtros), as avaliações dele não aparecem:
-// com um ou dois alunos na lista, daria para saber de quem é cada avaliação.
+/* ---------- Avaliação dos cursos pelos alunos ---------- */
+
+// Abaixo disso, as avaliações do curso ficam ocultas: com poucos alunos, daria para saber quem avaliou
 const AVALIACOES_MIN_ALUNOS = 3;
+
+/**
+ * Avaliações anônimas das matrículas do relatório: só curso, nota, comentário e data.
+ * A ordem é diferente da das linhas, para não dar para ligar uma avaliação a um aluno.
+ */
 function ratingEntries(rows) {
     const aprovados = {};
-    (rows || []).forEach(r => { if (r.result === 'aprovado') aprovados[r.courseId] = (aprovados[r.courseId] || 0) + 1; });
+    (rows || []).forEach(r => {
+        if (r.result === 'aprovado') aprovados[r.courseId] = (aprovados[r.courseId] || 0) + 1;
+    });
     const ocultos = new Set();
     return (rows || []).map(r => {
         const m = matriculaById(r.matriculaId);
         if (!m || !m.rating) return null;
         const courseTitle = (courseById(r.courseId) || {}).title || '—';
+        // Curso com poucos aprovados entra uma vez só, marcado como oculto
         if ((aprovados[r.courseId] || 0) < AVALIACOES_MIN_ALUNOS) {
             if (ocultos.has(r.courseId)) return null;
             ocultos.add(r.courseId);
             return { courseId: r.courseId, courseTitle, oculto: true, rating: 0, ratingComment: '', ratingAt: '' };
         }
-        return { courseId: r.courseId, courseTitle, rating: m.rating.stars, ratingComment: m.rating.comment || '', ratingAt: m.rating.at || '' };
-    }).filter(Boolean).sort((a, b) => a.courseTitle.localeCompare(b.courseTitle) || b.rating - a.rating || a.ratingComment.localeCompare(b.ratingComment));
+        return {
+            courseId: r.courseId, courseTitle,
+            rating: m.rating.stars, ratingComment: m.rating.comment || '', ratingAt: m.rating.at || '' };
+    })
+        .filter(Boolean)
+        .sort((a, b) => a.courseTitle.localeCompare(b.courseTitle)
+            || b.rating - a.rating
+            || a.ratingComment.localeCompare(b.ratingComment));
 }
 
+/** Quadro com a nota média de cada curso e os comentários, sem o nome de quem avaliou. */
 function ratingsPanelHtml(entries, id = 'ratings-panel') {
     const ocultos = (entries || []).filter(r => r.oculto);
     const rated = (entries || []).filter(r => !r.oculto);
@@ -332,7 +373,8 @@ function ratingsPanelHtml(entries, id = 'ratings-panel') {
         if (!byCourse.has(r.courseId)) byCourse.set(r.courseId, { title: r.courseTitle, rows: [] });
         byCourse.get(r.courseId).rows.push(r);
     });
-    const courses = [...byCourse.values()].map(c => ({ ...c, resumo: Regras.resumoAvaliacoes(c.rows.map(r => r.rating)) }))
+    const courses = [...byCourse.values()]
+        .map(c => ({ ...c, resumo: Regras.resumoAvaliacoes(c.rows.map(r => r.rating)) }))
         .sort((a, b) => b.resumo.media - a.resumo.media || a.title.localeCompare(b.title));
     const geral = Regras.resumoAvaliacoes(rated.map(r => r.rating));
     return `
@@ -360,33 +402,49 @@ function ratingsPanelHtml(entries, id = 'ratings-panel') {
     </div>`;
 }
 
-// Célula de CSV. Texto que começa com = + - ou @ ganha um apóstrofo na frente: sem isso, o Excel trataria
-// o texto como fórmula (um nome de curso ou de aluno digitado com má intenção poderia executar comandos).
+/* ---------- Exportação em CSV ---------- */
+
+/**
+ * Célula de CSV entre aspas. Texto que começa com = + - ou @ ganha um apóstrofo na frente,
+ * para o Excel não tratar como fórmula (proteção contra injeção de fórmulas).
+ */
 function csvCell(v) {
     let t = String(v ?? '');
     if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
     return `"${t.replace(/"/g, '""')}"`;
 }
-// Exporta o relatório ao vivo (com os filtros) ou um relatório enviado (pelo id)
+
+/** Exporta o relatório ao vivo (com os filtros) ou um relatório enviado (pelo id). */
 function exportReportCsv(sentId) {
     const sent = sentId ? SENT_REPORTS.find(r => r.id === sentId) : null;
-    // mesma permissão de quem vê o relatório na tela
-    if (sentId ? !(sent && (can('relatorio.receber') || canOn('relatorio.enviar', sent.regional))) : !can('relatorio.gerar')) {
+    // Mesma permissão de quem vê o relatório na tela
+    if (sentId
+        ? !(sent && (can('relatorio.receber') || canOn('relatorio.enviar', sent.regional)))
+        : !can('relatorio.gerar')) {
         return showToast('Você não tem permissão para exportar este relatório.', 'error');
     }
     const rows = sent ? sent.rows : reportFiltered();
-    const lines = [['Curso', 'Edição', 'Inscrito', 'Regional', 'Data inscrição', 'Data término', 'Nota da prova (%)', 'Resultado'].map(csvCell).join(';')]
+    const lines = [['Curso', 'Edição', 'Inscrito', 'Regional', 'Data inscrição', 'Data término', 'Nota da prova (%)', 'Resultado']
+        .map(csvCell).join(';')]
         .concat(rows.map(r => {
             const c = courseById(r.courseId);
-            return [r.courseTitle ?? c?.title, r.edition ?? courseEdition(c, r.turmaId), r.name, `CRECI-${r.regional}`, isoToBr(r.from), isoToBr(r.to), r.grade ?? '', REPORT_RESULT[r.result].label].map(csvCell).join(';');
+            return [
+                r.courseTitle ?? c?.title, r.edition ?? courseEdition(c, r.turmaId), r.name, `CRECI-${r.regional}`,
+                isoToBr(r.from), isoToBr(r.to), r.grade ?? '', REPORT_RESULT[r.result].label]
+                .map(csvCell).join(';');
         }));
     try {
+        // O caractere invisível no início (BOM) faz o Excel abrir o arquivo com acentos corretos
         const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = sent ? `relatorio-creci-${sent.regional.toLowerCase()}-${sent.id}.csv` : 'relatorio-ead-creci.csv';
-        document.body.appendChild(a); a.click();
-        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            URL.revokeObjectURL(a.href);
+            a.remove();
+        }, 500);
         showToast(`${rows.length} linhas exportadas.`, 'success');
     } catch (e) { showToast('Não foi possível exportar neste navegador.', 'error'); }
 }

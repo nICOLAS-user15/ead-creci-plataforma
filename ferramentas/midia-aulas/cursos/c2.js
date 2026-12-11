@@ -1,12 +1,15 @@
-// Curso c2: Direito Imobiliário Aplicado. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
-// Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
+/*
+ * Curso c2: Direito Imobiliário Aplicado — roteiro das aulas (falas, cenas, PDF e perguntas).
+ * Tipos de cena em comum/modelo-cenas.js; como escrever as falas em comum/curso.js.
+ */
 'use strict';
 
 module.exports = {
     id: 'c2', curso: 'Direito Imobiliário Aplicado', voz: 'francisca', icone: 'scale', total: 4,
     aulas: [
         {
-            n: 1, titulo: 'Contratos de Compra e Venda', arquivo: 'c2-aula1-contratos-de-compra-e-venda', proxima: 'Lei do Inquilinato',
+            n: 1, titulo: 'Contratos de Compra e Venda',
+            arquivo: 'c2-aula1-contratos-de-compra-e-venda', proxima: 'Lei do Inquilinato',
             topicos: ['O que o contrato precisa ter', 'Promessa x escritura', 'O sinal'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -24,8 +27,14 @@ module.exports = {
                     'E terceiro, o preço: o valor e como ele vai ser pago.',
                 ] },
                 { tipo: 'comparar', titulo: 'Promessa ou escritura?',
-                    a: { nome: 'Promessa de compra e venda', icone: 'file-pen-line', itens: ['É um contrato preliminar: as partes se comprometem a fechar o negócio.', 'Pode ser feita por instrumento particular.', 'Comum quando o pagamento é parcelado ou depende de financiamento.'] },
-                    b: { nome: 'Escritura pública', icone: 'stamp', itens: ['É feita no tabelionato de notas.', 'Exigida, em regra, para imóveis acima de 30 salários mínimos.', 'É o documento levado ao Registro de Imóveis.'] },
+                    a: { nome: 'Promessa de compra e venda', icone: 'file-pen-line', itens: [
+                        'É um contrato preliminar: as partes se comprometem a fechar o negócio.',
+                        'Pode ser feita por instrumento particular.',
+                        'Comum quando o pagamento é parcelado ou depende de financiamento.'] },
+                    b: { nome: 'Escritura pública', icone: 'stamp', itens: [
+                        'É feita no tabelionato de notas.',
+                        'Exigida, em regra, para imóveis acima de 30 salários mínimos.',
+                        'É o documento levado ao Registro de Imóveis.'] },
                     nota: 'Só é dono quem registra: a propriedade passa com o registro na matrícula',
                     falas: [
                         'Muita gente confunde a promessa de compra e venda com a escritura. Vamos separar as duas.',
@@ -33,8 +42,12 @@ module.exports = {
                         'Já a escritura pública é feita no tabelionato de notas. Em regra, a lei exige a escritura para imóveis acima de trinta salários mínimos. E é ela que vai para o Registro de Imóveis.',
                         'E guarde esta frase: só é dono quem registra. A propriedade só passa para o comprador com o registro na matrícula.',
                     ] },
-                { tipo: 'destaque', titulo: 'O sinal', rotulo: 'Também chamado de arras', grande: 'Sinal', sub: 'Valor pago para confirmar o negócio',
-                    itens: ['Confirma o negócio e, depois, entra como parte do preço.', 'Se quem pagou o sinal desiste, em regra perde o valor.', 'Se quem recebeu desiste, em regra devolve em dobro.'],
+                { tipo: 'destaque', titulo: 'O sinal',
+                    rotulo: 'Também chamado de arras', grande: 'Sinal', sub: 'Valor pago para confirmar o negócio',
+                    itens: [
+                        'Confirma o negócio e, depois, entra como parte do preço.',
+                        'Se quem pagou o sinal desiste, em regra perde o valor.',
+                        'Se quem recebeu desiste, em regra devolve em dobro.'],
                     falas: [
                         'Agora, o sinal, que a lei chama de arras. É um valor pago para confirmar o negócio.',
                         'Se tudo der certo, o sinal entra como parte do preço.',
@@ -84,13 +97,17 @@ module.exports = {
                 ]],
             ],
             perguntas: [
-                ['Quais são os três pontos que todo contrato de compra e venda precisa definir?', ['Partes, imóvel e preço', 'Fiador, aluguel e prazo', 'Banco, taxa de juros e parcelas'], 0],
-                ['Quando a propriedade do imóvel passa para o comprador?', ['Com a assinatura da promessa de compra e venda', 'Com o pagamento do sinal', 'Com o registro do título na matrícula do imóvel'], 2],
-                ['Em regra, o que acontece quando quem pagou o sinal desiste do negócio?', ['Recebe o sinal de volta em dobro', 'Perde o valor do sinal', 'Recebe o sinal de volta com juros'], 1],
+                ['Quais são os três pontos que todo contrato de compra e venda precisa definir?',
+                    ['Partes, imóvel e preço', 'Fiador, aluguel e prazo', 'Banco, taxa de juros e parcelas'], 0],
+                ['Quando a propriedade do imóvel passa para o comprador?',
+                    ['Com a assinatura da promessa de compra e venda', 'Com o pagamento do sinal', 'Com o registro do título na matrícula do imóvel'], 2],
+                ['Em regra, o que acontece quando quem pagou o sinal desiste do negócio?',
+                    ['Recebe o sinal de volta em dobro', 'Perde o valor do sinal', 'Recebe o sinal de volta com juros'], 1],
             ],
         },
         {
-            n: 2, titulo: 'Lei do Inquilinato', arquivo: 'c2-aula2-lei-do-inquilinato', proxima: 'Registro de Imóveis',
+            n: 2, titulo: 'Lei do Inquilinato',
+            arquivo: 'c2-aula2-lei-do-inquilinato', proxima: 'Registro de Imóveis',
             topicos: ['Para que serve a lei', 'Deveres de cada um', 'Garantias', 'Fim da locação'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -98,8 +115,14 @@ module.exports = {
                     'Hoje o assunto é a Lei do Inquilinato, a lei que organiza o aluguel de imóveis urbanos. Vamos ver os deveres de cada parte, as garantias e como a locação termina.',
                 ] },
                 { tipo: 'comparar', titulo: 'Deveres de cada um',
-                    a: { nome: 'Locador (dono)', icone: 'key-round', itens: ['Entregar o imóvel em condições de uso.', 'Garantir o uso tranquilo durante o contrato.', 'Pagar as despesas extraordinárias do condomínio.'] },
-                    b: { nome: 'Locatário (inquilino)', icone: 'user-round', itens: ['Pagar o aluguel e os encargos em dia.', 'Cuidar do imóvel como se fosse seu.', 'Devolver o imóvel como recebeu, salvo o desgaste normal.'] },
+                    a: { nome: 'Locador (dono)', icone: 'key-round', itens: [
+                        'Entregar o imóvel em condições de uso.',
+                        'Garantir o uso tranquilo durante o contrato.',
+                        'Pagar as despesas extraordinárias do condomínio.'] },
+                    b: { nome: 'Locatário (inquilino)', icone: 'user-round', itens: [
+                        'Pagar o aluguel e os encargos em dia.',
+                        'Cuidar do imóvel como se fosse seu.',
+                        'Devolver o imóvel como recebeu, salvo o desgaste normal.'] },
                     falas: [
                         'A {Lei 8.245, de 1991|Lei oito mil duzentos e quarenta e cinco, de mil novecentos e noventa e um}, diz o que cabe a cada lado.',
                         'O locador, que é o dono, deve entregar o imóvel em condições de uso e garantir que o inquilino use o imóvel com tranquilidade. As despesas extraordinárias do condomínio também são dele.',
@@ -169,21 +192,29 @@ module.exports = {
                 ['p', 'O aluguel é reajustado uma vez por ano, pelo índice previsto no contrato (por exemplo, IPCA ou IGP-M). Não é permitido vincular o aluguel ao salário mínimo ou a moeda estrangeira.'],
             ],
             perguntas: [
-                ['Quantas modalidades de garantia um contrato de locação pode ter ao mesmo tempo?', ['Apenas uma', 'Até duas', 'Quantas o dono quiser'], 0],
-                ['A caução em dinheiro pode ser de, no máximo:', ['1 mês de aluguel', '3 meses de aluguel', '6 meses de aluguel'], 1],
-                ['O inquilino que sai antes do fim do prazo do contrato paga a multa:', ['Sempre no valor total', 'Em dobro', 'Proporcional ao tempo que falta'], 2],
+                ['Quantas modalidades de garantia um contrato de locação pode ter ao mesmo tempo?',
+                    ['Apenas uma', 'Até duas', 'Quantas o dono quiser'], 0],
+                ['A caução em dinheiro pode ser de, no máximo:',
+                    ['1 mês de aluguel', '3 meses de aluguel', '6 meses de aluguel'], 1],
+                ['O inquilino que sai antes do fim do prazo do contrato paga a multa:',
+                    ['Sempre no valor total', 'Em dobro', 'Proporcional ao tempo que falta'], 2],
             ],
         },
         {
-            n: 3, titulo: 'Registro de Imóveis', arquivo: 'c2-aula3-registro-de-imoveis', proxima: 'Responsabilidade Civil do Corretor',
+            n: 3, titulo: 'Registro de Imóveis',
+            arquivo: 'c2-aula3-registro-de-imoveis', proxima: 'Responsabilidade Civil do Corretor',
             topicos: ['A matrícula', 'Registro x averbação', 'A certidão'],
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Vamos para a terceira aula.',
                     'Hoje você vai entender o Registro de Imóveis: o que é a matrícula, a diferença entre registro e averbação e por que pedir sempre a certidão atualizada.',
                 ] },
-                { tipo: 'destaque', titulo: 'A matrícula do imóvel', rotulo: 'É como o RG do imóvel', grande: 'Matrícula', sub: 'Cada imóvel tem um número só seu',
-                    itens: ['Fica no cartório de Registro de Imóveis da região.', 'Conta a história do imóvel: quem foi dono e quem é hoje.', 'Mostra dívidas e restrições, como hipoteca e penhora.'],
+                { tipo: 'destaque', titulo: 'A matrícula do imóvel',
+                    rotulo: 'É como o RG do imóvel', grande: 'Matrícula', sub: 'Cada imóvel tem um número só seu',
+                    itens: [
+                        'Fica no cartório de Registro de Imóveis da região.',
+                        'Conta a história do imóvel: quem foi dono e quem é hoje.',
+                        'Mostra dívidas e restrições, como hipoteca e penhora.'],
                     falas: [
                         'Pense na matrícula como o {RG|érre gê} do imóvel. Cada imóvel tem um número só seu.',
                         'Ela fica no cartório de Registro de Imóveis da região onde o imóvel está.',
@@ -191,8 +222,12 @@ module.exports = {
                         'E mostra também se existe alguma dívida ou restrição, como uma hipoteca ou uma penhora.',
                     ] },
                 { tipo: 'comparar', titulo: 'Registro ou averbação?',
-                    a: { nome: 'Registro', icone: 'file-check-2', itens: ['Cria ou transfere direitos sobre o imóvel.', 'Exemplos: compra e venda, doação, hipoteca.'] },
-                    b: { nome: 'Averbação', icone: 'file-pen-line', itens: ['Anota uma mudança no imóvel ou no dono.', 'Exemplos: construção, casamento, quitação de dívida.'] },
+                    a: { nome: 'Registro', icone: 'file-check-2', itens: [
+                        'Cria ou transfere direitos sobre o imóvel.',
+                        'Exemplos: compra e venda, doação, hipoteca.'] },
+                    b: { nome: 'Averbação', icone: 'file-pen-line', itens: [
+                        'Anota uma mudança no imóvel ou no dono.',
+                        'Exemplos: construção, casamento, quitação de dívida.'] },
                     falas: [
                         'Dentro da matrícula, existem dois tipos de anotação.',
                         'O registro cria ou transfere um direito. É o caso da compra e venda, da doação e da hipoteca.',
@@ -249,21 +284,29 @@ module.exports = {
                 ['d', 'Contrato sem registro vale entre as partes, mas não transfere a propriedade. Oriente o cliente a registrar.'],
             ],
             perguntas: [
-                ['O que é a matrícula de um imóvel?', ['O carnê do IPTU', 'O documento do Registro de Imóveis que identifica o imóvel e conta a sua história', 'O contrato de compra e venda'], 1],
-                ['Uma construção feita no terreno entra na matrícula por meio de:', ['Averbação', 'Escritura de doação', 'Contrato de locação'], 0],
-                ['Antes de um negócio, o corretor deve pedir:', ['Uma certidão antiga da matrícula, que o dono já tenha', 'Apenas a conta de luz', 'A certidão atualizada da matrícula'], 2],
+                ['O que é a matrícula de um imóvel?',
+                    ['O carnê do IPTU', 'O documento do Registro de Imóveis que identifica o imóvel e conta a sua história', 'O contrato de compra e venda'], 1],
+                ['Uma construção feita no terreno entra na matrícula por meio de:',
+                    ['Averbação', 'Escritura de doação', 'Contrato de locação'], 0],
+                ['Antes de um negócio, o corretor deve pedir:',
+                    ['Uma certidão antiga da matrícula, que o dono já tenha', 'Apenas a conta de luz', 'A certidão atualizada da matrícula'], 2],
             ],
         },
         {
-            n: 4, titulo: 'Responsabilidade Civil do Corretor', arquivo: 'c2-aula4-responsabilidade-civil-do-corretor', proxima: null,
+            n: 4, titulo: 'Responsabilidade Civil do Corretor',
+            arquivo: 'c2-aula4-responsabilidade-civil-do-corretor', proxima: null,
             topicos: ['O dever de informar', 'Quando o corretor responde', 'Como se proteger'],
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Chegamos à última aula do curso.',
                     'Hoje o assunto é a sua responsabilidade como corretor: o dever de informar, quando o corretor pode ter que indenizar e como se proteger no dia a dia.',
                 ] },
-                { tipo: 'destaque', titulo: 'O dever de informar', rotulo: 'Código Civil, art. 723', grande: 'Informar', sub: 'Com diligência e prudência',
-                    itens: ['Contar ao cliente tudo o que souber sobre o negócio.', 'Avisar dos riscos e da segurança da transação.', 'Quem esconde ou omite pode responder por perdas e danos.'],
+                { tipo: 'destaque', titulo: 'O dever de informar',
+                    rotulo: 'Código Civil, art. 723', grande: 'Informar', sub: 'Com diligência e prudência',
+                    itens: [
+                        'Contar ao cliente tudo o que souber sobre o negócio.',
+                        'Avisar dos riscos e da segurança da transação.',
+                        'Quem esconde ou omite pode responder por perdas e danos.'],
                     falas: [
                         'O Código Civil diz que o corretor deve trabalhar com diligência e prudência e informar o cliente.',
                         'Isso quer dizer contar tudo o que você souber sobre o andamento do negócio.',
@@ -327,9 +370,12 @@ module.exports = {
                 ['p', 'A mesma conduta pode ter consequências em três campos: civil (indenização), ético-disciplinar (processo no CRECI, com as penalidades da Lei 6.530/1978) e, em casos graves, criminal.'],
             ],
             perguntas: [
-                ['Segundo o Código Civil, o corretor deve prestar ao cliente:', ['Somente as informações que ajudem a fechar o negócio', 'Todas as informações sobre o negócio, inclusive os riscos', 'Apenas o valor da comissão'], 1],
-                ['Qual destas situações pode gerar dever de indenizar?', ['Pedir a matrícula atualizada', 'Registrar por escrito o que foi combinado', 'Saber de uma penhora no imóvel e não avisar o comprador'], 2],
-                ['Uma boa forma de o corretor se proteger é:', ['Conferir os documentos e registrar tudo por escrito', 'Evitar falar dos problemas do imóvel', 'Anunciar o imóvel antes de falar com o dono'], 0],
+                ['Segundo o Código Civil, o corretor deve prestar ao cliente:',
+                    ['Somente as informações que ajudem a fechar o negócio', 'Todas as informações sobre o negócio, inclusive os riscos', 'Apenas o valor da comissão'], 1],
+                ['Qual destas situações pode gerar dever de indenizar?',
+                    ['Pedir a matrícula atualizada', 'Registrar por escrito o que foi combinado', 'Saber de uma penhora no imóvel e não avisar o comprador'], 2],
+                ['Uma boa forma de o corretor se proteger é:',
+                    ['Conferir os documentos e registrar tudo por escrito', 'Evitar falar dos problemas do imóvel', 'Anunciar o imóvel antes de falar com o dono'], 0],
             ],
         },
     ],
