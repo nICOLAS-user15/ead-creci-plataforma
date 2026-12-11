@@ -1,7 +1,7 @@
-// Roteiro da Aula 1 (Introdução à Matemática Financeira): o que a voz fala e o que aparece na legenda.
-// Cada cena tem um id (o desenho dela está em cenas.js) e uma lista de falas.
-// fala = texto lido pela voz (números por extenso); legenda = o que aparece escrito (com números).
-// A legenda pode ter mais de um trecho: o tempo da fala é dividido entre eles, pelo tamanho de cada um.
+/*
+ * Roteiro da Aula 1 (Introdução à Matemática Financeira); o desenho de cada cena (pelo id) está em cenas.js.
+ * Cada fala é [texto lido pela voz, com números por extenso, [trechos da legenda, com números]].
+ */
 'use strict';
 
 module.exports = {

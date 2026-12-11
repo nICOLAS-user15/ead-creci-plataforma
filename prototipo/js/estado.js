@@ -1,10 +1,10 @@
 /*
- * Estado da interface (tela atual, filtros, rascunhos) e preferências de tema e tamanho de fonte.
+ * Estado da interface (tela atual, filtros, rascunhos) e preferências de tema e tamanho do texto.
  */
 'use strict';
 
-// O que pertence à sessão de quem entrou: tela, filtros, buscas e rascunhos.
-// Volta ao início ao sair da conta, para o próximo usuário não herdar filtros nem rascunhos do anterior.
+// Estado da sessão de quem entrou: tela, filtros, buscas e rascunhos.
+// É recriado ao sair da conta, para o próximo usuário não herdar nada do anterior.
 function estadoDaSessao() {
     return {
         view: null,
@@ -37,12 +37,14 @@ const STATE = {
     ...estadoDaSessao(),
 };
 
-// Permissões: a tabela fica em permissoes.js (cópia de docs/perfis-e-entidades.md)
+// Atalhos de permissão e dados do usuário logado (a tabela de permissões fica em permissoes.js)
 const can = acao => !!STATE.profile && Permissoes.pode(STATE.profile, acao);
-const canOn = (acao, dono) => !!STATE.profile && Permissoes.podeEm({ perfil: STATE.profile, regional: STATE.regional }, acao, dono);
+const canOn = (acao, dono) => !!STATE.profile
+    && Permissoes.podeEm({ perfil: STATE.profile, regional: STATE.regional }, acao, dono);
 const scopeOf = acao => (STATE.profile ? Permissoes.alcance(STATE.profile, acao) : null);
 const currentUser = () => (STATE.profile ? USERS[STATE.profile] : null);
-const userEmail = (profile = STATE.profile) => `${(profile === STATE.profile && STATE.emailLocal) || USERS[profile].emailLocal}@creci.org.br`;
+const userEmail = (profile = STATE.profile) =>
+    `${(profile === STATE.profile && STATE.emailLocal) || USERS[profile].emailLocal}@creci.org.br`;
 
 // Tema claro/escuro e tamanho da fonte
 function applyTheme(theme, persist = true) {

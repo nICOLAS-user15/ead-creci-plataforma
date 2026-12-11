@@ -1,12 +1,15 @@
-// Curso c10: Técnicas de Negociação e Atendimento. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
-// Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
+/*
+ * Curso c10: Técnicas de Negociação e Atendimento — roteiro das aulas (falas, cenas, PDF e perguntas).
+ * Tipos de cena em comum/modelo-cenas.js; como escrever as falas em comum/curso.js.
+ */
 'use strict';
 
 module.exports = {
     id: 'c10', curso: 'Técnicas de Negociação e Atendimento', voz: 'francisca', icone: 'handshake', total: 3,
     aulas: [
         {
-            n: 1, titulo: 'Atendimento consultivo', arquivo: 'c10-aula1-atendimento-consultivo', proxima: 'Contornando objeções',
+            n: 1, titulo: 'Atendimento consultivo',
+            arquivo: 'c10-aula1-atendimento-consultivo', proxima: 'Contornando objeções',
             topicos: ['Vender ou orientar', 'As perguntas certas', 'Do perfil ao imóvel'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -14,8 +17,14 @@ module.exports = {
                     'Nesta primeira aula, vamos falar do atendimento consultivo: a diferença entre empurrar um imóvel e orientar uma escolha, as perguntas certas e como chegar ao imóvel ideal.',
                 ] },
                 { tipo: 'comparar', titulo: 'Vender ou orientar?',
-                    a: { nome: 'Atendimento comum', icone: 'megaphone', itens: ['Começa mostrando os imóveis.', 'Fala mais do que ouve.', 'O cliente sente que está sendo pressionado.'] },
-                    b: { nome: 'Atendimento consultivo', icone: 'ear', itens: ['Começa com perguntas.', 'Ouve mais do que fala.', 'O cliente sente que está sendo ajudado.'] },
+                    a: { nome: 'Atendimento comum', icone: 'megaphone', itens: [
+                        'Começa mostrando os imóveis.',
+                        'Fala mais do que ouve.',
+                        'O cliente sente que está sendo pressionado.'] },
+                    b: { nome: 'Atendimento consultivo', icone: 'ear', itens: [
+                        'Começa com perguntas.',
+                        'Ouve mais do que fala.',
+                        'O cliente sente que está sendo ajudado.'] },
                     falas: [
                         'Existem dois jeitos de atender.',
                         'No atendimento comum, o corretor começa mostrando os imóveis e fala mais do que ouve. O cliente sente que está sendo pressionado.',
@@ -86,21 +95,30 @@ module.exports = {
                 ]],
             ],
             perguntas: [
-                ['Como começa o atendimento consultivo?', ['Com perguntas para entender o cliente', 'Com a lista completa de imóveis', 'Com a proposta de preço'], 0],
-                ['Qual destas é uma pergunta aberta?', ['Você gostou do imóvel?', 'O que é mais importante para você em um imóvel?', 'Você tem pressa?'], 1],
-                ['Quantos imóveis a aula recomenda apresentar depois de entender o perfil?', ['Todos os disponíveis', 'Apenas um, sem alternativa', 'Dois ou três, bem escolhidos'], 2],
+                ['Como começa o atendimento consultivo?',
+                    ['Com perguntas para entender o cliente', 'Com a lista completa de imóveis', 'Com a proposta de preço'], 0],
+                ['Qual destas é uma pergunta aberta?',
+                    ['Você gostou do imóvel?', 'O que é mais importante para você em um imóvel?', 'Você tem pressa?'], 1],
+                ['Quantos imóveis a aula recomenda apresentar depois de entender o perfil?',
+                    ['Todos os disponíveis', 'Apenas um, sem alternativa', 'Dois ou três, bem escolhidos'], 2],
             ],
         },
         {
-            n: 2, titulo: 'Contornando objeções', arquivo: 'c10-aula2-contornando-objecoes', proxima: 'Fechamento e proposta',
+            n: 2, titulo: 'Contornando objeções',
+            arquivo: 'c10-aula2-contornando-objecoes', proxima: 'Fechamento e proposta',
             topicos: ['O que é uma objeção', 'As mais comuns', 'Um método em quatro passos'],
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Nesta aula, vamos falar das objeções.',
                     'Você vai ver o que é uma objeção, quais são as mais comuns e um método simples, em quatro passos, para responder a cada uma delas.',
                 ] },
-                { tipo: 'destaque', titulo: 'O que é uma objeção', rotulo: 'Não é uma recusa', grande: 'Dúvida', sub: 'Uma objeção é um pedido de mais informação', icones: ['thumbs-up', 'message-circle', 'handshake'],
-                    itens: ['Quem não tem interesse, nem comenta.', 'A objeção mostra o que falta esclarecer.', 'Bem respondida, aproxima o fechamento.'],
+                { tipo: 'destaque', titulo: 'O que é uma objeção',
+                    rotulo: 'Não é uma recusa', grande: 'Dúvida', sub: 'Uma objeção é um pedido de mais informação',
+                    icones: ['thumbs-up', 'message-circle', 'handshake'],
+                    itens: [
+                        'Quem não tem interesse, nem comenta.',
+                        'A objeção mostra o que falta esclarecer.',
+                        'Bem respondida, aproxima o fechamento.'],
                     falas: [
                         'Objeção é aquilo que o cliente diz quando algo o impede de avançar. Mas ela não é uma recusa. É uma dúvida.',
                         'Pense bem: quem não tem interesse, nem comenta.',
@@ -161,13 +179,17 @@ module.exports = {
                 ['p', 'Às vezes, o imóvel de fato não serve para o cliente. Nesse caso, o melhor caminho é reconhecer e apresentar outra opção. O cliente que percebe a sua sinceridade volta e indica você.'],
             ],
             perguntas: [
-                ['Segundo a aula, o que uma objeção costuma indicar?', ['Que o cliente não tem nenhum interesse', 'Que há uma dúvida a esclarecer', 'Que o atendimento deve ser encerrado'], 1],
-                ['Qual é o primeiro passo do método para responder a uma objeção?', ['Oferecer um desconto', 'Apresentar outro imóvel', 'Ouvir até o fim, sem interromper'], 2],
-                ['O cliente diz que o imóvel "está caro". Qual é a melhor resposta?', ['Comparar com imóveis parecidos vendidos na região', 'Dizer que há outro comprador, mesmo sem haver', 'Insistir até ele aceitar'], 0],
+                ['Segundo a aula, o que uma objeção costuma indicar?',
+                    ['Que o cliente não tem nenhum interesse', 'Que há uma dúvida a esclarecer', 'Que o atendimento deve ser encerrado'], 1],
+                ['Qual é o primeiro passo do método para responder a uma objeção?',
+                    ['Oferecer um desconto', 'Apresentar outro imóvel', 'Ouvir até o fim, sem interromper'], 2],
+                ['O cliente diz que o imóvel "está caro". Qual é a melhor resposta?',
+                    ['Comparar com imóveis parecidos vendidos na região', 'Dizer que há outro comprador, mesmo sem haver', 'Insistir até ele aceitar'], 0],
             ],
         },
         {
-            n: 3, titulo: 'Fechamento e proposta', arquivo: 'c10-aula3-fechamento-e-proposta', proxima: null,
+            n: 3, titulo: 'Fechamento e proposta',
+            arquivo: 'c10-aula3-fechamento-e-proposta', proxima: null,
             topicos: ['Os sinais de compra', 'A proposta por escrito', 'Depois do sim'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -197,8 +219,13 @@ module.exports = {
                     'As condições: por exemplo, se a compra depende da aprovação do financiamento.',
                     'E a validade: até quando a proposta vale.',
                 ] },
-                { tipo: 'destaque', titulo: 'Depois do sim', rotulo: 'A negociação boa é aquela em que', grande: 'Todos', sub: 'saem satisfeitos: comprador, vendedor e você', icones: ['file-check', 'receipt', 'phone'],
-                    itens: ['Leve a proposta ao proprietário, sem demora.', 'Deixe a comissão combinada por escrito.', 'Acompanhe até a entrega das chaves.'],
+                { tipo: 'destaque', titulo: 'Depois do sim',
+                    rotulo: 'A negociação boa é aquela em que', grande: 'Todos', sub: 'saem satisfeitos: comprador, vendedor e você',
+                    icones: ['file-check', 'receipt', 'phone'],
+                    itens: [
+                        'Leve a proposta ao proprietário, sem demora.',
+                        'Deixe a comissão combinada por escrito.',
+                        'Acompanhe até a entrega das chaves.'],
                     falas: [
                         'E depois do sim? Uma boa negociação é aquela em que todos saem satisfeitos.',
                         'Leve a proposta ao proprietário, sem demora.',
@@ -245,9 +272,12 @@ module.exports = {
                 ['p', 'O cliente bem atendido até o fim é a melhor fonte de novas indicações.'],
             ],
             perguntas: [
-                ['Qual destes é um sinal de compra?', ['O cliente pergunta sobre o condomínio e a documentação', 'O cliente não responde mais às mensagens', 'O cliente cancela a visita'], 0],
-                ['O que não pode faltar em uma proposta por escrito?', ['A opinião do corretor sobre o comprador', 'Apenas o nome do bairro', 'Valor, forma de pagamento, condições e validade'], 2],
-                ['Por que a comissão deve ser combinada por escrito?', ['Porque só assim o imóvel pode ser visitado', 'Para evitar dúvidas sobre o valor e o momento do pagamento', 'Porque substitui o contrato de compra e venda'], 1],
+                ['Qual destes é um sinal de compra?',
+                    ['O cliente pergunta sobre o condomínio e a documentação', 'O cliente não responde mais às mensagens', 'O cliente cancela a visita'], 0],
+                ['O que não pode faltar em uma proposta por escrito?',
+                    ['A opinião do corretor sobre o comprador', 'Apenas o nome do bairro', 'Valor, forma de pagamento, condições e validade'], 2],
+                ['Por que a comissão deve ser combinada por escrito?',
+                    ['Porque só assim o imóvel pode ser visitado', 'Para evitar dúvidas sobre o valor e o momento do pagamento', 'Porque substitui o contrato de compra e venda'], 1],
             ],
         },
     ],

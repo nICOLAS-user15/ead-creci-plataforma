@@ -39,8 +39,10 @@ function simDayControl() {
     </div>`;
 }
 
+// Elemento que tinha o foco antes do modal abrir, para devolver ao fechar
 let lastFocus = null;
 
+/** Abre o modal ou, se já estiver aberto, troca o conteúdo mantendo a rolagem. */
 function openModal({ title, icon = 'info', body = '', footer = '', size = '' }) {
     const overlay = $('#modal');
     const box = $('#modal-box');
@@ -76,7 +78,7 @@ function closeModal() {
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
 }
 
-// Avisos (toasts)
+/** Aviso temporário (toast). Mantém no máximo 4 na tela. */
 function showToast(message, type = 'info') {
     const stack = $('#toast-stack');
     if (!stack) return;

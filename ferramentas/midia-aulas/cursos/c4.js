@@ -1,20 +1,28 @@
-// Curso c4: Marketing Digital Imobiliário. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
-// Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
+/*
+ * Curso c4: Marketing Digital Imobiliário — roteiro das aulas (falas, cenas, PDF e perguntas).
+ * Tipos de cena em comum/modelo-cenas.js; como escrever as falas em comum/curso.js.
+ */
 'use strict';
 
 module.exports = {
     id: 'c4', curso: 'Marketing Digital Imobiliário', voz: 'francisca', icone: 'megaphone', total: 4,
     aulas: [
         {
-            n: 1, titulo: 'Funil de Vendas Digital', arquivo: 'c4-aula1-funil-de-vendas-digital', proxima: 'Instagram para Corretores',
+            n: 1, titulo: 'Funil de Vendas Digital',
+            arquivo: 'c4-aula1-funil-de-vendas-digital', proxima: 'Instagram para Corretores',
             topicos: ['O que é o funil', 'As três etapas', 'O caminho de um contato'],
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Boas-vindas ao curso de Marketing Digital Imobiliário.',
                     'Nesta primeira aula, você vai conhecer o funil de vendas: o caminho que uma pessoa percorre, desde o primeiro contato com o seu anúncio, até a assinatura do contrato.',
                 ] },
-                { tipo: 'destaque', titulo: 'O que é o funil', rotulo: 'Muitos entram, poucos chegam ao fim', grande: 'Funil', sub: 'O caminho do interessado até a compra', icones: ['users', 'message-circle', 'handshake'],
-                    itens: ['Muita gente vê o seu anúncio.', 'Uma parte entra em contato e conversa com você.', 'Poucos fecham negócio. E isso é normal.'],
+                { tipo: 'destaque', titulo: 'O que é o funil',
+                    rotulo: 'Muitos entram, poucos chegam ao fim', grande: 'Funil', sub: 'O caminho do interessado até a compra',
+                    icones: ['users', 'message-circle', 'handshake'],
+                    itens: [
+                        'Muita gente vê o seu anúncio.',
+                        'Uma parte entra em contato e conversa com você.',
+                        'Poucos fecham negócio. E isso é normal.'],
                     falas: [
                         'Imagine um funil de cozinha: largo em cima e estreito embaixo.',
                         'Em cima, entra muita gente: são as pessoas que viram o seu anúncio.',
@@ -78,13 +86,17 @@ module.exports = {
                 ]],
             ],
             perguntas: [
-                ['Por que o caminho do cliente é comparado a um funil?', ['Porque muitas pessoas entram no começo e poucas chegam ao fim', 'Porque todos os contatos fecham negócio', 'Porque o anúncio só aparece para poucas pessoas'], 0],
-                ['O que é um lead?', ['Um imóvel anunciado no portal', 'Uma pessoa que demonstrou interesse e deixou um contato', 'Um contrato já assinado'], 1],
-                ['Qual é o objetivo da etapa do meio do funil?', ['Publicar o anúncio', 'Assinar o contrato', 'Conversar, entender o que a pessoa procura e agendar a visita'], 2],
+                ['Por que o caminho do cliente é comparado a um funil?',
+                    ['Porque muitas pessoas entram no começo e poucas chegam ao fim', 'Porque todos os contatos fecham negócio', 'Porque o anúncio só aparece para poucas pessoas'], 0],
+                ['O que é um lead?',
+                    ['Um imóvel anunciado no portal', 'Uma pessoa que demonstrou interesse e deixou um contato', 'Um contrato já assinado'], 1],
+                ['Qual é o objetivo da etapa do meio do funil?',
+                    ['Publicar o anúncio', 'Assinar o contrato', 'Conversar, entender o que a pessoa procura e agendar a visita'], 2],
             ],
         },
         {
-            n: 2, titulo: 'Instagram para Corretores', arquivo: 'c4-aula2-instagram-para-corretores', proxima: 'Anúncios Pagos',
+            n: 2, titulo: 'Instagram para Corretores',
+            arquivo: 'c4-aula2-instagram-para-corretores', proxima: 'Anúncios Pagos',
             topicos: ['O perfil profissional', 'O que publicar', 'Constância'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -114,8 +126,12 @@ module.exports = {
                     'E os stories: o seu dia a dia, as visitas e as respostas às dúvidas mais comuns.',
                     'Mas nem tudo precisa ser imóvel. Dicas sobre o bairro e sobre a compra, também atraem.',
                 ] },
-                { tipo: 'destaque', titulo: 'Constância', rotulo: 'Melhor pouco e sempre', grande: '3x', sub: 'publicações por semana já fazem diferença',
-                    itens: ['Escolha dias fixos para publicar.', 'Responda os comentários e as mensagens.', 'Só divulgue imóvel com autorização do proprietário.'],
+                { tipo: 'destaque', titulo: 'Constância',
+                    rotulo: 'Melhor pouco e sempre', grande: '3x', sub: 'publicações por semana já fazem diferença',
+                    itens: [
+                        'Escolha dias fixos para publicar.',
+                        'Responda os comentários e as mensagens.',
+                        'Só divulgue imóvel com autorização do proprietário.'],
                     falas: [
                         'Agora, a constância. É melhor publicar pouco e sempre, do que muito de uma vez e depois sumir.',
                         'Escolha dias fixos. Três publicações por semana já fazem diferença.',
@@ -160,13 +176,17 @@ module.exports = {
                 ['d', 'Constância vale mais do que perfeição: publicar três vezes por semana, em dias fixos, traz mais resultado do que publicar muito de uma vez e sumir.'],
             ],
             perguntas: [
-                ['O que não pode faltar no perfil profissional do corretor?', ['O preço de todos os imóveis na bio', 'O número de inscrição no CRECI e uma forma de contato', 'Apenas fotos pessoais'], 1],
-                ['Qual formato costuma alcançar mais pessoas que ainda não seguem o perfil?', ['Vídeos curtos', 'Mensagens diretas', 'A foto do perfil'], 0],
-                ['Sobre a frequência das publicações, o que a aula recomenda?', ['Publicar muito em um dia e parar por um mês', 'Publicar só quando fechar uma venda', 'Publicar pouco e sempre, em dias fixos'], 2],
+                ['O que não pode faltar no perfil profissional do corretor?',
+                    ['O preço de todos os imóveis na bio', 'O número de inscrição no CRECI e uma forma de contato', 'Apenas fotos pessoais'], 1],
+                ['Qual formato costuma alcançar mais pessoas que ainda não seguem o perfil?',
+                    ['Vídeos curtos', 'Mensagens diretas', 'A foto do perfil'], 0],
+                ['Sobre a frequência das publicações, o que a aula recomenda?',
+                    ['Publicar muito em um dia e parar por um mês', 'Publicar só quando fechar uma venda', 'Publicar pouco e sempre, em dias fixos'], 2],
             ],
         },
         {
-            n: 3, titulo: 'Anúncios Pagos', arquivo: 'c4-aula3-anuncios-pagos', proxima: 'Métricas e Conversão',
+            n: 3, titulo: 'Anúncios Pagos',
+            arquivo: 'c4-aula3-anuncios-pagos', proxima: 'Métricas e Conversão',
             topicos: ['Onde anunciar', 'Como montar um anúncio', 'Cuidados'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -174,8 +194,14 @@ module.exports = {
                     'Você vai ver onde anunciar, como montar um anúncio passo a passo e os cuidados para não jogar dinheiro fora.',
                 ] },
                 { tipo: 'comparar', titulo: 'Onde anunciar',
-                    a: { nome: 'Redes sociais', icone: 'smartphone', itens: ['O anúncio aparece enquanto a pessoa navega.', 'Você escolhe o público: região, idade e interesses.', 'Bom para apresentar o imóvel a quem ainda não procurava.'] },
-                    b: { nome: 'Buscadores', icone: 'search', itens: ['O anúncio aparece quando a pessoa pesquisa.', 'Você escolhe as palavras: "apartamento à venda no centro".', 'Bom para alcançar quem já está procurando.'] },
+                    a: { nome: 'Redes sociais', icone: 'smartphone', itens: [
+                        'O anúncio aparece enquanto a pessoa navega.',
+                        'Você escolhe o público: região, idade e interesses.',
+                        'Bom para apresentar o imóvel a quem ainda não procurava.'] },
+                    b: { nome: 'Buscadores', icone: 'search', itens: [
+                        'O anúncio aparece quando a pessoa pesquisa.',
+                        'Você escolhe as palavras: "apartamento à venda no centro".',
+                        'Bom para alcançar quem já está procurando.'] },
                     falas: [
                         'Existem dois lugares principais para anunciar.',
                         'Nas redes sociais, o anúncio aparece enquanto a pessoa navega. Você escolhe o público pela região, pela idade e pelos interesses. É bom para apresentar o imóvel a quem ainda não estava procurando.',
@@ -243,20 +269,25 @@ module.exports = {
                 ['d', 'Comece pequeno. Um anúncio simples, com orçamento baixo, ensina mais sobre o seu público do que um investimento alto feito sem teste.'],
             ],
             perguntas: [
-                ['Qual é a principal característica do anúncio em buscadores?', ['Aparece quando a pessoa pesquisa pelo assunto', 'Aparece apenas para quem já segue o perfil', 'Não permite escolher palavras'], 0],
-                ['O que a aula recomenda sobre o orçamento do primeiro anúncio?', ['Investir o máximo possível logo no início', 'Não definir limite de gasto', 'Começar com pouco, acompanhar e ajustar'], 2],
-                ['O que é preciso ter antes de anunciar um imóvel?', ['Apenas as fotos do imóvel', 'Autorização por escrito do proprietário', 'A escritura em nome do corretor'], 1],
+                ['Qual é a principal característica do anúncio em buscadores?',
+                    ['Aparece quando a pessoa pesquisa pelo assunto', 'Aparece apenas para quem já segue o perfil', 'Não permite escolher palavras'], 0],
+                ['O que a aula recomenda sobre o orçamento do primeiro anúncio?',
+                    ['Investir o máximo possível logo no início', 'Não definir limite de gasto', 'Começar com pouco, acompanhar e ajustar'], 2],
+                ['O que é preciso ter antes de anunciar um imóvel?',
+                    ['Apenas as fotos do imóvel', 'Autorização por escrito do proprietário', 'A escritura em nome do corretor'], 1],
             ],
         },
         {
-            n: 4, titulo: 'Métricas e Conversão', arquivo: 'c4-aula4-metricas-e-conversao', proxima: null,
+            n: 4, titulo: 'Métricas e Conversão',
+            arquivo: 'c4-aula4-metricas-e-conversao', proxima: null,
             topicos: ['Os números que importam', 'Um exemplo com contas', 'Como melhorar'],
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Esta é a última aula do curso.',
                     'Agora que você já sabe atrair contatos, vamos aprender a medir o resultado: quais números acompanhar, como fazer as contas e o que fazer para melhorar.',
                 ] },
-                { tipo: 'tabela', titulo: 'Os números que importam', cab: ['Número', 'O que mostra'], larguras: [0.3, 0.7], linhas: [
+                { tipo: 'tabela', titulo: 'Os números que importam',
+                    cab: ['Número', 'O que mostra'], larguras: [0.3, 0.7], linhas: [
                     ['Alcance', 'Quantas pessoas viram o anúncio'],
                     ['Cliques', 'Quantas se interessaram e tocaram no anúncio'],
                     ['Leads', 'Quantas entraram em contato'],
@@ -332,9 +363,12 @@ module.exports = {
                 ['d', 'Mude uma coisa de cada vez. Assim, você sabe qual mudança trouxe o resultado.'],
             ],
             perguntas: [
-                ['Você investiu R$ 300,00 e recebeu 20 leads. Qual é o custo por lead?', ['R$ 6,00', 'R$ 15,00', 'R$ 60,00'], 1],
-                ['De 20 leads, 4 visitaram o imóvel. Qual é a conversão de lead em visita?', ['20%', '4%', '80%'], 0],
-                ['O anúncio tem muitos leads, mas poucas visitas agendadas. O que fazer primeiro?', ['Aumentar o orçamento do anúncio', 'Trocar a foto do anúncio', 'Responder mais rápido e oferecer horários de visita'], 2],
+                ['Você investiu R$ 300,00 e recebeu 20 leads. Qual é o custo por lead?',
+                    ['R$ 6,00', 'R$ 15,00', 'R$ 60,00'], 1],
+                ['De 20 leads, 4 visitaram o imóvel. Qual é a conversão de lead em visita?',
+                    ['20%', '4%', '80%'], 0],
+                ['O anúncio tem muitos leads, mas poucas visitas agendadas. O que fazer primeiro?',
+                    ['Aumentar o orçamento do anúncio', 'Trocar a foto do anúncio', 'Responder mais rápido e oferecer horários de visita'], 2],
             ],
         },
     ],

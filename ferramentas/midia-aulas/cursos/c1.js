@@ -1,12 +1,15 @@
-// Curso c1: Matemática Financeira e HP12C, Aulas 3 e 4.
-// As Aulas 1 e 2 têm cenas desenhadas à mão e ficam nas pastas aula1/ e aula2/.
+/*
+ * Curso c1: Matemática Financeira e HP12C — roteiro das aulas 3 e 4 (falas, cenas, PDF e perguntas).
+ * As aulas 1 e 2 têm cenas próprias, nas pastas aula1/ e aula2/.
+ */
 'use strict';
 
 module.exports = {
     id: 'c1', curso: 'Matemática Financeira e HP12C', voz: 'francisca', icone: 'calculator', total: 4,
     aulas: [
         {
-            n: 3, titulo: 'Operando a HP12C', arquivo: 'c1-aula3-operando-a-hp12c', proxima: 'Tabela SAC vs. PRICE',
+            n: 3, titulo: 'Operando a HP12C',
+            arquivo: 'c1-aula3-operando-a-hp12c', proxima: 'Tabela SAC vs. PRICE',
             topicos: ['Como ela calcula', 'As 5 teclas financeiras', 'Um exemplo completo'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -14,14 +17,21 @@ module.exports = {
                     'Hoje você vai perder o medo da {HP12C|HP doze cê}. Vamos ver como ela faz as contas, quais são as cinco teclas financeiras e resolver um exemplo completo.',
                 ] },
                 { tipo: 'comparar', titulo: 'Um jeito diferente de calcular',
-                    a: { nome: 'Calculadora comum', icone: 'calculator', itens: ['Você digita a conta na ordem em que fala.', 'Exemplo: 2 + 3 =', 'O resultado aparece ao apertar o igual.'] },
-                    b: { nome: 'HP12C', icone: 'keyboard', itens: ['Primeiro os números, depois a operação.', 'Exemplo: 2 ENTER 3 +', 'Não existe tecla de igual.'] },
+                    a: { nome: 'Calculadora comum', icone: 'calculator', itens: [
+                        'Você digita a conta na ordem em que fala.',
+                        'Exemplo: 2 + 3 =',
+                        'O resultado aparece ao apertar o igual.'] },
+                    b: { nome: 'HP12C', icone: 'keyboard', itens: [
+                        'Primeiro os números, depois a operação.',
+                        'Exemplo: 2 ENTER 3 +',
+                        'Não existe tecla de igual.'] },
                     falas: [
                         'A primeira surpresa é o jeito de calcular.',
                         'Na calculadora comum, você digita dois, mais, três e aperta o igual.',
                         'Na {HP12C|HP doze cê}, você digita primeiro os números e só depois a operação: dois, {ENTER|ênter}, três e mais. Ela não tem tecla de igual. Com um pouco de prática, fica até mais rápido.',
                     ] },
-                { tipo: 'tabela', titulo: 'As cinco teclas financeiras', cab: ['Tecla', 'O que guarda', 'Exemplo'], larguras: [0.16, 0.44, 0.4], linhas: [
+                { tipo: 'tabela', titulo: 'As cinco teclas financeiras',
+                    cab: ['Tecla', 'O que guarda', 'Exemplo'], larguras: [0.16, 0.44, 0.4], linhas: [
                     ['n', 'Número de períodos', '12 meses'],
                     ['i', 'Taxa de juros por período', '1% ao mês'],
                     ['PV', 'Valor presente: o valor hoje', 'R$ 10.000,00'],
@@ -97,13 +107,17 @@ module.exports = {
                 ]],
             ],
             perguntas: [
-                ['Na HP12C, como se calcula 2 + 3?', ['2  +  3  =', '2  ENTER  3  +', '+  2  3  ENTER'], 1],
-                ['Para que serve a tecla CHS?', ['Trocar o sinal do número', 'Limpar a memória', 'Calcular o valor futuro'], 0],
-                ['R$ 10.000,00 aplicados a 1% ao mês, por 12 meses, com juros compostos, viram:', ['R$ 11.200,00', 'R$ 10.120,00', 'R$ 11.268,25'], 2],
+                ['Na HP12C, como se calcula 2 + 3?',
+                    ['2  +  3  =', '2  ENTER  3  +', '+  2  3  ENTER'], 1],
+                ['Para que serve a tecla CHS?',
+                    ['Trocar o sinal do número', 'Limpar a memória', 'Calcular o valor futuro'], 0],
+                ['R$ 10.000,00 aplicados a 1% ao mês, por 12 meses, com juros compostos, viram:',
+                    ['R$ 11.200,00', 'R$ 10.120,00', 'R$ 11.268,25'], 2],
             ],
         },
         {
-            n: 4, titulo: 'Tabela SAC vs. PRICE', arquivo: 'c1-aula4-tabela-sac-vs-price', proxima: null,
+            n: 4, titulo: 'Tabela SAC vs. PRICE',
+            arquivo: 'c1-aula4-tabela-sac-vs-price', proxima: null,
             topicos: ['Como cada tabela funciona', 'Um exemplo com números', 'Qual escolher'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -111,14 +125,21 @@ module.exports = {
                     'Todo cliente que financia um imóvel pergunta: tabela {SAC|sáqui} ou tabela {PRICE|práice}? Hoje você vai aprender a diferença, ver um exemplo com números e saber orientar a escolha.',
                 ] },
                 { tipo: 'comparar', titulo: 'Como cada tabela funciona',
-                    a: { nome: 'SAC', icone: 'trending-down', itens: ['A amortização é igual todo mês.', 'A parcela começa mais alta e vai caindo.', 'No total, paga-se menos juros.'] },
-                    b: { nome: 'PRICE', icone: 'equal', itens: ['A parcela é igual todo mês.', 'Começa mais baixa que a do SAC.', 'No total, paga-se mais juros.'] },
+                    a: { nome: 'SAC', icone: 'trending-down', itens: [
+                        'A amortização é igual todo mês.',
+                        'A parcela começa mais alta e vai caindo.',
+                        'No total, paga-se menos juros.'] },
+                    b: { nome: 'PRICE', icone: 'equal', itens: [
+                        'A parcela é igual todo mês.',
+                        'Começa mais baixa que a do SAC.',
+                        'No total, paga-se mais juros.'] },
                     falas: [
                         'Toda parcela tem duas partes: os juros e a amortização, que é o que realmente abate a dívida.',
                         'No {SAC|sáqui}, a amortização é igual todo mês. Como a dívida cai mais rápido, os juros diminuem e a parcela vai ficando menor.',
                         'Na {PRICE|práice}, a parcela é que é igual todo mês. Ela começa mais baixa, mas, no começo, quase tudo é juro. No total, paga-se mais.',
                     ] },
-                { tipo: 'tabela', titulo: 'R$ 120 mil em 120 meses, a 1% ao mês', cab: ['', 'SAC', 'PRICE'], larguras: [0.36, 0.32, 0.32], linhas: [
+                { tipo: 'tabela', titulo: 'R$ 120 mil em 120 meses, a 1% ao mês',
+                    cab: ['', 'SAC', 'PRICE'], larguras: [0.36, 0.32, 0.32], linhas: [
                     ['1ª parcela', 'R$ 2.200,00', 'R$ 1.721,65'],
                     ['Parcela 60', 'R$ 1.610,00', 'R$ 1.721,65'],
                     ['Última parcela', 'R$ 1.010,00', 'R$ 1.721,65'],
@@ -180,9 +201,12 @@ module.exports = {
                 ]],
             ],
             perguntas: [
-                ['No sistema SAC, o que é igual em todos os meses?', ['A amortização', 'A parcela', 'Os juros'], 0],
-                ['Na tabela PRICE, as parcelas são:', ['Crescentes', 'Iguais do começo ao fim', 'Decrescentes'], 1],
-                ['No mesmo prazo e na mesma taxa, qual sistema paga menos juros no total?', ['PRICE', 'Os dois pagam o mesmo', 'SAC'], 2],
+                ['No sistema SAC, o que é igual em todos os meses?',
+                    ['A amortização', 'A parcela', 'Os juros'], 0],
+                ['Na tabela PRICE, as parcelas são:',
+                    ['Crescentes', 'Iguais do começo ao fim', 'Decrescentes'], 1],
+                ['No mesmo prazo e na mesma taxa, qual sistema paga menos juros no total?',
+                    ['PRICE', 'Os dois pagam o mesmo', 'SAC'], 2],
             ],
         },
     ],

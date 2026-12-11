@@ -4,9 +4,8 @@
  */
 'use strict';
 
-// Manual do Aluno sempre em outra guia, para a pessoa não sair da plataforma (links com data-manual).
-// O link já pede nova guia (target="_blank"); aqui a guia é aberta também pelo programa, para os navegadores
-// que ignoram esse pedido. Se o navegador não deixar, o link segue o caminho normal.
+// Abre o Manual do Aluno (links com data-manual) em outra guia, mesmo onde target="_blank" é ignorado.
+// Se o navegador bloquear, o link segue o caminho normal.
 function abrirManual(link) {
     let guia = null;
     try { guia = window.open(link.href, '_blank'); } catch (err) { guia = null; }
@@ -23,16 +22,25 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+    // Tab circula só dentro do modal aberto
     if (e.key === 'Tab' && $('#modal').classList.contains('active')) {
         const box = $('#modal-box');
-        const focusables = $$('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', box)
-            .filter(el => el.offsetParent !== null);
+        const focusables = $$(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            box
+        ).filter(el => el.offsetParent !== null);
         if (focusables.length) {
             const first = focusables[0], last = focusables[focusables.length - 1];
-            if (!box.contains(document.activeElement) || (e.shiftKey && document.activeElement === first)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
-            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            if (!box.contains(document.activeElement) || (e.shiftKey && document.activeElement === first)) {
+                e.preventDefault();
+                (e.shiftKey ? last : first).focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
         }
     }
+    // Esc fecha o que estiver aberto: menu, modal ou barra lateral
     if (e.key === 'Escape') {
         if ($('.dropdown.open')) closeDropdowns();
         else if ($('#modal').classList.contains('active')) closeModal();
@@ -46,7 +54,7 @@ window.addEventListener('error', (e) => {
 
 // Inicialização
 document.addEventListener('DOMContentLoaded', () => {
-    // Padrões isométricos (claro/escuro) como variáveis CSS
+    // fundo isométrico (claro/escuro) como variáveis CSS
     const root = document.documentElement.style;
     root.setProperty('--iso-light', buildIsoPattern('rgba(29,78,160,0.07)'));
     root.setProperty('--iso-dark', buildIsoPattern('rgba(148,180,230,0.07)'));
@@ -58,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLoginOptions();
     showLoginStep(1);
     Scene.init();
-    // Recarregou a página com alguém dentro: continua dentro, na mesma tela (persistencia.js)
+    // se a página foi recarregada com alguém dentro, continua na mesma tela
     if (!restoreSession()) Scene.start();
     restaurarArquivos();
     icons();
@@ -66,7 +74,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Segue o tema do sistema enquanto o usuário não escolher um manualmente
     if (window.matchMedia) {
         const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        const onChange = ev => { if (!storageGet('ead-theme')) applyTheme(ev.matches ? 'dark' : 'light', false); };
+        const onChange = ev => {
+            if (!storageGet('ead-theme')) applyTheme(ev.matches ? 'dark' : 'light', false);
+        };
         if (mq.addEventListener) mq.addEventListener('change', onChange);
     }
 

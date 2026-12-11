@@ -1,4 +1,6 @@
-// PDF de apoio da Aula 1 (Introdução à Matemática Financeira).
+/*
+ * PDF de apoio da Aula 1 (Introdução à Matemática Financeira).
+ */
 'use strict';
 const { novoPdf, brl } = require('../comum/pdf.js');
 const { nome } = require('./conteudo.js');
@@ -25,7 +27,8 @@ titulo('2. Porcentagem');
 par('"Por cento" quer dizer "por cem". 6% são 6 partes de cada 100. Para calcular, divida a taxa por 100 e multiplique pelo valor.');
 formula('Parte = Valor × taxa ÷ 100');
 tabela(['Taxa', 'Em número', 'Sobre R$ 500.000,00'],
-    [1, 5, 6, 10, 50].map(t => [`${t}%`, (t / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }), brl(500000 * t / 100)]),
+    [1, 5, 6, 10, 50].map(t =>
+        [`${t}%`, (t / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }), brl(500000 * t / 100)]),
     [110, 140, W - 250]);
 par(`Exemplo: comissão de 6% numa venda de R$ 500.000,00 = 500.000 × 0,06 = ${brl(30000)}.`);
 
@@ -63,6 +66,7 @@ par('Por isso, valores em datas diferentes não podem ser somados nem comparados
 titulo('6. O diagrama de fluxo de caixa', 340);
 par('É uma linha do tempo com setas. Seta para cima: dinheiro que entra. Seta para baixo: dinheiro que sai. Exemplo de um financiamento, visto pelo cliente: ele recebe R$ 300.000,00 hoje e paga 12 parcelas mensais.');
 espaco(150);
+// Linha do tempo: o cliente recebe R$ 300.000,00 hoje (seta azul) e paga 12 parcelas (setas douradas).
 {
     const y0 = doc.y + 70, x0 = L + 40, passo = (W - 90) / 12, cor = cores.NAVY;
     doc.moveTo(L + 20, y0).lineTo(L + W - 20, y0).lineWidth(1.4).strokeColor(cor).stroke();
@@ -72,10 +76,15 @@ espaco(150);
         doc.polygon([x, y2], [x - 4, y2 + 7 * d], [x + 4, y2 + 7 * d]).fill(c);
     };
     setaV(x0, y0, y0 - 58, '#2563eb');
-    doc.font('Helvetica-Bold').fontSize(9.5).fillColor('#2563eb').text('+ R$ 300.000,00 (recebe)', x0 + 8, y0 - 60, { lineBreak: false });
+    doc.font('Helvetica-Bold').fontSize(9.5).fillColor('#2563eb')
+        .text('+ R$ 300.000,00 (recebe)', x0 + 8, y0 - 60, { lineBreak: false });
     for (let k = 1; k <= 12; k++) setaV(x0 + k * passo, y0, y0 + 34, cores.GOLD);
-    for (let k = 0; k <= 12; k++) doc.font('Helvetica').fontSize(8).fillColor(cores.MUTED).text(String(k), x0 + k * passo - 10, y0 + 42, { width: 20, align: 'center', lineBreak: false });
-    doc.font('Helvetica-Bold').fontSize(9.5).fillColor(cores.GOLD).text('– parcelas mensais (paga)', x0 + passo, y0 + 58, { width: 12 * passo - passo, align: 'center', lineBreak: false });
+    for (let k = 0; k <= 12; k++)
+        doc.font('Helvetica').fontSize(8).fillColor(cores.MUTED)
+            .text(String(k), x0 + k * passo - 10, y0 + 42, { width: 20, align: 'center', lineBreak: false });
+    doc.font('Helvetica-Bold').fontSize(9.5).fillColor(cores.GOLD)
+        .text('– parcelas mensais (paga)', x0 + passo, y0 + 58,
+            { width: 12 * passo - passo, align: 'center', lineBreak: false });
     doc.x = L; doc.y = y0 + 82;
 }
 par('A HP12C usa a mesma ideia: o que entra é positivo e o que sai é negativo (a tecla CHS troca o sinal).');

@@ -1,12 +1,15 @@
-// Curso c3: Fotografia de Imóveis com Smartphone. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
-// A Aula 1 não tem exercício no protótipo (por isso, não tem perguntas).
+/*
+ * Curso c3: Fotografia de Imóveis com Smartphone — roteiro das aulas (falas, cenas, PDF e perguntas).
+ * A Aula 1 não tem exercício, por isso não tem perguntas.
+ */
 'use strict';
 
 module.exports = {
     id: 'c3', curso: 'Fotografia de Imóveis com Smartphone', voz: 'antonio', icone: 'camera', total: 3,
     aulas: [
         {
-            n: 1, titulo: 'Fundamentos de Composição', arquivo: 'c3-aula1-fundamentos-de-composicao', proxima: 'Iluminação Natural',
+            n: 1, titulo: 'Fundamentos de Composição',
+            arquivo: 'c3-aula1-fundamentos-de-composicao', proxima: 'Iluminação Natural',
             topicos: ['Preparar o ambiente', 'Posição do celular', 'Regra dos terços'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -35,8 +38,12 @@ module.exports = {
                         'E mantenha o celular reto. As paredes e as portas precisam ficar em pé na foto, sem inclinar.',
                         'Uma dica final: fotografe de um canto do cômodo. O ambiente parece maior.',
                     ] },
-                { tipo: 'destaque', titulo: 'A regra dos terços', rotulo: 'A grade divide a tela em 9 partes', grande: '1/3', sub: 'Coloque o que importa nas linhas',
-                    itens: ['A grade tem duas linhas na horizontal e duas na vertical.', 'Ponha o destaque do ambiente sobre uma das linhas.', 'A foto fica mais equilibrada do que com tudo no centro.'],
+                { tipo: 'destaque', titulo: 'A regra dos terços',
+                    rotulo: 'A grade divide a tela em 9 partes', grande: '1/3', sub: 'Coloque o que importa nas linhas',
+                    itens: [
+                        'A grade tem duas linhas na horizontal e duas na vertical.',
+                        'Ponha o destaque do ambiente sobre uma das linhas.',
+                        'A foto fica mais equilibrada do que com tudo no centro.'],
                     falas: [
                         'Lembra da grade que você ligou? Ela divide a tela em nove partes.',
                         'São duas linhas na horizontal e duas na vertical.',
@@ -84,7 +91,8 @@ module.exports = {
             ],
         },
         {
-            n: 2, titulo: 'Iluminação Natural', arquivo: 'c3-aula2-iluminacao-natural', proxima: 'Edição com Apps Gratuitos',
+            n: 2, titulo: 'Iluminação Natural',
+            arquivo: 'c3-aula2-iluminacao-natural', proxima: 'Edição com Apps Gratuitos',
             topicos: ['A melhor hora', 'Luz a seu favor', 'Erros comuns'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -102,8 +110,13 @@ module.exports = {
                     'E acenda as lâmpadas. Elas ajudam a clarear os cantos mais escuros.',
                 ] },
                 { tipo: 'comparar', titulo: 'Onde ficar em relação à janela',
-                    a: { nome: 'Faça assim', icone: 'thumbs-up', itens: ['Fique de costas ou de lado para a janela.', 'A luz ilumina o ambiente à sua frente.', 'Use o modo HDR quando a janela aparecer.'] },
-                    b: { nome: 'Evite', icone: 'thumbs-down', itens: ['Fotografar de frente para a janela: o cômodo fica escuro.', 'Usar o flash: ele achata a foto e cria reflexos.'] },
+                    a: { nome: 'Faça assim', icone: 'thumbs-up', itens: [
+                        'Fique de costas ou de lado para a janela.',
+                        'A luz ilumina o ambiente à sua frente.',
+                        'Use o modo HDR quando a janela aparecer.'] },
+                    b: { nome: 'Evite', icone: 'thumbs-down', itens: [
+                        'Fotografar de frente para a janela: o cômodo fica escuro.',
+                        'Usar o flash: ele achata a foto e cria reflexos.'] },
                     falas: [
                         'A posição da janela faz toda a diferença.',
                         'Fique de costas ou de lado, para a janela. Assim, a luz ilumina o ambiente à sua frente. Se a janela precisar aparecer, ligue o modo {HDR|agá dê érre}, que equilibra o claro e o escuro.',
@@ -159,13 +172,17 @@ module.exports = {
                 ]],
             ],
             perguntas: [
-                ['Em relação à janela, qual é a melhor posição para fotografar um cômodo?', ['De frente para a janela', 'De costas ou de lado para a janela', 'Com a janela fechada'], 1],
-                ['Por que evitar o flash nas fotos de imóveis?', ['Ele achata a foto e cria reflexos', 'Ele gasta muita bateria', 'Ele deixa a foto na vertical'], 0],
-                ['O que fazer quando a foto fica escura?', ['Aproximar com o zoom', 'Usar um filtro colorido', 'Tocar na parte escura da tela e clarear a exposição'], 2],
+                ['Em relação à janela, qual é a melhor posição para fotografar um cômodo?',
+                    ['De frente para a janela', 'De costas ou de lado para a janela', 'Com a janela fechada'], 1],
+                ['Por que evitar o flash nas fotos de imóveis?',
+                    ['Ele achata a foto e cria reflexos', 'Ele gasta muita bateria', 'Ele deixa a foto na vertical'], 0],
+                ['O que fazer quando a foto fica escura?',
+                    ['Aproximar com o zoom', 'Usar um filtro colorido', 'Tocar na parte escura da tela e clarear a exposição'], 2],
             ],
         },
         {
-            n: 3, titulo: 'Edição com Apps Gratuitos', arquivo: 'c3-aula3-edicao-com-apps-gratuitos', proxima: null,
+            n: 3, titulo: 'Edição com Apps Gratuitos',
+            arquivo: 'c3-aula3-edicao-com-apps-gratuitos', proxima: null,
             topicos: ['Os ajustes que valem a pena', 'O limite da edição', 'Antes de publicar'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -187,8 +204,13 @@ module.exports = {
                         'Tudo isso dá para fazer no editor do próprio celular ou em aplicativos gratuitos, como o {Snapseed|isnépi síd}.',
                     ] },
                 { tipo: 'comparar', titulo: 'Melhorar não é enganar',
-                    a: { nome: 'Pode', icone: 'check', itens: ['Corrigir a luz e a cor.', 'Endireitar e cortar a foto.', 'Deixar a foto parecida com o que o olho vê.'] },
-                    b: { nome: 'Não pode', icone: 'x', itens: ['Apagar defeitos do imóvel, como rachaduras e infiltrações.', 'Mudar a vista da janela ou aumentar os cômodos.'] },
+                    a: { nome: 'Pode', icone: 'check', itens: [
+                        'Corrigir a luz e a cor.',
+                        'Endireitar e cortar a foto.',
+                        'Deixar a foto parecida com o que o olho vê.'] },
+                    b: { nome: 'Não pode', icone: 'x', itens: [
+                        'Apagar defeitos do imóvel, como rachaduras e infiltrações.',
+                        'Mudar a vista da janela ou aumentar os cômodos.'] },
                     nota: 'A foto precisa mostrar o imóvel como ele é',
                     falas: [
                         'Mas existe um limite e ele é importante.',
@@ -248,9 +270,12 @@ module.exports = {
                 ]],
             ],
             perguntas: [
-                ['Qual destes é um ajuste de edição recomendado?', ['Endireitar a foto para as paredes ficarem retas', 'Apagar uma infiltração da parede', 'Trocar a vista da janela'], 0],
-                ['Por que não se deve esconder defeitos do imóvel na edição?', ['Porque a foto fica muito pesada', 'Porque o aplicativo cobra por isso', 'Porque é propaganda enganosa'], 2],
-                ['Qual foto deve vir primeiro no anúncio?', ['A do banheiro', 'A melhor foto, como a fachada ou a sala', 'A mais escura'], 1],
+                ['Qual destes é um ajuste de edição recomendado?',
+                    ['Endireitar a foto para as paredes ficarem retas', 'Apagar uma infiltração da parede', 'Trocar a vista da janela'], 0],
+                ['Por que não se deve esconder defeitos do imóvel na edição?',
+                    ['Porque a foto fica muito pesada', 'Porque o aplicativo cobra por isso', 'Porque é propaganda enganosa'], 2],
+                ['Qual foto deve vir primeiro no anúncio?',
+                    ['A do banheiro', 'A melhor foto, como a fachada ou a sala', 'A mais escura'], 1],
             ],
         },
     ],

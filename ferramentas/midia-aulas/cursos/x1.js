@@ -1,28 +1,36 @@
-// Curso x1: Avaliação Imobiliária e PTAM (curso Exclusivo). Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
-// O mesmo curso existe em três Regionais (x1 em SP, x3 no RJ e x4 em MG): "tambem" leva as mesmas aulas aos outros dois.
-// A Aula 4 é a prova presencial, por isso não tem vídeo.
+/*
+ * Curso x1: Avaliação Imobiliária e PTAM (Exclusivo) — roteiro das aulas (falas, cenas, PDF e perguntas).
+ * Vale também para x3 (RJ) e x4 (MG), pelo campo "tambem". A Aula 4 é a prova presencial, sem vídeo.
+ */
 'use strict';
 
 module.exports = {
     id: 'x1', tambem: ['x3', 'x4'], curso: 'Avaliação Imobiliária e PTAM', voz: 'antonio', icone: 'file-check-2', total: 3,
     aulas: [
         {
-            n: 1, titulo: 'Normas ABNT para Avaliação', arquivo: 'x1-aula1-normas-abnt-para-avaliacao', proxima: 'Métodos de Avaliação',
+            n: 1, titulo: 'Normas ABNT para Avaliação',
+            arquivo: 'x1-aula1-normas-abnt-para-avaliacao', proxima: 'Métodos de Avaliação',
             topicos: ['O que é o PTAM', 'A norma de avaliação', 'Quem pode assinar'],
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Boas-vindas ao curso de Avaliação Imobiliária.',
                     'Nesta primeira aula, você vai entender o que é o parecer técnico de avaliação, qual norma orienta esse trabalho e quem pode assinar o documento.',
                 ] },
-                { tipo: 'destaque', titulo: 'O que é o PTAM', rotulo: 'O documento do corretor avaliador', grande: 'PTAM', sub: 'Parecer Técnico de Avaliação Mercadológica', icones: ['house', 'search-check', 'file-check-2'],
-                    itens: ['Indica o valor de mercado de um imóvel.', 'É fundamentado em pesquisa, e não em opinião.', 'Serve para venda, locação, partilha e garantia.'],
+                { tipo: 'destaque', titulo: 'O que é o PTAM',
+                    rotulo: 'O documento do corretor avaliador', grande: 'PTAM', sub: 'Parecer Técnico de Avaliação Mercadológica',
+                    icones: ['house', 'search-check', 'file-check-2'],
+                    itens: [
+                        'Indica o valor de mercado de um imóvel.',
+                        'É fundamentado em pesquisa, e não em opinião.',
+                        'Serve para venda, locação, partilha e garantia.'],
                     falas: [
                         'O {PTAM|pê tê a eme} é o Parecer Técnico de Avaliação Mercadológica.',
                         'É o documento em que o corretor indica o valor de mercado de um imóvel.',
                         'Esse valor não é uma opinião: ele é fundamentado em pesquisa de mercado.',
                         'O parecer é usado em vendas, em locações, em partilhas de bens e em garantias.',
                     ] },
-                { tipo: 'tabela', titulo: 'A norma de avaliação', cab: ['Parte da NBR 14.653', 'Do que trata'], larguras: [0.34, 0.66], linhas: [
+                { tipo: 'tabela', titulo: 'A norma de avaliação',
+                    cab: ['Parte da NBR 14.653', 'Do que trata'], larguras: [0.34, 0.66], linhas: [
                     ['Parte 1', 'Procedimentos gerais, válidos para toda avaliação'],
                     ['Parte 2', 'Imóveis urbanos: casas, apartamentos, terrenos'],
                     ['Parte 3', 'Imóveis rurais: sítios e fazendas'],
@@ -81,13 +89,17 @@ module.exports = {
                 ['d', 'O parecer do corretor é regulamentado pela Resolução COFECI 1.066/2007. Antes de emitir um parecer, confira a versão atual da resolução e as orientações do seu CRECI.'],
             ],
             perguntas: [
-                ['O que o PTAM indica?', ['O valor de mercado de um imóvel, com fundamento em pesquisa', 'O valor do imposto devido na venda', 'O valor da comissão do corretor'], 0],
-                ['Qual norma da ABNT trata da avaliação de bens?', ['NBR 9.050', 'NBR 14.653', 'NBR 5.410'], 1],
-                ['Qual resolução do COFECI regulamenta o parecer do corretor avaliador?', ['Resolução 326/92', 'Resolução 458/95', 'Resolução 1.066/2007'], 2],
+                ['O que o PTAM indica?',
+                    ['O valor de mercado de um imóvel, com fundamento em pesquisa', 'O valor do imposto devido na venda', 'O valor da comissão do corretor'], 0],
+                ['Qual norma da ABNT trata da avaliação de bens?',
+                    ['NBR 9.050', 'NBR 14.653', 'NBR 5.410'], 1],
+                ['Qual resolução do COFECI regulamenta o parecer do corretor avaliador?',
+                    ['Resolução 326/92', 'Resolução 458/95', 'Resolução 1.066/2007'], 2],
             ],
         },
         {
-            n: 2, titulo: 'Métodos de Avaliação', arquivo: 'x1-aula2-metodos-de-avaliacao', proxima: 'Elaboração do Parecer',
+            n: 2, titulo: 'Métodos de Avaliação',
+            arquivo: 'x1-aula2-metodos-de-avaliacao', proxima: 'Elaboração do Parecer',
             topicos: ['Os métodos mais usados', 'O comparativo, passo a passo', 'Um exemplo com números'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -117,7 +129,8 @@ module.exports = {
                     'E aplicar: multiplique o valor médio do metro quadrado pela área do imóvel avaliado.',
                     'Quanto mais parecidos forem os imóveis pesquisados, mais confiável será o resultado.',
                 ] },
-                { tipo: 'tabela', titulo: 'Um exemplo com números', cab: ['Imóvel pesquisado', 'Preço', 'Área', 'Valor do m²'], larguras: [0.31, 0.25, 0.17, 0.27], linhas: [
+                { tipo: 'tabela', titulo: 'Um exemplo com números',
+                    cab: ['Imóvel pesquisado', 'Preço', 'Área', 'Valor do m²'], larguras: [0.31, 0.25, 0.17, 0.27], linhas: [
                     ['Apartamento A', 'R$ 480.000,00', '80 m²', 'R$ 6.000,00'],
                     ['Apartamento B', 'R$ 620.000,00', '100 m²', 'R$ 6.200,00'],
                     ['Apartamento C', 'R$ 549.000,00', '90 m²', 'R$ 6.100,00'],
@@ -167,13 +180,17 @@ module.exports = {
                 ['p', 'Valor do imóvel = aluguel mensal ÷ taxa de rendimento mensal. Um imóvel alugado por R$ 2.500,00, em uma região em que o rendimento esperado é de 0,5% ao mês, vale cerca de 2.500 ÷ 0,005 = R$ 500.000,00.'],
             ],
             perguntas: [
-                ['Qual método compara o imóvel com outros parecidos da mesma região?', ['Método evolutivo', 'Método comparativo', 'Método da renda'], 1],
-                ['Um apartamento de 80 m² custa R$ 480.000,00. Qual é o valor do metro quadrado?', ['R$ 6.000,00', 'R$ 4.800,00', 'R$ 8.000,00'], 0],
-                ['O valor médio é de R$ 6.100,00 por m². Quanto vale, pela média, um imóvel de 85 m²?', ['R$ 488.000,00', 'R$ 610.000,00', 'R$ 518.500,00'], 2],
+                ['Qual método compara o imóvel com outros parecidos da mesma região?',
+                    ['Método evolutivo', 'Método comparativo', 'Método da renda'], 1],
+                ['Um apartamento de 80 m² custa R$ 480.000,00. Qual é o valor do metro quadrado?',
+                    ['R$ 6.000,00', 'R$ 4.800,00', 'R$ 8.000,00'], 0],
+                ['O valor médio é de R$ 6.100,00 por m². Quanto vale, pela média, um imóvel de 85 m²?',
+                    ['R$ 488.000,00', 'R$ 610.000,00', 'R$ 518.500,00'], 2],
             ],
         },
         {
-            n: 3, titulo: 'Elaboração do Parecer', arquivo: 'x1-aula3-elaboracao-do-parecer', proxima: null,
+            n: 3, titulo: 'Elaboração do Parecer',
+            arquivo: 'x1-aula3-elaboracao-do-parecer', proxima: null,
             topicos: ['As partes do parecer', 'Vistoria e pesquisa', 'Erros que derrubam um parecer'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -194,8 +211,14 @@ module.exports = {
                     'O parecer leva o nome, o número do CRECI e a assinatura do corretor.',
                 ] },
                 { tipo: 'comparar', titulo: 'Vistoria e pesquisa',
-                    a: { nome: 'Vistoria', icone: 'camera', itens: ['Visite o imóvel pessoalmente.', 'Confira as medidas e o estado de conservação.', 'Fotografe os ambientes e a fachada.'] },
-                    b: { nome: 'Pesquisa', icone: 'search', itens: ['Reúna imóveis parecidos, na mesma região.', 'Anote a fonte e a data de cada um.', 'Guarde os anúncios usados na conta.'] },
+                    a: { nome: 'Vistoria', icone: 'camera', itens: [
+                        'Visite o imóvel pessoalmente.',
+                        'Confira as medidas e o estado de conservação.',
+                        'Fotografe os ambientes e a fachada.'] },
+                    b: { nome: 'Pesquisa', icone: 'search', itens: [
+                        'Reúna imóveis parecidos, na mesma região.',
+                        'Anote a fonte e a data de cada um.',
+                        'Guarde os anúncios usados na conta.'] },
                     falas: [
                         'Duas tarefas sustentam o parecer: a vistoria e a pesquisa.',
                         'Na vistoria, visite o imóvel pessoalmente. Confira as medidas e o estado de conservação e fotografe os ambientes e a fachada.',
@@ -254,9 +277,12 @@ module.exports = {
                 ['d', 'Neste curso, o parecer é o trabalho entregue em PDF, analisado pelo Administrador Master. Use as quatro partes desta aula como roteiro antes de enviar.'],
             ],
             perguntas: [
-                ['O que a conclusão do parecer deve trazer?', ['Apenas o endereço do imóvel', 'O valor, a data de referência e a assinatura', 'A lista de clientes do corretor'], 1],
-                ['Por que o parecer precisa da data de referência?', ['Porque o mercado muda e o valor vale para aquela data', 'Porque a data define a comissão', 'Porque o cartório exige em toda matrícula'], 0],
-                ['Qual destes é um erro em um parecer?', ['Fotografar o imóvel na vistoria', 'Anotar a fonte de cada imóvel pesquisado', 'Indicar um valor sem mostrar de onde ele veio'], 2],
+                ['O que a conclusão do parecer deve trazer?',
+                    ['Apenas o endereço do imóvel', 'O valor, a data de referência e a assinatura', 'A lista de clientes do corretor'], 1],
+                ['Por que o parecer precisa da data de referência?',
+                    ['Porque o mercado muda e o valor vale para aquela data', 'Porque a data define a comissão', 'Porque o cartório exige em toda matrícula'], 0],
+                ['Qual destes é um erro em um parecer?',
+                    ['Fotografar o imóvel na vistoria', 'Anotar a fonte de cada imóvel pesquisado', 'Indicar um valor sem mostrar de onde ele veio'], 2],
             ],
         },
     ],

@@ -1,12 +1,15 @@
-// Curso c12: LGPD para o Mercado Imobiliário. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
-// Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
+/*
+ * Curso c12: LGPD para o Mercado Imobiliário — roteiro das aulas (falas, cenas, PDF e perguntas).
+ * Tipos de cena em comum/modelo-cenas.js; como escrever as falas em comum/curso.js.
+ */
 'use strict';
 
 module.exports = {
     id: 'c12', curso: 'LGPD para o Mercado Imobiliário', voz: 'francisca', icone: 'shield-check', total: 2,
     aulas: [
         {
-            n: 1, titulo: 'Princípios da LGPD', arquivo: 'c12-aula1-principios-da-lgpd', proxima: 'Dados no dia a dia da imobiliária',
+            n: 1, titulo: 'Princípios da LGPD',
+            arquivo: 'c12-aula1-principios-da-lgpd', proxima: 'Dados no dia a dia da imobiliária',
             topicos: ['O que é dado pessoal', 'Quem é quem', 'Os princípios'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -14,8 +17,14 @@ module.exports = {
                     'Nesta primeira aula, você vai entender o que a Lei Geral de Proteção de Dados protege, quem é quem na lei e os princípios que orientam o uso dos dados dos seus clientes.',
                 ] },
                 { tipo: 'comparar', titulo: 'O que é dado pessoal',
-                    a: { nome: 'Dado pessoal', icone: 'user', itens: ['Qualquer informação que identifica uma pessoa.', 'Exemplos: nome, CPF, telefone e e-mail.', 'Também: endereço e comprovante de renda.'] },
-                    b: { nome: 'Dado sensível', icone: 'shield-alert', itens: ['Informação que pode gerar discriminação.', 'Exemplos: saúde, religião e biometria.', 'Exige cuidado redobrado.'] },
+                    a: { nome: 'Dado pessoal', icone: 'user', itens: [
+                        'Qualquer informação que identifica uma pessoa.',
+                        'Exemplos: nome, CPF, telefone e e-mail.',
+                        'Também: endereço e comprovante de renda.'] },
+                    b: { nome: 'Dado sensível', icone: 'shield-alert', itens: [
+                        'Informação que pode gerar discriminação.',
+                        'Exemplos: saúde, religião e biometria.',
+                        'Exige cuidado redobrado.'] },
                     falas: [
                         'A lei protege os dados pessoais. Mas o que é isso?',
                         'Dado pessoal é qualquer informação que identifica uma pessoa: nome, {CPF|cê pê éfe}, telefone, e-mail, endereço e até o comprovante de renda.',
@@ -88,13 +97,17 @@ module.exports = {
                 ['p', 'O tratamento precisa de uma base legal (art. 7º). As mais comuns na imobiliária são o consentimento do titular, a execução de contrato (ou dos passos anteriores a ele, a pedido do titular) e o cumprimento de obrigação legal.'],
             ],
             perguntas: [
-                ['O que é um dado pessoal?', ['Apenas o número do CPF', 'Qualquer informação que identifica ou pode identificar uma pessoa', 'Somente informações publicadas na internet'], 1],
-                ['Na LGPD, quem é o titular dos dados?', ['A pessoa a quem os dados se referem', 'A imobiliária que guarda o cadastro', 'A empresa do sistema de computador'], 0],
-                ['O que diz o princípio da necessidade?', ['Guardar todos os dados para sempre', 'Pedir o máximo de dados, por garantia', 'Coletar apenas os dados necessários para a finalidade'], 2],
+                ['O que é um dado pessoal?',
+                    ['Apenas o número do CPF', 'Qualquer informação que identifica ou pode identificar uma pessoa', 'Somente informações publicadas na internet'], 1],
+                ['Na LGPD, quem é o titular dos dados?',
+                    ['A pessoa a quem os dados se referem', 'A imobiliária que guarda o cadastro', 'A empresa do sistema de computador'], 0],
+                ['O que diz o princípio da necessidade?',
+                    ['Guardar todos os dados para sempre', 'Pedir o máximo de dados, por garantia', 'Coletar apenas os dados necessários para a finalidade'], 2],
             ],
         },
         {
-            n: 2, titulo: 'Dados no dia a dia da imobiliária', arquivo: 'c12-aula2-dados-no-dia-a-dia-da-imobiliaria', proxima: null,
+            n: 2, titulo: 'Dados no dia a dia da imobiliária',
+            arquivo: 'c12-aula2-dados-no-dia-a-dia-da-imobiliaria', proxima: null,
             topicos: ['Onde os dados estão', 'Boas práticas', 'Direitos do cliente'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -125,8 +138,13 @@ module.exports = {
                     'Não repasse listas. Os contatos dos clientes não são para vender, nem para emprestar.',
                     'E descarte o que não usa: apague ou destrua, o que não é mais necessário.',
                 ] },
-                { tipo: 'destaque', titulo: 'Direitos do cliente', rotulo: 'O titular dos dados pode pedir', grande: 'Acesso', sub: 'correção e exclusão dos seus dados', icones: ['eye', 'pen-line', 'trash-2'],
-                    itens: ['Saber quais dados a imobiliária guarda.', 'Corrigir o que estiver errado ou desatualizado.', 'Pedir a exclusão, quando a guarda não for obrigatória.'],
+                { tipo: 'destaque', titulo: 'Direitos do cliente',
+                    rotulo: 'O titular dos dados pode pedir', grande: 'Acesso', sub: 'correção e exclusão dos seus dados',
+                    icones: ['eye', 'pen-line', 'trash-2'],
+                    itens: [
+                        'Saber quais dados a imobiliária guarda.',
+                        'Corrigir o que estiver errado ou desatualizado.',
+                        'Pedir a exclusão, quando a guarda não for obrigatória.'],
                     falas: [
                         'O cliente, como titular, tem direitos. E você precisa saber atender.',
                         'Ele pode pedir para saber quais dados a imobiliária guarda.',
@@ -176,9 +194,12 @@ module.exports = {
                 ['d', 'O descumprimento da LGPD pode levar a advertência e a multa de até 2% do faturamento, limitada a R$ 50 milhões por infração (art. 52), além do dano à confiança dos clientes.'],
             ],
             perguntas: [
-                ['Para agendar uma simples visita ao imóvel, quais dados é razoável pedir?', ['Nome e telefone', 'Comprovante de renda e extrato bancário', 'Cópia de todos os documentos da família'], 0],
-                ['O que fazer com a lista de contatos de clientes da imobiliária?', ['Vender para outras empresas', 'Compartilhar em grupos de mensagens', 'Usar apenas para a finalidade informada, sem repassar'], 2],
-                ['Qual destes é um direito do titular dos dados?', ['Exigir desconto no aluguel', 'Pedir a correção de dados errados ou desatualizados', 'Consultar os dados de outros clientes'], 1],
+                ['Para agendar uma simples visita ao imóvel, quais dados é razoável pedir?',
+                    ['Nome e telefone', 'Comprovante de renda e extrato bancário', 'Cópia de todos os documentos da família'], 0],
+                ['O que fazer com a lista de contatos de clientes da imobiliária?',
+                    ['Vender para outras empresas', 'Compartilhar em grupos de mensagens', 'Usar apenas para a finalidade informada, sem repassar'], 2],
+                ['Qual destes é um direito do titular dos dados?',
+                    ['Exigir desconto no aluguel', 'Pedir a correção de dados errados ou desatualizados', 'Consultar os dados de outros clientes'], 1],
             ],
         },
     ],

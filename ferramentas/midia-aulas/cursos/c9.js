@@ -1,13 +1,15 @@
-// Curso c9: Financiamento Imobiliário e Crédito. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
-// Como escrever: ver comum/curso.js (falas) e comum/modelo-cenas.js (tipos de cena).
-// Os valores dos exemplos foram calculados: confira de novo se mudar prazo, taxa ou valor.
+/*
+ * Curso c9: Financiamento Imobiliário e Crédito — roteiro das aulas (falas, cenas, PDF e perguntas).
+ * Os valores dos exemplos foram calculados: confira de novo se mudar prazo, taxa ou valor.
+ */
 'use strict';
 
 module.exports = {
     id: 'c9', curso: 'Financiamento Imobiliário e Crédito', voz: 'antonio', icone: 'landmark', total: 4,
     aulas: [
         {
-            n: 1, titulo: 'Sistemas de financiamento', arquivo: 'c9-aula1-sistemas-de-financiamento', proxima: 'FGTS na compra do imóvel',
+            n: 1, titulo: 'Sistemas de financiamento',
+            arquivo: 'c9-aula1-sistemas-de-financiamento', proxima: 'FGTS na compra do imóvel',
             topicos: ['SFH e SFI', 'A garantia do banco', 'SAC e PRICE'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -15,22 +17,34 @@ module.exports = {
                     'Nesta primeira aula, vamos conhecer os dois sistemas de financiamento do país, a garantia que o banco pede e as duas formas mais comuns de calcular as parcelas.',
                 ] },
                 { tipo: 'comparar', titulo: 'SFH e SFI',
-                    a: { nome: 'SFH', icone: 'house', itens: ['Sistema Financeiro da Habitação.', 'Usa recursos da poupança e do FGTS.', 'Tem limite para o valor do imóvel e para os juros.'] },
-                    b: { nome: 'SFI', icone: 'building-2', itens: ['Sistema de Financiamento Imobiliário.', 'Usa recursos do mercado.', 'Atende imóveis acima do limite do SFH.'] },
+                    a: { nome: 'SFH', icone: 'house', itens: [
+                        'Sistema Financeiro da Habitação.',
+                        'Usa recursos da poupança e do FGTS.',
+                        'Tem limite para o valor do imóvel e para os juros.'] },
+                    b: { nome: 'SFI', icone: 'building-2', itens: [
+                        'Sistema de Financiamento Imobiliário.',
+                        'Usa recursos do mercado.',
+                        'Atende imóveis acima do limite do SFH.'] },
                     falas: [
                         'No Brasil, existem dois sistemas de financiamento.',
                         'O S F H, Sistema Financeiro da Habitação, usa recursos da poupança e do FGTS. Ele tem limite para o valor do imóvel e para os juros. É o sistema que permite usar o FGTS.',
                         'O S F I, Sistema de Financiamento Imobiliário, usa recursos do mercado. Ele atende os imóveis acima do limite do S F H, com condições combinadas entre o banco e o cliente.',
                     ] },
-                { tipo: 'destaque', titulo: 'A garantia do banco', rotulo: 'A garantia mais usada hoje', grande: 'Alienação', sub: 'fiduciária: o imóvel garante a dívida', icones: ['key', 'file-text', 'badge-check'],
-                    itens: ['O comprador mora no imóvel desde o início.', 'A propriedade fica em nome do banco até a quitação.', 'Quitou a dívida, o imóvel passa a ser do comprador.'],
+                { tipo: 'destaque', titulo: 'A garantia do banco',
+                    rotulo: 'A garantia mais usada hoje', grande: 'Alienação', sub: 'fiduciária: o imóvel garante a dívida',
+                    icones: ['key', 'file-text', 'badge-check'],
+                    itens: [
+                        'O comprador mora no imóvel desde o início.',
+                        'A propriedade fica em nome do banco até a quitação.',
+                        'Quitou a dívida, o imóvel passa a ser do comprador.'],
                     falas: [
                         'Para emprestar, o banco pede uma garantia. A mais usada hoje é a alienação fiduciária.',
                         'Funciona assim: o comprador mora no imóvel desde o início.',
                         'Mas a propriedade fica em nome do banco, até a quitação.',
                         'Quitou a dívida, o imóvel passa a ser, de vez, do comprador.',
                     ] },
-                { tipo: 'tabela', titulo: 'R$ 300 mil em 360 meses, a 0,8% ao mês', cab: ['', 'SAC', 'PRICE'], larguras: [0.36, 0.32, 0.32], linhas: [
+                { tipo: 'tabela', titulo: 'R$ 300 mil em 360 meses, a 0,8% ao mês',
+                    cab: ['', 'SAC', 'PRICE'], larguras: [0.36, 0.32, 0.32], linhas: [
                     ['1ª parcela', 'R$ 3.233,33', 'R$ 2.544,48'],
                     ['Última parcela', 'R$ 840,00', 'R$ 2.544,48'],
                     ['Total de juros', 'R$ 433.200,00', 'R$ 616.012,77'],
@@ -77,13 +91,17 @@ module.exports = {
                 ['d', 'No mesmo prazo e com a mesma taxa, o SAC cobra menos juros no total. Em troca, exige uma renda maior no começo, porque a primeira parcela é mais alta.'],
             ],
             perguntas: [
-                ['Qual sistema usa recursos da poupança e do FGTS e tem limite para o valor do imóvel?', ['SFH', 'SFI', 'SAC'], 0],
-                ['Na alienação fiduciária, em nome de quem fica a propriedade do imóvel até a quitação?', ['Do corretor', 'Do banco', 'Do cartório'], 1],
-                ['No mesmo prazo e com a mesma taxa, em qual tabela se paga menos juros no total?', ['Na PRICE', 'É sempre igual nas duas', 'No SAC'], 2],
+                ['Qual sistema usa recursos da poupança e do FGTS e tem limite para o valor do imóvel?',
+                    ['SFH', 'SFI', 'SAC'], 0],
+                ['Na alienação fiduciária, em nome de quem fica a propriedade do imóvel até a quitação?',
+                    ['Do corretor', 'Do banco', 'Do cartório'], 1],
+                ['No mesmo prazo e com a mesma taxa, em qual tabela se paga menos juros no total?',
+                    ['Na PRICE', 'É sempre igual nas duas', 'No SAC'], 2],
             ],
         },
         {
-            n: 2, titulo: 'FGTS na compra do imóvel', arquivo: 'c9-aula2-fgts-na-compra-do-imovel', proxima: 'Análise de crédito',
+            n: 2, titulo: 'FGTS na compra do imóvel',
+            arquivo: 'c9-aula2-fgts-na-compra-do-imovel', proxima: 'Análise de crédito',
             topicos: ['Como o FGTS pode ser usado', 'As regras para o comprador', 'As regras para o imóvel'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -110,8 +128,13 @@ module.exports = {
                     'Não ter outro financiamento ativo no Sistema Financeiro da Habitação.',
                     'E não ser dono de imóvel residencial na cidade onde mora ou onde trabalha.',
                 ] },
-                { tipo: 'destaque', titulo: 'As regras para o imóvel', rotulo: 'O FGTS é para a casa própria', grande: 'Moradia', sub: 'O imóvel deve ser residencial e urbano', icones: ['house', 'map-pin', 'file-check'],
-                    itens: ['Serve para morar, não para investir ou alugar.', 'Fica na cidade onde o comprador mora ou trabalha.', 'Tem a matrícula regular, sem pendências.'],
+                { tipo: 'destaque', titulo: 'As regras para o imóvel',
+                    rotulo: 'O FGTS é para a casa própria', grande: 'Moradia', sub: 'O imóvel deve ser residencial e urbano',
+                    icones: ['house', 'map-pin', 'file-check'],
+                    itens: [
+                        'Serve para morar, não para investir ou alugar.',
+                        'Fica na cidade onde o comprador mora ou trabalha.',
+                        'Tem a matrícula regular, sem pendências.'],
                     falas: [
                         'O imóvel também tem regras. O FGTS é para a casa própria.',
                         'O imóvel deve servir para morar. Não para investir, nem para alugar.',
@@ -156,13 +179,17 @@ module.exports = {
                 ['p', 'Pergunte ao cliente, logo no começo, se ele pretende usar o FGTS. Isso muda o valor da entrada, o tipo de imóvel que ele pode comprar e os documentos que precisam ser separados (como o extrato do FGTS e a carteira de trabalho).'],
             ],
             perguntas: [
-                ['Qual é o tempo mínimo de trabalho com FGTS para usar o saldo na compra do imóvel?', ['Seis meses', 'Três anos', 'Dez anos'], 1],
-                ['Para qual finalidade o imóvel comprado com FGTS deve servir?', ['Moradia do comprador', 'Aluguel para terceiros', 'Uso comercial'], 0],
-                ['Qual destas situações impede o uso do FGTS?', ['Ter trabalhado em mais de uma empresa', 'Morar de aluguel', 'Já ser dono de imóvel residencial na cidade onde mora'], 2],
+                ['Qual é o tempo mínimo de trabalho com FGTS para usar o saldo na compra do imóvel?',
+                    ['Seis meses', 'Três anos', 'Dez anos'], 1],
+                ['Para qual finalidade o imóvel comprado com FGTS deve servir?',
+                    ['Moradia do comprador', 'Aluguel para terceiros', 'Uso comercial'], 0],
+                ['Qual destas situações impede o uso do FGTS?',
+                    ['Ter trabalhado em mais de uma empresa', 'Morar de aluguel', 'Já ser dono de imóvel residencial na cidade onde mora'], 2],
             ],
         },
         {
-            n: 3, titulo: 'Análise de crédito', arquivo: 'c9-aula3-analise-de-credito', proxima: 'Simulações na prática',
+            n: 3, titulo: 'Análise de crédito',
+            arquivo: 'c9-aula3-analise-de-credito', proxima: 'Simulações na prática',
             topicos: ['O que o banco analisa', 'A regra da renda', 'Como ajudar o cliente'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -179,8 +206,13 @@ module.exports = {
                     'O histórico: se ela paga as contas em dia e se tem dívidas em aberto.',
                     'E o imóvel: um engenheiro avalia o valor e o banco confere a documentação.',
                 ] },
-                { tipo: 'destaque', titulo: 'A regra da renda', rotulo: 'A parcela pode comprometer, em regra, até', grande: '30%', sub: 'da renda bruta da família', icones: ['calculator', 'users', 'triangle-alert'],
-                    itens: ['Renda de R$ 8.000: parcela de até R$ 2.400.', 'A renda pode ser somada com a de outra pessoa.', 'Outras dívidas diminuem o valor aprovado.'],
+                { tipo: 'destaque', titulo: 'A regra da renda',
+                    rotulo: 'A parcela pode comprometer, em regra, até', grande: '30%', sub: 'da renda bruta da família',
+                    icones: ['calculator', 'users', 'triangle-alert'],
+                    itens: [
+                        'Renda de R$ 8.000: parcela de até R$ 2.400.',
+                        'A renda pode ser somada com a de outra pessoa.',
+                        'Outras dívidas diminuem o valor aprovado.'],
                     falas: [
                         'Agora, a regra da renda. Em regra, a parcela pode comprometer até trinta por cento da renda bruta da família.',
                         'Por exemplo: com renda de oito mil reais, a parcela pode ser de até dois mil e quatrocentos.',
@@ -240,13 +272,17 @@ module.exports = {
                 ['d', 'Nunca prometa a aprovação do crédito. Quem decide é o banco. O que o corretor pode fazer é preparar bem o cliente e o processo.'],
             ],
             perguntas: [
-                ['Em regra, até quanto da renda bruta familiar a parcela pode comprometer?', ['30%', '60%', '90%'], 0],
-                ['O que é a composição de renda?', ['O cálculo dos juros do financiamento', 'A avaliação do imóvel pelo engenheiro', 'A soma da renda de duas ou mais pessoas para o financiamento'], 2],
-                ['O que o corretor deve evitar ao falar de crédito com o cliente?', ['Fazer uma simulação antes das visitas', 'Prometer que o crédito será aprovado', 'Entregar a lista de documentos'], 1],
+                ['Em regra, até quanto da renda bruta familiar a parcela pode comprometer?',
+                    ['30%', '60%', '90%'], 0],
+                ['O que é a composição de renda?',
+                    ['O cálculo dos juros do financiamento', 'A avaliação do imóvel pelo engenheiro', 'A soma da renda de duas ou mais pessoas para o financiamento'], 2],
+                ['O que o corretor deve evitar ao falar de crédito com o cliente?',
+                    ['Fazer uma simulação antes das visitas', 'Prometer que o crédito será aprovado', 'Entregar a lista de documentos'], 1],
             ],
         },
         {
-            n: 4, titulo: 'Simulações na prática', arquivo: 'c9-aula4-simulacoes-na-pratica', proxima: null,
+            n: 4, titulo: 'Simulações na prática',
+            arquivo: 'c9-aula4-simulacoes-na-pratica', proxima: null,
             topicos: ['Os dados da simulação', 'O resultado', 'Os custos além da parcela'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -265,7 +301,8 @@ module.exports = {
                     'O valor financiado: a diferença, duzentos e quarenta mil reais.',
                     'E o prazo e a taxa: vinte anos, a zero vírgula nove por cento ao mês.',
                 ] },
-                { tipo: 'tabela', titulo: 'O resultado', cab: ['', 'SAC', 'PRICE'], larguras: [0.36, 0.32, 0.32], linhas: [
+                { tipo: 'tabela', titulo: 'O resultado',
+                    cab: ['', 'SAC', 'PRICE'], larguras: [0.36, 0.32, 0.32], linhas: [
                     ['1ª parcela', 'R$ 3.160,00', 'R$ 2.444,67'],
                     ['Última parcela', 'R$ 1.009,00', 'R$ 2.444,67'],
                     ['Renda mínima (30%)', 'R$ 10.533,33', 'R$ 8.148,90'],
@@ -327,9 +364,12 @@ module.exports = {
                 ['d', 'Para comparar as propostas de bancos diferentes, use o CET (Custo Efetivo Total): ele soma os juros, os seguros e as tarifas em uma taxa só.'],
             ],
             perguntas: [
-                ['O imóvel custa R$ 300.000,00 e a entrada é de 20%. Qual é o valor financiado?', ['R$ 60.000,00', 'R$ 240.000,00', 'R$ 280.000,00'], 1],
-                ['A parcela é de R$ 2.444,67. Pela regra dos 30%, qual é a renda mínima aproximada?', ['R$ 4.900,00', 'R$ 24.400,00', 'R$ 8.150,00'], 2],
-                ['O que o CET (Custo Efetivo Total) permite comparar?', ['As propostas de bancos diferentes, somando juros, seguros e tarifas', 'O valor do ITBI entre municípios', 'O tamanho dos imóveis'], 0],
+                ['O imóvel custa R$ 300.000,00 e a entrada é de 20%. Qual é o valor financiado?',
+                    ['R$ 60.000,00', 'R$ 240.000,00', 'R$ 280.000,00'], 1],
+                ['A parcela é de R$ 2.444,67. Pela regra dos 30%, qual é a renda mínima aproximada?',
+                    ['R$ 4.900,00', 'R$ 24.400,00', 'R$ 8.150,00'], 2],
+                ['O que o CET (Custo Efetivo Total) permite comparar?',
+                    ['As propostas de bancos diferentes, somando juros, seguros e tarifas', 'O valor do ITBI entre municípios', 'O tamanho dos imóveis'], 0],
             ],
         },
     ],

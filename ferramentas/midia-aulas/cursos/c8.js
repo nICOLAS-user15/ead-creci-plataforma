@@ -1,20 +1,28 @@
-// Curso c8: Ética Profissional e a Lei 6.530/78. Roteiro dos vídeos, conteúdo dos PDFs e perguntas dos exercícios.
-// A Aula 1 não tem exercício no protótipo (por isso, não tem perguntas).
+/*
+ * Curso c8: Ética Profissional e a Lei 6.530/78 — roteiro das aulas (falas, cenas, PDF e perguntas).
+ * A Aula 1 não tem exercício, por isso não tem perguntas.
+ */
 'use strict';
 
 module.exports = {
     id: 'c8', curso: 'Ética Profissional e a Lei 6.530/78', voz: 'francisca', icone: 'badge-check', total: 3,
     aulas: [
         {
-            n: 1, titulo: 'A profissão regulamentada', arquivo: 'c8-aula1-a-profissao-regulamentada', proxima: 'Código de Ética Profissional',
+            n: 1, titulo: 'A profissão regulamentada',
+            arquivo: 'c8-aula1-a-profissao-regulamentada', proxima: 'Código de Ética Profissional',
             topicos: ['A lei da profissão', 'Quem pode exercer', 'COFECI e CRECI'],
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Boas-vindas ao curso de Ética Profissional e a {Lei 6.530/78|lei seis mil quinhentos e trinta}.',
                     'Nesta primeira aula, vamos conhecer a lei que regulamenta a profissão de corretor de imóveis: quem pode exercer, o que o corretor faz e qual é o papel do COFECI e do CRECI.',
                 ] },
-                { tipo: 'destaque', titulo: 'A lei da profissão', rotulo: 'Regulamenta a profissão desde 1978', grande: 'Lei 6.530', sub: 'e o Decreto 81.871, que a detalha', icones: ['book-open', 'handshake', 'message-circle'],
-                    itens: ['Define quem é o corretor de imóveis.', 'O corretor intermedeia compra, venda, permuta e locação.', 'Também pode opinar sobre a comercialização de imóveis.'],
+                { tipo: 'destaque', titulo: 'A lei da profissão',
+                    rotulo: 'Regulamenta a profissão desde 1978', grande: 'Lei 6.530', sub: 'e o Decreto 81.871, que a detalha',
+                    icones: ['book-open', 'handshake', 'message-circle'],
+                    itens: [
+                        'Define quem é o corretor de imóveis.',
+                        'O corretor intermedeia compra, venda, permuta e locação.',
+                        'Também pode opinar sobre a comercialização de imóveis.'],
                     falas: [
                         'A profissão é regulamentada pela {Lei 6.530, de 1978|lei seis mil quinhentos e trinta, de mil novecentos e setenta e oito}.',
                         'É ela que define quem é o corretor de imóveis.',
@@ -33,8 +41,14 @@ module.exports = {
                     'Quem atua sem inscrição, pratica o exercício ilegal da profissão.',
                 ] },
                 { tipo: 'comparar', titulo: 'COFECI e CRECI',
-                    a: { nome: 'COFECI', icone: 'landmark', itens: ['É o Conselho Federal.', 'Edita as normas da profissão, como o Código de Ética.', 'Julga os recursos vindos dos conselhos regionais.'] },
-                    b: { nome: 'CRECI', icone: 'building-2', itens: ['É o Conselho Regional.', 'Faz a inscrição dos corretores e das imobiliárias.', 'Fiscaliza o exercício da profissão na sua região.'] },
+                    a: { nome: 'COFECI', icone: 'landmark', itens: [
+                        'É o Conselho Federal.',
+                        'Edita as normas da profissão, como o Código de Ética.',
+                        'Julga os recursos vindos dos conselhos regionais.'] },
+                    b: { nome: 'CRECI', icone: 'building-2', itens: [
+                        'É o Conselho Regional.',
+                        'Faz a inscrição dos corretores e das imobiliárias.',
+                        'Fiscaliza o exercício da profissão na sua região.'] },
                     falas: [
                         'A profissão é organizada em um sistema, formado pelo COFECI e pelos CRECIs.',
                         'O COFECI é o Conselho Federal. Ele edita as normas da profissão, como o Código de Ética e julga os recursos vindos dos conselhos regionais.',
@@ -73,15 +87,21 @@ module.exports = {
             ],
         },
         {
-            n: 2, titulo: 'Código de Ética Profissional', arquivo: 'c8-aula2-codigo-de-etica-profissional', proxima: 'Processo disciplinar',
+            n: 2, titulo: 'Código de Ética Profissional',
+            arquivo: 'c8-aula2-codigo-de-etica-profissional', proxima: 'Processo disciplinar',
             topicos: ['O que é o Código', 'Deveres com o cliente', 'O que é proibido'],
             cenas: [
                 { tipo: 'abertura', falas: [
                     'Olá! Nesta aula, vamos conhecer o Código de Ética Profissional do corretor de imóveis.',
                     'Você vai ver o que é o Código, os principais deveres com o cliente e as condutas que são proibidas.',
                 ] },
-                { tipo: 'destaque', titulo: 'O que é o Código', rotulo: 'Resolução do COFECI, de 1992', grande: 'Nº 326', sub: 'O Código de Ética Profissional', icones: ['users', 'handshake', 'building-2'],
-                    itens: ['Deveres com os clientes.', 'Deveres com os colegas de profissão.', 'Deveres com a profissão e com o Conselho.'],
+                { tipo: 'destaque', titulo: 'O que é o Código',
+                    rotulo: 'Resolução do COFECI, de 1992', grande: 'Nº 326', sub: 'O Código de Ética Profissional',
+                    icones: ['users', 'handshake', 'building-2'],
+                    itens: [
+                        'Deveres com os clientes.',
+                        'Deveres com os colegas de profissão.',
+                        'Deveres com a profissão e com o Conselho.'],
                     falas: [
                         'O Código de Ética foi aprovado pela {Resolução 326|resolução trezentos e vinte e seis} do COFECI, em mil novecentos e noventa e dois.',
                         'Ele reúne os deveres do corretor com os clientes.',
@@ -147,13 +167,17 @@ module.exports = {
                 ['d', 'Na dúvida sobre uma conduta, faça a pergunta: eu agiria assim se o cliente estivesse vendo? Se a resposta for não, não faça.'],
             ],
             perguntas: [
-                ['Qual norma aprovou o Código de Ética Profissional dos Corretores de Imóveis?', ['Resolução COFECI 326/92', 'Lei 8.245/91', 'Lei 6.766/79'], 0],
-                ['O imóvel tem um problema que diminui o seu valor. O que o corretor deve fazer?', ['Esconder o problema até a assinatura', 'Informar o cliente, com dados corretos', 'Avisar apenas se o cliente perguntar duas vezes'], 1],
-                ['Qual destas condutas é proibida pelo Código de Ética?', ['Prestar contas ao cliente', 'Recusar um negócio ilegal', 'Anunciar um imóvel sem autorização por escrito'], 2],
+                ['Qual norma aprovou o Código de Ética Profissional dos Corretores de Imóveis?',
+                    ['Resolução COFECI 326/92', 'Lei 8.245/91', 'Lei 6.766/79'], 0],
+                ['O imóvel tem um problema que diminui o seu valor. O que o corretor deve fazer?',
+                    ['Esconder o problema até a assinatura', 'Informar o cliente, com dados corretos', 'Avisar apenas se o cliente perguntar duas vezes'], 1],
+                ['Qual destas condutas é proibida pelo Código de Ética?',
+                    ['Prestar contas ao cliente', 'Recusar um negócio ilegal', 'Anunciar um imóvel sem autorização por escrito'], 2],
             ],
         },
         {
-            n: 3, titulo: 'Processo disciplinar', arquivo: 'c8-aula3-processo-disciplinar', proxima: null,
+            n: 3, titulo: 'Processo disciplinar',
+            arquivo: 'c8-aula3-processo-disciplinar', proxima: null,
             topicos: ['Como começa', 'As etapas', 'As sanções'],
             cenas: [
                 { tipo: 'abertura', falas: [
@@ -161,8 +185,14 @@ module.exports = {
                     'Vamos entender o processo disciplinar: como ele começa, quais são as etapas e quais sanções podem ser aplicadas.',
                 ] },
                 { tipo: 'comparar', titulo: 'Como começa',
-                    a: { nome: 'Fiscalização', icone: 'search-check', itens: ['O fiscal do CRECI encontra uma irregularidade.', 'É lavrado um auto de infração.', 'Exemplo: anúncio sem o número do CRECI.'] },
-                    b: { nome: 'Denúncia', icone: 'message-square-warning', itens: ['Um cliente ou um colega apresenta uma queixa.', 'O CRECI analisa se há indícios.', 'Exemplo: valores não repassados ao cliente.'] },
+                    a: { nome: 'Fiscalização', icone: 'search-check', itens: [
+                        'O fiscal do CRECI encontra uma irregularidade.',
+                        'É lavrado um auto de infração.',
+                        'Exemplo: anúncio sem o número do CRECI.'] },
+                    b: { nome: 'Denúncia', icone: 'message-square-warning', itens: [
+                        'Um cliente ou um colega apresenta uma queixa.',
+                        'O CRECI analisa se há indícios.',
+                        'Exemplo: valores não repassados ao cliente.'] },
                     falas: [
                         'O processo disciplinar pode começar de duas formas.',
                         'Pela fiscalização: o fiscal do CRECI encontra uma irregularidade e lavra um auto de infração. Por exemplo, um anúncio sem o número do CRECI.',
@@ -181,7 +211,8 @@ module.exports = {
                     'E o recurso: quem não concordar com a decisão, pode recorrer ao COFECI.',
                     'Em todas as etapas, o direito de defesa é garantido.',
                 ] },
-                { tipo: 'tabela', titulo: 'As sanções', cab: ['Sanção', 'O que significa'], larguras: [0.34, 0.66], linhas: [
+                { tipo: 'tabela', titulo: 'As sanções',
+                    cab: ['Sanção', 'O que significa'], larguras: [0.34, 0.66], linhas: [
                     ['Advertência verbal', 'Aviso sobre a conduta'],
                     ['Censura', 'Repreensão registrada'],
                     ['Multa', 'Pagamento em dinheiro'],
@@ -240,9 +271,12 @@ module.exports = {
                 ]],
             ],
             perguntas: [
-                ['De que formas o processo disciplinar pode começar?', ['Somente por decisão de um juiz', 'Pela fiscalização do CRECI ou por denúncia', 'Somente a pedido do próprio corretor'], 1],
-                ['A quem o corretor pode recorrer da decisão do CRECI?', ['À prefeitura', 'Ao cartório de registro de imóveis', 'Ao COFECI'], 2],
-                ['Qual é a sanção mais grave prevista na Lei 6.530/78?', ['Cancelamento da inscrição', 'Advertência verbal', 'Censura'], 0],
+                ['De que formas o processo disciplinar pode começar?',
+                    ['Somente por decisão de um juiz', 'Pela fiscalização do CRECI ou por denúncia', 'Somente a pedido do próprio corretor'], 1],
+                ['A quem o corretor pode recorrer da decisão do CRECI?',
+                    ['À prefeitura', 'Ao cartório de registro de imóveis', 'Ao COFECI'], 2],
+                ['Qual é a sanção mais grave prevista na Lei 6.530/78?',
+                    ['Cancelamento da inscrição', 'Advertência verbal', 'Censura'], 0],
             ],
         },
     ],

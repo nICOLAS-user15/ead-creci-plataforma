@@ -1,10 +1,10 @@
 /*
- * Dados fictícios: Regionais, perfis, usuários, cursos, perguntas, matrículas, certificados, fila PTAM e notificações.
- * Os nomes são inventados; qualquer semelhança com pessoas reais é coincidência.
- * As datas são contadas a partir de "hoje" (D(-10) = dez dias atrás), para os exemplos não vencerem com o calendário.
- * O que é feito no protótipo fica guardado no navegador (persistencia.js); "Restaurar dados de exemplo" volta a este começo.
+ * Dados fictícios de exemplo: Regionais, contas, cursos, matrículas, certificados, PTAM, pedidos e avisos.
+ * As datas contam a partir de hoje, para os exemplos não vencerem; "Restaurar dados de exemplo" volta a este estado.
  */
 'use strict';
+
+/* ---------- Regionais e perfis ---------- */
 
 const REGIONAIS = [
     ['RJ', 1, 'Rio de Janeiro'], ['SP', 2, 'São Paulo'], ['RS', 3, 'Rio Grande do Sul'], ['MG', 4, 'Minas Gerais'],
@@ -17,10 +17,11 @@ const REGIONAIS = [
 ].map(([sigla, n, estado]) => ({ sigla, n, regiao: `${n}ª Região`, estado }));
 const regionalInfo = sigla => REGIONAIS.find(r => r.sigla === sigla) || { sigla, regiao: '', estado: '' };
 
-// Datas dos exemplos, contadas a partir de hoje: D(-10) = dez dias atrás (AAAA-MM-DD); DBR dá a mesma data em DD/MM/AAAA
+// Data a n dias de hoje: D(-10) = dez dias atrás, em AAAA-MM-DD; DBR dá a mesma data em DD/MM/AAAA
 const D = n => isoOfDay(SIM_DAY_START + n);
 const DBR = n => fmtDay(SIM_DAY_START + n);
-// Nome de turma no padrão "Turma SP 2026.2": Regional, ano e semestre do início das aulas (mais = semestres à frente)
+
+/** Nome da turma ("Turma SP 2026.2") pelo semestre de início das aulas; mais = semestres à frente. */
 function turmaLabel(regional, classFrom, mais = 0) {
     const n = Number(classFrom.slice(0, 4)) * 2 + (Number(classFrom.slice(5, 7)) <= 6 ? 0 : 1) + mais;
     return `Turma ${regional} ${Math.floor(n / 2)}.${(n % 2) + 1}`;
@@ -44,25 +45,23 @@ const PROFILES = {
     },
 };
 
-// Quem está usando cada perfil agora. É preenchido no login com os dados da conta que entrou (login.js).
-// Telefone, nascimento e foto são de cada conta e ficam guardados nela (CORRETORES_ATIVOS e ADMINISTRADORES).
+// Conta em uso em cada perfil, preenchida no login (login.js)
 const USERS = {
     corretor:       { name: '', creci: '', emailLocal: '', phone: '', birth: '', photo: null },
     admin_regional: { name: '', creci: '', emailLocal: '', phone: '', birth: '', photo: null },
     admin_master:   { name: '', creci: '', emailLocal: '', phone: '', birth: '', photo: null },
 };
 
-/*
- * Quem pode entrar (D-06, D-07). O e-mail é só a parte antes de @creci.org.br.
- * No sistema real, os corretores vêm do cadastro oficial do CRECI e os administradores da lista mantida pelo Master
- * (tela Usuários). Cada corretor tem as suas próprias matrículas, notas, PTAM e certificados (ver MATRICULAS).
- */
-// 'Sérgio Barros' → 'sergio.barros' (sem acentos, primeiro e último nome)
+/* ---------- Contas ---------- */
+
+/** E-mail a partir do nome, sem acentos, com o primeiro e o último nome: 'Sérgio Barros' → 'sergio.barros'. */
 function emailFromName(name) {
     const parts = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(' ');
     return `${parts[0]}.${parts[parts.length - 1]}`;
 }
 
+// Quem pode entrar. O e-mail guarda só a parte antes de @creci.org.br.
+// No sistema real, os corretores viriam do cadastro do CRECI; os administradores, da tela Usuários.
 const CORRETORES_ATIVOS = [
     { email: 'lucas.almeida', name: 'Lucas Almeida',   creci: '123456-F', regional: 'SP' },
     { email: 'joao.silva',      name: 'João da Silva',     creci: '123987-F', regional: 'SP' },
@@ -70,7 +69,8 @@ const CORRETORES_ATIVOS = [
     { email: 'ana.costa',       name: 'Ana Beatriz Costa', creci: '112233-F', regional: 'RJ' },
     // corretores que aparecem nas turmas, na fila de PTAM e nos relatórios de exemplo
     ...[
-        ['SP', 'Helena Barbosa', '201311-F'], ['SP', 'Igor Fontana', '201544-F'], ['SP', 'Júlia Andrade', '202087-F'], ['SP', 'Marcos Pereira', '202310-F'],
+        ['SP', 'Helena Barbosa', '201311-F'], ['SP', 'Igor Fontana', '201544-F'],
+        ['SP', 'Júlia Andrade', '202087-F'], ['SP', 'Marcos Pereira', '202310-F'],
         ['SP', 'Maria Fernandes', '789012-F'], ['SP', 'Carlos Eduardo', '345678-F'], ['SP', 'Fernanda Leite', '998877-F'],
         ['SP', 'Beatriz Nogueira', '204518-F'], ['SP', 'Eduardo Salles', '205230-F'], ['SP', 'Gustavo Pires', '206044-F'],
         ['RJ', 'Karina Lopes', '118020-F'], ['RJ', 'Carlos Menezes', '119377-F'],
@@ -99,14 +99,18 @@ const ADMINISTRADORES = [
         ['PA', 'Fernando Pinheiro'], ['ES', 'Renata Zanotti'], ['MS', 'Otávio Brandão'], ['CE', 'Lúcia Feitosa'],
         ['SE', 'Rogério Barreto'], ['RN', 'Sandra Medeiros'], ['AM', 'Alberto Sampaio'], ['MT', 'Cristina Moraes'],
         ['MA', 'Edson Carvalho'], ['PB', 'Marta Vieira'], ['AL', 'Flávio Duarte'], ['PI', 'Regina Soares'],
-        ['RO', 'Wagner Peixoto'], ['TO', 'Daniela Fonseca'], ['AC', 'Márcio Leal'], ['RR', 'Elisa Rangel'], ['AP', 'Nelson Batista'],
-    ].map(([regional, name], i) => ({ email: emailFromName(name), name, perfil: 'admin_regional', regional, matricula: String(500 + i).padStart(4, '0') })),
+        ['RO', 'Wagner Peixoto'], ['TO', 'Daniela Fonseca'], ['AC', 'Márcio Leal'], ['RR', 'Elisa Rangel'],
+        ['AP', 'Nelson Batista'],
+    ].map(([regional, name], i) => ({
+        email: emailFromName(name), name, perfil: 'admin_regional', regional,
+        matricula: String(500 + i).padStart(4, '0') })),
 ];
 
-// Telefone e data de nascimento de exemplo para cada conta (cada pessoa tem os seus; ela altera em Meu perfil).
-// O DDD é o da capital do estado; os números saem do e-mail, para serem sempre os mesmos.
-const DDD_CAPITAL = { RJ: 21, SP: 11, RS: 51, MG: 31, GO: 62, PR: 41, PE: 81, DF: 61, BA: 71, SC: 48, PA: 91, ES: 27, MS: 67, CE: 85, SE: 79, RN: 84,
-    AM: 92, MT: 65, MA: 98, PB: 83, AL: 82, PI: 86, RO: 69, TO: 63, AC: 68, RR: 95, AP: 96 };
+// Telefone (DDD da capital) e nascimento de exemplo de cada conta, calculados do e-mail para não mudarem.
+// Cada pessoa pode alterar os seus em Meu perfil.
+const DDD_CAPITAL = {
+    RJ: 21, SP: 11, RS: 51, MG: 31, GO: 62, PR: 41, PE: 81, DF: 61, BA: 71, SC: 48, PA: 91, ES: 27, MS: 67, CE: 85,
+    SE: 79, RN: 84, AM: 92, MT: 65, MA: 98, PB: 83, AL: 82, PI: 86, RO: 69, TO: 63, AC: 68, RR: 95, AP: 96 };
 [...CORRETORES_ATIVOS, ...ADMINISTRADORES].forEach(conta => {
     const h = hashStr(conta.email);
     const dois = n => String(n).padStart(2, '0');
@@ -115,94 +119,157 @@ const DDD_CAPITAL = { RJ: 21, SP: 11, RS: 51, MG: 31, GO: 62, PR: 41, PE: 81, DF
     conta.photo = null;
 });
 
+/* ---------- Cursos ---------- */
+
 const CATEGORIAS = ['Finanças', 'Jurídico', 'Marketing', 'Vendas', 'Gestão', 'Avaliação', 'Mercado'];
 
+/** Aula: quiz diz se tem exercício; type é 'video' ou 'presencial' (prova). */
 function L(id, title, duration, quiz = true, type = 'video') { return { id, title, duration, quiz, type }; }
-// Turma de curso Exclusivo: datas no formato AAAA-MM-DD (inscrições de/até, aulas de/até), aqui escritas com D(dias a partir de hoje).
-// exam = prova presencial agendada pela Regional ({ date, time, place }).
-// seatsTaken = vagas ocupadas: é a quantidade de matrículas da turma (calculada mais abaixo, a partir de MATRICULAS).
-function T(id, name, seats, enrollFrom, enrollTo, classFrom, classTo) { return { id, name, seats, seatsTaken: 0, enrollFrom, enrollTo, classFrom, classTo, closed: false, exam: null }; }
+
+/**
+ * Turma de curso Exclusivo, com datas em AAAA-MM-DD; exam = prova presencial ({ date, time, place }).
+ * As vagas ocupadas (seatsTaken) são contadas mais abaixo, a partir de MATRICULAS.
+ */
+function T(id, name, seats, enrollFrom, enrollTo, classFrom, classTo) {
+    return { id, name, seats, seatsTaken: 0, enrollFrom, enrollTo, classFrom, classTo, closed: false, exam: null };
+}
 
 const COURSES = [
-    { id: 'c1', title: 'Matemática Financeira e HP12C', type: 'padrao', scope: 'Nacional', category: 'Finanças', icon: 'calculator', hours: 20, modality: 'Online', edition: 'Edição 357',
+    { id: 'c1', title: 'Matemática Financeira e HP12C', type: 'padrao', scope: 'Nacional',
+      category: 'Finanças', icon: 'calculator', hours: 20, modality: 'Online', edition: 'Edição 357',
       description: 'Domine a HP12C e os conceitos de matemática financeira aplicados ao mercado imobiliário.',
-      lessons: [L('l1', 'Introdução à Matemática Financeira', '25min'), L('l2', 'Juros Simples e Compostos', '30min'), L('l3', 'Operando a HP12C', '35min'), L('l4', 'Tabela SAC vs. PRICE', '40min')] },
-    { id: 'c2', title: 'Direito Imobiliário Aplicado', type: 'padrao', scope: 'Nacional', category: 'Jurídico', icon: 'scale', hours: 40, modality: 'Online', edition: 'Edição 112',
+      lessons: [L('l1', 'Introdução à Matemática Financeira', '25min'),
+          L('l2', 'Juros Simples e Compostos', '30min'),
+          L('l3', 'Operando a HP12C', '35min'),
+          L('l4', 'Tabela SAC vs. PRICE', '40min')] },
+    { id: 'c2', title: 'Direito Imobiliário Aplicado', type: 'padrao', scope: 'Nacional',
+      category: 'Jurídico', icon: 'scale', hours: 40, modality: 'Online', edition: 'Edição 112',
       description: 'Contratos, locações e jurisprudência atualizada para dar segurança jurídica às transações.',
-      lessons: [L('l1', 'Contratos de Compra e Venda', '45min'), L('l2', 'Lei do Inquilinato', '40min'), L('l3', 'Registro de Imóveis', '35min'), L('l4', 'Responsabilidade Civil do Corretor', '30min')] },
-    { id: 'c3', title: 'Fotografia de Imóveis com Smartphone', type: 'padrao', scope: 'Nacional', category: 'Marketing', icon: 'camera', hours: 15, modality: 'Online', edition: 'Edição 45',
+      lessons: [L('l1', 'Contratos de Compra e Venda', '45min'),
+          L('l2', 'Lei do Inquilinato', '40min'),
+          L('l3', 'Registro de Imóveis', '35min'),
+          L('l4', 'Responsabilidade Civil do Corretor', '30min')] },
+    { id: 'c3', title: 'Fotografia de Imóveis com Smartphone', type: 'padrao', scope: 'Nacional',
+      category: 'Marketing', icon: 'camera', hours: 15, modality: 'Online', edition: 'Edição 45',
       description: 'Iluminação, enquadramento e edição básica para valorizar seus anúncios.',
-      lessons: [L('l1', 'Fundamentos de Composição', '20min', false), L('l2', 'Iluminação Natural', '25min'), L('l3', 'Edição com Apps Gratuitos', '30min')] },
-    { id: 'c4', title: 'Marketing Digital Imobiliário', type: 'padrao', scope: 'Nacional', category: 'Marketing', icon: 'megaphone', hours: 30, modality: 'Online', edition: 'Edição 89',
+      lessons: [L('l1', 'Fundamentos de Composição', '20min', false),
+          L('l2', 'Iluminação Natural', '25min'),
+          L('l3', 'Edição com Apps Gratuitos', '30min')] },
+    { id: 'c4', title: 'Marketing Digital Imobiliário', type: 'padrao', scope: 'Nacional',
+      category: 'Marketing', icon: 'megaphone', hours: 30, modality: 'Online', edition: 'Edição 89',
       description: 'Anúncios, presença em redes sociais e captação de leads orgânicos.',
-      lessons: [L('l1', 'Funil de Vendas Digital', '35min'), L('l2', 'Instagram para Corretores', '30min'), L('l3', 'Anúncios Pagos', '40min'), L('l4', 'Métricas e Conversão', '25min')] },
-    { id: 'c5', title: 'Documentação de Loteamentos', type: 'padrao', scope: 'Nacional', category: 'Jurídico', icon: 'map', hours: 20, modality: 'Online', edition: 'Edição 23',
+      lessons: [L('l1', 'Funil de Vendas Digital', '35min'),
+          L('l2', 'Instagram para Corretores', '30min'),
+          L('l3', 'Anúncios Pagos', '40min'),
+          L('l4', 'Métricas e Conversão', '25min')] },
+    { id: 'c5', title: 'Documentação de Loteamentos', type: 'padrao', scope: 'Nacional',
+      category: 'Jurídico', icon: 'map', hours: 20, modality: 'Online', edition: 'Edição 23',
       description: 'Aspectos legais, ambientais e urbanísticos na aprovação de novos loteamentos.',
-      lessons: [L('l1', 'Parcelamento do Solo Urbano', '40min'), L('l2', 'Licenciamento Ambiental', '35min'), L('l3', 'Documentação para Cartório', '30min')] },
-    { id: 'c8', title: 'Ética Profissional e a Lei 6.530/78', type: 'padrao', scope: 'Nacional', category: 'Jurídico', icon: 'badge-check', hours: 10, modality: 'Online', edition: 'Edição 201',
+      lessons: [L('l1', 'Parcelamento do Solo Urbano', '40min'),
+          L('l2', 'Licenciamento Ambiental', '35min'),
+          L('l3', 'Documentação para Cartório', '30min')] },
+    { id: 'c8', title: 'Ética Profissional e a Lei 6.530/78', type: 'padrao', scope: 'Nacional',
+      category: 'Jurídico', icon: 'badge-check', hours: 10, modality: 'Online', edition: 'Edição 201',
       description: 'Código de Ética, deveres do corretor e as principais infrações disciplinares.',
-      lessons: [L('l1', 'A profissão regulamentada', '20min', false), L('l2', 'Código de Ética Profissional', '30min'), L('l3', 'Processo disciplinar', '25min')] },
-    { id: 'c9', title: 'Financiamento Imobiliário e Crédito', type: 'padrao', scope: 'Nacional', category: 'Finanças', icon: 'landmark', hours: 25, modality: 'Online', edition: 'Edição 64',
+      lessons: [L('l1', 'A profissão regulamentada', '20min', false),
+          L('l2', 'Código de Ética Profissional', '30min'),
+          L('l3', 'Processo disciplinar', '25min')] },
+    { id: 'c9', title: 'Financiamento Imobiliário e Crédito', type: 'padrao', scope: 'Nacional',
+      category: 'Finanças', icon: 'landmark', hours: 25, modality: 'Online', edition: 'Edição 64',
       description: 'SFH, SFI, uso do FGTS, análise de crédito e simulações com o cliente.',
-      lessons: [L('l1', 'Sistemas de financiamento', '35min'), L('l2', 'FGTS na compra do imóvel', '25min'), L('l3', 'Análise de crédito', '30min'), L('l4', 'Simulações na prática', '40min')] },
-    { id: 'c10', title: 'Técnicas de Negociação e Atendimento', type: 'padrao', scope: 'Nacional', category: 'Vendas', icon: 'handshake', hours: 20, modality: 'Online', edition: 'Edição 133',
+      lessons: [L('l1', 'Sistemas de financiamento', '35min'),
+          L('l2', 'FGTS na compra do imóvel', '25min'),
+          L('l3', 'Análise de crédito', '30min'),
+          L('l4', 'Simulações na prática', '40min')] },
+    { id: 'c10', title: 'Técnicas de Negociação e Atendimento', type: 'padrao', scope: 'Nacional',
+      category: 'Vendas', icon: 'handshake', hours: 20, modality: 'Online', edition: 'Edição 133',
       description: 'Da primeira visita ao fechamento: escuta ativa, objeções e proposta.',
-      lessons: [L('l1', 'Atendimento consultivo', '30min'), L('l2', 'Contornando objeções', '35min'), L('l3', 'Fechamento e proposta', '30min')] },
-    { id: 'c11', title: 'Administração de Locações', type: 'padrao', scope: 'Nacional', category: 'Gestão', icon: 'key-round', hours: 30, modality: 'Online', edition: 'Edição 77',
+      lessons: [L('l1', 'Atendimento consultivo', '30min'),
+          L('l2', 'Contornando objeções', '35min'),
+          L('l3', 'Fechamento e proposta', '30min')] },
+    { id: 'c11', title: 'Administração de Locações', type: 'padrao', scope: 'Nacional',
+      category: 'Gestão', icon: 'key-round', hours: 30, modality: 'Online', edition: 'Edição 77',
       description: 'Captação, vistoria, garantias locatícias, reajustes e inadimplência.',
-      lessons: [L('l1', 'Captação e vistoria', '30min'), L('l2', 'Garantias locatícias', '35min'), L('l3', 'Reajustes e renovação', '25min'), L('l4', 'Inadimplência e despejo', '40min')] },
-    { id: 'c12', title: 'LGPD para o Mercado Imobiliário', type: 'padrao', scope: 'Nacional', category: 'Jurídico', icon: 'shield-check', hours: 12, modality: 'Online', edition: 'Edição 18',
+      lessons: [L('l1', 'Captação e vistoria', '30min'),
+          L('l2', 'Garantias locatícias', '35min'),
+          L('l3', 'Reajustes e renovação', '25min'),
+          L('l4', 'Inadimplência e despejo', '40min')] },
+    { id: 'c12', title: 'LGPD para o Mercado Imobiliário', type: 'padrao', scope: 'Nacional',
+      category: 'Jurídico', icon: 'shield-check', hours: 12, modality: 'Online', edition: 'Edição 18',
       description: 'Como tratar dados de clientes, proprietários e leads dentro da lei.',
       lessons: [L('l1', 'Princípios da LGPD', '25min'), L('l2', 'Dados no dia a dia da imobiliária', '30min')] },
-    { id: 'c13', title: 'Panorama do Mercado Paulista 2026', type: 'padrao', scope: 'SP', category: 'Mercado', icon: 'trending-up', hours: 8, modality: 'Online', edition: 'Edição 3',
+    { id: 'c13', title: 'Panorama do Mercado Paulista 2026', type: 'padrao', scope: 'SP',
+      category: 'Mercado', icon: 'trending-up', hours: 8, modality: 'Online', edition: 'Edição 3',
       description: 'Indicadores de preço, lançamentos e tendências por região do estado de São Paulo.',
       lessons: [L('l1', 'Indicadores do mercado', '30min', false), L('l2', 'Capital x interior', '30min')] },
-    { id: 'c14', title: 'Corretagem de Imóveis Rurais', type: 'padrao', scope: 'MG', category: 'Mercado', icon: 'wheat', hours: 16, modality: 'Online', edition: 'Edição 9',
+    { id: 'c14', title: 'Corretagem de Imóveis Rurais', type: 'padrao', scope: 'MG',
+      category: 'Mercado', icon: 'wheat', hours: 16, modality: 'Online', edition: 'Edição 9',
       description: 'CAR, georreferenciamento, ITR e particularidades da venda de imóveis rurais.',
-      lessons: [L('l1', 'Documentação rural', '35min'), L('l2', 'CAR e georreferenciamento', '35min'), L('l3', 'Avaliação de áreas rurais', '40min')] },
+      lessons: [L('l1', 'Documentação rural', '35min'),
+          L('l2', 'CAR e georreferenciamento', '35min'),
+          L('l3', 'Avaliação de áreas rurais', '40min')] },
 
     // Exclusivos: cada curso é de uma Regional e acontece em turmas, com prova presencial
-    { id: 'x1', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'SP', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
-      // Turma 1: em andamento (inscrições já fecharam). Turma 2: inscrições abertas; as aulas começam daqui a 53 dias.
-      turmas: [T('t1', turmaLabel('SP', D(-70)), 40, D(-100), D(-10), D(-70), D(45)), T('t2', turmaLabel('SP', D(-70), 1), 40, D(-39), D(52), D(53), D(141))],
+    { id: 'x1', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'SP',
+      category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
+      // Turma 1 em andamento; Turma 2 com inscrições abertas e aulas a partir de daqui a 53 dias
+      turmas: [
+          T('t1', turmaLabel('SP', D(-70)), 40, D(-100), D(-10), D(-70), D(45)),
+          T('t2', turmaLabel('SP', D(-70), 1), 40, D(-39), D(52), D(53), D(141))],
       requiresExam: true, requiresPtam: true,
       description: 'Como elaborar o Parecer Técnico de Avaliação Mercadológica (PTAM). O trabalho do curso é um parecer entregue em PDF, e há prova presencial.',
-      lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
-    { id: 'x2', title: 'Vendas de Alto Padrão', type: 'exclusivo', regional: 'SP', category: 'Vendas', icon: 'gem', hours: 40, modality: 'EAD + Presencial',
+      lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'),
+          L('l2', 'Métodos de Avaliação', '45min'),
+          L('l3', 'Elaboração do Parecer', '55min'),
+          L('l4', 'Prova presencial', '3h', false, 'presencial')] },
+    { id: 'x2', title: 'Vendas de Alto Padrão', type: 'exclusivo', regional: 'SP',
+      category: 'Vendas', icon: 'gem', hours: 40, modality: 'EAD + Presencial',
       turmas: [T('t1', turmaLabel('SP', D(-70)), 5, D(-100), D(-10), D(-70), D(45))],
       requiresExam: true, requiresPtam: false,
       description: 'Comportamento do cliente de luxo, network e negociação no mercado de alto padrão.',
-      lessons: [L('l1', 'Perfil do Cliente de Luxo', '40min'), L('l2', 'Negociação Avançada', '45min'), L('l3', 'Prova presencial', '2h', false, 'presencial')] },
-    { id: 'x3', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'RJ', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
+      lessons: [L('l1', 'Perfil do Cliente de Luxo', '40min'),
+          L('l2', 'Negociação Avançada', '45min'),
+          L('l3', 'Prova presencial', '2h', false, 'presencial')] },
+    { id: 'x3', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'RJ',
+      category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
       turmas: [T('t1', turmaLabel('RJ', D(-70)), 35, D(-100), D(-10), D(-70), D(45))],
       requiresExam: true, requiresPtam: true,
       description: 'Como elaborar o Parecer Técnico de Avaliação Mercadológica (PTAM). O trabalho do curso é um parecer entregue em PDF, e há prova presencial.',
-      lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
-    { id: 'x4', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'MG', category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
+      lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'),
+          L('l2', 'Métodos de Avaliação', '45min'),
+          L('l3', 'Elaboração do Parecer', '55min'),
+          L('l4', 'Prova presencial', '3h', false, 'presencial')] },
+    { id: 'x4', title: 'Avaliação Imobiliária e PTAM', type: 'exclusivo', regional: 'MG',
+      category: 'Avaliação', icon: 'file-check-2', hours: 60, modality: 'EAD + Presencial',
       turmas: [T('t1', turmaLabel('MG', D(-70)), 35, D(-100), D(-10), D(-70), D(45))],
       requiresExam: true, requiresPtam: true,
       description: 'Como elaborar o Parecer Técnico de Avaliação Mercadológica (PTAM). O trabalho do curso é um parecer entregue em PDF, e há prova presencial.',
-      lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'), L('l2', 'Métodos de Avaliação', '45min'), L('l3', 'Elaboração do Parecer', '55min'), L('l4', 'Prova presencial', '3h', false, 'presencial')] },
-    { id: 'x5', title: 'Perícia Judicial Imobiliária', type: 'exclusivo', regional: 'PR', category: 'Avaliação', icon: 'gavel', hours: 32, modality: 'EAD + Presencial',
-      // turma já terminada: a prova foi há 75 dias e não há turma com inscrição aberta (exemplo do "Avise-me")
+      lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'),
+          L('l2', 'Métodos de Avaliação', '45min'),
+          L('l3', 'Elaboração do Parecer', '55min'),
+          L('l4', 'Prova presencial', '3h', false, 'presencial')] },
+    { id: 'x5', title: 'Perícia Judicial Imobiliária', type: 'exclusivo', regional: 'PR',
+      category: 'Avaliação', icon: 'gavel', hours: 32, modality: 'EAD + Presencial',
+      // Turma encerrada e nenhuma com inscrição aberta: exemplo do "Avise-me"
       turmas: [T('t1', turmaLabel('PR', D(-253)), 25, D(-284), D(-90), D(-253), D(-20))],
       requiresExam: true, requiresPtam: false,
       description: 'Atuação do corretor como perito: laudos, quesitos e audiências.',
-      lessons: [L('l1', 'O corretor como perito', '40min'), L('l2', 'Laudo pericial', '45min'), L('l3', 'Prova presencial', '2h', false, 'presencial')] },
+      lessons: [L('l1', 'O corretor como perito', '40min'),
+          L('l2', 'Laudo pericial', '45min'),
+          L('l3', 'Prova presencial', '2h', false, 'presencial')] },
 ];
 const courseById = id => COURSES.find(c => c.id === id);
 
-// Prova presencial agendada pela Regional: a da Turma 1 de SP foi há 12 dias (a Regional está lançando as notas);
-// a da Turma 2 já tem data, perto do fim das aulas; a de PR foi há 75 dias.
+// Provas presenciais: SP Turma 1 foi há 12 dias (notas em lançamento), SP Turma 2 fica perto do fim das aulas
+// e a de PR foi há 75 dias.
 courseById('x1').turmas[0].exam = { date: D(-12), time: '09:00', place: 'Sede CRECI-SP, Rua Pamplona, 1200' };
 courseById('x1').turmas[1].exam = { date: D(130), time: '09:00', place: 'Sede CRECI-SP, Rua Pamplona, 1200' };
 courseById('x5').turmas[0].exam = { date: D(-75), time: '14:00', place: 'Sede CRECI-PR, Curitiba' };
 
-/*
- * Perguntas dos exercícios. Cada aula com exercício guarda as suas próprias perguntas (lesson.questions),
- * escritas por quem cria ou edita o curso. Nos cursos de exemplo elas vêm deste banco, 3 por aula.
- * Pergunta = { q: enunciado, options: [alternativas], answer: índice da alternativa certa }.
- */
+/* ---------- Perguntas dos exercícios ---------- */
+
+// Cada aula guarda as suas perguntas (lesson.questions); nos exemplos, 3 por aula vêm deste banco.
+// Pergunta = { q: enunciado, options: alternativas, answer: índice da certa }.
 const QUESTION_BANK = [
     { q: 'Qual lei regulamenta a profissão de corretor de imóveis?', options: ['Lei 8.245/91', 'Lei 6.530/78', 'Lei 10.406/02'], answer: 1 },
     { q: 'Para que serve o PTAM?', options: ['Estimar o valor de mercado de um imóvel', 'Registrar a escritura', 'Calcular o ITBI devido'], answer: 0 },
@@ -211,6 +278,7 @@ const QUESTION_BANK = [
     { q: 'A LGPD trata principalmente de:', options: ['Licenciamento ambiental', 'Proteção de dados pessoais', 'Registro de imóveis'], answer: 1 },
     { q: 'Qual é o papel do CRECI?', options: ['Conceder financiamentos', 'Emitir matrículas de imóveis', 'Fiscalizar o exercício da profissão'], answer: 2 },
 ];
+/** Três perguntas do banco, sempre as mesmas para a mesma aula. */
 function bankQuestions(courseId, idx) {
     const start = hashStr(`${courseId}-${idx}`) % QUESTION_BANK.length;
     return [0, 1, 2].map(k => {
@@ -218,15 +286,14 @@ function bankQuestions(courseId, idx) {
         return { q: q.q, options: [...q.options], answer: q.answer };
     });
 }
-COURSES.forEach(c => c.lessons.forEach((l, idx) => { l.questions = l.quiz && l.type !== 'presencial' ? bankQuestions(c.id, idx) : []; }));
+COURSES.forEach(c => c.lessons.forEach((l, idx) => {
+    l.questions = l.quiz && l.type !== 'presencial' ? bankQuestions(c.id, idx) : [];
+}));
 
-/*
- * Aulas 1 e 2 de Matemática Financeira, usadas na demonstração: têm vídeo, PDF de apoio, legendas e exercício de verdade.
- * Os arquivos ficam fixos na pasta prototipo/midia (não dependem do navegador, por isso não têm fileKey).
- * Legendas (acessibilidade): falas com tempo de início e fim, em segundos. Quem cria o curso envia um arquivo
- * .vtt ou .srt; a transcrição da aula é montada a partir delas.
- * Os vídeos e os PDFs são gerados pelos programas de ferramentas/midia-aulas.
- */
+/* ---------- Aulas 1 e 2 de Matemática Financeira ---------- */
+
+// Vídeo, PDF, legendas e exercício próprios, em prototipo/midia (gerados por ferramentas/midia-aulas).
+// Legenda = [início, fim, texto], em segundos; a transcrição da aula é montada a partir delas.
 Object.assign(courseById('c1').lessons[0], {
     duration: '3min',
     video: { name: 'aula1-introducao-a-matematica-financeira.mp4', size: 6351517, url: 'midia/aula1-introducao-a-matematica-financeira.mp4', duration: '3min' },
@@ -336,62 +403,55 @@ Object.assign(courseById('c1').lessons[1], {
     ],
 });
 
-/*
- * Onde cada pessoa parou o vídeo de cada aula (continuar de onde parou).
- * Chave: e-mail|curso|aula. Valor: segundos.
- */
+// Onde cada pessoa parou o vídeo de cada aula, em segundos. Chave: e-mail|curso|aula.
 const VIDEO_POS = {
-    'lucas.almeida|c1|l2': 62, // o Lucas parou a Aula 2 em 01:02, no começo dos juros compostos
+    'lucas.almeida|c1|l2': 62, // Aula 2 parada em 01:02, no começo dos juros compostos
 };
 function videoPosKey(courseId, lessonId, email = STATE.emailLocal) { return `${email}|${courseId}|${lessonId}`; }
 
-/*
- * MATRÍCULAS: a inscrição de um corretor em um curso (e na turma, no Exclusivo).
- * É a lista única de onde todas as telas leem: Meus Cursos, Prova presencial, PTAM, relatórios e certificados.
- *   corretor     e-mail (sem @creci.org.br) de quem está no cadastro de corretores ativos
- *   status       'andamento' | 'aprovado' | 'reprovado'
- *   regional     Regional do corretor no dia da inscrição. Os relatórios usam esta: se ele mudar de Regional
- *                depois, o histórico continua na Regional em que o curso foi feito
- *   enrolledDay  dia da inscrição; endDay = dia em que foi aprovado ou reprovado (null enquanto em andamento)
- *   deadlineDays prazo de participação (Padrão) que valia na inscrição: mudar o prazo do curso não muda o de quem já entrou
- *   lessons      progresso por aula: assistiu, tentativas do exercício, maior nota, lembrete, reassistir
- *   exam         nota da prova presencial: { score, log: [quem, quando, nota, motivo] } (só Exclusivo)
- *   ausencia     falta na prova (L-25): { remarcacoes, prova: nova data só deste aluno ou null, log: [quando, quem, o quê] }
- *   pct, motivo  resultado final em % e o porquê da reprovação
- * Um corretor pode ter várias matrículas no mesmo curso ao longo do tempo (depois de reprovar),
- * mas só uma em andamento e nenhuma nova depois de aprovado (RN-12, RN-13).
- */
+/* ---------- Matrículas ---------- */
+
+// Inscrição de um corretor em um curso (e na turma, no Exclusivo). Todas as telas leem desta lista.
+// Pode haver várias no mesmo curso (depois de reprovar), mas só uma em andamento e nenhuma após a aprovação.
 const MATRICULAS = [];
 let seedMatriculas = 0;
-// Matrícula de exemplo. o = { turma, de / ate (dias a partir de hoje: -30 = há 30 dias) ou dia (dia simulado da inscrição),
-//   status, pct, motivo, feitas (quantas aulas on-line concluiu, ou 'todas'), feitasEm (dia em que concluiu),
-//   nota e notaEm (prova presencial; notaEm também em dias a partir de hoje) }
+
+/**
+ * Matrícula de exemplo. Datas em dias a partir de hoje (de, ate, notaEm) ou dia simulado da inscrição (dia).
+ * feitas = aulas on-line concluídas (número ou 'todas'); nota = nota da prova presencial.
+ */
 function M(corretor, courseId, o = {}) {
     const course = courseById(courseId);
     const enrolledDay = o.dia ?? SIM_DAY_START + o.de;
-    const status = o.status || 'andamento';
+    const status = o.status || 'andamento'; // 'andamento' | 'aprovado' | 'reprovado'
     const online = course.lessons.filter(l => l.type !== 'presencial');
-    const lessons = {};
+    const lessons = {}; // progresso por aula: assistiu, tentativas, maior nota, lembrete, reassistir
     online.slice(0, o.feitas === 'todas' ? online.length : (o.feitas || 0)).forEach((l, i) => {
-        // quem está em andamento fez a última aula "hoje", para o prazo do próximo exercício começar a contar agora
+        // Em andamento, a última aula foi feita hoje: o prazo do próximo exercício começa agora
         const doneDay = o.feitasEm ?? (status === 'andamento' ? SIM_DAY_START : enrolledDay + 1 + i);
         const total = l.questions.length;
         lessons[l.id] = l.quiz
-            ? { watched: true, done: true, attempts: [{ acertos: total, dia: doneDay }], correct: total, score: 100, total, doneDay }
+            ? { watched: true, done: true, attempts: [{ acertos: total, dia: doneDay }],
+                correct: total, score: 100, total, doneDay }
             : { watched: true, done: true, score: null, doneDay };
     });
     const m = {
         id: `m${++seedMatriculas}`, corretor, courseId, turmaId: o.turma, enrolledDay, lessons, status,
+        // Regional da inscrição: o histórico fica nela mesmo que o corretor mude de Regional depois
         regional: (CORRETORES_ATIVOS.find(c => c.email === corretor) || {}).regional || null,
+        // Prazo que valia na inscrição; mudar o prazo do curso não afeta quem já entrou
         ...(course.type === 'padrao' ? { deadlineDays: course.deadlineDays ?? 30 } : {}),
         pct: o.pct ?? null, motivo: o.motivo || null, endDay: o.ate != null ? SIM_DAY_START + o.ate : null,
-        exam: o.nota == null ? null : { score: o.nota, log: [{ grade: o.nota, by: 'Importação inicial', at: DBR(o.notaEm), reason: '' }] },
+        // Nota da prova presencial e histórico de alterações (só Exclusivo)
+        exam: o.nota == null
+            ? null
+            : { score: o.nota, log: [{ grade: o.nota, by: 'Importação inicial', at: DBR(o.notaEm), reason: '' }] },
     };
     MATRICULAS.push(m);
     return m;
 }
 
-// Lucas Almeida (SP), a conta usada na demonstração: um curso em andamento (aula 2 liberada) e um concluído
+// Conta da demonstração: um curso em andamento, com a Aula 2 liberada, e um concluído
 M('lucas.almeida', 'c1', { dia: 7, feitas: 1, feitasEm: SIM_DAY_START });
 const mC3 = M('lucas.almeida', 'c3', { de: -234, ate: -209, status: 'aprovado', pct: 100, feitas: 'todas' });
 
@@ -404,8 +464,7 @@ const mEduardoC9 = M('eduardo.salles',   'c9',  { de: -112, ate: -83, status: 'a
 const mFabianaC10 = M('fabiana.rocha',   'c10', { de: -86, ate: -59, status: 'aprovado', pct: 78, feitas: 'todas' });
 M('gustavo.pires', 'c10', { dia: 4, feitas: 1 });
 const mAnaC10    = M('ana.costa',        'c10', { de: -107, ate: -81, status: 'aprovado', pct: 89, feitas: 'todas' });
-// Mais aprovados nos cursos nacionais: as avaliações de um curso só aparecem no relatório quando ele tem
-// pelo menos 3 alunos aprovados (com menos, daria para saber de quem é cada avaliação).
+// Mais aprovados: as avaliações de um curso só aparecem no relatório a partir de 3 aprovados (anonimato)
 const mHelenaC2 = M('helena.barbosa',  'c2',  { de: -160, ate: -131, status: 'aprovado', pct: 91, feitas: 'todas' });
 const mIgorC3 = M('igor.fontana',    'c3',  { de: -150, ate: -128, status: 'aprovado', pct: 80, feitas: 'todas' });
 const mJuliaC3 = M('julia.andrade',   'c3',  { de: -141, ate: -117, status: 'aprovado', pct: 100, feitas: 'todas' });
@@ -424,7 +483,8 @@ M('carlos.eduardo',  'x1', { turma: 't1', de: -81, feitas: 1 });
 // PTAM rejeitado há 34 dias: a matrícula foi encerrada como reprovada (pode entrar em outra turma)
 M('fernanda.leite',   'x1', { turma: 't1', de: -79, ate: -34, status: 'reprovado', motivo: 'ptam-rejeitado', feitas: 2 });
 // Vendas de Alto Padrão, CRECI-SP: turma lotada (5 vagas, 5 inscritos)
-['beatriz.nogueira', 'eduardo.salles', 'gustavo.pires', 'maria.fernandes', 'fernanda.leite'].forEach((email, i) => M(email, 'x2', { turma: 't1', de: -98 + i, feitas: 1 }));
+['beatriz.nogueira', 'eduardo.salles', 'gustavo.pires', 'maria.fernandes', 'fernanda.leite']
+    .forEach((email, i) => M(email, 'x2', { turma: 't1', de: -98 + i, feitas: 1 }));
 // Regionais RJ, MG e PR
 M('karina.lopes',   'x3', { turma: 't1', de: -96, feitas: 1 });
 M('ana.costa',      'x3', { turma: 't1', de: -94, feitas: 'todas' });
@@ -433,11 +493,8 @@ M('patricia.gomes', 'x4', { turma: 't1', de: -95, feitas: 'todas', feitasEm: SIM
 M('roberto.mendes', 'x4', { turma: 't1', de: -90, feitas: 2 });
 const mMarianaX5 = M('mariana.teixeira', 'x5', { turma: 't1', de: -248, ate: -73, status: 'aprovado', pct: 90, feitas: 'todas', nota: 90, notaEm: -73 });
 
-/*
- * Avaliação do curso pelo aluno (m.rating): nota de 1 a 5 e comentário opcional, dada depois da aprovação.
- * Os administradores veem as notas e os comentários sem o nome de quem avaliou.
- * O Lucas Almeida ainda não avaliou "Fotografia de Imóveis", para a demonstração.
- */
+// Avaliações dos aprovados (m.rating): nota de 1 a 5 e comentário, vistos sem o nome de quem avaliou.
+// A conta da demonstração ainda não avaliou "Fotografia de Imóveis".
 [
     [mJoaoC2, 5, 'Muito prático. Os exemplos de contrato ajudaram no dia a dia.'],
     [mBeatrizC2, 4, 'Bom conteúdo, mas a aula de Registro de Imóveis poderia ter mais exemplos.'],
@@ -448,21 +505,24 @@ const mMarianaX5 = M('mariana.teixeira', 'x5', { turma: 't1', de: -248, ate: -73
     [mMarianaX5, 3, 'Conteúdo bom, mas as aulas são longas demais para assistir no celular.'],
 ].forEach(([m, stars, comment]) => { m.rating = { stars, comment, at: DBR(-20) }; });
 
-// Vagas ocupadas de cada turma = matrículas da turma (o reprovado continua contando na turma em que esteve)
-COURSES.forEach(c => (c.turmas || []).forEach(t => { t.seatsTaken = MATRICULAS.filter(m => m.courseId === c.id && m.turmaId === t.id).length; }));
+// Vagas ocupadas = matrículas da turma (o reprovado continua contando na turma em que esteve)
+COURSES.forEach(c => (c.turmas || []).forEach(t => {
+    t.seatsTaken = MATRICULAS.filter(m => m.courseId === c.id && m.turmaId === t.id).length;
+}));
 
-/*
- * CERTIFICADOS: um por matrícula aprovada, com código único.
- * O nome, as datas e o texto ficam gravados na emissão: editar o curso depois não muda certificado já emitido.
- * o = dados do certificado quando não há matrícula na plataforma (cursos de edições anteriores).
- */
+/* ---------- Certificados ---------- */
+
+// Um por matrícula aprovada. Nome, datas e texto ficam fixos na emissão, mesmo se o curso mudar depois.
 const CERTS = [];
+
+/** Monta um certificado; sem matrícula (edições antigas, fora da plataforma), os dados vêm de o. */
 function buildCert(id, code, corretor, m, o = {}) {
     const course = m ? courseById(m.courseId) : null;
     const person = CORRETORES_ATIVOS.find(c => c.email === corretor) || {};
     const cert = {
         id, code, corretor, name: person.name || corretor, matriculaId: m ? m.id : null,
-        courseId: course ? course.id : null, courseTitle: course ? course.title : o.courseTitle, hours: course ? course.hours : o.hours,
+        courseId: course ? course.id : null, courseTitle: course ? course.title : o.courseTitle,
+        hours: course ? course.hours : o.hours,
         regional: (course && course.regional) || person.regional || o.regional,
         from: m ? fmtDay(m.enrolledDay) : o.from, date: m ? fmtDay(m.endDay) : o.date,
     };
@@ -472,8 +532,10 @@ function buildCert(id, code, corretor, m, o = {}) {
 }
 CERTS.push(
     buildCert('cert-c3', '1544-E33F', 'lucas.almeida', mC3),
-    buildCert('cert-h1', '4678-B17C', 'lucas.almeida', null, { courseTitle: 'Lucro Imobiliário e Legislação', hours: 30, from: DBR(-451), date: DBR(-419) }),
-    buildCert('cert-h2', '3291-A09D', 'lucas.almeida', null, { courseTitle: 'Captação de Imóveis Urbanos', hours: 20, from: DBR(-527), date: DBR(-495) }),
+    buildCert('cert-h1', '4678-B17C', 'lucas.almeida', null,
+        { courseTitle: 'Lucro Imobiliário e Legislação', hours: 30, from: DBR(-451), date: DBR(-419) }),
+    buildCert('cert-h2', '3291-A09D', 'lucas.almeida', null,
+        { courseTitle: 'Captação de Imóveis Urbanos', hours: 20, from: DBR(-527), date: DBR(-495) }),
     buildCert('cert-s1', '8812-C04A', 'ana.costa', mAnaC10),
     buildCert('cert-s2', '5530-D71B', 'joao.silva', mJoaoC2),
     buildCert('cert-s3', '6120-F5B2', 'beatriz.nogueira', mBeatrizC2),
@@ -489,10 +551,9 @@ CERTS.push(
     buildCert('cert-s13', '8641-D03F', 'gabriel.rocha', mGabrielC10),
 );
 
-/*
- * FILA DE PTAM: cada item é o PTAM de uma matrícula. Os campos principais mostram a entrega atual;
- * history guarda tudo o que aconteceu (envios, reenvios e análises), com data e autor.
- */
+/* ---------- Fila de PTAM ---------- */
+
+// Um PTAM por matrícula: os campos mostram a entrega atual; history guarda envios e análises, com data e autor.
 const PTAM_STATUS = {
     analyzing: { label: 'Em análise',   badge: 'badge-warning', icon: 'hourglass' },
     completed: { label: 'Concluído',    badge: 'badge-success', icon: 'circle-check' },
@@ -505,12 +566,13 @@ function buildPtam(id, m, document, submittedAt) {
     const course = courseById(m.courseId);
     return {
         id, matriculaId: m.id, courseId: m.courseId, corretorEmail: m.corretor,
-        corretor: person.name || m.corretor, creci: `CRECI-${person.regional} ${person.creci}`, regional: course.regional,
+        corretor: person.name || m.corretor, creci: `CRECI-${person.regional} ${person.creci}`,
+        regional: course.regional,
         document, submittedAt, status: 'analyzing', note: '',
         history: [{ at: submittedAt, by: person.name || m.corretor, text: `Enviou ${document}` }],
     };
 }
-// PTAM de exemplo: status e comentário da análise já feita pelo Master (quando houver)
+/** PTAM de exemplo; fora de 'analyzing', já vem com a análise do Master no histórico. */
 function P(id, corretor, courseId, document, submittedAt, status, note = '', analyzedAt = submittedAt) {
     const p = buildPtam(id, MATRICULAS.find(m => m.corretor === corretor && m.courseId === courseId), document, submittedAt);
     if (status !== 'analyzing') {
@@ -530,36 +592,40 @@ P('p8', 'igor.fontana',    'x1', 'PTAM_Loja_Pinheiros.pdf',    DBR(-50), 'comple
 P('p9', 'julia.andrade',   'x1', 'PTAM_Apto_Santana.pdf',      DBR(-49), 'completed', '', DBR(-45));
 P('p10', 'leandro.veiga',  'x4', 'PTAM_Casa_Pampulha.pdf',     DBR(-48), 'completed', '', DBR(-44));
 
-// Relatórios enviados pelos Administradores Regionais ao Master (D-04): fotografias, não mudam depois do envio.
+/* ---------- Relatórios, pedidos e avisos ---------- */
+
+// Relatórios enviados pelos Regionais ao Master: cópias fixas, que não mudam depois do envio
 const SENT_REPORTS = [];
 
-// Pedidos do Master para cursos das Regionais (D-02). Preenchido durante a sessão (telas/pedidos.js).
+// Pedidos do Master para cursos das Regionais, criados durante o uso (telas/pedidos.js)
 const PEDIDOS = [];
 
-/*
- * Pedidos dos corretores (L-27, proposta a validar). O corretor abre em Meus Pedidos (telas/solicitacoes.js).
- * destino 'master' = cadastro (mudar de Regional, corrigir e-mail); destino 'regional' = curso (nota, prova, outros).
- * Três exemplos: um pendente para o Master e dois já respondidos pela Regional de SP.
- */
+// Pedidos dos corretores (telas/solicitacoes.js): destino 'master' trata do cadastro; 'regional', do curso.
+// Exemplos: um pendente para o Master e dois já respondidos pela Regional de SP.
 const SOLICITACOES = [
-    { id: 'sol-ex1', tipo: 'regional', destino: 'master', corretor: 'gustavo.pires', name: 'Gustavo Pires', creci: '206044-F', regional: 'SP', novaRegional: 'RJ', novoEmail: null, courseId: null,
-      texto: 'Mudei para o Rio de Janeiro e passei a atuar lá.', status: 'pendente', createdAt: fmtDay(SIM_DAY_START - 2), answeredBy: null, answeredAt: null, resposta: '' },
-    { id: 'sol-ex2', tipo: 'nota', destino: 'regional', corretor: 'igor.fontana', name: 'Igor Fontana', creci: '201544-F', regional: 'SP', novaRegional: null, novoEmail: null, courseId: 'x1',
-      texto: 'Gostaria que a correção da minha prova fosse conferida.', status: 'recusado', createdAt: fmtDay(SIM_DAY_START - 6), answeredBy: 'Carla Dias', answeredAt: fmtDay(SIM_DAY_START - 5), resposta: 'A prova foi conferida com a folha de respostas, e a nota está correta.' },
-    { id: 'sol-ex3', tipo: 'outro', destino: 'regional', corretor: 'lucas.almeida', name: 'Lucas Almeida', creci: '123456-F', regional: 'SP', novaRegional: null, novoEmail: null, courseId: null,
-      texto: 'O curso de Fotografia vai ter uma nova edição com aula prática?', status: 'aceito', createdAt: fmtDay(SIM_DAY_START - 9), answeredBy: 'Carla Dias', answeredAt: fmtDay(SIM_DAY_START - 8), resposta: 'Ainda não há data. Quando houver, o curso aparece em Todos os Cursos.' },
+    { id: 'sol-ex1', tipo: 'regional', destino: 'master', corretor: 'gustavo.pires', name: 'Gustavo Pires',
+      creci: '206044-F', regional: 'SP', novaRegional: 'RJ', novoEmail: null, courseId: null,
+      texto: 'Mudei para o Rio de Janeiro e passei a atuar lá.', status: 'pendente',
+      createdAt: fmtDay(SIM_DAY_START - 2), answeredBy: null, answeredAt: null, resposta: '' },
+    { id: 'sol-ex2', tipo: 'nota', destino: 'regional', corretor: 'igor.fontana', name: 'Igor Fontana',
+      creci: '201544-F', regional: 'SP', novaRegional: null, novoEmail: null, courseId: 'x1',
+      texto: 'Gostaria que a correção da minha prova fosse conferida.', status: 'recusado',
+      createdAt: fmtDay(SIM_DAY_START - 6), answeredBy: 'Carla Dias', answeredAt: fmtDay(SIM_DAY_START - 5),
+      resposta: 'A prova foi conferida com a folha de respostas, e a nota está correta.' },
+    { id: 'sol-ex3', tipo: 'outro', destino: 'regional', corretor: 'lucas.almeida', name: 'Lucas Almeida',
+      creci: '123456-F', regional: 'SP', novaRegional: null, novoEmail: null, courseId: null,
+      texto: 'O curso de Fotografia vai ter uma nova edição com aula prática?', status: 'aceito',
+      createdAt: fmtDay(SIM_DAY_START - 9), answeredBy: 'Carla Dias', answeredAt: fmtDay(SIM_DAY_START - 8),
+      resposta: 'Ainda não há data. Quando houver, o curso aparece em Todos os Cursos.' },
 ];
 
-/*
- * Avise-me quando abrir turma: corretores que pediram aviso porque não havia turma com inscrição aberta e vaga.
- * Quando uma turma passa a aceitar a inscrição deles, recebem a notificação e saem da lista (cursos.js).
- * Exemplo: três corretores de SP esperando nova turma de "Vendas de Alto Padrão" (turma lotada).
- */
+// "Avise-me quando abrir turma": quem espera turma com vaga e inscrição aberta (o aviso sai em cursos.js).
+// Exemplo: três corretores de SP esperando nova turma de "Vendas de Alto Padrão", que está lotada.
 const LISTA_ESPERA = ['helena.barbosa', 'igor.fontana', 'joao.silva']
     .map((corretor, i) => ({ id: `w${i + 1}`, courseId: 'x2', corretor, since: DBR(-20 + i) }));
 
-// Notificações por perfil. Com "regional", só o usuário daquela Regional vê; com "to", só aquela pessoa (corretores).
-// day = dia simulado em que o aviso foi criado (a tela mostra "Hoje", "Ontem" ou a data).
+// Notificações por perfil; "regional" limita a uma Regional e "to" a uma pessoa.
+// day = dia simulado da criação (a tela mostra "Hoje", "Ontem" ou a data).
 const NOTIFS = {
     corretor: [
         { id: 'n1', to: 'lucas.almeida', icon: 'calendar-clock', title: 'Nova aula liberada', msg: 'Matemática Financeira e HP12C: a Aula 2 já está disponível.', day: SIM_DAY_START, read: false },

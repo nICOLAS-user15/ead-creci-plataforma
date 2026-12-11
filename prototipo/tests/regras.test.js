@@ -1,8 +1,13 @@
-// Executar: node --test prototipo/tests
+/*
+ * Testes das regras de negócio (js/regras.js).
+ * Executar: node --test prototipo/tests
+ */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const R = require('../js/regras.js');
+
+/* ---------- Aprovação, prazos, turmas e cadastro de curso ---------- */
 
 test('RN-10: 60% exato aprova; 59,x% reprova (sem arredondar para cima)', () => {
     assert.equal(R.aprovadoPadrao(3, 5), true);    // 60,0%
@@ -54,7 +59,7 @@ test('RN-07/RN-13: prazo encerrado avalia o aproveitamento; questão não respon
     let r = R.avaliarPadrao({ ...base, acertos: 3, aulasConcluidas: 1, diaAtual: 41 });
     assert.equal(r.status, 'reprovado');
     assert.equal(r.motivo, 'prazo-encerrado');
-    // 3 aulas feitas e todas certas: 9 de 12 = 75% -> aprovado pelo aproveitamento (D2 s5)
+    // 3 aulas feitas e todas certas: 9 de 12 = 75% -> aprovado pelo aproveitamento
     r = R.avaliarPadrao({ ...base, acertos: 9, aulasConcluidas: 3, diaAtual: 41 });
     assert.equal(r.status, 'aprovado');
 });
@@ -73,7 +78,8 @@ test('RN-11 / L-04: concluir a última aula com 60% ou mais aprova na hora', () 
 });
 
 test('L-21: abaixo de 60% com tentativas sobrando continua em andamento até o prazo', () => {
-    const e = { totalQuestoes: 12, totalAulas: 4, aulasConcluidas: 4, inscricaoDia: 10, prazoDias: 30, acertos: 7, podeMelhorar: true };
+    const e = { totalQuestoes: 12, totalAulas: 4, aulasConcluidas: 4, inscricaoDia: 10, prazoDias: 30, acertos: 7,
+        podeMelhorar: true };
     const r = R.avaliarPadrao({ ...e, diaAtual: 15 });
     assert.equal(r.status, 'andamento');
     assert.equal(r.motivo, 'pode-refazer');
@@ -111,7 +117,8 @@ test('RF-22: validação do cadastro de curso', () => {
     assert.equal(R.validarCurso({ ...ok, aulas: ['A', ''] })[0].mensagem, 'Há aula sem título. Preencha ou remova.');
     assert.equal(R.validarCurso({ ...ok, prazoDias: 0 })[0].campo, 'prazoDias');
 
-    const turma = { vagas: 20, inscricaoDe: '2027-01-01', inscricaoAte: '2027-01-31', turmaDe: '2027-02-01', turmaAte: '2027-03-01' };
+    const turma = { vagas: 20, inscricaoDe: '2027-01-01', inscricaoAte: '2027-01-31', turmaDe: '2027-02-01',
+        turmaAte: '2027-03-01' };
     const ex = (mudanca = {}) => ({ titulo: 'X', tipo: 'exclusivo', aulas: ['A'], turmas: [{ ...turma, ...mudanca }] });
     assert.deepEqual(R.validarCurso(ex()), []);
     assert.equal(R.validarCurso(ex({ turmaDe: '' }))[0].campo, 'datas');
@@ -138,19 +145,27 @@ test('turma só aceita inscrição dentro do período de inscrições', () => {
     const t1 = { id: 't1', vagas: 40, inscritos: 3, inscricaoDe: '2026-09-01', inscricaoAte: '2026-11-30' };
     const t2 = { id: 't2', vagas: 40, inscritos: 0, inscricaoDe: '2026-11-01', inscricaoAte: '2027-01-31' };
     assert.deepEqual(R.turmasParaInscricao([t1, t2], [], '2026-11-15').turmas.map(t => t.id), ['t1', 't2']);
-    assert.deepEqual(R.turmasParaInscricao([t1, t2], [], '2026-12-02').turmas.map(t => t.id), ['t2'], 'inscrições da t1 já fecharam');
-    assert.deepEqual(R.turmasParaInscricao([t1, t2], [], '2026-11-30').turmas.map(t => t.id), ['t1', 't2'], 'o último dia ainda vale');
-    assert.deepEqual(R.turmasParaInscricao([t1], [], '2026-12-02'), { turmas: [], motivo: 'fora-do-periodo', proximaAbertura: null });
-    assert.deepEqual(R.turmasParaInscricao([t2], [], '2026-10-01'), { turmas: [], motivo: 'fora-do-periodo', proximaAbertura: '2026-11-01' });
+    assert.deepEqual(R.turmasParaInscricao([t1, t2], [], '2026-12-02').turmas.map(t => t.id),
+        ['t2'], 'inscrições da t1 já fecharam');
+    assert.deepEqual(R.turmasParaInscricao([t1, t2], [], '2026-11-30').turmas.map(t => t.id),
+        ['t1', 't2'], 'o último dia ainda vale');
+    assert.deepEqual(R.turmasParaInscricao([t1], [], '2026-12-02'),
+        { turmas: [], motivo: 'fora-do-periodo', proximaAbertura: null });
+    assert.deepEqual(R.turmasParaInscricao([t2], [], '2026-10-01'),
+        { turmas: [], motivo: 'fora-do-periodo', proximaAbertura: '2026-11-01' });
     assert.equal(R.turmasParaInscricao([t1, t2], ['t2'], '2026-12-02').motivo, 'reprovado-nesta-turma');
 });
 
 test('curso Padrão sem nenhuma pergunta: só aprova quem assistiu a todas as aulas', () => {
     const base = { acertos: 0, totalQuestoes: 0, totalAulas: 4, inscricaoDia: 0, prazoDias: 30, podeMelhorar: false };
-    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 4, diaAtual: 10 }), { status: 'aprovado', pct: 100, motivo: 'ultima-aula' });
-    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 1, diaAtual: 10 }), { status: 'andamento', pct: 25, motivo: null });
-    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 0, diaAtual: 31 }), { status: 'reprovado', pct: 0, motivo: 'prazo-encerrado' }, 'antes: 0 de 0 virava 100% e aprovava');
-    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 4, diaAtual: 31 }), { status: 'aprovado', pct: 100, motivo: 'prazo-encerrado' });
+    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 4, diaAtual: 10 }),
+        { status: 'aprovado', pct: 100, motivo: 'ultima-aula' });
+    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 1, diaAtual: 10 }),
+        { status: 'andamento', pct: 25, motivo: null });
+    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 0, diaAtual: 31 }),
+        { status: 'reprovado', pct: 0, motivo: 'prazo-encerrado' }, 'antes: 0 de 0 virava 100% e aprovava');
+    assert.deepEqual(R.avaliarPadrao({ ...base, aulasConcluidas: 4, diaAtual: 31 }),
+        { status: 'aprovado', pct: 100, motivo: 'prazo-encerrado' });
 });
 
 test('curso com alunos não é excluído, só encerrado', () => {
@@ -212,11 +227,15 @@ test('D-04: resumo do relatório e envio só com linhas da própria Regional', (
 test('L-11 / L-16: vídeo em MP4 ou WebM e PDF de apoio, com limite de tamanho', () => {
     const MB = 1024 * 1024;
     assert.equal(R.validarArquivoAula('video', { nome: 'aula1.mp4', tipo: 'video/mp4', tamanho: 300 * MB }), null);
-    assert.equal(R.validarArquivoAula('video', { nome: 'AULA.WEBM', tipo: '', tamanho: MB }), null, 'extensão em maiúsculas');
-    assert.match(R.validarArquivoAula('video', { nome: 'aula.avi', tipo: 'video/x-msvideo', tamanho: MB }), /MP4 ou WebM/);
+    assert.equal(R.validarArquivoAula('video', { nome: 'AULA.WEBM', tipo: '', tamanho: MB }),
+        null, 'extensão em maiúsculas');
+    assert.match(R.validarArquivoAula('video', { nome: 'aula.avi', tipo: 'video/x-msvideo', tamanho: MB }),
+        /MP4 ou WebM/);
     assert.match(R.validarArquivoAula('video', { nome: 'aula.mp4', tipo: 'video/mp4', tamanho: 2049 * MB }), /2 GB/);
-    assert.equal(R.validarArquivoAula('pdf', { nome: 'apostila.pdf', tipo: 'application/pdf', tamanho: 20 * MB }), null);
-    assert.match(R.validarArquivoAula('pdf', { nome: 'apostila.pdf', tipo: 'application/pdf', tamanho: 21 * MB }), /20 MB/);
+    assert.equal(R.validarArquivoAula('pdf', { nome: 'apostila.pdf', tipo: 'application/pdf', tamanho: 20 * MB }),
+        null);
+    assert.match(R.validarArquivoAula('pdf', { nome: 'apostila.pdf', tipo: 'application/pdf', tamanho: 21 * MB }),
+        /20 MB/);
     assert.match(R.validarArquivoAula('pdf', { nome: 'apostila.docx', tipo: '', tamanho: MB }), /PDF/);
     assert.match(R.validarArquivoAula('pdf', { nome: 'vazio.pdf', tipo: 'application/pdf', tamanho: 0 }), /vazio/);
 });
@@ -232,11 +251,13 @@ test('duração do vídeo e tamanho do arquivo para exibir', () => {
 });
 
 test('RF-15: perguntas do exercício escritas por quem cria o curso', () => {
-    const q = (extra = {}) => ({ enunciado: 'Qual lei regulamenta a profissão?', alternativas: ['Lei 6.530/78', 'Lei 8.245/91', 'Lei 10.406/02'], correta: 0, ...extra });
+    const q = (extra = {}) => ({ enunciado: 'Qual lei regulamenta a profissão?',
+        alternativas: ['Lei 6.530/78', 'Lei 8.245/91', 'Lei 10.406/02'], correta: 0, ...extra });
     assert.equal(R.validarQuestoes([q()]), null);
     assert.match(R.validarQuestoes([]), /ao menos uma pergunta/);
     assert.match(R.validarQuestoes([q({ enunciado: '  ' })]), /enunciado da pergunta 1/);
-    assert.match(R.validarQuestoes([q(), q({ alternativas: ['Só uma'] })]), /pergunta 2 precisa de ao menos 2 alternativas/);
+    assert.match(R.validarQuestoes([q(), q({ alternativas: ['Só uma'] })]),
+        /pergunta 2 precisa de ao menos 2 alternativas/);
     assert.match(R.validarQuestoes([q({ alternativas: ['A', 'B', 'C', 'D', 'E', 'F'] })]), /no máximo 5/);
     assert.match(R.validarQuestoes([q({ alternativas: ['A', ' '] })]), /preencha todas as alternativas/);
     assert.match(R.validarQuestoes([q({ alternativas: ['Sim', 'sim '] })]), /repetidas/);
@@ -251,14 +272,16 @@ test('RF-15: perguntas do exercício escritas por quem cria o curso', () => {
 });
 
 test('situação da matrícula é a mesma em todas as telas (inclui "aguardando PTAM")', () => {
-    const m = (extra = {}) => ({ status: 'andamento', exclusivo: true, aulasOnlineConcluidas: 3, totalAulasOnline: 3, notaProva: null, ...extra });
+    const m = (extra = {}) => ({ status: 'andamento', exclusivo: true, aulasOnlineConcluidas: 3, totalAulasOnline: 3,
+        notaProva: null, ...extra });
     assert.equal(R.situacaoMatricula(m({ aulasOnlineConcluidas: 2 })), 'andamento');
     assert.equal(R.situacaoMatricula(m()), 'habilitado');
     assert.equal(R.situacaoMatricula(m({ notaProva: 75 })), 'aguardando-ptam'); // a nota aprova, falta o PTAM
     assert.equal(R.situacaoMatricula(m({ status: 'aprovado', notaProva: 75 })), 'aprovado');
     assert.equal(R.situacaoMatricula(m({ status: 'reprovado', notaProva: 40 })), 'reprovado');
     assert.equal(R.situacaoMatricula(m({ exclusivo: false })), 'andamento'); // Padrão não tem prova presencial
-    assert.equal(R.resumoRelatorio([{ result: 'aguardando-ptam' }, { result: 'habilitado' }, { result: 'aprovado' }]).emCurso, 2);
+    assert.equal(R.resumoRelatorio([{ result: 'aguardando-ptam' }, { result: 'habilitado' }, { result: 'aprovado' }]).emCurso,
+        2);
 });
 
 test('L-25: falta sem justificativa reprova; a ausência só é registrada a partir do dia da prova', () => {
@@ -270,7 +293,8 @@ test('L-25: falta sem justificativa reprova; a ausência só é registrada a par
 });
 
 test('L-25: falta justificada remarca a prova uma vez, com justificativa, data, horário e local', () => {
-    const f = (extra = {}) => ({ opcao: 'remarcar', justificativa: 'Atestado médico', data: '2026-12-15', hora: '09:00', local: 'Sede CRECI-SP', remarcacoes: 0, dataProva: '2026-11-28', hoje: '2026-12-08', ...extra });
+    const f = (extra = {}) => ({ opcao: 'remarcar', justificativa: 'Atestado médico', data: '2026-12-15', hora: '09:00',
+        local: 'Sede CRECI-SP', remarcacoes: 0, dataProva: '2026-11-28', hoje: '2026-12-08', ...extra });
     assert.deepEqual(R.validarAusencia(f(), '2026-10-01'), []);
     assert.match(R.validarAusencia(f({ justificativa: '  ' }))[0], /justificativa/);
     assert.match(R.validarAusencia(f({ data: '' }))[0], /data da prova/);
@@ -287,7 +311,7 @@ test('L-25: falta justificada remarca a prova uma vez, com justificativa, data, 
     assert.deepEqual(R.validarAusencia(f({ opcao: 'reprovar', remarcacoes: 1 })), []);
 });
 
-/* ===== Ideias de outras plataformas (03/12/2026) ===== */
+/* ---------- Vídeo, legendas, avaliação, agenda, exercício e pedidos ---------- */
 
 test('continuar o vídeo de onde parou: retoma do ponto, mas recomeça se mal começou ou se já estava no fim', () => {
     assert.equal(R.duracaoEmSegundos('30min'), 1800);
@@ -307,7 +331,8 @@ test('continuar o vídeo de onde parou: retoma do ponto, mas recomeça se mal co
 
 test('legendas: lê .vtt e .srt, monta o .vtt do player e acha a fala de cada momento', () => {
     const srt = R.lerLegenda('1\r\n00:00:01,500 --> 00:00:04,000\r\nOlá <i>turma</i>\r\n\r\n2\r\n00:00:05,000 --> 00:00:07,000\r\nSegunda fala\r\n');
-    assert.deepEqual(srt.legendas, [{ ini: 1.5, fim: 4, texto: 'Olá turma' }, { ini: 5, fim: 7, texto: 'Segunda fala' }]);
+    assert.deepEqual(srt.legendas,
+        [{ ini: 1.5, fim: 4, texto: 'Olá turma' }, { ini: 5, fim: 7, texto: 'Segunda fala' }]);
     const vtt = R.lerLegenda('WEBVTT\n\n00:01.000 --> 00:03.250 align:start\nPrimeira\nlinha dupla\n\nNOTE comentário\n\n01:00:00.000 --> 01:00:02.000\nDepois de uma hora');
     assert.equal(vtt.legendas.length, 2);
     assert.equal(vtt.legendas[0].texto, 'Primeira linha dupla');
@@ -319,7 +344,8 @@ test('legendas: lê .vtt e .srt, monta o .vtt do player e acha a fala de cada mo
     assert.equal(R.legendaNoTempo(srt.legendas, 4.5), null); // entre duas falas
     assert.equal(R.validarArquivoAula('legenda', { nome: 'aula1.srt', tipo: '', tamanho: 2000 }), null);
     assert.match(R.validarArquivoAula('legenda', { nome: 'aula1.docx', tipo: '', tamanho: 2000 }), /\.vtt ou \.srt/);
-    assert.match(R.validarArquivoAula('legenda', { nome: 'aula1.vtt', tipo: 'text/vtt', tamanho: 2 * 1024 * 1024 }), /limite de 1 MB/);
+    assert.match(R.validarArquivoAula('legenda', { nome: 'aula1.vtt', tipo: 'text/vtt', tamanho: 2 * 1024 * 1024 }),
+        /limite de 1 MB/);
 });
 
 test('avaliação do curso: nota de 1 a 5, comentário até 500 caracteres; média com uma casa', () => {
@@ -336,7 +362,8 @@ test('avaliação do curso: nota de 1 a 5, comentário até 500 caracteres; méd
 });
 
 test('avise-me: entra na lista quem não consegue se inscrever por falta de turma', () => {
-    ['turma-lotada', 'fora-do-periodo', 'sem-turma-aberta', 'reprovado-nesta-turma'].forEach(m => assert.equal(R.podeEntrarNaListaEspera(m), true, m));
+    ['turma-lotada', 'fora-do-periodo', 'sem-turma-aberta', 'reprovado-nesta-turma']
+        .forEach(m => assert.equal(R.podeEntrarNaListaEspera(m), true, m));
     ['ja-aprovado', 'ja-inscrito', null].forEach(m => assert.equal(R.podeEntrarNaListaEspera(m), false, String(m)));
     // quando a lista é conferida, vale a mesma regra da inscrição: turma nova com vaga e no período avisa
     const lotada = { id: 't1', vagas: 5, inscritos: 5, inscricaoDe: '2026-09-01', inscricaoAte: '2026-12-31' };
@@ -346,13 +373,15 @@ test('avise-me: entra na lista quem não consegue se inscrever por falta de turm
 });
 
 test('prova na agenda: .ics com horário local e lembrete; links do Google Agenda e do Outlook', () => {
-    const ev = { titulo: 'Prova presencial: Avaliação, PTAM', data: '2027-05-10', hora: '09:00', duracaoMin: 180, local: 'Sede CRECI-SP; Rua Pamplona, 1200', descricao: 'Leve documento', uid: 'prova-x1' };
+    const ev = { titulo: 'Prova presencial: Avaliação, PTAM', data: '2027-05-10', hora: '09:00', duracaoMin: 180,
+        local: 'Sede CRECI-SP; Rua Pamplona, 1200', descricao: 'Leve documento', uid: 'prova-x1' };
     const ics = R.gerarIcs(ev);
     assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
     assert.match(ics, /\r\nDTSTART:20270510T090000\r\n/);   // sem Z: horário local de quem adiciona
     assert.match(ics, /\r\nDTEND:20270510T120000\r\n/);     // 3 horas de prova
-    assert.ok(ics.includes('\r\nSUMMARY:Prova presencial: Avaliação\\, PTAM\r\n'));           // vírgula escapada
-    assert.ok(ics.includes('\r\nLOCATION:Sede CRECI-SP\\; Rua Pamplona\\, 1200\r\n'));       // ponto e vírgula escapado
+    // vírgula e ponto e vírgula escapados
+    assert.ok(ics.includes('\r\nSUMMARY:Prova presencial: Avaliação\\, PTAM\r\n'));
+    assert.ok(ics.includes('\r\nLOCATION:Sede CRECI-SP\\; Rua Pamplona\\, 1200\r\n'));
     assert.match(ics, /\r\nTRIGGER:-P1D\r\n/);              // lembrete um dia antes
     const g = new URL(R.linkGoogleAgenda(ev));
     assert.equal(g.hostname, 'calendar.google.com');
@@ -366,7 +395,8 @@ test('prova na agenda: .ics com horário local e lembrete; links do Google Agend
 });
 
 test('certificado no LinkedIn: formulário do perfil já preenchido com curso, CRECI, mês e ano e código', () => {
-    const u = new URL(R.linkLinkedinCertificado({ curso: 'Fotografia de Imóveis', organizacao: 'CRECI-SP', data: '15/05/2026', codigo: '1544-E33F' }));
+    const u = new URL(R.linkLinkedinCertificado({ curso: 'Fotografia de Imóveis', organizacao: 'CRECI-SP',
+        data: '15/05/2026', codigo: '1544-E33F' }));
     assert.equal(u.hostname, 'www.linkedin.com');
     assert.equal(u.pathname, '/profile/add');
     assert.equal(u.searchParams.get('startTask'), 'CERTIFICATION_NAME');
@@ -378,14 +408,16 @@ test('certificado no LinkedIn: formulário do perfil já preenchido com curso, C
 });
 
 test('L-26: a aula só é concluída com 60% no exercício; 3 tentativas abaixo disso pedem reassistir a aula', () => {
-    assert.equal(R.situacaoExercicio([], 3), 'refazer');                                             // ainda não tentou
-    assert.equal(R.situacaoExercicio([{ acertos: 1 }], 3), 'refazer');                               // 33%: tenta de novo
+    assert.equal(R.situacaoExercicio([], 3), 'refazer');                 // ainda não tentou
+    assert.equal(R.situacaoExercicio([{ acertos: 1 }], 3), 'refazer');   // 33%: tenta de novo
     assert.equal(R.situacaoExercicio([{ acertos: 1 }, { acertos: 0 }], 3), 'refazer');
-    assert.equal(R.situacaoExercicio([{ acertos: 1 }, { acertos: 0 }, { acertos: 1 }], 3), 'reassistir'); // 3 tentativas, nenhuma com 60%
-    assert.equal(R.situacaoExercicio([{ acertos: 2 }], 3), 'atingiu');                               // 2 de 3 = 66,7%
-    assert.equal(R.situacaoExercicio([{ acertos: 0 }, { acertos: 0 }, { acertos: 2 }], 3), 'atingiu'); // vale a melhor, mesmo na última
-    assert.equal(R.situacaoExercicio([{ acertos: 3 }], 5), 'atingiu');                               // 60% exatos
-    assert.equal(R.situacaoExercicio([{ acertos: 2 }], 5), 'refazer');                               // 40%
+    // 3 tentativas, nenhuma com 60%
+    assert.equal(R.situacaoExercicio([{ acertos: 1 }, { acertos: 0 }, { acertos: 1 }], 3), 'reassistir');
+    assert.equal(R.situacaoExercicio([{ acertos: 2 }], 3), 'atingiu');   // 2 de 3 = 66,7%
+    // vale a melhor, mesmo na última
+    assert.equal(R.situacaoExercicio([{ acertos: 0 }, { acertos: 0 }, { acertos: 2 }], 3), 'atingiu');
+    assert.equal(R.situacaoExercicio([{ acertos: 3 }], 5), 'atingiu');   // 60% exatos
+    assert.equal(R.situacaoExercicio([{ acertos: 2 }], 5), 'refazer');   // 40%
 });
 
 test('L-27: pedido do corretor vai para o Master (cadastro) ou para a Regional (curso)', () => {
@@ -402,10 +434,12 @@ test('L-27: o formulário do pedido confere o que cada tipo exige', () => {
     assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: 'RJ' }, []), []);
     assert.match(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: '' }, [])[0], /nova Regional/);
     assert.match(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: 'SP' }, [])[0], /mesma/);
-    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'l.almeida', emailsEmUso: ['lucas.almeida'] }, []), []);
+    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'l.almeida', emailsEmUso: ['lucas.almeida'] }, []),
+        []);
     assert.match(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'l@almeida' }, [])[0], /inválido/);
     assert.match(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'lucas.almeida' }, [])[0], /mesmo/);
-    assert.match(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'joao.silva', emailsEmUso: ['joao.silva'] }, [])[0], /outra pessoa/);
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'joao.silva', emailsEmUso: ['joao.silva'] }, [])[0],
+        /outra pessoa/);
     assert.match(R.validarSolicitacao({ ...base, tipo: 'nota', courseId: '' }, [])[0], /curso/);
     assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'remarcar', courseId: 'x1' }, []), []);
     assert.match(R.validarSolicitacao({ ...base, tipo: 'outro', texto: '  ' }, [])[0], /motivo/);
@@ -414,7 +448,8 @@ test('L-27: o formulário do pedido confere o que cada tipo exige', () => {
     const pendente = [{ tipo: 'remarcar', courseId: 'x1', status: 'pendente' }];
     assert.match(R.validarSolicitacao({ ...base, tipo: 'remarcar', courseId: 'x1' }, pendente)[0], /pedido igual/);
     assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'remarcar', courseId: 'x2' }, pendente), []);
-    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'remarcar', courseId: 'x1' }, [{ ...pendente[0], status: 'recusado' }]), []);
+    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'remarcar', courseId: 'x1' }, [{ ...pendente[0], status: 'recusado' }]),
+        []);
 });
 
 test('L-27: recusar pedido de corretor exige motivo; pedido respondido não muda', () => {
@@ -425,7 +460,7 @@ test('L-27: recusar pedido de corretor exige motivo; pedido respondido não muda
     assert.match(R.validarRespostaSolicitacao({ status: 'aceito' }, true, ''), /já foi respondido/);
 });
 
-/* ===== Revisão de 10/12/2026 ===== */
+/* ---------- Turmas, prova presencial e edição de curso ---------- */
 
 test('L-28: no Exclusivo, a Aula 1 não abre antes do início da turma', () => {
     const aulas = [{ concluidaDia: null }, { concluidaDia: null }];
@@ -436,7 +471,8 @@ test('L-28: no Exclusivo, a Aula 1 não abre antes do início da turma', () => {
 });
 
 test('L-28: no fim da turma, reprova quem não concluiu as aulas on-line; habilitado continua', () => {
-    const f = (extra = {}) => ({ turmaAte: '2026-12-18', hoje: '2026-12-19', aulasOnlineConcluidas: 2, totalAulasOnline: 3, ...extra });
+    const f = (extra = {}) => ({ turmaAte: '2026-12-18', hoje: '2026-12-19', aulasOnlineConcluidas: 2,
+        totalAulasOnline: 3, ...extra });
     assert.equal(R.reprovaNoFimDaTurma(f()), true);
     assert.equal(R.reprovaNoFimDaTurma(f({ hoje: '2026-12-18' })), false, 'o último dia da turma ainda vale');
     assert.equal(R.reprovaNoFimDaTurma(f({ aulasOnlineConcluidas: 3 })), false, 'habilitado espera a prova ou a nota');
@@ -455,10 +491,12 @@ test('nota da prova: só número inteiro, e só a partir do dia da prova', () =>
 });
 
 test('L-25: a prova pode ser remarcada antes da data, com justificativa; a falta, só depois', () => {
-    const f = (extra = {}) => ({ opcao: 'remarcar', justificativa: 'Viagem a trabalho', data: '2026-12-20', hora: '09:00', local: 'Sede', remarcacoes: 0, dataProva: '2026-12-15', hoje: '2026-12-10', ...extra });
+    const f = (extra = {}) => ({ opcao: 'remarcar', justificativa: 'Viagem a trabalho', data: '2026-12-20',
+        hora: '09:00', local: 'Sede', remarcacoes: 0, dataProva: '2026-12-15', hoje: '2026-12-10', ...extra });
     assert.deepEqual(R.validarAusencia(f(), '2026-10-01'), []);
     assert.match(R.validarAusencia(f({ opcao: 'reprovar' }))[0], /ainda não aconteceu/);
-    assert.deepEqual(R.validarAusencia(f({ opcao: 'reprovar', hoje: '2026-12-15' })), [], 'no dia da prova a falta já pode ser registrada');
+    assert.deepEqual(R.validarAusencia(f({ opcao: 'reprovar', hoje: '2026-12-15' })),
+        [], 'no dia da prova a falta já pode ser registrada');
     assert.match(R.validarAusencia(f({ remarcacoes: 1 }))[0], /já teve a prova remarcada/);
 });
 
@@ -477,16 +515,23 @@ test('RN-07: aviso de prazo cinco dias antes do fim, uma vez', () => {
 });
 
 test('edição de curso com alunos: não apaga aula nem turma com alunos, nem muda a quantidade de perguntas', () => {
-    const atual = { aulas: [{ id: 'l1', titulo: 'Aula 1', perguntas: 3 }, { id: 'l2', titulo: 'Aula 2', perguntas: 3 }], turmas: [{ id: 't1', nome: 'Turma 1', vagas: 40, inscritos: 8 }, { id: 't2', nome: 'Turma 2', vagas: 40, inscritos: 0 }] };
+    const atual = { aulas: [{ id: 'l1', titulo: 'Aula 1', perguntas: 3 }, { id: 'l2', titulo: 'Aula 2', perguntas: 3 }],
+        turmas: [{ id: 't1', nome: 'Turma 1', vagas: 40, inscritos: 8 }, { id: 't2', nome: 'Turma 2', vagas: 40, inscritos: 0 }] };
     const novo = (extra = {}) => ({ aulas: atual.aulas, turmas: atual.turmas, ...extra });
     assert.deepEqual(R.conflitosEdicaoCurso(atual, novo(), true), []);
-    assert.match(R.conflitosEdicaoCurso(atual, novo({ turmas: [atual.turmas[1]] }), true)[0], /"Turma 1" tem 8 inscrito\(s\) e não pode ser apagada/);
-    assert.deepEqual(R.conflitosEdicaoCurso(atual, novo({ turmas: [atual.turmas[0]] }), true), [], 'turma sem alunos pode sair');
-    assert.match(R.conflitosEdicaoCurso(atual, novo({ turmas: [{ ...atual.turmas[0], vagas: 5 }, atual.turmas[1]] }), true)[0], /vagas não podem ficar abaixo/);
-    assert.match(R.conflitosEdicaoCurso(atual, novo({ aulas: [atual.aulas[0]] }), true)[0], /"Aula 2" já foi feita por alunos e não pode ser apagada/);
-    assert.match(R.conflitosEdicaoCurso(atual, novo({ aulas: [atual.aulas[0], { ...atual.aulas[1], perguntas: 2 }] }), true)[0], /quantidade de perguntas não muda/);
+    assert.match(R.conflitosEdicaoCurso(atual, novo({ turmas: [atual.turmas[1]] }), true)[0],
+        /"Turma 1" tem 8 inscrito\(s\) e não pode ser apagada/);
+    assert.deepEqual(R.conflitosEdicaoCurso(atual, novo({ turmas: [atual.turmas[0]] }), true),
+        [], 'turma sem alunos pode sair');
+    assert.match(R.conflitosEdicaoCurso(atual, novo({ turmas: [{ ...atual.turmas[0], vagas: 5 }, atual.turmas[1]] }), true)[0],
+        /vagas não podem ficar abaixo/);
+    assert.match(R.conflitosEdicaoCurso(atual, novo({ aulas: [atual.aulas[0]] }), true)[0],
+        /"Aula 2" já foi feita por alunos e não pode ser apagada/);
+    assert.match(R.conflitosEdicaoCurso(atual, novo({ aulas: [atual.aulas[0], { ...atual.aulas[1], perguntas: 2 }] }), true)[0],
+        /quantidade de perguntas não muda/);
     // curso sem alunos: aulas podem ser trocadas à vontade
-    assert.deepEqual(R.conflitosEdicaoCurso({ ...atual, turmas: [] }, novo({ aulas: [atual.aulas[0]], turmas: [] }), false), []);
+    assert.deepEqual(R.conflitosEdicaoCurso({ ...atual, turmas: [] }, novo({ aulas: [atual.aulas[0]], turmas: [] }), false),
+        []);
     // Exclusivo com alunos em andamento não ganha aula nova
     const comNova = novo({ aulas: [...atual.aulas, { id: 'l3', titulo: 'Aula 3', perguntas: 1 }] });
     assert.deepEqual(R.conflitosEdicaoCurso(atual, comNova, true, false), []);
@@ -499,16 +544,20 @@ test('cadastro de curso: carga horária, prazo e vagas em números inteiros', ()
     assert.equal(R.validarCurso({ ...ok, cargaHoraria: 0 })[0].campo, 'cargaHoraria');
     assert.equal(R.validarCurso({ ...ok, cargaHoraria: 2.5 })[0].campo, 'cargaHoraria');
     assert.equal(R.validarCurso({ ...ok, prazoDias: 1.5 })[0].campo, 'prazoDias');
-    const turma = { inscricaoDe: '2027-01-01', inscricaoAte: '2027-01-31', turmaDe: '2027-02-01', turmaAte: '2027-03-31', vagas: 20 };
-    const excl = t => R.validarCurso({ titulo: 'X', tipo: 'exclusivo', aulas: ['Aula 1'], cargaHoraria: 10, turmas: [{ ...turma, ...t }] });
+    const turma = { inscricaoDe: '2027-01-01', inscricaoAte: '2027-01-31', turmaDe: '2027-02-01',
+        turmaAte: '2027-03-31', vagas: 20 };
+    const excl = t => R.validarCurso({ titulo: 'X', tipo: 'exclusivo', aulas: ['Aula 1'], cargaHoraria: 10,
+        turmas: [{ ...turma, ...t }] });
     assert.deepEqual(excl({}), []);
     assert.equal(excl({ vagas: 0 })[0].campo, 'vagas');
     assert.equal(excl({ vagas: 2.5 })[0].campo, 'vagas');
-    assert.match(excl({ inscricaoAte: '2027-04-15' })[0].mensagem, /inscrições não podem terminar depois do fim da turma/);
+    assert.match(excl({ inscricaoAte: '2027-04-15' })[0].mensagem,
+        /inscrições não podem terminar depois do fim da turma/);
 });
 
 test('prova na agenda: o carimbo do arquivo .ics é a hora em que foi gerado, em UTC', () => {
-    const ev = { titulo: 'Prova', data: '2027-05-10', hora: '09:00', duracaoMin: 60, local: 'Sede', descricao: '', uid: 'p1' };
+    const ev = { titulo: 'Prova', data: '2027-05-10', hora: '09:00', duracaoMin: 60, local: 'Sede', descricao: '',
+        uid: 'p1' };
     assert.match(R.gerarIcs(ev, new Date(Date.UTC(2026, 11, 10, 14, 5, 9))), /\r\nDTSTAMP:20261210T140509Z\r\n/);
     assert.match(R.gerarIcs(ev), /\r\nDTSTAMP:\d{8}T\d{6}Z\r\n/);
 });
