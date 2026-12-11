@@ -173,12 +173,12 @@ function refresh() {
     if (!STATE.loggedIn) return;
     const main = $('#main');
     const top = main ? main.scrollTop : 0;
+    notifyWaitlist(); // antes de desenhar, para os números da tela já virem atualizados
     renderView();
     const wrapper = $('#view-root > .animate-in');
     if (wrapper) wrapper.classList.remove('animate-in');
     if (main) main.scrollTop = top;
     updatePtamCount();
     updateRequestCount();
-    notifyWaitlist(); // avisa quem está na lista de espera e já pode se inscrever
     salvarDados();
 }

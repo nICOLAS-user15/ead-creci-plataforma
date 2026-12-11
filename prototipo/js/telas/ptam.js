@@ -210,7 +210,8 @@ function setPtamStatus(id, status) {
 
     pushNotif('corretor', {
         to: p.corretorEmail, icon: PTAM_STATUS[status].icon,
-        title: `Trabalho do curso: ${PTAM_STATUS[status].label}`, msg: note || p.document });
+        title: `Trabalho do curso: ${PTAM_STATUS[status].label}`,
+        msg: status === 'analyzing' ? `A análise do trabalho ${p.document} foi reaberta.` : (note || p.document) });
     // Concluído pode aprovar (se a nota da prova já aprovava); Rejeitado encerra a matrícula como reprovada
     if (status === 'completed' || status === 'rejected') checkCompletion(m);
     refresh();

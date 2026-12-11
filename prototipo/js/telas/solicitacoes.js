@@ -193,7 +193,7 @@ function submitSolic() {
     if (destino === 'master') pushNotif('admin_master', aviso);
     else pushNotif('admin_regional', { ...aviso, regional: s.regional });
     closeModal();
-    showToast(`Pedido enviado ao ${solicDestinoLabel(destino, s.regional)}. Você será avisado da resposta.`, 'success');
+    showToast(`Pedido enviado ao ${solicDestinoLabel(destino, s.regional)}. Você recebe um aviso com a resposta.`, 'success');
     refresh();
 }
 
@@ -249,7 +249,7 @@ function answerSolic(id, accept, resposta = '') {
         msg: `${s.resposta ? `Resposta: ${s.resposta}` : 'Seu pedido foi atendido.'}${efeito} Veja em Meus Pedidos.`,
     });
     closeModal();
-    showToast(accept ? `Pedido atendido. ${s.name} foi avisado.` : `Pedido recusado. ${s.name} foi avisado.`,
+    showToast(accept ? `Pedido atendido. Aviso enviado a ${s.name}.` : `Pedido recusado. Aviso enviado a ${s.name}.`,
         accept ? 'success' : 'info');
     refresh();
 }

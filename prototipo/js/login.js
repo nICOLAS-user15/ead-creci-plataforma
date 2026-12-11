@@ -48,14 +48,13 @@ function renderRegionalCards(list) {
 
 /** Busca por sigla, estado ou número da região, sem diferenciar acentos. */
 function filterRegionals(query) {
-    const q = normalize(String(query || '').trim()).replace(/^creci-?/, '');
+    const q = normalize(String(query || '').trim()).replace(/^creci[\s-]*/, '');
     if (!q) return renderRegionalCards(REGIONAIS);
     // sigla exata tem prioridade ('sp' não traz Espírito Santo)
     const exact = REGIONAIS.filter(r => normalize(r.sigla) === q);
     if (exact.length) return renderRegionalCards(exact);
     renderRegionalCards(REGIONAIS.filter(r =>
-        normalize(r.sigla) === q
-        || normalize(r.estado).includes(q)
+        normalize(r.estado).includes(q)
         || normalize(r.sigla).startsWith(q)
         || String(r.n) === q.replace(/[^0-9]/g, '')));
 }

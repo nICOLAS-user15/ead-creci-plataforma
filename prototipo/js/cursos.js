@@ -23,7 +23,6 @@ function matriculaAprovada(courseId, email = aluno()) {
 function matriculasAtivas(email = aluno()) { return matriculasDe(email).filter(m => m.status === 'andamento'); }
 /** Matrículas reprovadas, da mais recente para a mais antiga (o histórico nunca é apagado). */
 function reprovacoes(email = aluno()) { return matriculasDe(email).filter(m => m.status === 'reprovado').reverse(); }
-function matriculaFrom(m) { return fmtDay(m.enrolledDay); }
 function matriculaTo(m) { return m.endDay != null ? fmtDay(m.endDay) : ''; }
 
 function isCompleted(courseId) { return !!matriculaAprovada(courseId); }
@@ -102,7 +101,9 @@ function notifyWaitlist() {
         avisados += 1;
     }
     if (avisados && STATE.profile !== 'corretor')
-        showToast(`${avisados} corretor(es) que pediram aviso foram notificados de que a turma abriu.`, 'info');
+        showToast(avisados === 1
+            ? '1 corretor que pediu aviso foi notificado de que a turma abriu.'
+            : `${avisados} corretores que pediram aviso foram notificados de que a turma abriu.`, 'info');
     return avisados;
 }
 
@@ -296,10 +297,12 @@ function checkActivityDeadlines(m) {
                 to: m.corretor, icon: 'alarm-clock', title: 'Lembrete: exercício pendente',
                 msg: `${course.title}, ${l.title}: faça o exercício em até 24 horas para não precisar reassistir a aula.` });
         } else if (situacao === 'reassistir') {
-            m.lessons[l.id] = { ...lp, watched: false, mustRewatch: true, rewatchWhy: 'prazo', reminded: false };
+            m.lessons[l.id] = { ...lp, attempts: [],
+                attemptsAnteriores: [...(lp.attemptsAnteriores || []), ...quizAttempts(lp)],
+                watched: false, mustRewatch: true, rewatchWhy: 'prazo', reminded: false };
             pushNotif('corretor', {
                 to: m.corretor, icon: 'rotate-ccw', title: 'Reassista a aula',
-                msg: `${course.title}, ${l.title}: o exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.` });
+                msg: `${course.title}, ${l.title}: o exercício não foi concluído no prazo. Assista à aula de novo para liberar o exercício.` });
         }
     });
 }
@@ -372,7 +375,9 @@ function courseProgress(course) {
     const total = course.lessons.length;
     if (isCompleted(course.id)) return { done: total, total, pct: 100 };
     const m = matriculaAtiva(course.id);
-    const done = m ? course.lessons.filter(l => (m.lessons[l.id] || {}).done).length : 0;
+    // a prova presencial conta como feita quando a nota atinge o mínimo
+    const done = m ? course.lessons.filter(l => (m.lessons[l.id] || {}).done
+        || (l.type === 'presencial' && m.exam?.score != null && Regras.aprovadoExclusivo(m.exam.score))).length : 0;
     return { done, total, pct: Math.round(done / total * 100) };
 }
 
@@ -414,8 +419,8 @@ function enrollCourse(courseId) {
                 'warning');
         }
         const msg = {
-            'ja-aprovado': 'Você já foi aprovado neste curso. Não é possível se inscrever de novo, mas o conteúdo continua disponível para consulta.',
-            'reprovado-nesta-turma': 'Você foi reprovado nesta turma e perdeu o acesso. Aguarde a abertura de uma nova turma.',
+            'ja-aprovado': 'Você já concluiu este curso com aprovação. Não é possível se inscrever de novo, mas o conteúdo continua disponível para consulta.',
+            'reprovado-nesta-turma': 'Você não teve aprovação nesta turma e perdeu o acesso. Aguarde a abertura de uma nova turma.',
             'turma-lotada': 'A turma está lotada. Aguarde a abertura de uma nova turma.',
             'sem-turma-aberta': 'Não há turma aberta para este curso no momento.',
         }[motivo] || 'Inscrição indisponível.';
@@ -430,10 +435,11 @@ function openTermsModal(courseId) {
     const excl = course.type === 'exclusivo';
     const n = course.lessons.filter(l => l.type !== 'presencial').length;
     const desc = excl
-        ? `O curso é composto por ${n} aulas on-line e uma prova final presencial. As aulas abrem a partir do início da turma. Cada aula contém um exercício, e a aula seguinte é liberada quando o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>; sem atingir 60%, o aluno assiste à aula de novo e ganha novas tentativas.${course.requiresPtam ? ' O curso exige a entrega de um trabalho em PDF, que precisa ser aprovado para o certificado sair.' : ''}`
-        : `O curso é composto por ${n} aulas. Cada aula contém um exercício, e a aula seguinte é liberada assim que o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição (até <b>${fmtDay(Regras.diaLimiteCurso(SIM.day, courseDeadlineDays(course)))}</b>, para quem se inscreve hoje).`;
+        ? `O curso é composto por ${plural(n, 'aula on-line', 'aulas on-line')} e uma prova final presencial. As aulas abrem a partir do início da turma. Nas aulas com exercício, a aula seguinte é liberada quando o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>; sem atingir 60%, o aluno assiste à aula de novo e ganha novas tentativas.${course.requiresPtam ? ' O curso exige a entrega de um trabalho em PDF, que precisa ser aprovado para o certificado sair.' : ''}`
+        : `O curso é composto por ${plural(n, 'aula', 'aulas')}. Nas aulas com exercício, a aula seguinte é liberada assim que o aluno acerta pelo menos <b>60%</b> dele. Cada exercício pode ser feito até <b>${Regras.TENTATIVAS_POR_EXERCICIO} vezes</b>, e vale a maior nota. O curso tem prazo de participação de <b>${courseDeadlineDays(course)} dias</b> contados a partir da data de inscrição (até <b>${fmtDay(Regras.diaLimiteCurso(SIM.day, courseDeadlineDays(course)))}</b>, para quem se inscreve hoje).`;
     const terms = excl
         ? ['Quem não atinge 60% em um exercício nas 3 tentativas precisa assistir à aula de novo, e ganha 3 novas tentativas.',
+           'O exercício de cada aula deve ser feito em até 48 horas. Depois disso o aluno recebe um lembrete e, se não fizer o exercício em mais 24 horas, precisa assistir à aula de novo.',
            `A PROVA FINAL será realizada na sede da CRECI-${esc(course.regional)}, em data e local a serem definidos pela Regional.`,
            'Quem não comparece à prova final é reprovado na turma. Com falta justificada, a Regional pode remarcar a prova uma vez.',
            'Quem não conclui as aulas on-line até o último dia da turma é reprovado nela e pode se inscrever em outra turma.',
@@ -539,6 +545,7 @@ function advanceDay() {
     refresh();
     if (STATE.classroom && !isEnrolled(STATE.classroom.courseId) && !STATE.classroom.review) closeModal();
     else if (STATE.classroom) renderClassroom();
+    showPendingCelebration(); // aprovado pelo fim do prazo
 }
 
 /** Avisa o aluno uma vez, poucos dias antes de acabar o prazo do curso Padrão. */
@@ -577,9 +584,9 @@ function completeCourse(m, pct = null) {
         msg: `${course.title}, ${course.hours}h. Código ${cert.code}. Conte como foi: avalie o curso em Meus Cursos.` });
 
     if (isMe(m)) showToast(
-        `Parabéns! Você foi aprovado em "${course.title}"${pct != null ? ` com ${pct}%` : ''}. O certificado já está em Meus Certificados.`,
+        `Parabéns pela aprovação em "${course.title}"${pct != null ? `, com ${pct}%` : ''}! O certificado já está em Meus Certificados.`,
         'success');
-    else showToast(`${corretorNome(m.corretor)} foi aprovado em "${course.title}" e já pode emitir o certificado.`, 'success');
+    else if (!aluno()) showToast(`${corretorNome(m.corretor)} concluiu "${course.title}" com aprovação. O certificado foi emitido.`, 'success');
 }
 
 /**
@@ -607,7 +614,7 @@ function showPendingCelebration() {
             <div class="celebra-confete" aria-hidden="true">${confete}</div>
             <div class="celebra-trofeu"><i data-lucide="trophy"></i></div>
             <div class="celebra-titulo">Parabéns, ${esc(cert.name.split(' ')[0])}!</div>
-            <p class="text-sm mt-2">Você foi aprovado em <b>${esc(course.title)}</b>${m.pct != null ? `, com <b>${m.pct}%</b>` : ''}.</p>
+            <p class="text-sm mt-2">Você concluiu <b>${esc(course.title)}</b>${m.pct != null ? `, com <b>${m.pct}%</b>` : ''}.</p>
             <div class="celebra-codigo"><span class="label-mono">Certificado · ${course.hours}h</span><span class="font-mono font-bold">${esc(cert.code)}</span></div>
             <p class="text-xs text-muted mt-3">O seu certificado já está pronto em Meus Certificados.</p>
         </div>`,
@@ -648,7 +655,7 @@ function failCourse(m, motivo, pct) {
     pushNotif('corretor', {
         to: m.corretor, icon: 'circle-x', title: 'Resultado do curso: reprovado',
         msg: `${course.title}: ${why}${pct != null ? ` (${pct}%)` : ''}. ${next}` });
-    if (isMe(m)) showToast(`Reprovado em "${course.title}": ${why}. ${next}`, 'error');
+    if (isMe(m)) showToast(`Sem aprovação em "${course.title}": ${why}. ${next}`, 'error');
 }
 
 // Volta a matrícula para "em andamento" quando a Regional corrige a nota de quem reprovou na prova

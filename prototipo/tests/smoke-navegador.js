@@ -1194,7 +1194,7 @@
         editCourse('x5');
         draftTab('inscricao');
         check('ao editar, o Regional é lembrado de quem pediu aviso',
-            /pediram aviso quando abrir uma turma/.test($('#view-root').textContent));
+            /1 corretor pediu aviso quando abrir uma turma/.test($('#view-root').textContent));
         STATE.courseDraft.turmas.push({ name: '', seats: 25, seatsTaken: 0, enrollFrom: dia(-1), enrollTo: dia(30),
             classFrom: dia(31), classTo: dia(90), closed: false, exam: null });
         saveCourse();

@@ -406,7 +406,7 @@ function viewCriarCurso() {
         panel = `
         ${excl ? `
         <p class="text-sm mb-3">Curso da <b>${regionalName}</b>. Ele acontece em turmas; cada turma tem as suas datas e o seu limite de vagas.</p>
-        ${editing && waitlistCount(d.editingId) ? `<div class="alert alert-info mb-3"><i data-lucide="bell-ring"></i><div><b>${waitlistCount(d.editingId)} corretor(es)</b> pediram aviso quando abrir uma turma. Ao salvar uma turma com inscrições abertas e vagas, eles recebem a notificação.</div></div>` : ''}
+        ${editing && waitlistCount(d.editingId) ? `<div class="alert alert-info mb-3"><i data-lucide="bell-ring"></i><div><b>${plural(waitlistCount(d.editingId), 'corretor', 'corretores')}</b> ${waitlistCount(d.editingId) === 1 ? 'pediu' : 'pediram'} aviso quando abrir uma turma. Ao salvar uma turma com inscrições abertas e vagas, eles recebem a notificação.</div></div>` : ''}
         ${d.turmas.map((t, i) => turmaFields(t, i, d.turmas.length)).join('')}
         <button class="btn btn-secondary btn-sm" onclick="draftAddTurma()"><i data-lucide="plus"></i> Adicionar turma</button>` : `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -498,6 +498,10 @@ function saveCourse() {
         // Abre a aba (e a lista de perguntas da aula) que contém o primeiro erro
         if (errors[0].campo === 'questoes') d.lessons[errors[0].aula].qOpen = true;
         draftTab(errors[0].aba);
+        const campo = { titulo: 'title', aulas: 'lessons', questoes: 'lessons', prazoDias: 'deadline',
+            turmas: 'dates', datas: 'dates', vagas: 'dates' }[errors[0].campo];
+        const el = campo && $(`#cd-${campo}-error`);
+        if (el) { el.textContent = errors[0].mensagem; el.hidden = false; }
         showToast(errors[0].mensagem, 'error');
         return;
     }
@@ -553,7 +557,7 @@ function saveCourse() {
         showToast(`Curso "${editing.title}" atualizado.`, 'success');
     } else {
         addCourse(created);
-        showToast(`Curso "${fields.title}" criado e já aparece em Todos os Cursos.`, 'success');
+        showToast(`Curso "${fields.title}" criado e já aparece no Catálogo de cursos.`, 'success');
     }
     STATE.courseDraft = COURSE_DRAFT_EMPTY();
     notifyWaitlist(); // turma nova ou com mais vagas: quem pediu aviso é notificado

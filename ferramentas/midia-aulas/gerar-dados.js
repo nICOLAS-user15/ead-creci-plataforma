@@ -2,7 +2,7 @@
  * Gera prototipo/js/dados-aulas.js com vídeo, PDF, legendas e perguntas das aulas em cursos/.
  * Rode depois de montar os vídeos e os PDFs (node montar-tudo.js).
  */
-// Uso: node gerar-dados.js
+// Uso: node gerar-dados.js   (com --parcial, grava mesmo faltando aulas)
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -37,7 +37,14 @@ todasAsChaves().forEach(chave => {
     (curso.tambem || []).forEach(outro => { iguais[outro] = curso.id; });
     n++;
 });
-if (faltam.length) console.log(`Ficaram de fora (falta vídeo, PDF ou legenda): ${faltam.join(', ')}`);
+if (faltam.length) {
+    console.log(`Ficaram de fora (falta vídeo, PDF ou legenda): ${faltam.join(', ')}`);
+    // sem isso, rodar sem as legendas (fora do Git) apagaria as aulas do protótipo
+    if (!process.argv.includes('--parcial')) {
+        console.error('Nada foi gravado. Para gravar assim mesmo, rode com --parcial.');
+        process.exit(1);
+    }
+}
 
 // Monta o texto do arquivo gerado; o cabeçalho e o código dentro do modelo vão para dados-aulas.js.
 const linhas = Object.entries(cursos).map(([id, aulas]) =>

@@ -67,8 +67,7 @@ function renderClassroomList(course) {
                 : excl ? 'Exercício (libera a próxima aula)' : 'Exercício (conta para a nota final)') : '',
             lesson.pdf || lesson.text ? 'Material de apoio' : '',
             lessonCues(lesson).length ? 'Legendas e transcrição' : '',
-            st.score != null && lesson.type !== 'presencial' ? `Nota ${st.score}%` : '',
-            st.score != null && lesson.type === 'presencial' ? `Nota ${st.score}%` : '',
+            st.score != null ? `Nota ${st.score}%` : '',
         ].filter(Boolean).join(' · ');
         const right = st.key === 'locked' ? `<span class="text-[11px] text-muted text-right">${esc(st.reason)}</span>`
             : st.key === 'scheduled' ? `<span class="badge badge-gold">${st.held ? 'Aguardando nota' : st.missed ? 'Pedir nova data' : esc(st.reason.replace(/^Prova (agendada|remarcada): /, ''))}</span>`
@@ -156,7 +155,7 @@ function renderLesson(course, idx) {
     let content = '';
 
     if (lesson.type === 'presencial') {
-        content = examSection(course, st);
+        content = examSection(course);
     } else {
         // Vídeo guardado em outro navegador (ou apagado): o aluno vê o vídeo simulado e um aviso
         if (lesson.video && lesson.video.missing) content = `<div class="alert alert-warning mb-2"><i data-lucide="triangle-alert"></i><div>O vídeo "${esc(lesson.video.name)}" não está guardado neste navegador. No sistema real ele fica no servidor.</div></div>`;
@@ -653,7 +652,7 @@ function examSection(course) {
     if (cr.review) return header;
     if (exam && exam.score != null) {
         return header + (Regras.aprovadoExclusivo(exam.score)
-            ? `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Nota da prova: <b>${exam.score}%</b>, aprovado.${course.requiresPtam && studentPtam(course.id)?.status !== 'completed' ? ' O certificado sai quando o trabalho do curso for aprovado.' : ''}</div></div>`
+            ? `<div class="alert alert-success"><i data-lucide="circle-check"></i><div>Nota da prova: <b>${exam.score}%</b>, acima do mínimo.${course.requiresPtam && studentPtam(course.id)?.status !== 'completed' ? ' O certificado sai quando o trabalho do curso for aprovado.' : ''}</div></div>`
             : `<div class="alert alert-danger"><i data-lucide="circle-x"></i><div>Nota da prova: <b>${exam.score}%</b>, abaixo do mínimo.</div></div>`);
     }
     if (!schedule) {
@@ -710,7 +709,7 @@ function ptamSection(course) {
         <span class="block text-xs text-muted mt-1">Apenas .pdf, até 10 MB</span>
     </label>` : p.status === 'rejected'
         ? `<p class="text-xs text-muted">Trabalho rejeitado. A sua matrícula nesta turma foi encerrada; você pode se inscrever em outra turma do curso.</p>`
-        : `<p class="text-xs text-muted">${p.status === 'completed' ? 'Trabalho aprovado.' : 'Aguarde a análise. Você será avisado quando o status mudar.'}</p>`}`;
+        : `<p class="text-xs text-muted">${p.status === 'completed' ? 'Trabalho aprovado.' : 'Aguarde a análise. Você recebe um aviso quando o status mudar.'}</p>`}`;
 }
 
 /** Histórico do PTAM: envios, reenvios e análises. */
