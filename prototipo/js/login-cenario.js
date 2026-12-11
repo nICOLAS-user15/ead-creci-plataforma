@@ -167,7 +167,7 @@ const Scene = {
     },
 
     // Lua (escuro) ou sol (claro), com um halo
-    drawCelestial(p) {
+    drawCelestial() {
         const { ctx, w, h, t } = this;
         const r = w < 640 ? 20 : 30;
         const cx = w * (w < 640 ? 0.86 : 0.9), cy = h * 0.16 + Math.sin(t * 0.3) * 4;

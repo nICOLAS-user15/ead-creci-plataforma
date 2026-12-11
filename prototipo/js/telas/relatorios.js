@@ -14,11 +14,6 @@ const REPORT_RESULT = {
     'aguardando-ptam': { label: 'Aguardando trabalho', badge: 'badge-warning' },
 };
 
-// Data AAAA-MM-DD para DD/MM/AAAA ('—' se vazia ou inválida)
-function isoToBr(iso) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-    return m ? `${m[3]}/${m[2]}/${m[1]}` : '—';
-}
 
 /**
  * Uma linha por matrícula, da mais recente para a mais antiga.
@@ -75,7 +70,7 @@ function reportKpis(rows) {
         kpi({ label: 'Inscrições', value: s.total, icon: 'users', tone: 'primary', hint: 'Com os filtros atuais' }),
         kpi({ label: 'Aprovados', value: s.aprovados, icon: 'circle-check', tone: 'success' }),
         kpi({ label: 'Reprovados', value: s.reprovados, icon: 'circle-x', tone: 'danger' }),
-        kpi({ label: 'Em curso', value: s.emCurso, icon: 'hourglass', tone: 'warning', hint: 'Em andamento ou habilitados para a prova' }),
+        kpi({ label: 'Em curso', value: s.emCurso, icon: 'hourglass', tone: 'warning', hint: 'Em andamento, habilitados para a prova ou aguardando o trabalho' }),
     ].join('');
 }
 
@@ -445,6 +440,6 @@ function exportReportCsv(sentId) {
             URL.revokeObjectURL(a.href);
             a.remove();
         }, 500);
-        showToast(`${rows.length} linhas exportadas.`, 'success');
+        showToast(`${plural(rows.length, 'linha exportada', 'linhas exportadas')}.`, 'success');
     } catch (e) { showToast('Não foi possível exportar neste navegador.', 'error'); }
 }

@@ -20,7 +20,7 @@ const escrito = s => s.replace(/\{([^|}]*)\|([^}]*)\}/g, '$1');
 // Divide o texto da legenda em trechos de até ~90 letras, de preferência no fim das frases.
 function trechos(texto, max = 92) {
     // Fim de frase: pontuação seguida de espaço ou do fim do texto (o ponto de "6.766" não conta).
-    const frases = texto.match(/.*?[.!?:;]+["”)]?(?=\s|$)|.+$/g).map(s => s.trim()).filter(Boolean);
+    const frases = (texto.match(/.*?[.!?:;]+["”)]?(?=\s|$)|.+$/g) || []).map(s => s.trim()).filter(Boolean);
     const out = [];
     frases.forEach(f => {
         // Frase comprida: corta nas vírgulas, em partes de tamanho parecido.
@@ -30,6 +30,7 @@ function trechos(texto, max = 92) {
             const alvo = Math.min(max, Math.ceil(resto.length / Math.ceil(resto.length / max)) + 12);
             let c = resto.lastIndexOf(', ', alvo);
             if (c < 25) c = resto.lastIndexOf(' ', alvo);
+            if (c <= 0) c = max - 1; // palavra sem espaço: corta no limite
             partes.push(resto.slice(0, c + 1).trim());
             resto = resto.slice(c + 1).trim();
         }

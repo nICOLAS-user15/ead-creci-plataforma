@@ -110,7 +110,7 @@ function requestDiff(p) {
     const course = courseById(p.courseId);
     const before = courseSummary(course);
     const after = p.tipo === 'excluir' ? null : courseSummary(requestAfter(p, course));
-    if (!after) return `<p class="text-sm">O curso <b>${esc(p.title)}</b> será <b>excluído</b>. Ele nunca teve alunos.</p>`;
+    if (!after) return `<p class="text-sm">O curso <b>${esc(p.title)}</b> será <b>excluído</b>.${courseEnrollmentCount(course) ? '' : ' Ele nunca teve alunos.'}</p>`;
     const rows = Object.keys(after).filter(k => p.tipo === 'criar' || before[k] !== after[k]);
     if (!rows.length) return '<p class="text-sm text-muted">Nenhuma diferença em relação ao curso atual.</p>';
     return `

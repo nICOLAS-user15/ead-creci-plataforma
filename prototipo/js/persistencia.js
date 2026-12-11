@@ -17,7 +17,7 @@ const DADOS_LISTAS = {
 };
 const DADOS_OBJETOS = { NOTIFS, USERS, SIM, VIDEO_POS };
 
-const Persistencia = { carregou: false, avisouCheio: false, desligada: false };
+const Persistencia = { avisouCheio: false, desligada: false };
 
 /* ---------- Dados (localStorage) ---------- */
 
@@ -64,7 +64,6 @@ function carregarDados() {
     });
     // os endereços de vídeo e PDF da página anterior não valem mais; restaurarArquivos os recria
     cadaArquivoGuardado(media => { media.url = ''; });
-    Persistencia.carregou = true;
     return true;
 }
 
@@ -143,7 +142,8 @@ function restaurarArquivos() {
     if (!pendentes.length) return Promise.resolve();
     return Promise.all(pendentes.map(media => lerArquivo(media.fileKey).then(blob => {
         media.url = blob ? URL.createObjectURL(blob) : '';
-        if (!blob) media.missing = true;
+        if (blob) delete media.missing;
+        else media.missing = true;
     }))).then(() => {
         if (!STATE.loggedIn) return;
         if (STATE.classroom && typeof renderClassroom === 'function') renderClassroom();

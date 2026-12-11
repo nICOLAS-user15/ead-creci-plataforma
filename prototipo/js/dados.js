@@ -215,7 +215,7 @@ const COURSES = [
       // Turma 1 em andamento; Turma 2 com inscrições abertas e aulas a partir de daqui a 53 dias
       turmas: [
           T('t1', turmaLabel('SP', D(-70)), 40, D(-100), D(-10), D(-70), D(45)),
-          T('t2', turmaLabel('SP', D(-70), 1), 40, D(-39), D(52), D(53), D(141))],
+          T('t2', turmaLabel('SP', D(53)), 40, D(-39), D(52), D(53), D(141))],
       requiresExam: true, requiresPtam: true,
       description: 'Como elaborar o Parecer Técnico de Avaliação Mercadológica (PTAM). O trabalho do curso é um parecer entregue em PDF, e há prova presencial.',
       lessons: [L('l1', 'Normas ABNT para Avaliação', '50min'),
@@ -632,7 +632,7 @@ const NOTIFS = {
         { id: 'n2', to: 'lucas.almeida', icon: 'award', title: 'Certificado disponível', msg: 'Fotografia de Imóveis com Smartphone, 15h.', day: SIM_DAY_START - 209, read: true },
     ],
     admin_regional: [
-        { id: 'n3', icon: 'bar-chart-3', title: 'Novas inscrições', msg: '3 corretores da sua Regional se inscreveram esta semana.', day: SIM_DAY_START, read: false },
+        { id: 'n3', regional: 'SP', icon: 'bar-chart-3', title: 'Novas inscrições', msg: '3 corretores da sua Regional se inscreveram esta semana.', day: SIM_DAY_START, read: false },
     ],
     admin_master: [
         { id: 'n4', icon: 'inbox', title: 'Atividades aguardando análise', msg: 'Há trabalhos em PDF de SP e MG esperando análise.', day: SIM_DAY_START - 1, read: false },

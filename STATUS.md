@@ -1,6 +1,6 @@
 # Painel Executivo — Status do Projeto
 
-_Atualizado em 08/12/2026_
+_Atualizado em 11/12/2026_
 
 **Versão em andamento:** v2.0 · **última versão fechada:** v1.0 (ver [CHANGELOG.md](CHANGELOG.md))
 
@@ -59,7 +59,10 @@ _Atualizado em 08/12/2026_
 - [x] Exercício com mínimo de 60% para abrir a próxima aula; 3 tentativas abaixo disso, o aluno reassiste a aula e ganha 3 novas tentativas (L-26, proposta do Nicolas, a validar com o gestor), 08/12/2026
 - [x] Pedidos dos corretores: "Meus Pedidos" no menu do corretor; mudança de Regional e correção de e-mail vão para o Master; revisão de nota, remarcação de prova e outros assuntos vão para a Regional; resposta na aba "De corretores" da tela Pedidos (L-27, proposta do Nicolas, a validar com o gestor), 08/12/2026
 - [x] Revisão geral do protótipo (10/12/2026): correção de erros na prova presencial, na edição de cursos e nos pedidos do Master; regras novas de início e fim de turma, de data da prova e de prazo do curso (L-28 a L-30, L-35 e L-36, propostas do Nicolas, a validar com o gestor); dados de exemplo com datas contadas a partir de hoje e nomes fictícios neutros; perfil por conta; avaliações realmente anônimas
+- [x] Código organizado e comentado, sem mudar o funcionamento: cabeçalho curto em cada arquivo, seções nos arquivos grandes e comentários em português; texto da tela de notas sem código interno; legendas dos próximos vídeos divididas no fim das frases, 11/12/2026
+- [x] Nova revisão de todo o código, com correções: aluno que ficava travado como habilitado na prova presencial, avisos da prova só para quem é afetado, textos sem "aprovado" ou "avisado" junto do nome da pessoa, plurais, progresso do curso exclusivo, links da apresentação e proteção para `gerar-dados.js` não apagar as aulas, 11/12/2026
 - [x] Testes: 59 de regras e permissões + 310 verificações de navegador (369), rodando no GitHub a cada push
+- [x] Protótipo conferido de ponta a ponta nos três perfis (corretor, Administrador Regional e Administrador Master), 63 verificações, todas certas, 11/12/2026
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual
@@ -70,9 +73,8 @@ _Atualizado em 08/12/2026_
 
 ## Próximos passos
 
-1. Ensaiar a demonstração com o roteiro (`material-local/roteiro-demo-v2.html`, só no computador local)
-2. Levar a v2 ao gestor, com as decisões de projeto do Nicolas (L-03, L-08 b, L-25 a L-30, L-35, D-01 a D-08), as perguntas novas (L-31 a L-34) e a decisão sobre construir o sistema real (etapa 6 do plano)
-3. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
+1. Levar a v2 ao gestor, com as decisões de projeto do Nicolas (L-03, L-08 b, L-25 a L-30, L-35, D-01 a D-08), as perguntas novas (L-31 a L-34) e a decisão sobre construir o sistema real (etapa 6 do plano)
+2. Obter dados do Moodle atual para fechar o custo, incluindo armazenamento e transmissão de vídeos
 
 ## Decisões em aberto
 

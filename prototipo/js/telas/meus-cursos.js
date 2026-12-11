@@ -9,7 +9,8 @@ function viewMeusCursos() {
     const myCerts = myCertificates();
     const hours = myCerts.reduce((s, c) => s + c.hours, 0);
     const availableToday = enrolled
-        .reduce((n, c) => n + c.lessons.filter((l, i) => lessonState(c, i).key === 'available').length, 0);
+        // a prova sem data aparece como disponível, mas não há nada a fazer nela
+        .reduce((n, c) => n + c.lessons.filter((l, i) => l.type !== 'presencial' && lessonState(c, i).key === 'available').length, 0);
 
     // Avisos do bloco "Precisa de atenção"
     const alerts = [];
@@ -20,9 +21,9 @@ function viewMeusCursos() {
             html: `<b>${esc(c.title)}:</b> seu trabalho do curso precisa ser reapresentado. ${p.note ? `Motivo: “${esc(p.note)}”` : ''}`,
             action: `openClassroom('${c.id}')`, label: 'Corrigir trabalho' });
         const schedule = turmaExam(c);
-        const exam = matriculaAtiva(c.id).exam;
-        const graded = exam && exam.score != null;
         const m = matriculaAtiva(c.id);
+        const exam = m.exam;
+        const graded = exam && exam.score != null;
         const habilitado = situacaoMatricula(m) === 'habilitado';
         const turma = studentTurma(c);
         if (schedule && !graded && !examHappened(schedule)) {

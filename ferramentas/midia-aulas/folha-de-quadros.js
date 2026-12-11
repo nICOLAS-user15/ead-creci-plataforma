@@ -7,7 +7,12 @@ const fs = require('fs');
 const path = require('path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 (async () => {
-    const chave = process.argv[2], pasta = path.join(__dirname, 'quadros', chave);
+    const chave = process.argv[2];
+    if (!chave || !fs.existsSync(path.join(__dirname, 'quadros', chave))) {
+        console.error('Diga qual aula juntar, por exemplo: node folha-de-quadros.js c2-1');
+        process.exit(1);
+    }
+    const pasta = path.join(__dirname, 'quadros', chave);
     // Último quadro de cada cena, na ordem das cenas.
     const arqs = fs.readdirSync(pasta)
         .filter(f => f.endsWith('-fim.png'))

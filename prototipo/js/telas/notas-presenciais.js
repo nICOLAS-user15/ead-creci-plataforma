@@ -147,6 +147,8 @@ function examRowHtml(r, sel) {
         if (own) cell = `<div class="text-[11px] text-muted">prova remarcada: ${esc(fmtExam(own))}${ausLog}</div>`;
         else if (r.situacao === 'habilitado') cell = `<div class="text-[11px] text-muted">${examHappened(sel.turma.exam) ? 'concluiu as aulas depois da prova da turma: precisa de nova data' : `prova em ${esc(fmtExam(sel.turma.exam))}`}</div>`;
         if (Regras.podeRemarcarProvaPorFalta((aus || {}).remarcacoes)) action = `<button class="btn btn-ghost btn-sm" onclick="openAbsence('${r.id}')" title="O aluno justificou que não poderá comparecer na data marcada"><i data-lucide="calendar-clock"></i> Remarcar</button>`;
+        // Já remarcada uma vez e a nova data passou sem a prova: só resta registrar a falta
+        else if (own && examHappened(own) && r.situacao === 'habilitado') action = `<button class="btn btn-ghost btn-sm" onclick="openAbsence('${r.id}')" title="O aluno não fez a prova na data remarcada"><i data-lucide="user-x"></i> Ausente</button>`;
     }
     return `
     <tr data-row="${esc(r.id)}">
@@ -178,13 +180,15 @@ function openAbsence(rowId) {
     const canRebook = Regras.podeRemarcarProvaPorFalta((row.m.ausencia || {}).remarcacoes);
     const base = examOf(row.m, sel.turma);
     // Antes da prova, ou sem as aulas concluídas, não há falta: só a remarcação com justificativa
-    const onlyRebook = already || !canReceiveGrade(row, sel);
+    // Sem remarcação disponível e com a prova já passada, a única opção é a falta
+    const semNovaData = !already && !canRebook && examHappened(base);
+    const onlyRebook = (already || !canReceiveGrade(row, sel)) && !semNovaData;
     openModal({
         title: already ? 'Remarcar prova (falta justificada)'
             : onlyRebook ? 'Remarcar prova (pedido justificado)' : 'Registrar ausência na prova',
         icon: onlyRebook ? 'calendar-clock' : 'user-x',
         body: `
-        <p class="text-sm mb-3"><b>${esc(row.name)}</b> ${already ? 'foi marcado como ausente. A presença é conferida no local, com documento e lista de presença.'
+        <p class="text-sm mb-3"><b>${esc(row.name)}</b> ${already ? 'teve a ausência registrada. A presença é conferida no local, com documento e lista de presença.'
             : onlyRebook && examHappened(base) ? `não fez a prova de ${esc(fmtExam(base))}: ainda não tinha concluído as aulas on-line nessa data. A nova data vale só para este aluno, e a prova só pode ser remarcada <b>uma vez</b>.`
             : onlyRebook ? `tem prova marcada para ${esc(fmtExam(base))} e justificou que não poderá comparecer. A nova data vale só para este aluno, e a prova só pode ser remarcada <b>uma vez</b>.`
             : `não compareceu à prova de ${esc(fmtExam(base))}. A presença é conferida no local, com documento e lista de presença.`}</p>
@@ -243,7 +247,9 @@ function registerAbsence(rowId, opcao, d = {}) {
     if (!already && opcao === 'reprovar' && row.situacao !== 'habilitado') return deny('Só aluno habilitado e ainda sem nota pode ser marcado como ausente.');
 
     const base = examOf(m, sel.turma);
-    if (!already && opcao === 'reprovar' && examHappened(base) && !readyByExam(m, base)) return deny('Este aluno concluiu as aulas on-line depois da prova e não a fez: não há falta a registrar. Marque uma nova data de prova para ele.');
+    if (!already && opcao === 'reprovar' && examHappened(base) && !readyByExam(m, base)
+        && Regras.podeRemarcarProvaPorFalta((m.ausencia || {}).remarcacoes))
+        return deny('Este aluno concluiu as aulas on-line depois da prova e não a fez: não há falta a registrar. Marque uma nova data de prova no botão Remarcar.');
     // Remarcação pedida antes da prova, ou prova que o aluno não podia fazer: nos dois casos não houve falta
     const antes = !already && !examHappened(base);
     const semProva = !already && !antes && !canReceiveGrade(row, sel);
@@ -262,7 +268,7 @@ function registerAbsence(rowId, opcao, d = {}) {
         m.ausencia.prova = null;
         failCourse(m, 'ausente-prova', null);
         closeModal();
-        showToast(`${row.name}: ausência registrada. Reprovado nesta turma; pode se inscrever em outra.`, 'info');
+        showToast(`${row.name}: ausência registrada e reprovação nesta turma. Pode se inscrever em outra.`, 'info');
     } else {
         if (already) reopenMatricula(m);
         const prova = { date: d.date, time: d.time, place: String(d.place).trim() };
@@ -314,14 +320,15 @@ function saveExamSchedule(event) {
     }
     const rescheduled = !!sel.turma.exam;
     sel.turma.exam = exam;
-    examRows(sel.course, sel.turma).filter(r => r.m.status === 'andamento').forEach(r => {
+    // quem já tem nota ou tem prova remarcada só para si não é afetado
+    examRows(sel.course, sel.turma).filter(r => r.m.status === 'andamento' && r.grade == null && !provaRemarcada(r.m)).forEach(r => {
         pushNotif('corretor', {
             to: r.m.corretor, icon: 'calendar-check',
             title: rescheduled ? 'Prova presencial remarcada' : 'Prova presencial agendada',
             msg: `${sel.course.title}: ${fmtExam(exam)}, ${exam.place}.`
         });
     });
-    showToast(`Prova ${rescheduled ? 'remarcada' : 'agendada'}: ${fmtExam(exam)}. Os alunos da turma foram avisados.`, 'success');
+    showToast(`Prova ${rescheduled ? 'remarcada' : 'agendada'}: ${fmtExam(exam)}. Os alunos que ainda vão fazer a prova foram avisados.`, 'success');
     refresh();
 }
 
@@ -336,11 +343,11 @@ function launchGrade(rowId, value) {
     const exam = examOf(row.m, sel.turma);
     if (!examHappened(exam)) return showToast(`A prova de ${row.name} é em ${fmtExam(exam)}. A nota só pode ser lançada a partir desse dia.`, 'warning');
     if (!gradeEditable(row.m)) return showToast('A nota deste aluno não pode mais ser alterada nesta turma.', 'warning');
-    if (!readyByExam(row.m, exam)) return showToast(`${row.name} concluiu as aulas on-line depois da prova de ${fmtExam(exam)} e não a fez. Marque uma nova data de prova para ele (botão Remarcar).`, 'warning');
+    if (!readyByExam(row.m, exam)) return showToast(`${row.name} concluiu as aulas on-line depois da prova de ${fmtExam(exam)} e não a fez. Marque uma nova data de prova no botão Remarcar.`, 'warning');
     const raw = value ?? ($(`#grade-${rowId}`) || {}).value;
     if (!Regras.notaValida(raw)) return showToast('Informe a nota em número inteiro, de 0 a 100.', 'error');
     setGrade(sel, row, Number(raw), '');
-    showToast(`${row.name}: nota ${Number(raw)}%, ${EXAM_SITUACAO[situacaoMatricula(row.m)].label.toLowerCase()}.`, row.m.status === 'reprovado' ? 'info' : 'success');
+    showToast(`${row.name}: nota ${Number(raw)}%. Situação: ${EXAM_SITUACAO[situacaoMatricula(row.m)].label}.`, row.m.status === 'reprovado' ? 'info' : 'success');
     refresh();
 }
 

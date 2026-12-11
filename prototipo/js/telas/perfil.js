@@ -36,7 +36,7 @@ function openProfile() {
 
         <dl class="info-grid">
             <div class="info-item"><dt class="label-mono">Nome</dt><dd>${esc(user.name)}</dd></div>
-            <div class="info-item"><dt class="label-mono">${STATE.profile === 'corretor' ? 'CRECI nº' : 'Matrícula'}</dt><dd class="font-mono">${esc(user.creci)}</dd></div>
+            <div class="info-item"><dt class="label-mono">${STATE.profile === 'corretor' ? 'CRECI nº' : 'Matrícula'}</dt><dd class="font-mono">${esc(String(user.creci).replace(/^Matrícula /, ''))}</dd></div>
         </dl>
 
         <form id="profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4" novalidate onsubmit="saveProfile(event)">

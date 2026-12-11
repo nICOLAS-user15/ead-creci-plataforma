@@ -67,9 +67,6 @@ function clearCatalogFilters() {
     refresh();
 }
 
-// Minúsculas e sem acentos, para a busca ignorar essas diferenças
-function normalize(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
-
 function updateCatalogGrid() {
     const grid = $('#catalog-grid');
     if (!grid) return;
@@ -145,7 +142,7 @@ function courseAdminActions(c) {
 function waitlistButton(c, offer) {
     if (!Regras.podeEntrarNaListaEspera(offer.motivo)) return '';
     return waitlistEntry(c.id)
-        ? `<button class="btn btn-ghost btn-sm" onclick="leaveWaitlist('${c.id}')" title="Você será avisado quando abrir uma turma. Clique para cancelar o aviso."><i data-lucide="bell-ring"></i> Aviso pedido</button>`
+        ? `<button class="btn btn-ghost btn-sm" onclick="leaveWaitlist('${c.id}')" title="Você recebe um aviso quando abrir uma turma. Clique para cancelar o aviso."><i data-lucide="bell-ring"></i> Aviso pedido</button>`
         : `<button class="btn btn-gold btn-sm" onclick="joinWaitlist('${c.id}')" title="Receba uma notificação quando abrir uma turma com inscrição"><i data-lucide="bell"></i> Avise-me</button>`;
 }
 
@@ -215,7 +212,7 @@ function courseCard(c) {
             <p class="text-xs text-muted line-clamp-2 mb-3">${esc(c.description)}</p>
             <div class="course-meta mb-3">
                 <span><i data-lucide="clock"></i> ${c.hours}h</span>
-                <span><i data-lucide="list-video"></i> ${c.lessons.length} aulas</span>
+                <span><i data-lucide="list-video"></i> ${plural(onlineLessons(c).length, 'aula', 'aulas')}</span>
                 <span><i data-lucide="${excl ? 'map-pin' : 'monitor'}"></i> ${esc(c.modality)}</span>
                 ${excl ? `<span><i data-lucide="users"></i> ${seatsTaken}/${seats} vagas</span>` : ''}
                 ${!student ? adminCourseExtras(c) : ''}
