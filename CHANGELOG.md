@@ -180,6 +180,9 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
 ### Organização do código
 - `app.js` (2.800 linhas) dividido em 18 arquivos por assunto, em `prototipo/js/`. O código não mudou, só foi reorganizado.
 - `regras.js` movido para `prototipo/js/regras.js`.
+- Código comentado e organizado, sem mudar o funcionamento: cada arquivo tem um cabeçalho curto, os arquivos grandes estão divididos em seções e as linhas longas foram quebradas. Os comentários ficaram curtos, em português e sem códigos internos.
+- Texto da tela de notas presenciais sem o código interno "(L-19)".
+- Ferramenta de vídeos: as legendas passam a ser divididas no fim das frases, como era a intenção. Antes, um erro na regra de divisão fazia o corte só pelo tamanho do texto. Vale para os próximos vídeos gerados; os atuais continuam como estão.
 
 ### Testes e automação
 - Testes rodam sozinhos no GitHub a cada push (`.github/workflows/testes.yml`).

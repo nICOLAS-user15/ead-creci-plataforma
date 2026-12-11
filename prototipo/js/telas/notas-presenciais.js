@@ -118,7 +118,7 @@ function viewNotas() {
                     <tbody id="exam-tbody">${rows.length ? rows.map(r => examRowHtml(r, sel)).join('') : `<tr><td colspan="4">${emptyState('users', 'Turma sem alunos', 'Os inscritos aparecem aqui.')}</td></tr>`}</tbody>
                 </table>
             </div>
-            <p class="text-xs text-muted px-4 py-3">"Habilitado para prova" = concluiu todas as aulas on-line (L-19). Só habilitados recebem nota, a partir do dia da prova. "Ausente" = não compareceu: sem justificativa, reprova na turma; com justificativa, a prova é remarcada uma vez.${course.requiresPtam ? ' "Aguardando trabalho" = a nota já aprova, mas o certificado só sai quando o Master aprovar o trabalho em PDF do curso.' : ''}</p>
+            <p class="text-xs text-muted px-4 py-3">"Habilitado para prova" = concluiu todas as aulas on-line. Só habilitados recebem nota, a partir do dia da prova. "Ausente" = não compareceu: sem justificativa, reprova na turma; com justificativa, a prova é remarcada uma vez.${course.requiresPtam ? ' "Aguardando trabalho" = a nota já aprova, mas o certificado só sai quando o Master aprovar o trabalho em PDF do curso.' : ''}</p>
         </div>
     </div>
     ${prev ? importPreviewHtml(prev) : ''}`;
