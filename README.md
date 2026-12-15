@@ -2,7 +2,7 @@
 
 [![Testes](https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml/badge.svg)](https://github.com/nICOLAS-user15/ead-creci-plataforma/actions/workflows/testes.yml)
 
-**Versão atual:** [v2.0](https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/main) (em desenvolvimento) · última versão fechada: [v1.0](https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/v1.0) · [histórico de versões](CHANGELOG.md)
+**Versão atual:** [v2.0](https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/main) · última versão fechada: [v1.0](https://github.com/nICOLAS-user15/ead-creci-plataforma/tree/v1.0) · [histórico de versões](CHANGELOG.md)
 
 Planejamento e protótipo interativo da nova Plataforma EAD do CRECI, em substituição ao ambiente atual baseado em Moodle.
 
