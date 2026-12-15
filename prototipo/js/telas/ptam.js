@@ -130,6 +130,7 @@ function openPtamReview(id) {
                 <textarea id="ptam-note" class="textarea" placeholder="Obrigatório para Reapresentar ou Rejeitar" ${final || waiting ? 'readonly' : ''}>${esc(p.note)}</textarea>
                 ${waiting ? '<p class="field-hint" id="ptam-waiting">Aguardando o corretor enviar o trabalho corrigido. Quando ele enviar, a atividade volta para "Em análise".</p>' : ''}
                 <p class="field-error" id="ptam-note-error" hidden>Escreva o motivo para o corretor.</p>
+                <div class="alert alert-danger mt-3" id="ptam-reject-warn" hidden><i data-lucide="triangle-alert"></i><div>Rejeitar encerra a matrícula do corretor nesta turma como <b>reprovada</b>, e ele é avisado na hora. Se o trabalho só precisa de ajustes, use <b>Reapresentar</b>. Para rejeitar, clique em <b>Confirmar rejeição</b>.</div></div>
                 <div class="text-xs text-muted mt-3 space-y-1">
                     <p><b>Concluído:</b> aprovado; o corretor pode receber o certificado.</p>
                     <p><b>Reapresentar:</b> há ajustes técnicos; o corretor corrige e envia de novo.</p>
@@ -141,7 +142,7 @@ function openPtamReview(id) {
             <button class="btn btn-secondary" onclick="closeModal()">Fechar</button>
             ${reabrir.ok ? `<button class="btn btn-ghost" onclick="setPtamStatus('${p.id}', 'analyzing')"><i data-lucide="undo-2"></i> Reabrir análise</button>` : `<span class="text-xs text-muted mr-auto">${esc(reabrir.motivo)}</span>`}` : `
             <button class="btn btn-ghost mr-auto" onclick="closeModal()">Cancelar</button>
-            <button class="btn btn-danger" onclick="setPtamStatus('${p.id}', 'rejected')"><i data-lucide="circle-x"></i> Rejeitar</button>
+            <button class="btn btn-danger" id="ptam-reject" onclick="askRejectPtam('${p.id}', this)"><i data-lucide="circle-x"></i> Rejeitar</button>
             <button class="btn btn-warning" onclick="setPtamStatus('${p.id}', 'resubmit')"><i data-lucide="rotate-ccw"></i> Reapresentar</button>
             <button class="btn btn-success" onclick="setPtamStatus('${p.id}', 'completed')"><i data-lucide="circle-check"></i> Aprovar</button>`,
     });
@@ -167,6 +168,17 @@ function podeReabrirPtam(p) {
 }
 
 /** Grava a decisão sobre o trabalho, registra no histórico e avisa o corretor. */
+/** Rejeitar reprova o aluno: o primeiro clique mostra o aviso, o segundo confirma. */
+function askRejectPtam(id, btn) {
+    const note = ($('#ptam-note') || {}).value || '';
+    const warn = $('#ptam-reject-warn');
+    if (!note.trim() || !btn || !warn || btn.dataset.armed) return setPtamStatus(id, 'rejected');
+    btn.dataset.armed = '1';
+    btn.innerHTML = '<i data-lucide="circle-x"></i> Confirmar rejeição';
+    warn.hidden = false;
+    icons();
+}
+
 function setPtamStatus(id, status) {
     const p = PTAM_QUEUE.find(x => x.id === id);
     if (!p || !PTAM_STATUS[status]) return;

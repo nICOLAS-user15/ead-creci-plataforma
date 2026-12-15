@@ -6,7 +6,7 @@
 
 const DADOS_CHAVE = 'ead-dados';
 // Muda quando os dados de exemplo ou o formato mudam: dados guardados de outra versão são descartados.
-const DADOS_VERSAO = 'v2-2026-12-10';
+const DADOS_VERSAO = 'v2-2026-12-15';
 const SESSAO_CHAVE = 'ead-sessao';
 
 // Listas e objetos guardados (de dados.js e utilitarios.js). Ao carregar, o conteúdo é trocado no lugar,
@@ -160,4 +160,4 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Carrega antes de qualquer tela ser desenhada
-carregarDados();
+Persistencia.restaurou = carregarDados();

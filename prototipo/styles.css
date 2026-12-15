@@ -466,6 +466,9 @@ a.dropdown-item, a.nav-link { text-decoration: none; }
     font-size: .8rem;
 }
 .notif-item:last-child { border-bottom: 0; }
+button.notif-item { width: 100%; text-align: left; background: transparent; color: inherit; cursor: pointer; }
+button.notif-item:hover { background: rgb(var(--c-primary) / .1); }
+.notif-item .notif-go { margin-left: auto; align-self: center; flex-shrink: 0; width: 15px; height: 15px; color: rgb(var(--c-muted)); }
 .notif-item.unread { background: rgb(var(--c-primary) / .06); }
 .notif-item .dot {
     width: 8px; height: 8px; border-radius: 99px; background: rgb(var(--c-primary)); margin-top: .35rem;
@@ -793,6 +796,13 @@ a.file-pill:hover { background: rgb(var(--c-primary) / .12); }
 }
 .toast.show { opacity: 1; transform: none; }
 .toast svg { width: 17px; height: 17px; flex-shrink: 0; margin-top: 1px; }
+.toast > span { flex: 1; min-width: 0; }
+.toast-close {
+    flex-shrink: 0; display: grid; place-items: center; width: 24px; height: 24px; margin: -3px -4px -3px 0;
+    border-radius: 6px; color: rgb(var(--c-muted)); background: transparent;
+}
+.toast-close:hover { background: rgb(var(--c-line) / .6); color: rgb(var(--c-ink)); }
+.toast .toast-close svg { width: 14px; height: 14px; margin: 0; color: inherit; }
 .toast-success { border-left-color: rgb(var(--c-success)); } .toast-success svg { color: rgb(var(--c-success)); }
 .toast-error   { border-left-color: rgb(var(--c-danger)); }  .toast-error svg   { color: rgb(var(--c-danger)); }
 .toast-warning { border-left-color: rgb(var(--c-warning)); } .toast-warning svg { color: rgb(var(--c-warning)); }

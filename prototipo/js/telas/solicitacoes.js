@@ -15,6 +15,7 @@ const SOLIC_STATUS = {
     pendente: { label: 'Aguardando resposta', badge: 'badge-warning' },
     aceito:   { label: 'Atendido',            badge: 'badge-success' },
     recusado: { label: 'Recusado',            badge: 'badge-danger' },
+    cancelado: { label: 'Cancelado por você', badge: '' },
 };
 
 const solicById = id => SOLICITACOES.find(s => s.id === id) || null;
@@ -51,6 +52,7 @@ function solicDetails(s) {
 
 function solicAnswerHtml(s) {
     if (s.status === 'pendente') return '';
+    if (s.status === 'cancelado') return `<p class="text-sm mt-3"><b>Cancelado</b> pelo corretor em ${esc(s.answeredAt)}, antes da resposta.</p>`;
     return `<p class="text-sm mt-3"><b>${s.status === 'aceito' ? 'Atendido' : 'Recusado'}</b> por ${esc(s.answeredBy)} em ${esc(s.answeredAt)}.${s.resposta ? ` Resposta: “${esc(s.resposta)}”` : ''}</p>`;
 }
 
@@ -85,7 +87,32 @@ function solicCard(s, admin) {
             <button class="btn btn-ghost" onclick="openAnswerSolic('${s.id}', false)"><i data-lucide="x"></i> Recusar</button>
             <button class="btn btn-primary" onclick="openAnswerSolic('${s.id}', true)"><i data-lucide="check"></i> Atender</button>
         </div>` : ''}
+        ${!admin && s.status === 'pendente' ? `
+        <div class="flex justify-end gap-2 p-4 border-t border-line">
+            <button class="btn btn-ghost" onclick="askCancelSolic('${s.id}')"><i data-lucide="undo-2"></i> Cancelar pedido</button>
+        </div>` : ''}
     </article>`;
+}
+
+/** O corretor desiste de um pedido que ainda não foi respondido. */
+function askCancelSolic(id) {
+    const s = mySolics().find(x => x.id === id);
+    if (!s || s.status !== 'pendente') return;
+    askConfirm({
+        title: 'Cancelar pedido',
+        icon: 'undo-2',
+        html: `<p>Cancelar o pedido <b>${SOLIC_TIPO[s.tipo].label}</b>, enviado em ${esc(s.createdAt)}?</p><p>Você pode abrir outro pedido depois.</p>`,
+        confirmLabel: 'Cancelar pedido', confirmIcon: 'undo-2', danger: true,
+        onConfirm: () => cancelSolic(id),
+    });
+}
+
+function cancelSolic(id) {
+    const s = mySolics().find(x => x.id === id);
+    if (!s || s.status !== 'pendente') return;
+    Object.assign(s, { status: 'cancelado', answeredAt: todayStr() });
+    showToast('Pedido cancelado.', 'info');
+    refresh();
 }
 
 /* ---------- Corretor: Meus Pedidos ---------- */
@@ -188,7 +215,7 @@ function submitSolic() {
     };
     SOLICITACOES.unshift(s);
     const aviso = {
-        icon: 'message-square-plus', title: 'Pedido de corretor',
+        icon: 'message-square-plus', view: 'pedidos', tab: 'corretores', title: 'Pedido de corretor',
         msg: `${s.name} (CRECI-${STATE.regional}): ${SOLIC_TIPO[tipo].label}. Responda em Pedidos, na aba "De corretores".` };
     if (destino === 'master') pushNotif('admin_master', aviso);
     else pushNotif('admin_regional', { ...aviso, regional: s.regional });
@@ -244,7 +271,7 @@ function answerSolic(id, accept, resposta = '') {
         status: accept ? 'aceito' : 'recusado', resposta: String(resposta || '').trim(),
         answeredBy: currentUser().name, answeredAt: todayStr() });
     pushNotif('corretor', {
-        to: s.corretor, icon: accept ? 'circle-check' : 'circle-x',
+        to: s.corretor, icon: accept ? 'circle-check' : 'circle-x', view: 'meus-pedidos',
         title: `Pedido ${accept ? 'atendido' : 'recusado'}: ${SOLIC_TIPO[s.tipo].label}`,
         msg: `${s.resposta ? `Resposta: ${s.resposta}` : 'Seu pedido foi atendido.'}${efeito} Veja em Meus Pedidos.`,
     });

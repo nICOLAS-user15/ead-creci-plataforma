@@ -95,8 +95,8 @@ function notifyWaitlist() {
         if (!offer.turmas.length) continue;
         const t = offer.turmas[0];
         pushNotif('corretor', {
-            to: e.corretor, icon: 'bell-ring', title: 'Inscrições abertas',
-            msg: `${course.title}: a ${t.name} está aceitando inscrições até ${isoToBr(t.enrollTo)} (${t.seats - t.seatsTaken} vaga(s)). Você pediu este aviso.` });
+            to: e.corretor, icon: 'bell-ring', title: 'Inscrições abertas', view: 'catalogo',
+            msg: `${course.title}: a ${t.name} está aceitando inscrições até ${isoToBr(t.enrollTo)} (${plural(t.seats - t.seatsTaken, 'vaga livre', 'vagas livres')}). Você pediu este aviso.` });
         LISTA_ESPERA.splice(i, 1);
         avisados += 1;
     }
@@ -478,7 +478,7 @@ function turmaChoice(course) {
         <div class="label-mono mb-2">${turmas.length > 1 ? 'Escolha a turma' : 'Turma'}</div>
         <div class="space-y-2 mb-4">${turmas.map((t, i) => `
             <label class="slot"><input type="radio" name="enroll-turma" value="${esc(t.id)}" ${i === 0 ? 'checked' : ''}>
-                <span class="flex-1"><b>${esc(t.name)}</b><span class="block text-xs text-muted">${period(t)}${t.seats - t.seatsTaken} vaga(s) de ${t.seats}</span></span>
+                <span class="flex-1"><b>${esc(t.name)}</b><span class="block text-xs text-muted">${period(t)}${plural(t.seats - t.seatsTaken, 'vaga livre', 'vagas livres')} de ${t.seats}</span></span>
             </label>`).join('')}
         </div>`;
 }
@@ -580,7 +580,7 @@ function completeCourse(m, pct = null) {
     const cert = buildCert(newId('cert'), newCertCode(m.id), m.corretor, m);
     CERTS.unshift(cert);
     pushNotif('corretor', {
-        to: m.corretor, icon: 'award', title: 'Certificado disponível',
+        to: m.corretor, icon: 'award', title: 'Certificado disponível', view: 'certificados',
         msg: `${course.title}, ${course.hours}h. Código ${cert.code}. Conte como foi: avalie o curso em Meus Cursos.` });
 
     if (isMe(m)) showToast(
@@ -633,6 +633,27 @@ function goToCertificate(certId) {
     openCertificate(certId);
 }
 
+/** Motivo da reprovação em texto, para avisos e para o histórico do aluno. */
+function motivoReprovacao(motivo) {
+    return {
+        'prazo-encerrado': 'o prazo do curso terminou',
+        'prova-presencial': 'a nota da prova ficou abaixo de 60%',
+        'ptam-rejeitado': 'o trabalho do curso foi rejeitado pelo Administrador Master',
+        'ausente-prova': 'a Regional registrou a sua ausência na prova presencial',
+        'turma-encerrada': 'a turma terminou e as aulas on-line não foram concluídas',
+    }[motivo] || 'o aproveitamento ficou abaixo de 60%';
+}
+
+/** Última reprovação de cada curso que o aluno não está fazendo de novo nem concluiu depois. */
+function reprovacoesPendentes(email = aluno()) {
+    const vistos = new Set();
+    return reprovacoes(email).filter(m => {
+        if (vistos.has(m.courseId)) return false;
+        vistos.add(m.courseId);
+        return !matriculaAtiva(m.courseId, email) && !matriculaAprovada(m.courseId, email);
+    });
+}
+
 /**
  * Encerra a matrícula como reprovada: o aluno perde o acesso e pode se inscrever de novo (ou em outra turma).
  * A matrícula fica guardada no histórico e pode ser reaberta se a Regional corrigir a nota.
@@ -642,13 +663,7 @@ function failCourse(m, motivo, pct) {
     if (!course || m.status !== 'andamento') return;
     Object.assign(m, { status: 'reprovado', pct, motivo, endDay: SIM.day });
     delete m.examNoticeShown;
-    const why = {
-        'prazo-encerrado': 'o prazo do curso terminou',
-        'prova-presencial': 'a nota da prova ficou abaixo de 60%',
-        'ptam-rejeitado': 'o trabalho do curso foi rejeitado pelo Administrador Master',
-        'ausente-prova': 'a Regional registrou a sua ausência na prova presencial',
-        'turma-encerrada': 'a turma terminou e as aulas on-line não foram concluídas',
-    }[motivo] || 'o aproveitamento ficou abaixo de 60%';
+    const why = motivoReprovacao(motivo);
     const next = course.type === 'padrao'
         ? 'Você pode se inscrever de novo.'
         : 'O acesso a esta turma foi encerrado. Você pode se inscrever em outra turma do curso.';
@@ -707,7 +722,7 @@ function checkCompletion(m) {
     if (!exam || exam.score == null) {
         if (!m.examNoticeShown && isMe(m)) {
             m.examNoticeShown = true;
-            showToast('Aulas online concluídas! Agora falta a prova presencial.', 'info');
+            showToast('Aulas on-line concluídas! Agora falta a prova presencial.', 'info');
         }
         return;
     }

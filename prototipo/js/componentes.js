@@ -68,17 +68,52 @@ function openModal({ title, icon = 'info', body = '', footer = '', size = '' }) 
     icons();
 }
 
+// Confirmação em aberto: o que fazer se a pessoa confirmar ou desistir
+let confirmPending = null;
+
+/** Janela de confirmação. A ação só acontece em "confirmar"; fechar a janela conta como desistir. */
+function askConfirm({ title, icon = 'circle-help', html, confirmLabel = 'Confirmar', confirmIcon = 'check', danger = false, onConfirm, onCancel }) {
+    closeModal();
+    confirmPending = { onConfirm, onCancel };
+    openModal({
+        title, icon,
+        body: `<div class="text-sm space-y-2" id="confirm-body">${html}</div>`,
+        footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal()">Voltar</button>
+                 <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="confirm-ok" onclick="answerConfirm()"><i data-lucide="${confirmIcon}"></i> ${confirmLabel}</button>`,
+    });
+}
+
+function answerConfirm() {
+    const c = confirmPending;
+    confirmPending = null;
+    closeModal();
+    if (c && c.onConfirm) c.onConfirm();
+}
+
 function closeModal() {
     const overlay = $('#modal');
     if (!overlay || !overlay.classList.contains('active')) return;
+    const desistiu = confirmPending;
+    confirmPending = null;
     overlay.classList.remove('active');
     overlay.setAttribute('aria-hidden', 'true');
+    // esvazia a janela para o vídeo da aula parar de tocar
+    $$('video, audio', overlay).forEach(m => { try { m.pause(); } catch (err) { /* sem mídia */ } });
+    $('#modal-body').innerHTML = '';
+    $('#modal-footer').innerHTML = '';
     STATE.classroom = null;
     STATE.profileDraft = null;
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    if (desistiu && desistiu.onCancel) desistiu.onCancel();
 }
 
-/** Aviso temporário (toast). Mantém no máximo 4 na tela. */
+// Tempo do aviso na tela: cresce com o tamanho do texto, entre 3,5 e 12 segundos
+function toastDuration(message, type) {
+    const base = type === 'error' ? 4500 : 3500;
+    return Math.min(12000, Math.max(base, 1500 + String(message).length * 60));
+}
+
+/** Aviso temporário (toast). Mantém no máximo 4 na tela; o mouse em cima segura o aviso. */
 function showToast(message, type = 'info') {
     const stack = $('#toast-stack');
     if (!stack) return;
@@ -86,14 +121,20 @@ function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
     toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
-    toast.innerHTML = `<i data-lucide="${iconName}"></i><span></span>`;
+    toast.innerHTML = `<i data-lucide="${iconName}"></i><span></span>
+        <button type="button" class="toast-close" aria-label="Fechar aviso"><i data-lucide="x"></i></button>`;
     toast.querySelector('span').textContent = message;
     stack.appendChild(toast);
     icons();
     while (stack.children.length > 4) stack.firstElementChild.remove();
     requestAnimationFrame(() => toast.classList.add('show'));
-    setTimeout(() => {
+    const fechar = () => {
+        clearTimeout(timer);
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 300);
-    }, type === 'error' ? 4000 : 2800);
+    };
+    let timer = setTimeout(fechar, toastDuration(message, type));
+    toast.querySelector('.toast-close').addEventListener('click', fechar);
+    toast.addEventListener('mouseenter', () => clearTimeout(timer));
+    toast.addEventListener('mouseleave', () => { timer = setTimeout(fechar, 1500); });
 }

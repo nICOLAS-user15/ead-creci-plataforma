@@ -37,9 +37,9 @@ function viewUsuarios() {
                             return `
                         <tr>
                             <td><div class="font-semibold">${esc(a.name)}${me ? ' <span class="badge badge-primary">você</span>' : ''}</div><div class="text-[11px] text-muted font-mono">${esc(a.email)}@creci.org.br</div></td>
-                            <td><select class="select" aria-label="Perfil de ${esc(a.name)}" onchange="updateAdmin('${esc(a.email)}', 'perfil', this.value)" ${me ? 'disabled' : ''}>${profileOptions(a.perfil, !me)}</select></td>
-                            <td><select class="select" aria-label="Regional de ${esc(a.name)}" onchange="updateAdmin('${esc(a.email)}', 'regional', this.value)" ${me ? 'disabled' : ''}>${regionalOptions(a.regional)}</select></td>
-                            <td class="text-right"><button class="icon-btn" aria-label="Remover ${esc(a.name)}" title="${me ? 'Você não pode remover a si mesmo' : 'Remover'}" onclick="removeAdmin('${esc(a.email)}')" ${me ? 'disabled' : ''}><i data-lucide="trash-2"></i></button></td>
+                            <td><select class="select" aria-label="Perfil de ${esc(a.name)}" onchange="askUpdateAdmin('${esc(a.email)}', 'perfil', this.value)" ${me ? 'disabled' : ''}>${profileOptions(a.perfil, !me)}</select></td>
+                            <td><select class="select" aria-label="Regional de ${esc(a.name)}" onchange="askUpdateAdmin('${esc(a.email)}', 'regional', this.value)" ${me ? 'disabled' : ''}>${regionalOptions(a.regional)}</select></td>
+                            <td class="text-right"><button class="icon-btn" aria-label="Remover ${esc(a.name)}" title="${me ? 'Você não pode remover a si mesmo' : 'Remover'}" onclick="askRemoveAdmin('${esc(a.email)}')" ${me ? 'disabled' : ''}><i data-lucide="trash-2"></i></button></td>
                         </tr>`;
                         }).join('')}
                     </tbody>
@@ -90,6 +90,46 @@ function addAdmin(event) {
     showToast(`${d.nome.trim()} adicionado(a) como ${PROFILES[d.perfil].label} da CRECI-${d.regional}.`, 'success');
     STATE.adminDraft = ADMIN_DRAFT_EMPTY();
     refresh();
+}
+
+// Aviso quando a mudança deixa a Regional sem nenhum Administrador Regional
+function lastRegionalAdminWarning(a) {
+    if (a.perfil !== 'admin_regional') return '';
+    const outros = ADMINISTRADORES.some(x => x !== a && x.perfil === 'admin_regional' && x.regional === a.regional);
+    return outros ? '' : `<div class="alert alert-warning"><i data-lucide="triangle-alert"></i><div><b>${esc(a.name)}</b> é o único Administrador Regional da CRECI-${esc(a.regional)}. Sem ele, ninguém responde aos pedidos nem lança as notas dessa Regional.</div></div>`;
+}
+
+/** Pede confirmação antes de mudar o perfil ou a Regional de um administrador. */
+function askUpdateAdmin(email, key, value) {
+    const a = ADMINISTRADORES.find(x => x.email === email);
+    if (!a || !can('usuarios.gerenciar') || email === STATE.emailLocal) return;
+    if (key === 'perfil' && value === 'corretor') return askDemoteAdmin(email);
+    if (a[key] === value) return;
+    const de = key === 'perfil' ? PROFILES[a.perfil].label : `CRECI-${a.regional}`;
+    const para = key === 'perfil' ? PROFILES[value].label : `CRECI-${value}`;
+    askConfirm({
+        title: key === 'perfil' ? 'Mudar o perfil' : 'Mudar a Regional',
+        icon: 'user-cog',
+        html: `<p><b>${esc(a.name)}</b> passa de <b>${esc(de)}</b> para <b>${esc(para)}</b>.</p>
+               <p>A mudança vale a partir do próximo login.</p>${lastRegionalAdminWarning(a)}`,
+        confirmLabel: 'Confirmar mudança',
+        onConfirm: () => updateAdmin(email, key, value),
+        onCancel: () => refresh(), // a lista volta a mostrar o valor atual
+    });
+}
+
+/** Pede confirmação antes de tirar alguém da lista de administradores. */
+function askRemoveAdmin(email) {
+    const a = ADMINISTRADORES.find(x => x.email === email);
+    if (!a || !can('usuarios.gerenciar') || email === STATE.emailLocal) return;
+    askConfirm({
+        title: 'Remover administrador',
+        icon: 'trash-2',
+        html: `<p>Remover <b>${esc(a.name)}</b> (${PROFILES[a.perfil].label} da CRECI-${esc(a.regional)})?</p>
+               <p>A conta deixa de entrar como administrador. Os cursos, notas e relatórios continuam como estão.</p>${lastRegionalAdminWarning(a)}`,
+        confirmLabel: 'Remover', confirmIcon: 'trash-2', danger: true,
+        onConfirm: () => removeAdmin(email),
+    });
 }
 
 function updateAdmin(email, key, value) {

@@ -9,6 +9,9 @@
 
     /* ---------- Funções de apoio ---------- */
 
+    // relatórios e pedidos que já vêm nos dados de exemplo
+    const REL_EX = SENT_REPORTS.length, PED_EX = PEDIDOS.length;
+
     // registra PASS ou FAIL; na falha, `extra` mostra o valor encontrado
     const check = (name, cond, extra = '') =>
         out.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  -> ' + extra}`);
@@ -172,6 +175,12 @@
             enr.lessons.l2.done === true && enr.lessons.l2.correct === 3 && enr.lessons.l2.doneDay === SIM.day
                 && lessonState(courseById('c1'), 2).key === 'available',
             JSON.stringify(enr.lessons.l2));
+        // aula concluída: o botão leva direto para a aula seguinte
+        openClassroom('c1'); openLesson(1);
+        check('aula concluída oferece "Ir para a próxima aula"', !!$('#btn-next-lesson'));
+        $('#btn-next-lesson').click();
+        check('o botão abre a aula seguinte', STATE.classroom.lessonIdx === 2);
+        closeModal();
 
         // 3 tentativas; vale a maior nota
         retry('c1', 1, false);
@@ -294,7 +303,8 @@
             !!$('[data-view="relatorios"]:not([hidden])') && !!$('[data-view="criar-curso"]:not([hidden])'));
         switchView('relatorios');
         check('Master abre Relatórios na aba de recebidos (D-04)',
-            !$('#report-tbody') && /Nenhum relatório recebido/.test($('#view-root').textContent));
+            !$('#report-tbody') && REL_EX >= 1 && $$('#sent-reports tr').length === REL_EX
+                && /novo/.test($('#sent-reports').textContent));
         setReportTab('nacionais');
         let rows = $$('#report-tbody tr').length;
         check('relatório do Master só tem cursos nacionais (D-04)',
@@ -462,8 +472,8 @@
             pendingRequest('x2')?.tipo === 'encerrar' && !courseById('x2').closed);
         switchView('pedidos');
         check('Master acompanha os pedidos enviados',
-            STATE.view === 'pedidos' && $$('#view-root [data-request]').length === 3
-                && !$('#view-root [onclick^="answerRequest"]'),
+            STATE.view === 'pedidos' && $$('#view-root [data-request]').length === PED_EX + 3
+                && !$('#view-root [onclick^="askAcceptRequest"]') && !!$('#view-root [onclick^="askCancelRequest"]'),
             String($$('#view-root [data-request]').length));
         deleteCourse('c9');
         check('curso com alunos não é excluído: a tela oferece encerrar',
@@ -492,8 +502,9 @@
                 && visibleNotifs().some(n => /Turma X/.test(n.msg)));
         switchView('pedidos');
         check('Regional de MG vê só o pedido da sua Regional',
-            visibleRequests().length === 1 && visibleRequests()[0].regional === 'MG'
-                && $$('#view-root [data-request]').length === 1,
+            visibleRequests().every(p => p.regional === 'MG')
+                && visibleRequests().filter(p => p.status === 'pendente').length === 1
+                && $$('#view-root [data-request]').length === visibleRequests().length,
             String(visibleRequests().length));
         answerRequest(pendingRequest('x1').id, true);
         check('Regional de MG não aceita pedido de SP',
@@ -641,6 +652,14 @@
         saveExamSchedule();
         check('Regional agenda a prova da turma',
             x4t1.exam?.date === dia(9) && x4t1.exam.place === 'Sede CRECI-MG', JSON.stringify(x4t1.exam));
+        // remarcar pelo formulário pede confirmação; desistir mantém a data
+        $('#ex-date').value = dia(10);
+        askExamSchedule();
+        check('remarcar a prova pede confirmação', !!$('#confirm-ok') && x4t1.exam.date === dia(9)
+            && /Remarcar prova/.test($('#modal-title').textContent));
+        closeModal();
+        refresh();
+        check('desistir de remarcar mantém a data', x4t1.exam.date === dia(9) && $('#ex-date').value === dia(9));
         simulateXlsx();
         check('antes do dia da prova não há importação de notas, e a tela explica',
             !STATE.importPreview && !!$('#exam-future'));
@@ -675,7 +694,7 @@
         switchView('relatorios');
         setReportText('q', 'ninguém com este nome');
         openSendReport();
-        check('relatório vazio não é enviado', SENT_REPORTS.length === 0 && !$('#send-note'));
+        check('relatório vazio não é enviado', SENT_REPORTS.length === REL_EX && !$('#send-note'));
         setReportText('q', '');
         openSendReport();
         $('#send-note').value = 'Fechamento de novembro';
@@ -780,6 +799,14 @@
         x1t2.exam.date = dia(0); // chegou o dia da prova
         launchGrade(mlT2, 59.5);
         check('nota quebrada é recusada (só número inteiro)', nota() == null && !!ativa('x1'));
+        // pelo botão Lançar, nota abaixo de 60% pede confirmação antes
+        refresh();
+        $(`#grade-${mlT2}`).value = '40';
+        askLaunchGrade(mlT2);
+        check('nota abaixo de 60% pede confirmação antes de lançar',
+            !!$('#confirm-ok') && nota() == null && /reprovado nesta turma/.test($('#confirm-body').textContent));
+        closeModal();
+        check('desistir não lança a nota', nota() == null && !!ativa('x1'));
         launchGrade(mlT2, 40);
         check('nota abaixo de 60% reprova na hora',
             !ativa('x1') && falhas()[0].turmaId === 't2' && falhas()[0].motivo === 'prova-presencial');
@@ -919,7 +946,7 @@
         await loginAs('admin_master');
         switchView('relatorios'); setReportTab('recebidos');
         check('Master vê o relatório recebido de MG como novo',
-            !relMG.readAt && $$('#sent-reports tr').length === 1 && /novo/.test($('#sent-reports').textContent));
+            !relMG.readAt && $$('#sent-reports tr').length === REL_EX + 1 && /novo/.test($('#sent-reports').textContent));
         openSentReport(relMG.id);
         check('Master abre o relatório e ele fica lido',
             !!relMG.readAt && $$('#sent-report-rows tr').length === relMG.rows.length);
@@ -977,7 +1004,11 @@
         const mJoao = () => MATRICULAS.find(m => m.corretor === 'joao.silva' && m.courseId === 'x1');
         openPtamReview('p1');
         $('#ptam-note').value = 'Laudo sem ART.';
-        setPtamStatus('p1', 'rejected');
+        askRejectPtam('p1', $('#ptam-reject'));
+        check('rejeitar o trabalho pede um segundo clique, com aviso',
+            mJoao().status !== 'reprovado' && !$('#ptam-reject-warn').hidden
+                && /Confirmar rejeição/.test($('#ptam-reject').textContent));
+        askRejectPtam('p1', $('#ptam-reject'));
         check('PTAM rejeitado reprova a matrícula do corretor',
             mJoao().status === 'reprovado' && mJoao().motivo === 'ptam-rejeitado', JSON.stringify(mJoao()));
         check('o corretor é avisado do motivo e do próximo passo',
@@ -1353,7 +1384,7 @@
             check('pedido que apagaria turma com alunos aparece bloqueado, com o motivo',
                 !!$('#view-root [data-request-block]')
                     && /não pode ser apagada/.test($('#view-root [data-request-block]').textContent)
-                    && $(`#view-root [onclick="answerRequest('${pedX4.id}', true)"]`).disabled,
+                    && $(`#view-root [onclick="askAcceptRequest('${pedX4.id}')"]`).disabled,
                 ($('#view-root [data-request-block]') || {}).textContent);
             answerRequest(pedX4.id, true);
             check('aceitar o pedido bloqueado não apaga a turma nem as matrículas',
@@ -1529,6 +1560,107 @@
                 && visibleCourses().some(c => c.title === 'Inteligência Artificial'));
         check('curso encerrado some do catálogo do corretor',
             !visibleCourses().some(c => c.id === 'c9') && (enrollCourse('c9'), !termsOpen()));
+        /* ---------- Acabamento: avisos, notificações, confirmações e cancelamentos ---------- */
+
+        // aviso (toast): fica mais tempo quando o texto é longo e pode ser fechado
+        check('aviso longo fica mais tempo na tela',
+            toastDuration('oi', 'info') === 3500 && toastDuration('x'.repeat(100), 'info') === 7500
+                && toastDuration('x'.repeat(500), 'info') === 12000);
+        showToast('Aviso de teste', 'info');
+        const aviso = $('#toast-stack').lastElementChild;
+        aviso.querySelector('.toast-close').click();
+        check('aviso tem botão de fechar', !aviso.classList.contains('show'));
+
+        // fechar a janela esvazia o conteúdo (o vídeo da aula para de tocar)
+        openModal({ title: 'Teste', body: '<video id="video-teste"></video>' });
+        closeModal();
+        check('fechar a janela tira o vídeo da página', !$('#video-teste') && $('#modal-body').innerHTML === '');
+
+        // confirmação: desistir não faz nada; confirmar executa a ação uma vez
+        let sim = 0, nao = 0;
+        askConfirm({ title: 'Teste', html: 'Confirmar?', onConfirm: () => { sim += 1; }, onCancel: () => { nao += 1; } });
+        closeModal();
+        check('fechar a confirmação conta como desistir', sim === 0 && nao === 1);
+        askConfirm({ title: 'Teste', html: 'Confirmar?', onConfirm: () => { sim += 1; }, onCancel: () => { nao += 1; } });
+        $('#confirm-ok').click();
+        check('confirmar executa a ação uma vez', sim === 1 && nao === 1 && !$('#modal').classList.contains('active'));
+
+        // notificação: o clique marca como lida e abre a tela do assunto
+        pushNotif('corretor', { to: STATE.emailLocal, icon: 'award', title: 'Aviso de teste', msg: 'Teste', view: 'certificados' });
+        const avisoId = visibleNotifs()[0].id;
+        $('#notif-list .notif-item').click();
+        check('clique na notificação abre a tela do assunto e marca como lida',
+            STATE.view === 'certificados' && visibleNotifs().find(n => n.id === avisoId).read === true);
+
+        // cursos sem aprovação aparecem em Meus Cursos, com o motivo
+        const livre = visibleCourses().find(c => c.type === 'padrao' && !isEnrolled(c.id) && !isCompleted(c.id) && !wasFailed(c.id));
+        MATRICULAS.push({ id: 'm-teste', corretor: STATE.emailLocal, courseId: livre.id, regional: STATE.regional,
+            status: 'reprovado', pct: 40, motivo: 'prazo-encerrado', enrolledDay: SIM.day - 40, endDay: SIM.day - 1, lessons: {} });
+        switchView('meus-cursos');
+        const semAprov = reprovacoesPendentes();
+        check('Meus Cursos lista os cursos sem aprovação, com o motivo',
+            semAprov.some(m => m.id === 'm-teste') && $$('#failed-courses tbody tr').length === semAprov.length
+                && /O prazo do curso terminou/.test($('#failed-courses').textContent)
+                && /Inscrever-se de novo/.test($('#failed-courses').textContent),
+            String(semAprov.length));
+        switchView('catalogo');
+        check('catálogo marca o curso sem aprovação', /Sem aprovação em/.test($('#catalog-grid').textContent));
+        MATRICULAS.splice(MATRICULAS.findIndex(m => m.id === 'm-teste'), 1);
+
+        // o corretor cancela um pedido que ainda não foi respondido
+        SOLICITACOES.unshift({ id: 'sol-teste', tipo: 'outro', destino: 'regional', corretor: STATE.emailLocal,
+            name: 'Teste', creci: '', regional: STATE.regional, texto: 'Pedido de teste', status: 'pendente',
+            createdAt: todayStr(), answeredBy: null, answeredAt: null, resposta: '' });
+        switchView('meus-pedidos');
+        check('pedido pendente do corretor tem "Cancelar pedido"', !!$('[data-solic="sol-teste"] [onclick^="askCancelSolic"]'));
+        askCancelSolic('sol-teste');
+        $('#confirm-ok').click();
+        check('corretor cancela o pedido pendente',
+            SOLICITACOES.find(s => s.id === 'sol-teste').status === 'cancelado'
+                && !$('[data-solic="sol-teste"] [onclick^="askCancelSolic"]'));
+
+        // Master: encerrar curso de Regional pede confirmação; o pedido pode ser cancelado
+        await loginAs('admin_master');
+        switchView('catalogo');
+        const alvo = COURSES.find(c => Permissoes.donoDoCurso(c) !== Permissoes.NACIONAL && !pendingRequest(c.id) && !c.closed);
+        const nPedidos = PEDIDOS.length;
+        askToggleCourseClosed(alvo.id);
+        check('encerrar curso pede confirmação antes', !!$('#confirm-ok') && PEDIDOS.length === nPedidos && !alvo.closed);
+        closeModal();
+        check('desistir da confirmação não cria pedido', PEDIDOS.length === nPedidos);
+        askToggleCourseClosed(alvo.id);
+        $('#confirm-ok').click();
+        const pedAlvo = pendingRequest(alvo.id);
+        check('confirmar envia o pedido de encerramento', !!pedAlvo && pedAlvo.tipo === 'encerrar' && !alvo.closed);
+        switchView('pedidos'); setPedidosTab('cursos');
+        askCancelRequest(pedAlvo.id);
+        $('#confirm-ok').click();
+        check('Master cancela o pedido pendente e o curso aceita outro pedido',
+            pedAlvo.status === 'cancelado' && !pendingRequest(alvo.id) && Regras.podeCriarPedido(PEDIDOS, alvo.id).ok
+                && NOTIFS.admin_regional.some(n => /Pedido cancelado/.test(n.title) && n.regional === pedAlvo.regional));
+
+        // Master: remover administrador pede confirmação e avisa quando é o único da Regional
+        switchView('usuarios');
+        const unico = ADMINISTRADORES.find(a => a.perfil === 'admin_regional'
+            && ADMINISTRADORES.filter(x => x.perfil === 'admin_regional' && x.regional === a.regional).length === 1);
+        const nAdmins = ADMINISTRADORES.length;
+        askRemoveAdmin(unico.email);
+        check('remover administrador pede confirmação e avisa do único da Regional',
+            ADMINISTRADORES.length === nAdmins && /único Administrador Regional/.test($('#confirm-body').textContent));
+        closeModal();
+        askUpdateAdmin(unico.email, 'perfil', 'admin_master');
+        check('mudar o perfil pede confirmação', unico.perfil === 'admin_regional' && !!$('#confirm-ok'));
+        closeModal();
+        check('desistir mantém o perfil', unico.perfil === 'admin_regional' && ADMINISTRADORES.length === nAdmins);
+        askRemoveAdmin(unico.email);
+        $('#confirm-ok').click();
+        check('confirmar remove o administrador', ADMINISTRADORES.length === nAdmins - 1);
+
+        // Master: os dados de exemplo já trazem relatórios recebidos e pedidos
+        check('dados de exemplo do Master: relatórios recebidos e pedidos', REL_EX >= 1 && PED_EX === 2
+            && SENT_REPORTS.filter(r => /^rel-ex/.test(r.id)).every(r => r.rows.length > 0 && r.rows.every(x => x.regional === r.regional)));
+
+        await loginAs('corretor');
         // o Tab fica preso dentro do modal aberto
         openProfile();
         const box = $('#modal-box');

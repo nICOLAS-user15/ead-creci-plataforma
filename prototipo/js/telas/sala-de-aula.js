@@ -142,6 +142,15 @@ function backToLessons() {
     $('#modal-body').scrollTop = 0;
 }
 
+/** Botão para a aula seguinte, quando ela já está aberta para o aluno. */
+function nextLessonBtn(course, idx) {
+    const cr = STATE.classroom;
+    const prox = course.lessons[idx + 1];
+    if (!prox || prox.type === 'presencial' || (cr && cr.review) || !isEnrolled(course.id)) return '';
+    if (lessonState(course, idx + 1).key !== 'available') return '';
+    return `<button type="button" class="btn btn-primary" id="btn-next-lesson" onclick="openLesson(${idx + 1})"><i data-lucide="arrow-right"></i> Ir para a próxima aula</button>`;
+}
+
 /** Perguntas do exercício da aula, escritas por quem criou o curso. */
 function quizFor(courseId, idx) {
     const course = courseById(courseId);
@@ -173,6 +182,8 @@ function renderLesson(course, idx) {
             if (lesson.quiz && st.attemptsLeft > 0 && st.score < 100 && isEnrolled(course.id)) {
                 content += `<button class="btn btn-secondary mt-3" onclick="retryQuiz()"><i data-lucide="rotate-ccw"></i> Refazer exercício (${st.attemptsLeft} ${st.attemptsLeft === 1 ? 'tentativa restante' : 'tentativas restantes'})</button>`;
             }
+            const proxima = nextLessonBtn(course, idx);
+            if (proxima) content += `<div class="mt-3">${proxima}</div>`;
         } else if (!cr.watched) {
             if (st.mustRewatch) content += `<div class="alert alert-danger mb-3" id="rewatch-alert"><i data-lucide="rotate-ccw"></i><div>${st.porNota ? `Você não atingiu 60% nas ${Regras.TENTATIVAS_POR_EXERCICIO} tentativas do exercício. Assista à aula de novo para ganhar ${Regras.TENTATIVAS_POR_EXERCICIO} novas tentativas.` : 'O exercício não foi feito no prazo. Assista à aula de novo para liberar o exercício.'}</div></div>`;
             content += `<button class="btn btn-primary" onclick="markWatched()"><i data-lucide="circle-play"></i> Marcar vídeo como assistido</button>
@@ -250,7 +261,8 @@ function quizSection(course, idx) {
             </div>
             <div class="flex flex-wrap gap-2">
                 ${res.rewatch ? `<button type="button" class="btn btn-primary" id="btn-rewatch" onclick="rewatchLesson()"><i data-lucide="rotate-ccw"></i> Reassistir a aula</button>` : ''}
-                <button type="button" class="btn ${res.rewatch ? 'btn-secondary' : 'btn-primary'}" onclick="backToLessons()"><i data-lucide="list"></i> Voltar às aulas</button>
+                ${res.passed ? nextLessonBtn(course, idx) : ''}
+                <button type="button" class="btn ${res.rewatch || (res.passed && nextLessonBtn(course, idx)) ? 'btn-secondary' : 'btn-primary'}" onclick="backToLessons()"><i data-lucide="list"></i> Voltar às aulas</button>
                 ${res.attemptsLeft > 0 && res.best < 100 && isEnrolled(course.id) ? `<button type="button" class="btn btn-secondary" onclick="retryQuiz()"><i data-lucide="rotate-ccw"></i> Refazer (${res.attemptsLeft} ${res.attemptsLeft === 1 ? 'restante' : 'restantes'})</button>` : ''}
             </div>` : `
             <button type="submit" class="btn btn-primary"><i data-lucide="send"></i> Enviar respostas</button>`}
@@ -738,7 +750,7 @@ function handlePtamFile(input, courseId) {
         p = buildPtam(newId('p'), m, file.name, todayStr());
         PTAM_QUEUE.unshift(p);
     }
-    pushNotif('admin_master', { icon: 'inbox', title: 'Nova atividade para analisar', msg: `${p.corretor} enviou o trabalho ${file.name}.` });
+    pushNotif('admin_master', { icon: 'inbox', view: 'admin', title: 'Nova atividade para analisar', msg: `${p.corretor} enviou o trabalho ${file.name}.` });
     showToast(`"${file.name}" enviado. Status: Em análise.`, 'success');
     renderClassroom();
     refresh();

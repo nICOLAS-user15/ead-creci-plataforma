@@ -20,13 +20,18 @@ const REPORT_RESULT = {
  * Vale a Regional da inscrição: se o corretor mudar de Regional, o curso fica na de origem.
  */
 function reportRows() {
-    return MATRICULAS.filter(m => courseById(m.courseId)).map(m => ({
+    return MATRICULAS.filter(m => courseById(m.courseId)).map(reportRow).reverse().filter(reportRowAllowed);
+}
+
+// Linha do relatório: uma matrícula
+function reportRow(m) {
+    return {
         matriculaId: m.id, courseId: m.courseId, turmaId: m.turmaId,
         name: corretorNome(m.corretor), regional: m.regional || corretorRegional(m.corretor),
         from: isoOfDay(m.enrolledDay), to: m.endDay != null ? isoOfDay(m.endDay) : '',
         result: situacaoMatricula(m),
         grade: m.exam && m.exam.score != null ? m.exam.score : null,
-    })).reverse().filter(reportRowAllowed);
+    };
 }
 
 // Com escopo nacional (Master), só os cursos nacionais; senão, as matrículas da própria Regional
@@ -217,7 +222,7 @@ function reportFilterSummary() {
     if (f.results.length) parts.push(`resultado: ${f.results.map(r => REPORT_RESULT[r].label).join(', ')}`);
     if ((f.origins || []).length === 1)
         parts.push(f.origins[0] === 'nacional' ? 'só cursos nacionais' : 'só cursos da Regional');
-    if (f.courses.length) parts.push(`${f.courses.length} curso(s) selecionado(s)`);
+    if (f.courses.length) parts.push(f.courses.length === 1 ? '1 curso selecionado' : `${f.courses.length} cursos selecionados`);
     if (f.q.trim()) parts.push(`aluno: "${f.q.trim()}"`);
     return parts.length ? parts.join(' · ') : 'Todos os alunos da Regional';
 }
@@ -233,7 +238,7 @@ function openSendReport() {
         icon: 'send',
         body: `<p class="text-sm mb-3">Será enviada uma fotografia do relatório da <b>CRECI-${esc(STATE.regional)}</b> como está agora. Mudanças posteriores não alteram o que o Master recebe.</p>
                <ul class="text-sm mb-3" style="padding-left:1.1rem;list-style:disc">
-                   <li>${s.total} inscrição(ões): ${s.aprovados} aprovado(s), ${s.reprovados} reprovado(s), ${s.emCurso} em curso</li>
+                   <li>${plural(s.total, 'inscrição', 'inscrições')}: ${plural(s.aprovados, 'aprovado', 'aprovados')}, ${plural(s.reprovados, 'reprovado', 'reprovados')}, ${s.emCurso} em curso</li>
                    <li>Filtros: ${esc(reportFilterSummary())}</li>
                </ul>
                <label class="field-label" for="send-note">Observação para o Master (opcional)</label>
@@ -262,8 +267,8 @@ function confirmSendReport(note = '') {
     };
     SENT_REPORTS.unshift(report);
     pushNotif('admin_master', {
-        icon: 'bar-chart-3', title: `Relatório recebido da CRECI-${report.regional}`,
-        msg: `${report.summary.total} inscrição(ões), enviado por ${report.author}.` });
+        icon: 'bar-chart-3', view: 'relatorios', title: `Relatório recebido da CRECI-${report.regional}`,
+        msg: `${plural(report.summary.total, 'inscrição', 'inscrições')}, enviado por ${report.author}.` });
     closeModal();
     showToast('Relatório enviado ao Administrador Master.', 'success');
     refresh();
@@ -377,7 +382,7 @@ function ratingsPanelHtml(entries, id = 'ratings-panel') {
     <div class="panel" id="${id}">
         <div class="panel-head">
             <span class="panel-head-icon"><i data-lucide="star"></i></span>
-            <div><div class="panel-title">${geral.total ? `Nota média ${fmtMedia(geral.media)} de 5` : 'Nenhuma avaliação'}</div><div class="panel-sub">${geral.total} avaliação(ões) nas inscrições deste relatório · os comentários aparecem sem o nome do aluno</div></div>
+            <div><div class="panel-title">${geral.total ? `Nota média ${fmtMedia(geral.media)} de 5` : 'Nenhuma avaliação'}</div><div class="panel-sub">${plural(geral.total, 'avaliação', 'avaliações')} nas inscrições deste relatório · os comentários aparecem sem o nome do aluno</div></div>
         </div>
         ${courses.length ? `
         <div class="table-wrap"><table class="table">
@@ -389,7 +394,7 @@ function ratingsPanelHtml(entries, id = 'ratings-panel') {
                     <td class="font-semibold">${esc(c.title)}</td>
                     <td><span class="stars-text" aria-hidden="true">${starsText(c.resumo.media)}</span> <b>${fmtMedia(c.resumo.media)}</b></td>
                     <td>${c.resumo.total}</td>
-                    <td>${comments.length ? `<details><summary class="cursor-pointer text-sm">${comments.length} comentário(s)</summary><ul class="text-sm mt-2 space-y-2">${comments.map(r => `<li><span class="stars-text">${starsText(r.rating)}</span> <span class="text-xs text-muted font-mono">${esc(r.ratingAt)}</span><br>${esc(r.ratingComment)}</li>`).join('')}</ul></details>` : '<span class="text-xs text-muted">—</span>'}</td>
+                    <td>${comments.length ? `<details><summary class="cursor-pointer text-sm">${plural(comments.length, 'comentário', 'comentários')}</summary><ul class="text-sm mt-2 space-y-2">${comments.map(r => `<li><span class="stars-text">${starsText(r.rating)}</span> <span class="text-xs text-muted font-mono">${esc(r.ratingAt)}</span><br>${esc(r.ratingComment)}</li>`).join('')}</ul></details>` : '<span class="text-xs text-muted">—</span>'}</td>
                 </tr>`;
             }).join('')}</tbody>
         </table></div>` : ocultos.length ? '' : emptyState('star', 'Sem avaliações', 'Os alunos avaliam o curso depois de aprovados.')}
@@ -442,4 +447,33 @@ function exportReportCsv(sentId) {
         }, 500);
         showToast(`${plural(rows.length, 'linha exportada', 'linhas exportadas')}.`, 'success');
     } catch (e) { showToast('Não foi possível exportar neste navegador.', 'error'); }
+}
+
+/* ---------- Relatórios de exemplo ---------- */
+
+// Relatório já enviado por uma Regional, montado com as matrículas de exemplo dela
+function exampleSentReport(id, regional, diasAtras, lido, note) {
+    const rows = MATRICULAS.filter(m => courseById(m.courseId)).map(reportRow).reverse()
+        .filter(r => r.regional === regional);
+    if (!rows.length) return null;
+    const autor = ADMINISTRADORES.find(a => a.perfil === 'admin_regional' && a.regional === regional);
+    const snapshot = rows.map(r => {
+        const c = courseById(r.courseId);
+        return { ...r, courseTitle: c.title, edition: courseEdition(c, r.turmaId) };
+    });
+    return {
+        id, regional, author: autor ? autor.name : `Administrador da CRECI-${regional}`,
+        sentAt: fmtDay(SIM_DAY_START - diasAtras), filters: 'Todos os alunos da Regional', note,
+        rows: snapshot, summary: Regras.resumoRelatorio(snapshot),
+        readAt: lido ? fmtDay(SIM_DAY_START - diasAtras + 1) : null,
+        ratings: ratingEntries(rows),
+    };
+}
+
+// Só nos dados de exemplo: o Master já começa com relatórios recebidos, um deles ainda não lido
+if (!Persistencia.restaurou) {
+    SENT_REPORTS.push(...[
+        exampleSentReport('rel-ex1', 'RJ', 1, false, 'Fechamento do mês. A turma de Avaliação Imobiliária segue em andamento.'),
+        exampleSentReport('rel-ex2', 'PR', 9, true, ''),
+    ].filter(Boolean));
 }

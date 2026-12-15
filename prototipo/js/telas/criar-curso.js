@@ -329,7 +329,7 @@ function turmaFields(t, i, total) {
     const date = (key, label) => `<div><label class="field-label" for="cd-t${i}-${key}">${label} <em>*</em></label><input id="cd-t${i}-${key}" class="input" type="date" value="${esc(t[key])}" onchange="draftTurma(${i}, '${key}', this.value)"></div>`;
     return `
     <fieldset class="panel panel-body mb-3" style="box-shadow:none">
-        <legend class="label-mono px-1">Turma ${i + 1}${t.seatsTaken ? ` · ${t.seatsTaken} inscrito(s)` : ''}</legend>
+        <legend class="label-mono px-1">Turma ${i + 1}${t.seatsTaken ? ` · ${plural(t.seatsTaken, 'inscrito', 'inscritos')}` : ''}</legend>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div><label class="field-label" for="cd-t${i}-name">Nome da turma</label><input id="cd-t${i}-name" class="input" value="${esc(t.name)}" placeholder="Ex.: Turma ${esc(STATE.courseDraft.regional)} 2027.1" oninput="draftTurma(${i}, 'name', this.value)"><p class="field-hint">Em branco, o nome é montado com a Regional e o ano.</p></div>
             <div><label class="field-label" for="cd-t${i}-seats">Vagas <em>*</em></label><input id="cd-t${i}-seats" class="input" type="number" min="1" value="${esc(t.seats)}" oninput="draftTurma(${i}, 'seats', Number(this.value))"></div>
@@ -454,7 +454,7 @@ function viewCriarCurso() {
         <div class="panel-body" role="tabpanel">${panel}</div>
         <div class="flex justify-end gap-2 p-4 border-t border-line">
             ${editing ? `<button class="btn btn-ghost" onclick="cancelCourseEdit()">Cancelar</button>`
-                      : `<button class="btn btn-ghost" onclick="STATE.courseDraft = COURSE_DRAFT_EMPTY(); renderView()">Limpar</button>`}
+                      : `<button class="btn btn-ghost" onclick="askClearCourseDraft()">Limpar</button>`}
             <button class="btn btn-primary" onclick="saveCourse()"><i data-lucide="${request ? 'send' : 'check'}"></i> ${request ? 'Enviar pedido' : editing ? 'Salvar alterações' : 'Criar curso'}</button>
         </div>
     </div>`;
@@ -633,6 +633,36 @@ function cancelCourseEdit() {
     switchView('catalogo');
 }
 
+/** Pede confirmação antes de encerrar ou reabrir o curso (ou de enviar o pedido à Regional). */
+function askToggleCourseClosed(courseId) {
+    const c = courseById(courseId);
+    if (!c || !canChangeCourse(c)) return;
+    const owner = Permissoes.donoDoCurso(c);
+    const pedido = !canOn('curso.gerenciar', owner);
+    const acao = c.closed ? 'Reabrir' : 'Encerrar';
+    askConfirm({
+        title: `${acao} curso`,
+        icon: c.closed ? 'lock-open' : 'lock',
+        html: `<p>${acao} <b>"${esc(c.title)}"</b>?</p>
+               <p>${c.closed ? 'O curso volta a aparecer no catálogo e a aceitar inscrições.' : 'O curso sai do catálogo e não aceita novas inscrições. Quem já está inscrito continua, e o histórico fica guardado. O curso pode ser reaberto depois.'}</p>
+               ${pedido ? `<p>Como o curso é da CRECI-${esc(owner)}, isto vira um <b>pedido</b> ao Administrador Regional e só vale quando ele aceitar.</p>` : ''}`,
+        confirmLabel: pedido ? `Pedir para ${acao.toLowerCase()}` : `${acao} curso`,
+        confirmIcon: pedido ? 'send' : (c.closed ? 'lock-open' : 'lock'),
+        onConfirm: () => toggleCourseClosed(courseId),
+    });
+}
+
+/** Pede confirmação antes de apagar o que foi preenchido no formulário do curso. */
+function askClearCourseDraft() {
+    askConfirm({
+        title: 'Limpar formulário',
+        icon: 'eraser',
+        html: '<p>Apagar tudo o que foi preenchido neste formulário (dados, aulas e turmas)?</p>',
+        confirmLabel: 'Limpar', confirmIcon: 'eraser', danger: true,
+        onConfirm: () => { STATE.courseDraft = COURSE_DRAFT_EMPTY(); renderView(); },
+    });
+}
+
 /** Encerrar: o curso sai do catálogo, mas histórico, notas e certificados continuam. Pode ser reaberto. */
 function toggleCourseClosed(courseId) {
     const c = courseById(courseId);
@@ -660,7 +690,7 @@ function deleteCourse(courseId) {
         return openModal({
             title: 'Este curso não pode ser excluído',
             icon: 'shield-alert',
-            body: `<p class="text-sm">"${esc(c.title)}" já teve <b>${n} matrícula(s)</b>. Excluir apagaria o histórico, as notas e os certificados desses alunos.</p>
+            body: `<p class="text-sm">"${esc(c.title)}" já teve <b>${plural(n, 'matrícula', 'matrículas')}</b>. Excluir apagaria o histórico, as notas e os certificados desses alunos.</p>
                    <p class="text-sm mt-2">${c.closed ? 'O curso já está encerrado: não aparece para novas inscrições.' : 'Você pode <b>encerrar</b> o curso: ele sai do catálogo dos corretores, e o histórico continua guardado.'}</p>`,
             footer: `<button class="btn btn-ghost mr-auto" onclick="closeModal()">Voltar</button>
                      ${c.closed ? '' : `<button class="btn btn-primary" onclick="toggleCourseClosed('${c.id}')"><i data-lucide="lock"></i> ${request ? 'Pedir encerramento' : 'Encerrar curso'}</button>`}`,

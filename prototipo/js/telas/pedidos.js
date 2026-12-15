@@ -15,6 +15,7 @@ const PEDIDO_STATUS = {
     pendente: { label: 'Pendente', badge: 'badge-warning' },
     aceito:   { label: 'Aceito',   badge: 'badge-success' },
     recusado: { label: 'Recusado', badge: 'badge-danger' },
+    cancelado: { label: 'Cancelado', badge: '' },
 };
 
 function pendingRequest(courseId) {
@@ -44,7 +45,7 @@ function requestCourseChange(tipo, course, dados, owner) {
     };
     PEDIDOS.unshift(p);
     pushNotif('admin_regional', {
-        regional: owner, icon: 'git-pull-request', title: 'Pedido do Administrador Master',
+        regional: owner, icon: 'git-pull-request', title: 'Pedido do Administrador Master', view: 'pedidos', tab: 'cursos',
         msg: `${PEDIDO_TIPO[tipo].label}: "${p.title}". Aceite ou recuse em Pedidos.` });
     showToast(`Pedido enviado ao Administrador Regional da CRECI-${owner}. A mudança vale quando ele aceitar.`, 'success');
     updateRequestCount();
@@ -144,6 +145,7 @@ function requestCard(p) {
     const st = PEDIDO_STATUS[p.status];
     const block = requestBlock(p);
     const canAnswer = p.status === 'pendente' && canOn('pedido.responder', p.regional);
+    const canCancel = p.status === 'pendente' && !canAnswer && canOn('curso.pedir', p.regional);
     return `
     <article class="panel mb-3" data-request="${esc(p.id)}">
         <div class="panel-head">
@@ -159,11 +161,16 @@ function requestCard(p) {
             ${p.status === 'pendente' && courseById(p.courseId || '') || p.tipo === 'criar' && p.status === 'pendente' ? requestDiff(p) : ''}
             ${p.status === 'recusado' ? `<p class="text-sm"><b>Recusado</b> por ${esc(p.answeredBy)} em ${esc(p.answeredAt)}. Motivo: “${esc(p.reason)}”</p>` : ''}
             ${p.status === 'aceito' ? `<p class="text-sm"><b>Aceito</b> por ${esc(p.answeredBy)} em ${esc(p.answeredAt)}. A mudança já está valendo.</p>` : ''}
+            ${p.status === 'cancelado' ? `<p class="text-sm"><b>Cancelado</b> por ${esc(p.answeredBy)} em ${esc(p.answeredAt)}, antes da resposta da Regional. Nada mudou no curso.</p>` : ''}
         </div>
         ${canAnswer ? `
         <div class="flex justify-end gap-2 p-4 border-t border-line">
             <button class="btn btn-ghost" onclick="openRejectRequest('${p.id}')"><i data-lucide="x"></i> Recusar</button>
-            <button class="btn btn-primary" onclick="answerRequest('${p.id}', true)" ${block ? 'disabled' : ''}><i data-lucide="check"></i> Aceitar</button>
+            <button class="btn btn-primary" onclick="askAcceptRequest('${p.id}')" ${block ? 'disabled' : ''}><i data-lucide="check"></i> Aceitar</button>
+        </div>` : ''}
+        ${canCancel ? `
+        <div class="flex justify-end gap-2 p-4 border-t border-line">
+            <button class="btn btn-ghost" onclick="askCancelRequest('${p.id}')"><i data-lucide="undo-2"></i> Cancelar pedido</button>
         </div>` : ''}
     </article>`;
 }
@@ -223,6 +230,46 @@ function openRejectRequest(id) {
     });
 }
 
+/** Pede confirmação antes de aceitar: a mudança vale na hora. */
+function askAcceptRequest(id) {
+    const p = PEDIDOS.find(x => x.id === id);
+    if (!p || p.status !== 'pendente') return;
+    const excluir = p.tipo === 'excluir';
+    askConfirm({
+        title: 'Aceitar pedido',
+        icon: 'check',
+        html: `<p>${PEDIDO_TIPO[p.tipo].label}: <b>"${esc(p.title)}"</b>.</p>
+               <p>${excluir ? 'O curso será <b>excluído</b> e isso não pode ser desfeito.' : 'A mudança passa a valer agora.'} O Administrador Master é avisado.</p>`,
+        confirmLabel: excluir ? 'Aceitar e excluir o curso' : 'Aceitar pedido', danger: excluir,
+        onConfirm: () => answerRequest(id, true),
+    });
+}
+
+/** O Master desiste de um pedido que ainda não foi respondido. */
+function askCancelRequest(id) {
+    const p = PEDIDOS.find(x => x.id === id);
+    if (!p || p.status !== 'pendente' || !canOn('curso.pedir', p.regional)) return;
+    askConfirm({
+        title: 'Cancelar pedido',
+        icon: 'undo-2',
+        html: `<p>Cancelar o pedido <b>${PEDIDO_TIPO[p.tipo].label}: "${esc(p.title)}"</b>?</p>
+               <p>Nada muda no curso, e você pode enviar outro pedido depois. O Administrador Regional da CRECI-${esc(p.regional)} é avisado.</p>`,
+        confirmLabel: 'Cancelar pedido', confirmIcon: 'undo-2', danger: true,
+        onConfirm: () => cancelRequest(id),
+    });
+}
+
+function cancelRequest(id) {
+    const p = PEDIDOS.find(x => x.id === id);
+    if (!p || p.status !== 'pendente' || !canOn('curso.pedir', p.regional)) return;
+    Object.assign(p, { status: 'cancelado', answeredBy: currentUser().name, answeredAt: todayStr() });
+    pushNotif('admin_regional', {
+        regional: p.regional, icon: 'undo-2', title: 'Pedido cancelado pelo Administrador Master', view: 'pedidos', tab: 'cursos',
+        msg: `${PEDIDO_TIPO[p.tipo].label}: "${p.title}". Não é mais preciso responder.` });
+    showToast('Pedido cancelado. Nada mudou no curso.', 'info');
+    refresh();
+}
+
 function answerRequest(id, accept, reason = '') {
     const p = PEDIDOS.find(x => x.id === id);
     if (!p || !canOn('pedido.responder', p.regional))
@@ -246,7 +293,7 @@ function answerRequest(id, accept, reason = '') {
         status: accept ? 'aceito' : 'recusado', reason: accept ? '' : reason.trim(),
         answeredBy: currentUser().name, answeredAt: todayStr() });
     pushNotif('admin_master', {
-        icon: accept ? 'circle-check' : 'circle-x',
+        icon: accept ? 'circle-check' : 'circle-x', view: 'pedidos',
         title: `Pedido ${accept ? 'aceito' : 'recusado'} pela CRECI-${p.regional}`,
         msg: `${PEDIDO_TIPO[p.tipo].label}: "${p.title}".${accept ? ' A mudança já está valendo.' : ` Motivo: ${p.reason}`}`,
     });
@@ -266,4 +313,27 @@ function updateRequestCount() {
         : 0;
     el.textContent = n;
     el.hidden = !n;
+}
+
+/* ---------- Pedidos de exemplo ---------- */
+
+// Só nos dados de exemplo: um pedido esperando a Regional e outro já recusado, com o motivo
+if (!Persistencia.restaurou) {
+    const master = ADMINISTRADORES.find(a => a.perfil === 'admin_master') || { name: 'Administrador Master' };
+    const exemplo = (id, tipo, courseId, diasAtras, resposta) => {
+        const c = courseById(courseId);
+        if (!c) return null;
+        const regional = Permissoes.donoDoCurso(c);
+        const quem = ADMINISTRADORES.find(a => a.perfil === 'admin_regional' && a.regional === regional);
+        return {
+            id, tipo, courseId, regional, title: c.title, dados: null, version: c.version || 1,
+            status: resposta ? 'recusado' : 'pendente', author: master.name, createdAt: fmtDay(SIM_DAY_START - diasAtras),
+            answeredBy: resposta && quem ? quem.name : null,
+            answeredAt: resposta ? fmtDay(SIM_DAY_START - diasAtras + 2) : null, reason: resposta || '',
+        };
+    };
+    PEDIDOS.push(...[
+        exemplo('ped-ex1', 'encerrar', 'x3', 2, ''),
+        exemplo('ped-ex2', 'encerrar', 'c14', 20, 'O curso ainda tem procura na Regional: há corretores inscritos e novas inscrições toda semana.'),
+    ].filter(Boolean));
 }

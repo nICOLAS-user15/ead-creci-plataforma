@@ -102,16 +102,35 @@ function renderNotifs() {
     badge.hidden = !unread;
     $('#notif-btn').classList.toggle('has-unread', !!unread);
     $('#notif-list').innerHTML = list.length ? list.map(n => `
-        <div class="notif-item ${n.read ? '' : 'unread'}">
+        <button type="button" class="notif-item ${n.read ? '' : 'unread'}" onclick="openNotif('${esc(n.id)}')">
             <span class="dot"></span>
             <div class="min-w-0">
                 <div class="font-semibold">${esc(n.title)}</div>
                 <div class="text-muted" style="font-size:.76rem">${esc(n.msg)}</div>
-                <div class="label-mono" style="margin-top:.3rem;font-size:.58rem">${esc(notifWhen(n))}</div>
+                <div class="label-mono" style="margin-top:.3rem">${n.read ? '' : 'Nova · '}${esc(notifWhen(n))}</div>
             </div>
-        </div>`).join('')
+            <i data-lucide="chevron-right" class="notif-go"></i>
+        </button>`).join('')
         : `<div class="empty"><i data-lucide="bell-off"></i><p>Nenhuma notificação.</p></div>`;
     icons();
+}
+
+// Tela para onde o aviso leva; sem destino próprio, vai para a tela principal do assunto
+function notifView(n) {
+    if (n.view) return n.view;
+    return STATE.profile === 'corretor' ? 'meus-cursos' : PROFILES[STATE.profile].home;
+}
+
+/** Clique no aviso: marca como lido e abre a tela do assunto. */
+function openNotif(id) {
+    const n = visibleNotifs().find(x => x.id === id);
+    if (!n) return;
+    n.read = true;
+    if (n.tab) STATE.pedidosTab = n.tab;
+    closeDropdowns();
+    renderNotifs();
+    switchView(notifView(n));
+    salvarDados();
 }
 
 function markAllNotifsRead() {
@@ -160,7 +179,7 @@ function renderView() {
         root.innerHTML = `<div class="animate-in">${(renderers[STATE.view] || viewMeusCursos)()}</div>`;
     } catch (err) {
         console.error(err);
-        root.innerHTML = `<div class="alert alert-danger"><i data-lucide="triangle-alert"></i><div>Não foi possível carregar esta tela. Detalhe técnico: ${esc(err.message)}</div></div>`;
+        root.innerHTML = `<div class="alert alert-danger"><i data-lucide="triangle-alert"></i><div><b>Não foi possível abrir esta tela.</b> Tente de novo; se continuar, use "Restaurar dados de exemplo" no menu do seu nome.<div class="text-xs mt-1" style="opacity:.75">Detalhe para o suporte: ${esc(err.message)}</div><button class="btn btn-secondary btn-sm mt-2" onclick="renderView()">Tentar de novo</button></div></div>`;
     }
     if (STATE.view === 'catalogo') updateCatalogGrid();
     if (STATE.view === 'admin') updateAdminTable();

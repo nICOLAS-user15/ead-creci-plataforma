@@ -23,6 +23,16 @@ function viewMeusCursos() {
         const schedule = turmaExam(c);
         const m = matriculaAtiva(c.id);
         const exam = m.exam;
+        // Prova aprovada: o certificado só depende do trabalho do curso
+        if (c.requiresPtam && exam && exam.score != null && Regras.aprovadoExclusivo(exam.score)) {
+            if (!p) alerts.push({
+                tone: 'warning', icon: 'file-up',
+                html: `<b>${esc(c.title)}:</b> você tirou ${exam.score}% na prova presencial. Falta enviar o trabalho do curso (PDF) para receber o certificado.`,
+                action: `openClassroom('${c.id}')`, label: 'Enviar trabalho' });
+            else if (p.status === 'analyzing') alerts.push({
+                tone: 'info', icon: 'hourglass',
+                html: `<b>${esc(c.title)}:</b> você tirou ${exam.score}% na prova presencial. O trabalho do curso está em análise; o certificado sai quando ele for aprovado.` });
+        }
         const graded = exam && exam.score != null;
         const habilitado = situacaoMatricula(m) === 'habilitado';
         const turma = studentTurma(c);
@@ -113,6 +123,38 @@ function viewMeusCursos() {
                 </tbody>
             </table>
         </div>` : emptyState('trophy', 'Nenhum curso concluído ainda', 'Os cursos concluídos aparecem aqui.')}
+    </div>
+    ${failedSection()}`;
+}
+
+/** Cursos encerrados sem aprovação: quando, por quê e o atalho para tentar de novo. */
+function failedSection() {
+    const lista = reprovacoesPendentes();
+    if (!lista.length) return '';
+    return `
+    <div class="section-title">Cursos sem aprovação</div>
+    <div class="panel" id="failed-courses">
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Curso</th><th>Encerrado em</th><th>Motivo</th><th>Aproveitamento</th><th class="text-right">Ações</th></tr></thead>
+                <tbody>
+                ${lista.map(m => {
+                    const c = courseById(m.courseId);
+                    const motivo = motivoReprovacao(m.motivo);
+                    return `
+                    <tr>
+                        <td><div class="font-semibold">${esc(c ? c.title : 'Curso de edições anteriores')}</div>${c ? `<div class="text-xs text-muted">${esc(courseEdition(c))}</div>` : ''}</td>
+                        <td class="font-mono text-xs">${esc(matriculaTo(m) || '—')}</td>
+                        <td class="text-xs">${esc(motivo.charAt(0).toUpperCase() + motivo.slice(1))}</td>
+                        <td>${m.pct != null ? `${m.pct}%` : '—'}</td>
+                        <td class="text-right whitespace-nowrap">
+                            ${c && !c.closed ? `<button class="btn btn-secondary btn-sm" onclick="enrollCourse('${c.id}')"><i data-lucide="rotate-ccw"></i> ${c.type === 'exclusivo' ? 'Tentar outra turma' : 'Inscrever-se de novo'}</button>` : '<span class="text-xs text-muted">Curso encerrado</span>'}
+                        </td>
+                    </tr>`;
+                }).join('')}
+                </tbody>
+            </table>
+        </div>
     </div>`;
 }
 
@@ -137,6 +179,12 @@ function enrolledRow(c) {
         else nextText = `Próxima: <b>${esc(next.lesson.title)}</b> · ${esc(st.reason)}`;
     }
     const ptam = c.requiresPtam ? studentPtam(c.id) : null;
+    // Aulas e prova feitas: o que falta é o trabalho do curso
+    if (!next && c.requiresPtam) {
+        nextText = !ptam ? 'Falta enviar o <b>trabalho do curso (PDF)</b> para receber o certificado'
+            : ptam.status === 'resubmit' ? 'Corrija e reenvie o <b>trabalho do curso</b> para receber o certificado'
+            : 'Trabalho do curso em análise: o certificado sai quando ele for aprovado';
+    }
     // Prazo para terminar: fim da participação (Padrão) ou fim da turma (Exclusivo)
     const m = matriculaAtiva(c.id);
     const turma = excl ? studentTurma(c) : null;
@@ -152,6 +200,7 @@ function enrolledRow(c) {
                 <span class="text-xs text-muted">${esc(courseEdition(c))}</span>
                 ${until ? `<span class="text-xs text-muted" data-until><i data-lucide="hourglass" style="width:12px;height:12px;display:inline"></i> ${until}</span>` : ''}
                 ${ptam ? `<span class="badge ${PTAM_STATUS[ptam.status].badge}">Trabalho: ${PTAM_STATUS[ptam.status].label}</span>` : ''}
+                ${c.requiresPtam && !ptam ? '<span class="badge">Trabalho: não enviado</span>' : ''}
             </div>
             <div class="font-bold">${esc(c.title)}</div>
             <div class="text-xs text-muted mt-1">${nextText}</div>

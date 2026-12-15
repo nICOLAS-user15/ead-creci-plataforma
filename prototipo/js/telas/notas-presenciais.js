@@ -92,7 +92,7 @@ function viewNotas() {
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <form class="panel" onsubmit="saveExamSchedule(event)">
+        <form class="panel" onsubmit="askExamSchedule(event)">
             <div class="panel-head"><span class="panel-head-icon"><i data-lucide="calendar-check"></i></span><div><div class="panel-title">${turma.exam ? 'Prova agendada' : 'Agendar prova'}</div><div class="panel-sub">Vale para todos os alunos da turma</div></div></div>
             <div class="panel-body space-y-3">
                 <div><label class="field-label" for="ex-date">Data <em>*</em></label><input id="ex-date" class="input" type="date" value="${esc(exam.date)}"></div>
@@ -106,8 +106,8 @@ function viewNotas() {
         <div class="panel lg:col-span-2">
             <div class="panel-head">
                 <span class="panel-head-icon"><i data-lucide="users"></i></span>
-                <div class="flex-1"><div class="panel-title">Alunos e notas</div><div class="panel-sub">${rows.length} aluno(s) · ${count('habilitado')} habilitado(s) sem nota · ${count('aprovado')} aprovado(s) · ${count('reprovado')} reprovado(s)${count('aguardando-ptam') ? ` · ${count('aguardando-ptam')} aguardando trabalho` : ''}</div></div>
-                <button class="btn btn-ghost btn-sm" onclick="simulateXlsx()" ${examHappened(turma.exam) ? '' : 'disabled'} title="Lança as notas dos habilitados a partir de uma planilha"><i data-lucide="file-spreadsheet"></i> Importar planilha</button>
+                <div class="flex-1"><div class="panel-title">Alunos e notas</div><div class="panel-sub">${plural(rows.length, 'aluno', 'alunos')} · ${plural(count('habilitado'), 'habilitado', 'habilitados')} sem nota · ${plural(count('aprovado'), 'aprovado', 'aprovados')} · ${plural(count('reprovado'), 'reprovado', 'reprovados')}${count('aguardando-ptam') ? ` · ${count('aguardando-ptam')} aguardando trabalho` : ''}</div></div>
+                <button class="btn btn-ghost btn-sm" onclick="simulateXlsx()" ${examHappened(turma.exam) ? '' : 'disabled'} title="No protótipo, a planilha é um exemplo pronto, com notas fictícias para os habilitados. No sistema real, você escolhe o arquivo."><i data-lucide="file-spreadsheet"></i> Importar planilha de exemplo</button>
             </div>
             ${turma.exam ? '' : `<div class="alert alert-warning m-4"><i data-lucide="calendar-x"></i><div>Agende a prova antes de lançar notas.</div></div>`}
             ${turma.exam && !examHappened(turma.exam) ? `<div class="alert alert-info m-4" id="exam-future"><i data-lucide="calendar-clock"></i><div>A prova desta turma será em <b>${esc(fmtExam(turma.exam))}</b>. As notas e as faltas são registradas a partir desse dia. Antes disso, é possível remarcar a prova de um aluno que justificou que não poderá comparecer.</div></div>` : ''}
@@ -140,7 +140,7 @@ function examRowHtml(r, sel) {
         if (editable) action = `<button class="btn btn-secondary btn-sm" onclick="openGradeCorrection('${r.id}')"><i data-lucide="pencil"></i> Corrigir</button>`;
     } else if (canReceiveGrade(r, sel)) {
         cell = `<input id="grade-${r.id}" class="input font-mono" type="number" min="0" max="100" step="1" style="width:6rem" aria-label="Nota de ${esc(r.name)}">${own ? `<div class="text-[11px] text-muted">prova remarcada: ${esc(fmtExam(own))}${ausLog}</div>` : ''}`;
-        action = `<button class="btn btn-primary btn-sm" onclick="launchGrade('${r.id}')"><i data-lucide="check"></i> Lançar</button>
+        action = `<button class="btn btn-primary btn-sm" onclick="askLaunchGrade('${r.id}')"><i data-lucide="check"></i> Lançar</button>
                   <button class="btn btn-ghost btn-sm" onclick="openAbsence('${r.id}')" title="O aluno não compareceu à prova"><i data-lucide="user-x"></i> Ausente</button>`;
     } else if (r.m.status === 'andamento' && sel.turma.exam) {
         // Prova ainda por vir, ou aulas não concluídas: só cabe remarcar, com justificativa, uma vez
@@ -305,6 +305,43 @@ function openAbsenceLog(rowId) {
 
 /* ---------- Agendamento e notas ---------- */
 
+/** Confirma antes de remarcar a prova ou de marcar uma data que já passou; nos outros casos, agenda direto. */
+function askExamSchedule(event) {
+    if (event) event.preventDefault();
+    const sel = selectedExamTurma();
+    if (!sel) return;
+    const nova = { date: $('#ex-date').value, time: $('#ex-time').value, place: ($('#ex-place').value || '').trim() };
+    const atual = sel.turma.exam;
+    const passada = nova.date && nova.date < isoOfDay(SIM.day);
+    const invalida = Regras.validarAgendamentoProva({ data: nova.date, hora: nova.time, local: nova.place }, sel.turma.classFrom).length;
+    if (invalida || (!atual && !passada)) return saveExamSchedule();
+    askConfirm({
+        title: atual ? 'Remarcar prova' : 'Agendar prova em data passada',
+        icon: 'calendar-clock',
+        html: `${atual ? `<p>A prova de <b>${esc(sel.turma.name)}</b> muda de <b>${esc(fmtExam(atual))}</b> para <b>${esc(fmtExam(nova))}</b>, ${esc(nova.place)}.</p>
+               <p>Os alunos que ainda vão fazer a prova recebem um aviso com a nova data.</p>` : ''}
+               ${passada ? `<div class="alert alert-warning"><i data-lucide="triangle-alert"></i><div>O dia ${isoToBr(nova.date)} já passou (hoje é ${todayStr()}). Use uma data passada só para registrar uma prova que já aconteceu: as notas ficam liberadas para lançamento.</div></div>` : ''}`,
+        confirmLabel: atual ? 'Remarcar prova' : 'Agendar assim mesmo', confirmIcon: 'calendar-check',
+        onConfirm: () => saveExamSchedule(),
+    });
+}
+
+/** Nota abaixo de 60% reprova o aluno: confirma antes de lançar. */
+function askLaunchGrade(rowId) {
+    const sel = selectedExamTurma();
+    const row = sel && examRows(sel.course, sel.turma).find(r => r.id === rowId);
+    const raw = ($(`#grade-${rowId}`) || {}).value;
+    if (!row || !Regras.notaValida(raw) || Regras.aprovadoExclusivo(Number(raw))) return launchGrade(rowId);
+    askConfirm({
+        title: 'Lançar nota abaixo de 60%',
+        icon: 'triangle-alert',
+        html: `<p>Lançar <b>${Number(raw)}%</b> para <b>${esc(row.name)}</b>?</p>
+               <p>A nota fica abaixo do mínimo de 60%: o aluno é <b>reprovado nesta turma</b> e avisado na hora. Se a nota foi digitada errado (por exemplo, 6 no lugar de 60), volte e corrija.</p>`,
+        confirmLabel: `Lançar ${Number(raw)}%`, danger: true,
+        onConfirm: () => launchGrade(rowId, raw),
+    });
+}
+
 /** Agenda ou remarca a prova da turma e avisa os alunos em andamento. */
 function saveExamSchedule(event) {
     if (event) event.preventDefault();
@@ -351,6 +388,16 @@ function launchGrade(rowId, value) {
     refresh();
 }
 
+// O que a nota significa para o aluno e qual é o próximo passo
+function gradeOutcomeText(course, m, grade) {
+    if (!Regras.aprovadoExclusivo(grade)) return 'A nota ficou abaixo do mínimo de 60%.';
+    if (!course.requiresPtam) return 'Você atingiu o mínimo de 60%.';
+    const p = ptamOf(m);
+    if (p && p.status === 'completed') return 'Você atingiu o mínimo de 60%.';
+    return p ? 'Você atingiu o mínimo de 60%. O certificado sai quando o trabalho do curso for aprovado.'
+        : 'Você atingiu o mínimo de 60%. Falta enviar o trabalho do curso (PDF) para receber o certificado.';
+}
+
 /** Grava a nota e refaz o resultado da matrícula pelas regras de sempre (checkCompletion). */
 function setGrade(sel, row, grade, reason) {
     const m = row.m;
@@ -360,7 +407,8 @@ function setGrade(sel, row, grade, reason) {
     m.exam.log.push({ grade, by: currentUser().name, at: todayStr(), reason });
     pushNotif('corretor', {
         to: m.corretor, icon: 'clipboard-check',
-        title: first ? 'Nota da prova lançada' : 'Nota da prova corrigida', msg: `${sel.course.title}: ${grade}%.`
+        title: first ? 'Nota da prova lançada' : 'Nota da prova corrigida',
+        msg: `${sel.course.title}: ${grade}%. ${gradeOutcomeText(sel.course, m, grade)}`
     });
     // Já aprovado (certificado emitido): só o registro da nota muda
     if (m.status === 'aprovado') { m.pct = grade; return; }
@@ -435,7 +483,7 @@ function simulateXlsx() {
         .map((r, i) => ({ id: r.id, name: r.name, creci: r.creci, regional: sel.course.regional,
             turma: sel.turma.name, score: sample[i % sample.length] }));
     STATE.importPreview = { file: 'notas_presenciais_exemplo.xlsx', key: sel.key, rows };
-    showToast(rows.length ? `Planilha lida: ${rows.length} nota(s) para conferir.` : 'A planilha não tem notas novas para esta turma.', 'info');
+    showToast(rows.length ? `Planilha lida: ${plural(rows.length, 'nota', 'notas')} para conferir.` : 'A planilha não tem notas novas para esta turma.', 'info');
     refresh();
 }
 
@@ -464,13 +512,13 @@ function importPreviewHtml(prev) {
     };
     return `
     <div class="panel mt-4">
-        <div class="panel-head"><span class="panel-head-icon"><i data-lucide="table"></i></span><div><div class="panel-title">Conferir importação</div><div class="panel-sub">${esc(prev.file)} · ${prev.rows.length} linha(s)</div></div></div>
+        <div class="panel-head"><span class="panel-head-icon"><i data-lucide="table"></i></span><div><div class="panel-title">Conferir importação</div><div class="panel-sub">${esc(prev.file)} · ${plural(prev.rows.length, 'linha', 'linhas')}</div></div></div>
         ${prev.rows.length ? `
         <div class="table-wrap"><table class="table">
             <thead><tr><th>Aluno</th><th>Nota (%)</th><th>Resultado</th></tr></thead>
             <tbody>${prev.rows.map(r => `<tr><td><div class="font-semibold">${esc(r.name)}</div><div class="text-[11px] text-muted font-mono">${esc(r.creci)}</div></td><td class="font-mono font-bold">${r.score}%</td><td><span class="badge ${outcome(r).badge}">${outcome(r).label}</span></td></tr>`).join('')}</tbody>
         </table></div>` : emptyState('table', 'Nada para importar', 'Todos os habilitados desta turma já têm nota.')}
-        ${fora ? `<p class="text-xs text-muted px-4 py-3" id="import-fora">${fora} linha(s) da planilha ficaram de fora: o aluno já recebeu nota ou foi marcado como ausente depois que a planilha foi lida.</p>` : ''}
+        ${fora ? `<p class="text-xs text-muted px-4 py-3" id="import-fora">${fora === 1 ? '1 linha da planilha ficou' : `${fora} linhas da planilha ficaram`} de fora: o aluno já recebeu nota ou foi marcado como ausente depois que a planilha foi lida.</p>` : ''}
         <div class="flex justify-end gap-2 p-4 border-t border-line">
             <button class="btn btn-ghost" onclick="STATE.importPreview = null; refresh()">Descartar</button>
             <button class="btn btn-primary" onclick="confirmImport()" ${prev.rows.length ? '' : 'disabled'}><i data-lucide="check"></i> Confirmar importação</button>
@@ -489,7 +537,7 @@ function confirmImport() {
         r.score, 'Importação de planilha'));
     STATE.importPreview = null;
     const fora = prev.rows.length - validas.length;
-    showToast(`${validas.length} nota(s) importada(s).${fora ? ` ${fora} linha(s) ficaram de fora (aluno já com nota ou ausente).` : ''}`,
+    showToast(`${validas.length === 1 ? '1 nota importada' : `${validas.length} notas importadas`}.${fora ? ` ${fora === 1 ? '1 linha ficou' : `${fora} linhas ficaram`} de fora (aluno já com nota ou ausente).` : ''}`,
         validas.length ? 'success' : 'info');
     refresh();
 }

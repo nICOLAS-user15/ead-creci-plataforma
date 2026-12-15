@@ -134,7 +134,7 @@ function courseAdminActions(c) {
     if (pending && !canOn('curso.gerenciar', owner)) return pending;
     return `${pending}
         <button class="icon-btn" title="Editar" aria-label="Editar ${esc(c.title)}" onclick="editCourse('${c.id}')"><i data-lucide="pencil"></i></button>
-        <button class="icon-btn" title="${c.closed ? 'Reabrir' : 'Encerrar'}" aria-label="${c.closed ? 'Reabrir' : 'Encerrar'} ${esc(c.title)}" onclick="toggleCourseClosed('${c.id}')"><i data-lucide="${c.closed ? 'lock-open' : 'lock'}"></i></button>
+        <button class="icon-btn" title="${c.closed ? 'Reabrir' : 'Encerrar'}" aria-label="${c.closed ? 'Reabrir' : 'Encerrar'} ${esc(c.title)}" onclick="askToggleCourseClosed('${c.id}')"><i data-lucide="${c.closed ? 'lock-open' : 'lock'}"></i></button>
         <button class="icon-btn" title="Excluir" aria-label="Excluir ${esc(c.title)}" onclick="deleteCourse('${c.id}')"><i data-lucide="trash-2"></i></button>`;
 }
 
@@ -191,9 +191,13 @@ function courseCard(c) {
         action = `<button class="btn btn-primary btn-sm" onclick="enrollCourse('${c.id}')"><i data-lucide="plus"></i> Inscrever-se</button>`;
     }
 
+    const reprovada = student && !['completed', 'enrolled'].includes(status)
+        ? reprovacoesPendentes().find(m => m.courseId === c.id) : null;
     const statusBadge = {
         completed: '<span class="badge badge-success"><i data-lucide="check"></i> Concluído</span>',
-        enrolled: '<span class="badge badge-primary">Em andamento</span>' }[status] || '';
+        enrolled: '<span class="badge badge-primary">Em andamento</span>' }[status]
+        || (reprovada ? `<span class="badge badge-danger" title="Veja o motivo em Meus Cursos">Sem aprovação${matriculaTo(reprovada) ? ` em ${matriculaTo(reprovada)}` : ''}</span>` : '');
+    const livres = Math.max(0, seats - seatsTaken);
     const scopeLabel = excl ? `CRECI-${c.regional}`
         : (c.scope === 'Nacional' ? 'Nacional' : `Regional · CRECI-${c.scope}`);
 
@@ -214,7 +218,7 @@ function courseCard(c) {
                 <span><i data-lucide="clock"></i> ${c.hours}h</span>
                 <span><i data-lucide="list-video"></i> ${plural(onlineLessons(c).length, 'aula', 'aulas')}</span>
                 <span><i data-lucide="${excl ? 'map-pin' : 'monitor'}"></i> ${esc(c.modality)}</span>
-                ${excl ? `<span><i data-lucide="users"></i> ${seatsTaken}/${seats} vagas</span>` : ''}
+                ${excl ? `<span><i data-lucide="users"></i> ${student ? `${plural(livres, 'vaga livre', 'vagas livres')} de ${seats}` : `${seatsTaken} de ${seats} vagas ocupadas`}</span>` : ''}
                 ${!student ? adminCourseExtras(c) : ''}
             </div>
             ${excl ? `<div class="text-[11px] text-muted mb-3 flex items-center gap-1.5"><i data-lucide="info" style="width:13px;height:13px"></i> Prova presencial${c.requiresPtam ? ' + trabalho em PDF' : ''}</div>` : ''}

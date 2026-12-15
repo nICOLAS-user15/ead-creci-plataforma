@@ -269,9 +269,9 @@
             const inscritos = Number(t.inscritos) || 0;
             if (!inscritos) return;
             const n = novasTurmas.find(x => x.id === t.id);
-            if (!n) erros.push(`A turma "${t.nome}" tem ${inscritos} inscrito(s) e não pode ser apagada.`);
+            if (!n) erros.push(`A turma "${t.nome}" tem ${inscritos} ${inscritos === 1 ? 'inscrito' : 'inscritos'} e não pode ser apagada.`);
             else if (Number(n.vagas) < inscritos)
-                erros.push(`A turma "${t.nome}" tem ${inscritos} inscrito(s): as vagas não podem ficar abaixo disso.`);
+                erros.push(`A turma "${t.nome}" tem ${inscritos} ${inscritos === 1 ? 'inscrito' : 'inscritos'}: as vagas não podem ficar abaixo disso.`);
         });
         if (temAlunos) {
             ((atual && atual.aulas) || []).forEach(a => {

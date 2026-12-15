@@ -520,7 +520,7 @@ test('edição de curso com alunos: não apaga aula nem turma com alunos, nem mu
     const novo = (extra = {}) => ({ aulas: atual.aulas, turmas: atual.turmas, ...extra });
     assert.deepEqual(R.conflitosEdicaoCurso(atual, novo(), true), []);
     assert.match(R.conflitosEdicaoCurso(atual, novo({ turmas: [atual.turmas[1]] }), true)[0],
-        /"Turma 1" tem 8 inscrito\(s\) e não pode ser apagada/);
+        /"Turma 1" tem 8 inscritos e não pode ser apagada/);
     assert.deepEqual(R.conflitosEdicaoCurso(atual, novo({ turmas: [atual.turmas[0]] }), true),
         [], 'turma sem alunos pode sair');
     assert.match(R.conflitosEdicaoCurso(atual, novo({ turmas: [{ ...atual.turmas[0], vagas: 5 }, atual.turmas[1]] }), true)[0],

@@ -1,6 +1,6 @@
 # Painel Executivo — Status do Projeto
 
-_Atualizado em 11/12/2026_
+_Atualizado em 15/12/2026_
 
 **Versão em andamento:** v2.0 · **última versão fechada:** v1.0 (ver [CHANGELOG.md](CHANGELOG.md))
 
@@ -61,7 +61,8 @@ _Atualizado em 11/12/2026_
 - [x] Revisão geral do protótipo (10/12/2026): correção de erros na prova presencial, na edição de cursos e nos pedidos do Master; regras novas de início e fim de turma, de data da prova e de prazo do curso (L-28 a L-30, L-35 e L-36, propostas do Nicolas, a validar com o gestor); dados de exemplo com datas contadas a partir de hoje e nomes fictícios neutros; perfil por conta; avaliações realmente anônimas
 - [x] Código organizado e comentado, sem mudar o funcionamento: cabeçalho curto em cada arquivo, seções nos arquivos grandes e comentários em português; texto da tela de notas sem código interno; legendas dos próximos vídeos divididas no fim das frases, 11/12/2026
 - [x] Nova revisão de todo o código, com correções: aluno que ficava travado como habilitado na prova presencial, avisos da prova só para quem é afetado, textos sem "aprovado" ou "avisado" junto do nome da pessoa, plurais, progresso do curso exclusivo, links da apresentação e proteção para `gerar-dados.js` não apagar as aulas, 11/12/2026
-- [x] Testes: 59 de regras e permissões + 310 verificações de navegador (369), rodando no GitHub a cada push
+- [x] Acabamento do protótipo, a partir de uma análise do projeto inteiro: o vídeo para ao fechar a aula, botão "Ir para a próxima aula", bloco "Cursos sem aprovação", aviso do trabalho do curso pendente, notificações clicáveis, avisos que ficam mais tempo na tela, confirmação antes das ações que não têm volta, cancelamento de pedidos e dados de exemplo para o Master, 15/12/2026
+- [x] Testes: 59 de regras e permissões + 337 verificações de navegador (396), rodando no GitHub a cada push
 - [x] Protótipo conferido de ponta a ponta nos três perfis (corretor, Administrador Regional e Administrador Master), 63 verificações, todas certas, 11/12/2026
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
