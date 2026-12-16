@@ -17,6 +17,8 @@ Planejamento e protótipo interativo da nova Plataforma EAD do CRECI, em substit
 **O que a v2 trouxe:** cada corretor com as suas matrículas, aulas com vídeo, legendas e PDF de verdade, prova presencial de ponta a ponta, pedidos entre o Master e as Regionais, seis ideias de outras plataformas de cursos e testes automáticos a cada atualização.
 
 > **Isto é um protótipo front-end.** Simula navegação, responsividade e regras de negócio com dados fictícios. Não há back-end nem banco de dados.
+>
+> **Não é o site oficial do CRECI.** É um trabalho de estudo, sem ligação com os sistemas em uso. O nome e a marca CRECI pertencem ao Conselho. Nada do que for digitado no protótipo é enviado: tudo fica no navegador de quem usa.
 
 ## Modalidades de Cursos
 
