@@ -434,6 +434,9 @@ test('L-27: o formulário do pedido confere o que cada tipo exige', () => {
     assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: 'RJ' }, []), []);
     assert.match(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: '' }, [])[0], /nova Regional/);
     assert.match(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: 'SP' }, [])[0], /mesma/);
+    assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: 'RJ', regionais: ['SP', 'RJ'] }, []), []);
+    assert.match(R.validarSolicitacao({ ...base, tipo: 'regional', novaRegional: 'ZZ', regionais: ['SP', 'RJ'] }, [])[0],
+        /desconhecida/, 'Regional fora da lista é recusada');
     assert.deepEqual(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'l.almeida', emailsEmUso: ['lucas.almeida'] }, []),
         []);
     assert.match(R.validarSolicitacao({ ...base, tipo: 'email', novoEmail: 'l@almeida' }, [])[0], /inválido/);

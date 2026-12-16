@@ -27,7 +27,7 @@ Prioridade: **P1** bloqueia regra central · **P2** afeta uma tela ou fluxo · *
 | L-17 | P3 | Estatísticas | Quais indicadores compõem "Estatísticas Gerais"? A tela é imagem | D2 s28 | Totais por curso e por resultado | — | Aberto |
 | L-18 | P3 | Edições | Cursos com "Edição 315/316" são as **turmas** dos Exclusivos? Como são numeradas? | D2 s31 | Edição = turma | — | Aberto |
 | L-19 | P3 | Status "Habilitado para Prova" | Qual regra torna o aluno habilitado (concluir todas as aulas? mínimo de nota?) | D2 s31 | Concluiu todas as aulas online | **Nicolas, 01/12/2026 (decisão de projeto):** habilitado = concluiu todas as aulas on-line da turma; só habilitado recebe nota da prova | Respondido |
-| L-20 | P2 | Dados reais nos slides | O slide D2 s23 parece conter nomes e e-mails **reais** de corretores. Podem ser usados na apresentação? | D2 s23 | Protótipo usa só dados fictícios | — | Aberto |
+| L-20 | P2 | Dados de exemplo | O protótipo e a apresentação podem usar nomes e e-mails de pessoas reais? | — | Protótipo usa só dados fictícios | **Nicolas, 16/12/2026:** não. Só entram nomes e e-mails inventados | Respondido |
 
 ### Perguntas surgidas ao corrigir o protótipo
 
@@ -73,7 +73,7 @@ Decisões do Nicolas para organizar os perfis na v2.0. O detalhamento fica em [p
 ## Pontos Pendentes
 
 1. Apresentar ao gestor as decisões de projeto do Nicolas: reassistir a aula (L-03), cadastro de corretores ativos (L-08 b) e a estrutura dos perfis (D-01 a D-08).
-2. Perguntas ainda abertas, de menor prioridade: L-10, L-13, L-17, L-18, L-20 e o tamanho máximo do PDF (L-12 c). A L-19 já tem resposta (decisão de projeto do Nicolas), a confirmar com o gestor.
+2. Perguntas ainda abertas, de menor prioridade: L-10, L-13, L-17, L-18 e o tamanho máximo do PDF (L-12 c). A L-19 já tem resposta (decisão de projeto do Nicolas), a confirmar com o gestor.
 3. Confirmar com o gestor o conteúdo das telas que só existem como imagem (Meus Certificados, estatísticas).
 4. Apresentar as seis ideias de outras plataformas já colocadas no protótipo (seção 11 de [perfis-e-entidades.md](perfis-e-entidades.md)) e as decisões que vieram com elas: avaliação sem o nome do aluno, avaliação só depois da aprovação e limite de 1 MB para a legenda.
 5. Perguntar se o certificado deve ter QR code com página pública de conferência. Hoje não tem (D-05), e por isso o certificado no LinkedIn sai sem link para conferir.

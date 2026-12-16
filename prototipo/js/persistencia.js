@@ -28,6 +28,7 @@ function salvarDados() {
     const pacote = { versao: DADOS_VERSAO, base: BASE_DATE.getTime(), idCounter, listas: {}, objetos: {} };
     Object.keys(DADOS_LISTAS).forEach(k => { pacote.listas[k] = DADOS_LISTAS[k]; });
     Object.keys(DADOS_OBJETOS).forEach(k => { pacote.objetos[k] = DADOS_OBJETOS[k]; });
+    pacote.objetos.USERS = usuariosSemFotoRepetida();
     try {
         localStorage.setItem(DADOS_CHAVE, JSON.stringify(pacote));
     } catch (e) {
@@ -38,6 +39,16 @@ function salvarDados() {
         }
     }
     salvarSessao();
+}
+
+// A foto já fica na conta da pessoa (o login a traz de volta); guardar outra cópia gastaria o dobro de espaço
+function usuariosSemFotoRepetida() {
+    const nasContas = new Set([...CORRETORES_ATIVOS, ...ADMINISTRADORES].map(c => c.photo).filter(Boolean));
+    const copia = {};
+    Object.keys(USERS).forEach(k => {
+        copia[k] = nasContas.has(USERS[k].photo) ? { ...USERS[k], photo: null } : USERS[k];
+    });
+    return copia;
 }
 
 /** Troca os dados de exemplo pelos guardados. Devolve true se havia dados desta versão. */

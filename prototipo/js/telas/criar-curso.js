@@ -41,7 +41,7 @@ function draftIsRequest(d) {
 function draftSetOwner(value) {
     const d = STATE.courseDraft;
     if (value === Permissoes.NACIONAL) { d.scope = 'Nacional'; d.type = 'padrao'; }
-    else { d.scope = value; d.regional = value; }
+    else if (SIGLAS_REGIONAIS.includes(value)) { d.scope = value; d.regional = value; }
     renderView();
 }
 

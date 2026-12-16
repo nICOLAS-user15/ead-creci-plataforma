@@ -70,7 +70,7 @@ function addAdmin(event) {
     const volta = CORRETORES_ATIVOS.find(c => c.email === String(d.email || '').toLowerCase()
         && c.exAdmin
         && !matriculasDe(c.email).length);
-    const errors = Permissoes.validarAdministrador(d, ADMINISTRADORES, CORRETORES_ATIVOS.filter(c => c !== volta));
+    const errors = Permissoes.validarAdministrador(d, ADMINISTRADORES, CORRETORES_ATIVOS.filter(c => c !== volta), SIGLAS_REGIONAIS);
     if (errors.length) {
         const el = $('#adm-error');
         if (el) { el.textContent = errors.join(' '); el.hidden = false; }
@@ -100,10 +100,17 @@ function lastRegionalAdminWarning(a) {
 }
 
 /** Pede confirmação antes de mudar o perfil ou a Regional de um administrador. */
+/** Só perfil e Regional mudam pela lista, e só para valores que existem. */
+function valorDeAdminValido(key, value) {
+    if (key === 'perfil') return ['admin_regional', 'admin_master'].includes(value);
+    return key === 'regional' && SIGLAS_REGIONAIS.includes(value);
+}
+
 function askUpdateAdmin(email, key, value) {
     const a = ADMINISTRADORES.find(x => x.email === email);
     if (!a || !can('usuarios.gerenciar') || email === STATE.emailLocal) return;
     if (key === 'perfil' && value === 'corretor') return askDemoteAdmin(email);
+    if (!valorDeAdminValido(key, value)) return refresh();
     if (a[key] === value) return;
     const de = key === 'perfil' ? PROFILES[a.perfil].label : `CRECI-${a.regional}`;
     const para = key === 'perfil' ? PROFILES[value].label : `CRECI-${value}`;
@@ -137,6 +144,7 @@ function updateAdmin(email, key, value) {
     const a = ADMINISTRADORES.find(x => x.email === email);
     if (!a) return;
     if (key === 'perfil' && value === 'corretor') return askDemoteAdmin(email);
+    if (!valorDeAdminValido(key, value)) return;
     a[key] = value;
     showToast(`${a.name}: ${key === 'perfil' ? PROFILES[value].label : `CRECI-${value}`}. Vale a partir do próximo login.`, 'success');
     refresh();

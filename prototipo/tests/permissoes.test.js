@@ -111,6 +111,9 @@ test('cadastro de administrador: e-mail único e nunca de corretor', () => {
     assert.match(P.validarAdministrador({ ...ok, email: 'paulo@souza' }, ADMINS, CORRETORES)[0], /inválido/);
     assert.equal(P.validarAdministrador({ nome: '', email: '', perfil: '', regional: '' }, ADMINS, CORRETORES).length,
         4);
+    assert.deepEqual(P.validarAdministrador(ok, ADMINS, CORRETORES, ['SP', 'MG']), []);
+    assert.match(P.validarAdministrador({ ...ok, regional: "X');alert(1);('" }, ADMINS, CORRETORES, ['SP', 'MG'])[0],
+        /desconhecida/, 'Regional fora da lista é recusada');
 });
 
 test('permissão escrita errada é erro, não "não pode"', () => {

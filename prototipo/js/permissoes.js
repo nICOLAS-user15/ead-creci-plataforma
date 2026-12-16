@@ -78,9 +78,9 @@
 
     /**
      * Cadastro de administrador pelo Master: o e-mail não pode repetir nem ser de um corretor.
-     * Devolve a lista de erros (vazia = pode salvar).
+     * `regionais` = siglas aceitas. Devolve a lista de erros (vazia = pode salvar).
      */
-    function validarAdministrador(novo, administradores, corretores) {
+    function validarAdministrador(novo, administradores, corretores, regionais) {
         const erros = [];
         const email = String(novo.email || '').toLowerCase();
         if (!String(novo.nome || '').trim()) erros.push('Informe o nome.');
@@ -92,6 +92,7 @@
             erros.push('Este e-mail é de um corretor. O mesmo e-mail não pode ser de corretor e de administrador.');
         if (!['admin_regional', 'admin_master'].includes(novo.perfil)) erros.push('Escolha o perfil.');
         if (!novo.regional) erros.push('Escolha a Regional.');
+        else if (regionais && !regionais.includes(novo.regional)) erros.push('Regional desconhecida.');
         return erros;
     }
 

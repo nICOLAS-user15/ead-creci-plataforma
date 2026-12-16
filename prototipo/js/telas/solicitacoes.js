@@ -189,7 +189,7 @@ function submitSolic() {
     const tipo = $('#sol-tipo').value;
     const form = {
         tipo, regionalAtual: STATE.regional, emailAtual: aluno(),
-        novaRegional: $('#sol-regional').value,
+        novaRegional: $('#sol-regional').value, regionais: SIGLAS_REGIONAIS,
         novoEmail: $('#sol-email').value.trim().toLowerCase().replace(/@creci\.org\.br$/, ''),
         courseId: $('#sol-curso').value,
         texto: $('#sol-texto').value,
@@ -264,6 +264,7 @@ function answerSolic(id, accept, resposta = '') {
     if (accept && s.tipo === 'regional') {
         const cadastro = corretorByEmail(s.corretor);
         if (!cadastro) return showToast('Este corretor não está mais no cadastro. Recuse o pedido.', 'warning');
+        if (!SIGLAS_REGIONAIS.includes(s.novaRegional)) return showToast('A Regional pedida não existe. Recuse o pedido.', 'warning');
         cadastro.regional = s.novaRegional;
         efeito = ` O seu cadastro agora é da CRECI-${s.novaRegional}: no próximo acesso, escolha essa Regional.`;
     }

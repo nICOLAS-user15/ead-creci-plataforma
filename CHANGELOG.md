@@ -177,6 +177,12 @@ Segunda versão, construída a partir do retorno da primeira reunião com o gest
   - **Textos.** Fim dos "(s)" que restavam ("2 vagas livres de 30", "3 inscrições: 1 aprovado…"). As vagas do curso exclusivo dizem "vagas livres" para o corretor e "vagas ocupadas" para o administrador (antes, "12/30 vagas"). "On-line" escrito do mesmo jeito no protótipo e no Manual do Aluno. O botão de importação de notas se chama "Importar planilha de exemplo" e explica que as notas são fictícias. A tela de erro ficou em linguagem simples, com o botão "Tentar de novo".
   - Manual do Aluno atualizado (cancelar pedido, cursos sem aprovação). Os dados guardados no navegador de versões anteriores são descartados na primeira abertura, para os exemplos novos aparecerem.
 
+- Revisão de segurança (16/12/2026), feita depois de o projeto ficar visível no perfil do GitHub:
+  - faixa no topo da tela de acesso avisando que é um protótipo de estudo, e não o site oficial do CRECI; a palavra "Protótipo" entrou no título das três páginas, que também pedem aos buscadores para não aparecer nas pesquisas;
+  - a Regional escolhida ao adicionar ou mudar um administrador, ao pedir mudança de Regional e ao criar curso é conferida contra a lista de Regionais; valor fora da lista é recusado;
+  - a foto de perfil é guardada uma vez só (antes, duas) e o limite passou de 2 MB para 1 MB, para uma foto grande não impedir o navegador de guardar os dados;
+  - os testes automáticos do GitHub rodam só com permissão de leitura.
+
 ### Material de apresentação
 - A página `apresentacao/` ficou só com o que é para o gestor: o protótipo, o resumo da v2 e as ideias de outras plataformas (04/12/2026).
 - A apresentação da v1 saiu da página. Ela continua guardada na marcação `v1.0`.

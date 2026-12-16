@@ -422,6 +422,7 @@
         const comCurso = f.tipo === 'nota' || f.tipo === 'remarcar';
         if (f.tipo === 'regional') {
             if (!f.novaRegional) erros.push('Escolha a nova Regional.');
+            else if (f.regionais && !f.regionais.includes(f.novaRegional)) erros.push('Regional desconhecida.');
             else if (f.novaRegional === f.regionalAtual) erros.push('A nova Regional é a mesma do seu cadastro.');
         }
         if (f.tipo === 'email') {

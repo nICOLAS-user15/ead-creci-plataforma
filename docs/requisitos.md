@@ -1,8 +1,8 @@
 # Requisitos — Plataforma EAD CRECI
 
 > **Fontes lidas (texto dos slides):**
-> - **D1** = `Projeto Plataforma Ead v2027.pptx` (7 slides)
-> - **D2** = `Telas e navegacao v2027.pptx` (31 slides)
+> - **D1** = apresentação do projeto (7 slides)
+> - **D2** = apresentação das telas e da navegação (31 slides)
 >
 > **Limite da extração:** só o texto dos slides foi lido. Imagens, setas e anotações de layout dentro dos PPTX **não** foram interpretadas (ex.: a tela "Meus Certificados" e as telas de conteúdo de aula só têm título em texto). O que depende dessas imagens está marcado como lacuna (ver [lacunas-e-perguntas.md](lacunas-e-perguntas.md)).
 >

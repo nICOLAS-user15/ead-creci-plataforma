@@ -30,7 +30,7 @@ function openProfile() {
                     </label>
                     <button type="button" class="btn btn-ghost btn-sm" id="pf-remove-photo" onclick="removeProfilePhoto()" ${user.photo ? '' : 'disabled'}><i data-lucide="trash-2"></i> Remover</button>
                 </div>
-                <p class="field-hint">JPG, PNG ou WEBP, até 2 MB.</p>
+                <p class="field-hint">JPG, PNG ou WEBP, até 1 MB.</p>
             </div>
         </div>
 
@@ -88,7 +88,7 @@ function handleProfilePhoto(input) {
     input.value = '';
     if (!file) return;
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return showToast('Use uma imagem JPG, PNG ou WEBP.', 'error');
-    if (file.size > 2 * 1024 * 1024) return showToast('A imagem passa de 2 MB.', 'error');
+    if (file.size > 1024 * 1024) return showToast('A imagem passa de 1 MB.', 'error');
     const reader = new FileReader();
     reader.onload = () => {
         if (!STATE.profileDraft) return;

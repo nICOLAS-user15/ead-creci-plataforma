@@ -1,6 +1,6 @@
 # Painel Executivo — Status do Projeto
 
-_Atualizado em 15/12/2026_
+_Atualizado em 16/12/2026_
 
 **Versão em andamento:** v2.0 · **última versão fechada:** v1.0 (ver [CHANGELOG.md](CHANGELOG.md))
 
@@ -64,6 +64,7 @@ _Atualizado em 15/12/2026_
 - [x] Acabamento do protótipo, a partir de uma análise do projeto inteiro: o vídeo para ao fechar a aula, botão "Ir para a próxima aula", bloco "Cursos sem aprovação", aviso do trabalho do curso pendente, notificações clicáveis, avisos que ficam mais tempo na tela, confirmação antes das ações que não têm volta, cancelamento de pedidos e dados de exemplo para o Master, 15/12/2026
 - [x] Testes: 59 de regras e permissões + 337 verificações de navegador (396), rodando no GitHub a cada push
 - [x] Protótipo conferido de ponta a ponta nos três perfis (corretor, Administrador Regional e Administrador Master), 63 verificações, todas certas, 11/12/2026
+- [x] Revisão de segurança do repositório e do protótipo: aviso de protótipo na tela de acesso, páginas fora dos buscadores, Regional conferida nos formulários, foto de perfil guardada uma vez só e testes do GitHub só com leitura, 16/12/2026
 - [ ] Reunião com o gestor para apresentar a v2. **A v2.0 só fecha aqui** (marcação `v2.0` depois da reunião)
 
 ## Situação Atual

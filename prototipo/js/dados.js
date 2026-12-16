@@ -16,6 +16,8 @@ const REGIONAIS = [
     ['AC', 26, 'Acre'], ['RR', 27, 'Roraima'], ['AP', 28, 'Amapá'],
 ].map(([sigla, n, estado]) => ({ sigla, n, regiao: `${n}ª Região`, estado }));
 const regionalInfo = sigla => REGIONAIS.find(r => r.sigla === sigla) || { sigla, regiao: '', estado: '' };
+// Siglas aceitas: valor de formulário que não está aqui é recusado
+const SIGLAS_REGIONAIS = REGIONAIS.map(r => r.sigla);
 
 // Data a n dias de hoje: D(-10) = dez dias atrás, em AAAA-MM-DD; DBR dá a mesma data em DD/MM/AAAA
 const D = n => isoOfDay(SIM_DAY_START + n);
